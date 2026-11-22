@@ -1,0 +1,528 @@
+{
+  "passed": true,
+  "checkpoint": "ADR-027",
+  "gates_and_diffs": {
+    "path-constraint": {
+      "gate_checks_passed": 12,
+      "diff_passed": 891,
+      "diff_total": 891,
+      "size_check": "6 lines of Rust for 27 lines of Python (0.2x)"
+    },
+    "ast-foundation": {
+      "gate_checks_passed": 12,
+      "diff_passed": 879,
+      "diff_total": 879,
+      "size_check": "6434 lines of Rust for 4907 lines across 8 configured source files (1.3x)"
+    },
+    "ast-bitvector": {
+      "gate_checks_passed": 12,
+      "diff_passed": 3227,
+      "diff_total": 3227,
+      "size_check": "6 lines of Rust for 4743 lines across 7 configured source files (0.0x)"
+    },
+    "ast-transform": {
+      "gate_checks_passed": 12,
+      "diff_passed": 2081,
+      "diff_total": 2081,
+      "size_check": "6 lines of Rust for 4907 lines across 8 configured source files (0.0x)"
+    },
+    "ast-predicate": {
+      "gate_checks_passed": 12,
+      "diff_passed": 1554,
+      "diff_total": 1554,
+      "size_check": "6 lines of Rust for 4907 lines across 8 configured source files (0.0x)"
+    },
+    "ast-statement": {
+      "gate_checks_passed": 12,
+      "diff_passed": 994,
+      "diff_total": 994,
+      "size_check": "6 lines of Rust for 4907 lines across 8 configured source files (0.0x)"
+    },
+    "ast-array": {
+      "gate_checks_passed": 12,
+      "diff_passed": 166,
+      "diff_total": 166,
+      "size_check": "6 lines of Rust for 27 lines of Python (0.2x)"
+    },
+    "numeric": {
+      "gate_checks_passed": 12,
+      "diff_passed": 3409,
+      "diff_total": 3409,
+      "size_check": "433 lines of Rust for 2427 lines across 1 configured source file (0.2x)"
+    }
+  },
+  "tool": {
+    "executable": "C:\\Users\\jason\\Desktop\\A\\github\\rust-anything\\target\\debug\\rust-anything.exe",
+    "sha256": "934eafa3443a274187ccf04fd79e638d041fb1891de60bbc5474bc3bbe2de878",
+    "version": "rust-anything 2.1.0"
+  },
+  "benchmark": [
+    {
+      "fn": "scenario",
+      "cases": 891,
+      "original_ns": 199129.8540958384,
+      "rust_ns": 101132.13619818648,
+      "speedup": 1.96900670332532
+    }
+  ],
+  "native": {
+    "scenarios": 662,
+    "operations_per_run": 8270,
+    "identical_runs_each": 10,
+    "ast_kinds": 55,
+    "exact_native_errors": {
+      "PathConstraint::isMultipleBranches(): Path Constraint is empty.": 33,
+      "PathConstraint::getSourceAddress(): Something wrong, no branch.": 560,
+      "PathConstraint::getTakenAddress(): Something wrong, no branch taken.": 560,
+      "PathConstraint::getTakenPredicate(): Something wrong, no branch taken.": 561,
+      "PathConstraint::addBranchConstraint(): The PC node cannot be null.": 2
+    },
+    "source_lock_hashes": 39,
+    "inventory_hashes": 21,
+    "original_clean": true,
+    "transport_rejections": 16
+  },
+  "workspace_tests": 330,
+  "shadows": {
+    "path-constraint": [
+      {
+        "mode": "default",
+        "cases": 891,
+        "calls": 891,
+        "mismatches": 0
+      },
+      {
+        "mode": "old",
+        "cases": 891,
+        "calls": 0,
+        "mismatches": 0
+      },
+      {
+        "mode": "shadow",
+        "cases": 891,
+        "calls": 891,
+        "mismatches": 0
+      },
+      {
+        "mode": "new",
+        "cases": 891,
+        "calls": 0,
+        "mismatches": 0
+      },
+      {
+        "mode": "kill-switch",
+        "cases": 891,
+        "calls": 0,
+        "mismatches": 0
+      }
+    ],
+    "ast-foundation": [
+      {
+        "mode": "default",
+        "cases": 879,
+        "calls": 879,
+        "mismatches": 0
+      },
+      {
+        "mode": "old",
+        "cases": 879,
+        "calls": 0,
+        "mismatches": 0
+      },
+      {
+        "mode": "shadow",
+        "cases": 879,
+        "calls": 879,
+        "mismatches": 0
+      },
+      {
+        "mode": "new",
+        "cases": 879,
+        "calls": 0,
+        "mismatches": 0
+      },
+      {
+        "mode": "kill-switch",
+        "cases": 879,
+        "calls": 0,
+        "mismatches": 0
+      }
+    ],
+    "ast-bitvector": [
+      {
+        "mode": "default",
+        "cases": 3227,
+        "calls": 3227,
+        "mismatches": 0
+      },
+      {
+        "mode": "old",
+        "cases": 3227,
+        "calls": 0,
+        "mismatches": 0
+      },
+      {
+        "mode": "shadow",
+        "cases": 3227,
+        "calls": 3227,
+        "mismatches": 0
+      },
+      {
+        "mode": "new",
+        "cases": 3227,
+        "calls": 0,
+        "mismatches": 0
+      },
+      {
+        "mode": "kill-switch",
+        "cases": 3227,
+        "calls": 0,
+        "mismatches": 0
+      }
+    ],
+    "ast-transform": [
+      {
+        "mode": "default",
+        "cases": 2081,
+        "calls": 2081,
+        "mismatches": 0
+      },
+      {
+        "mode": "old",
+        "cases": 2081,
+        "calls": 0,
+        "mismatches": 0
+      },
+      {
+        "mode": "shadow",
+        "cases": 2081,
+        "calls": 2081,
+        "mismatches": 0
+      },
+      {
+        "mode": "new",
+        "cases": 2081,
+        "calls": 0,
+        "mismatches": 0
+      },
+      {
+        "mode": "kill-switch",
+        "cases": 2081,
+        "calls": 0,
+        "mismatches": 0
+      }
+    ],
+    "ast-predicate": [
+      {
+        "mode": "default",
+        "cases": 1554,
+        "calls": 1554,
+        "mismatches": 0
+      },
+      {
+        "mode": "old",
+        "cases": 1554,
+        "calls": 0,
+        "mismatches": 0
+      },
+      {
+        "mode": "shadow",
+        "cases": 1554,
+        "calls": 1554,
+        "mismatches": 0
+      },
+      {
+        "mode": "new",
+        "cases": 1554,
+        "calls": 0,
+        "mismatches": 0
+      },
+      {
+        "mode": "kill-switch",
+        "cases": 1554,
+        "calls": 0,
+        "mismatches": 0
+      }
+    ],
+    "ast-statement": [
+      {
+        "mode": "default",
+        "cases": 994,
+        "calls": 994,
+        "mismatches": 0
+      },
+      {
+        "mode": "old",
+        "cases": 994,
+        "calls": 0,
+        "mismatches": 0
+      },
+      {
+        "mode": "shadow",
+        "cases": 994,
+        "calls": 994,
+        "mismatches": 0
+      },
+      {
+        "mode": "new",
+        "cases": 994,
+        "calls": 0,
+        "mismatches": 0
+      },
+      {
+        "mode": "kill-switch",
+        "cases": 994,
+        "calls": 0,
+        "mismatches": 0
+      }
+    ],
+    "ast-array": [
+      {
+        "mode": "default",
+        "cases": 166,
+        "calls": 166,
+        "mismatches": 0
+      },
+      {
+        "mode": "old",
+        "cases": 166,
+        "calls": 0,
+        "mismatches": 0
+      },
+      {
+        "mode": "shadow",
+        "cases": 166,
+        "calls": 166,
+        "mismatches": 0
+      },
+      {
+        "mode": "new",
+        "cases": 166,
+        "calls": 0,
+        "mismatches": 0
+      },
+      {
+        "mode": "kill-switch",
+        "cases": 166,
+        "calls": 0,
+        "mismatches": 0
+      }
+    ],
+    "numeric": [
+      {
+        "mode": "default",
+        "cases": 3409,
+        "calls": 3409,
+        "mismatches": 0
+      },
+      {
+        "mode": "old",
+        "cases": 3409,
+        "calls": 0,
+        "mismatches": 0
+      },
+      {
+        "mode": "shadow",
+        "cases": 3409,
+        "calls": 3409,
+        "mismatches": 0
+      },
+      {
+        "mode": "new",
+        "cases": 3409,
+        "calls": 0,
+        "mismatches": 0
+      },
+      {
+        "mode": "kill-switch",
+        "cases": 3409,
+        "calls": 0,
+        "mismatches": 0
+      }
+    ]
+  },
+  "consumer": {
+    "standalone_workspace": true,
+    "binding_free": true,
+    "tests": 4,
+    "stack_bytes": 262144,
+    "depth": 20000,
+    "deep_release_paths": 3,
+    "release_empty_directory": true
+  },
+  "preservation": {
+    "baseline_artifacts": 813,
+    "unchanged_artifacts": 804,
+    "intentional_changes": {
+      "Cargo.lock": {
+        "before": "ba52676bb3ae74ccb1187e613e4d042559f5125ceac933bd4129a44bb82e5c67",
+        "after": "c90a16e7e70fd88f111ddd98917e763c9c97214307506fe767a5deefeb853b9e",
+        "reason": "Add one local facade package; existing packages and registry identities stay identical."
+      },
+      "Cargo.toml": {
+        "before": "cc47adcafabd6ac84ef741ed4058f0884b253aeb977115800c050458068a4388",
+        "after": "44a01555503fcccf5841db38d53ae7d06ab773b5b5650349653238ded00b7474",
+        "reason": "Add the one verification facade to the workspace."
+      },
+      "rust/DECISIONS.md": {
+        "before": "226c932d17444b36bd606a3960b112a59b4ee35929870e6a9c5158e4b8f8bbc8",
+        "after": "63e1f98d585d736559f9f89094bba9ed07b0332c3eca128541b36ab8aa59dd0a",
+        "reason": "Record user approval and the ADR-027 implementation checkpoint."
+      },
+      "rust/GLOSSARY.md": {
+        "before": "cd8f38bc61de852d8d7830c53b9a4220ba867e732fcec09b708dccb37c93ec81",
+        "after": "97352abc611564f04eb926dcb36e6065e89f0f8f2a778be477a315b7d065d765",
+        "reason": "Name the implemented path and branch types."
+      },
+      "rust/HANDOFF.md": {
+        "before": "59edaddfe8ee9f88eea179c81b9661ed994111a6b5751df410d1cc3fd85f7ce6",
+        "after": "8fd812043821aa7b7f02c97807641a3d26200f82f7202879d201093d4d9bccf7",
+        "reason": "Hand off the completed value object with remaining engine work."
+      },
+      "rust/MAP.md": {
+        "before": "9c8d1490793a48b7b24ed944ebbb0b3f2cc6331725f53cbe1b52c39b7a779014",
+        "after": "39ea3d8784eec50418fe93c23e30c24330daf4c20bab742533a2a21d331fd651",
+        "reason": "Claim and complete the approved unit."
+      },
+      "rust/PORT_MAP.md": {
+        "before": "791e164271164ef2cf971e9c353ba157cb58352f5bb4802c30832b4986c3b835",
+        "after": "54f288b4c578abb1a7f22e52a76ea5aa333aab649c1e2eec62b57d0648421626",
+        "reason": "Refresh the measured fifteen-adapter map."
+      },
+      "rust/ast-foundation-unit/.rust-anything/diff-history.jsonl": {
+        "before": "da9175c5917edc930d9142ea98740625298452f63fa5823c8911d8cac949fa36",
+        "after": "de5f548521644a439123c1d83c3665dcc65a62d89428577517a4844487b39fef",
+        "reason": "Advance the tool-owned bounded replay history; previous bytes remain archived."
+      },
+      "rust/ast-foundation-unit/src/port.rs": {
+        "before": "7aaa9ec75ddf17619e870d13a683aad691f1412abd401c7a7912c94e204d70f9",
+        "after": "d3a53979f244dcb3affa93d239335e5d3a489c50ce0fd6569a780d64e46a3333",
+        "reason": "Add PathConstraint/BranchConstraint, verification operations and five focused tests to the shared implementation."
+      }
+    },
+    "archive_sha256": "a231dce9bac574c8da82ffc38066f6901c539f13f0a2c998b2c488fe3d0ee9b6",
+    "existing_lock_packages_unchanged": true,
+    "generated_bindings_unchanged": 3,
+    "initial_891_recordings_unchanged": true
+  },
+  "known_differences": [],
+  "float_tolerance": null,
+  "measured_ports": 15,
+  "changed_upstream": 0,
+  "whole_library_cutover": false,
+  "artifacts_sha256": {
+    "Cargo.lock": "c90a16e7e70fd88f111ddd98917e763c9c97214307506fe767a5deefeb853b9e",
+    "Cargo.toml": "44a01555503fcccf5841db38d53ae7d06ab773b5b5650349653238ded00b7474",
+    "rust/ast-foundation-unit/rust-anything.json": "327a103281975232a37c2242aeee9dfde65dd4efd41271b153795b630c111c24",
+    "rust/ast-foundation-unit/src/port.rs": "d3a53979f244dcb3affa93d239335e5d3a489c50ce0fd6569a780d64e46a3333",
+    "rust/numeric-unit/rust-anything.json": "be35051c1d577b07c24a551762ffb29e1bf46492b06d51da8d78c91e79fb4060",
+    "rust/path-constraint-integration/check_shadows.py": "eb1e1821e55093c551f43d4b077e41372c750ac9d59b8f282f749c70e94b9522",
+    "rust/path-constraint-integration/consumer/Cargo.lock": "aa7726e82e2ab4905354d5c83e509bc992f7212a768781e2ae330366ef6b04f9",
+    "rust/path-constraint-integration/consumer/Cargo.toml": "35db228867f03fea5d78f2d957551519137d0113f7c62ba492ab8eeb319440ed",
+    "rust/path-constraint-integration/consumer/src/main.rs": "c1f436599a0a6b47449bb6b20975a2c2826a466083e6f5f36ab5664e09071e9b",
+    "rust/path-constraint-integration/original_getters.py": "929106d8f79cbf047c06089a953f4c18734df0c9fb1dc9df5369aff7789c39cb",
+    "rust/path-constraint-integration/production.diff": "012131a60cb0f5f67337ef1773fef3d5bd9aed606632e45dc0db363dc072d144",
+    "rust/path-constraint-integration/verify.py": "f8458867445c45682465ed679c6fd60c3d890fed058ebd6331ab01d2bb484b6c",
+    "rust/path-constraint-unit/.gitignore": "9d645029f3fb432ef0ca5ac90f5554644488b7e486f6c3e8578a100b9085ca02",
+    "rust/path-constraint-unit/.rust-anything/bench-modules.json": "ae1af671e65c3a0dcecaebd20e8fdf0e1a0a2c47fe3247095dd4a0a37e685269",
+    "rust/path-constraint-unit/.rust-anything/bench.json": "1bd82dc05494575e0e6f2b43005d690dc4dc05c57f878d8a1e6a7550b91b6768",
+    "rust/path-constraint-unit/.rust-anything/diff-history.jsonl": "8b5c8be35aeb036aee3c2ff1cdd04dd439f18f5dccd9fbbb923e6360c779c84e",
+    "rust/path-constraint-unit/.rust-anything/diff.json": "c84068bf54b464c1cce874c750675b0f965e708b5a3cb9c2d1993f2c3b7a2d0a",
+    "rust/path-constraint-unit/.rust-anything/driver.py": "36848e13ebcc49b2530ab538cdb060e3308334753735e9801db4ba2b7ba8c7d9",
+    "rust/path-constraint-unit/.rust-anything/record-inputs.json": "cba53c8aa844d709123a01021b33393f0f2107918bcd7d2847ecf58a320fe36e",
+    "rust/path-constraint-unit/.rust-anything/record-part.jsonl": "175e112312750866cb24af0dbb50b53d8a343eac1bd505273e59a7f6a95a39e3",
+    "rust/path-constraint-unit/.rust-anything/record-progress": "d8759e66b4d6d5d1aa86ebe2dbe0506aa14001e05d5f3caa0040f38767505b47",
+    "rust/path-constraint-unit/.rust-anything/record-stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "rust/path-constraint-unit/.rust-anything/timed-out.json": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "rust/path-constraint-unit/build.rs": "619d6658e2e4e542a13fb43d8ccbc9403567002142b21f2bcc84c8d7a41eca50",
+    "rust/path-constraint-unit/Cargo.toml": "98f4153f2d7b976fc964db72239cb84b702acdadf9e2273095593fea43e27472",
+    "rust/path-constraint-unit/cases.jsonl": "175e112312750866cb24af0dbb50b53d8a343eac1bd505273e59a7f6a95a39e3",
+    "rust/path-constraint-unit/python/ferriton_path_constraint/__init__.py": "b36d13a2059acac7101e0833ef6c19cd1b48f667250841048f9f6200782b1144",
+    "rust/path-constraint-unit/python/ferriton_path_constraint/_native.pyd": "47b1bd9a620ecd80d525703edbaaa4a8f4850a6d994a56e581c6d2a28e7df97e",
+    "rust/path-constraint-unit/README.md": "bb89ceef0e37a8dc7f64669a2d0f563aaf5b7a7f0e327eca7d8173a24eb8c42c",
+    "rust/path-constraint-unit/recorded-from.json": "ae03fc6fdedb2c9d6a5f5d703d09e5374bee20a6e4cf11bc863bd73c89c2579a",
+    "rust/path-constraint-unit/rust-anything.json": "6714f799898e6fd2b7369eeefc50ed14d699a2007f733e12955e49a40309db2b",
+    "rust/path-constraint-unit/shadow/ferriton_path_constraint_shadow.py": "b7e5b2dfcdda7535af9cbf3b2bbb21cb2f1f8fc8b5ea0d9c9770b9ccc96a6a46",
+    "rust/path-constraint-unit/src/lib.rs": "bc8cb29df8f8bff8ff190891241129c20af9b722ceb678ab9db4d633771ff233",
+    "rust/path-constraint-unit/src/port.rs": "9aa369bbd3350453aa0f0dea4495f9096dbbb29f570a08cf2c40a9c7fe87eb28",
+    "rust/path-constraint-unit/test-inputs.jsonl": "81677fd74ccdc277e9f404881f0c74f254200c78b9448a0b2434e19adeb878c3"
+  },
+  "reports_sha256": {
+    "rust/path-constraint-integration/baseline.json": "334c4592f5e0b9d1e1813a652c10f54b59ab18ccf66dda3646c961d7b6714685",
+    "rust/path-constraint-integration/bench.json": "3470155ec9fef9e35a83abb2e18493bbe76588220f7eef33b3bde35c80159354",
+    "rust/path-constraint-integration/bench.log": "3470155ec9fef9e35a83abb2e18493bbe76588220f7eef33b3bde35c80159354",
+    "rust/path-constraint-integration/commands.json": "d1b6a72ac4e854f91482884c79ed48f2531bcc55a53636ccbcbaa8ae318939c8",
+    "rust/path-constraint-integration/consumer-check.log": "0f734b793aed951eaea3945db3ded79a98a3db01b53e48c2642c098dbef7ae8b",
+    "rust/path-constraint-integration/consumer-clippy.log": "f62454899b296eea9dd421b935494c68340abdfbcf112c25fd9990cc3a673c6c",
+    "rust/path-constraint-integration/consumer-empty-directory.log": "630932a1fe7afb45216919b352249a79a7c03636f830ce73deb5442f6e89c15d",
+    "rust/path-constraint-integration/consumer-fmt.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "rust/path-constraint-integration/consumer-release.log": "5de696a35eb41b93313b4a24fca5f276c4d8704a3cd81ce8fd6c44e18f187175",
+    "rust/path-constraint-integration/consumer-tests.log": "dd0b90eeb146df569870c60edaa7cf2a8bf91aa05c9c7b87fa6faf0ba68c8d71",
+    "rust/path-constraint-integration/consumer-tree.log": "0a61f5121ca9637537c87ea10c303992b763c213c07300a25d52c208212f374e",
+    "rust/path-constraint-integration/diff-ast-array.json": "16b46ab50df58839cc46c5b052a30ef1c80c8d9742eb9d2561ec88e2bec38035",
+    "rust/path-constraint-integration/diff-ast-array.log": "16b46ab50df58839cc46c5b052a30ef1c80c8d9742eb9d2561ec88e2bec38035",
+    "rust/path-constraint-integration/diff-ast-bitvector.json": "86b8a571ade65c888a69586deb3025079cc212af875b4bfe87733134235b4535",
+    "rust/path-constraint-integration/diff-ast-bitvector.log": "86b8a571ade65c888a69586deb3025079cc212af875b4bfe87733134235b4535",
+    "rust/path-constraint-integration/diff-ast-foundation.json": "f503b466362dfb726ad31ec51483e42e04f8b80b18fc677e78daf8218f2bea23",
+    "rust/path-constraint-integration/diff-ast-foundation.log": "f503b466362dfb726ad31ec51483e42e04f8b80b18fc677e78daf8218f2bea23",
+    "rust/path-constraint-integration/diff-ast-predicate.json": "09c4f42cb647335dc0f812f52b7cd63e3b4c64812996979e6eb404e2f72e9037",
+    "rust/path-constraint-integration/diff-ast-predicate.log": "09c4f42cb647335dc0f812f52b7cd63e3b4c64812996979e6eb404e2f72e9037",
+    "rust/path-constraint-integration/diff-ast-statement.json": "8513234b22597f470eb4548dc916b9a2f80cedbafb364a7a437dacf3ecfef6a3",
+    "rust/path-constraint-integration/diff-ast-statement.log": "8513234b22597f470eb4548dc916b9a2f80cedbafb364a7a437dacf3ecfef6a3",
+    "rust/path-constraint-integration/diff-ast-transform.json": "0ed22d27b05da6be17b3d85a37a9190cdc46d73c17b5488061dbad37840b3c9a",
+    "rust/path-constraint-integration/diff-ast-transform.log": "0ed22d27b05da6be17b3d85a37a9190cdc46d73c17b5488061dbad37840b3c9a",
+    "rust/path-constraint-integration/diff-numeric.json": "071b0cdc9a3a15f06f75b16cd8bb77f485cb98421e669e6be13f06d25fbb1035",
+    "rust/path-constraint-integration/diff-numeric.log": "071b0cdc9a3a15f06f75b16cd8bb77f485cb98421e669e6be13f06d25fbb1035",
+    "rust/path-constraint-integration/diff-path-constraint.json": "8f7a31beed9a813459c70b1496e7cb74d423e5a2e65735b9555fff8621fa8025",
+    "rust/path-constraint-integration/diff-path-constraint.log": "8f7a31beed9a813459c70b1496e7cb74d423e5a2e65735b9555fff8621fa8025",
+    "rust/path-constraint-integration/early-consumer-empty-directory.log": "630932a1fe7afb45216919b352249a79a7c03636f830ce73deb5442f6e89c15d",
+    "rust/path-constraint-integration/final-map.log": "5e0e38d26e6ff9d8559fc1ca0a7dc1af328438d4df0cadbee338fa31fab0833e",
+    "rust/path-constraint-integration/first-build.log": "5696c45c5f6c6828cf6fb4bb6d0490391f569951a3b7c6c25166cdf25c306e3d",
+    "rust/path-constraint-integration/first-diff.log": "8f7a31beed9a813459c70b1496e7cb74d423e5a2e65735b9555fff8621fa8025",
+    "rust/path-constraint-integration/fmt-write.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "rust/path-constraint-integration/focused-tests.log": "90ce1a8c2bb1dd1c5b7947f2aa1f26ad16f00ddf25bc2794ec8ef0c08eac7a11",
+    "rust/path-constraint-integration/gate-ast-array.json": "76e6b654ff4c31fff97304e437b2a64f6b6fc6a4f8c4abb7b10d7761d440b652",
+    "rust/path-constraint-integration/gate-ast-array.log": "76e6b654ff4c31fff97304e437b2a64f6b6fc6a4f8c4abb7b10d7761d440b652",
+    "rust/path-constraint-integration/gate-ast-bitvector.json": "e5c91aafea5f579899285a766894ad1817f0d593f249167ed21113b607244b70",
+    "rust/path-constraint-integration/gate-ast-bitvector.log": "e5c91aafea5f579899285a766894ad1817f0d593f249167ed21113b607244b70",
+    "rust/path-constraint-integration/gate-ast-foundation.json": "ec05afdc2449a83578b812a2a97073dbdb970709525207ef217d0cc0288d17c2",
+    "rust/path-constraint-integration/gate-ast-foundation.log": "ec05afdc2449a83578b812a2a97073dbdb970709525207ef217d0cc0288d17c2",
+    "rust/path-constraint-integration/gate-ast-predicate.json": "41cfc403bdeb3ac7b77fbff515fe8d11b1ba1c1681f80cd81874e53a2d73697c",
+    "rust/path-constraint-integration/gate-ast-predicate.log": "41cfc403bdeb3ac7b77fbff515fe8d11b1ba1c1681f80cd81874e53a2d73697c",
+    "rust/path-constraint-integration/gate-ast-statement.json": "4651f711b35c1b37870e46b5743651442a2a2e65a5f66ef26a5122b672e9735d",
+    "rust/path-constraint-integration/gate-ast-statement.log": "4651f711b35c1b37870e46b5743651442a2a2e65a5f66ef26a5122b672e9735d",
+    "rust/path-constraint-integration/gate-ast-transform.json": "76d060fbdc460f9c24b4b25c59df49a5a9301e14d1802c7429cd9b8968bea91d",
+    "rust/path-constraint-integration/gate-ast-transform.log": "76d060fbdc460f9c24b4b25c59df49a5a9301e14d1802c7429cd9b8968bea91d",
+    "rust/path-constraint-integration/gate-numeric.json": "6341e6beab046d4f3589c8880ea3fb6eed4801d863c734bd6bf805ac6fc73145",
+    "rust/path-constraint-integration/gate-numeric.log": "6341e6beab046d4f3589c8880ea3fb6eed4801d863c734bd6bf805ac6fc73145",
+    "rust/path-constraint-integration/gate-path-constraint.json": "6eca6fdc91cc3ab564a40f324ac19b2613b34aaef1cc28a8aaceb462c55793b0",
+    "rust/path-constraint-integration/gate-path-constraint.log": "6eca6fdc91cc3ab564a40f324ac19b2613b34aaef1cc28a8aaceb462c55793b0",
+    "rust/path-constraint-integration/generated-bindings.json": "effe5c1409cd9d0b5cf0b480a665b9fcdc96f2b4f171b7e485ff9f1b8ad0c28f",
+    "rust/path-constraint-integration/native-revalidation.json": "4fac7232374fdfaea09e28b83472f09ba5c0d79bc13260a7ba6413b881c0e1a1",
+    "rust/path-constraint-integration/original-native.json": "d7e7cad8ee79f064523c96db74b87f0aaf3fd9dbc2127c93351da920011dbf8c",
+    "rust/path-constraint-integration/original-native.log": "d7e7cad8ee79f064523c96db74b87f0aaf3fd9dbc2127c93351da920011dbf8c",
+    "rust/path-constraint-integration/original-pin.log": "201a7db49a3c5795f7e53794f9fc6b5e0a1d48b215499207f4733a8f24c4a323",
+    "rust/path-constraint-integration/original-rust.json": "201d099f416993d8c5ef9718c19d58b32108b6ad3251fc0042e47653fdac5bc1",
+    "rust/path-constraint-integration/original-rust.log": "201d099f416993d8c5ef9718c19d58b32108b6ad3251fc0042e47653fdac5bc1",
+    "rust/path-constraint-integration/original-status.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "rust/path-constraint-integration/port-map.log": "54f288b4c578abb1a7f22e52a76ea5aa333aab649c1e2eec62b57d0648421626",
+    "rust/path-constraint-integration/preservation.json": "e5a0c3d03c1b9f3eb71f5bd33885a193e4be3b84a67c2444d1d74af32e0c5745",
+    "rust/path-constraint-integration/record.log": "ad417f9c6c13d30ecc2ffc92bf6ad8f2bf1ce55e5f8d64504520bd666a6ef109",
+    "rust/path-constraint-integration/shadow-generation.log": "28d08523179284cfb3b8329bc39c230689cac83f9077ad3679274682a87c9838",
+    "rust/path-constraint-integration/shadows.json": "06baf4e9d62a285b479b927d722bed669114c7a075c99f941d4d294a3a3e6f32",
+    "rust/path-constraint-integration/shadows.log": "06baf4e9d62a285b479b927d722bed669114c7a075c99f941d4d294a3a3e6f32",
+    "rust/path-constraint-integration/tool.json": "e12ccacf2c7f3b073ade8c9c7cc5a7f58b0811e5638db148cbe88d961941b096",
+    "rust/path-constraint-integration/workspace-check.log": "46d5c8aa65a9d8c159a4d182f1357b7637f1602c75d718c0af350053da5e1319",
+    "rust/path-constraint-integration/workspace-clippy.log": "c7702bc71ef55a21e996dd0185d9d5f48e217d2935d154a580ad84a8f15c7589",
+    "rust/path-constraint-integration/workspace-fmt.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "rust/path-constraint-integration/workspace-release.log": "c5d14973107b1bba3b60b25e677cdf3da27ac90d04912e2e15b620872d535fa5",
+    "rust/path-constraint-integration/workspace-tests.log": "5eb47adf386472f72c491c55068f1d26ba72844a2fb7a477a41d6c251372bfee"
+  },
+  "checkpoint_docs_sha256": {
+    "rust/MAP.md": "39ea3d8784eec50418fe93c23e30c24330daf4c20bab742533a2a21d331fd651",
+    "rust/HANDOFF.md": "8fd812043821aa7b7f02c97807641a3d26200f82f7202879d201093d4d9bccf7",
+    "rust/DECISIONS.md": "63e1f98d585d736559f9f89094bba9ed07b0332c3eca128541b36ab8aa59dd0a",
+    "rust/GLOSSARY.md": "97352abc611564f04eb926dcb36e6065e89f0f8f2a778be477a315b7d065d765",
+    "rust/path-constraint-integration/README.md": "a43e73af613c60bb9b270cecd87bb33256233682b088069dfb37501cbba1feaa"
+  }
+}

@@ -1,0 +1,195 @@
+{
+  "module": "C:\\Users\\jason\\Desktop\\A\\github\\Ferriton\\rust\\oracle-native\\triton.pyd",
+  "build": 1599,
+  "runs": 2,
+  "identical": true,
+  "observations": {
+    "variable_widths": [
+      {
+        "size": 0,
+        "error": "SymbolicVariable::SymbolicVariable(): Size cannot be zero."
+      },
+      {
+        "size": 1,
+        "value": {
+          "id": 1,
+          "name": "SymVar_1",
+          "alias": "",
+          "comment": "",
+          "bits": 1,
+          "type": 2,
+          "origin": "0x0",
+          "text": "SymVar_1:1"
+        }
+      },
+      {
+        "size": 8,
+        "value": {
+          "id": 2,
+          "name": "SymVar_2",
+          "alias": "",
+          "comment": "",
+          "bits": 8,
+          "type": 2,
+          "origin": "0x0",
+          "text": "SymVar_2:8"
+        }
+      },
+      {
+        "size": 32,
+        "value": {
+          "id": 3,
+          "name": "SymVar_3",
+          "alias": "",
+          "comment": "",
+          "bits": 32,
+          "type": 2,
+          "origin": "0x0",
+          "text": "SymVar_3:32"
+        }
+      },
+      {
+        "size": 64,
+        "value": {
+          "id": 4,
+          "name": "SymVar_4",
+          "alias": "",
+          "comment": "",
+          "bits": 64,
+          "type": 2,
+          "origin": "0x0",
+          "text": "SymVar_4:64"
+        }
+      },
+      {
+        "size": 128,
+        "value": {
+          "id": 5,
+          "name": "SymVar_5",
+          "alias": "",
+          "comment": "",
+          "bits": 128,
+          "type": 2,
+          "origin": "0x0",
+          "text": "SymVar_5:128"
+        }
+      },
+      {
+        "size": 511,
+        "value": {
+          "id": 6,
+          "name": "SymVar_6",
+          "alias": "",
+          "comment": "",
+          "bits": 511,
+          "type": 2,
+          "origin": "0x0",
+          "text": "SymVar_6:511"
+        }
+      },
+      {
+        "size": 512,
+        "value": {
+          "id": 7,
+          "name": "SymVar_7",
+          "alias": "",
+          "comment": "",
+          "bits": 512,
+          "type": 2,
+          "origin": "0x0",
+          "text": "SymVar_7:512"
+        }
+      },
+      {
+        "size": 513,
+        "error": "SymbolicVariable::SymbolicVariable(): Size cannot be greater than triton::bitsize::max_supported."
+      }
+    ],
+    "alias": {
+      "id": 9,
+      "name": "SymVar_9",
+      "alias": "符號_🙂",
+      "comment": "ARM planning probe",
+      "bits": 64,
+      "type": 2,
+      "origin": "0x0",
+      "text": "符號_🙂:64"
+    },
+    "alias_cleared": {
+      "id": 9,
+      "name": "SymVar_9",
+      "alias": "",
+      "comment": "ARM planning probe",
+      "bits": 64,
+      "type": 2,
+      "origin": "0x0",
+      "text": "SymVar_9:64"
+    },
+    "nop_execution": [
+      {
+        "arch": 1,
+        "thumb": false,
+        "code": "1f2003d5",
+        "fault": 0,
+        "disassembly": "nop",
+        "pc": "0x1004",
+        "pc_tainted": false,
+        "expressions": [
+          {
+            "id": 0,
+            "ast": "(_ bv4100 64)",
+            "value": "0x1004",
+            "comment": "Program Counter",
+            "tainted": false
+          }
+        ],
+        "written_registers": [
+          353
+        ]
+      },
+      {
+        "arch": 2,
+        "thumb": false,
+        "code": "00f020e3",
+        "fault": 0,
+        "disassembly": "nop",
+        "pc": "0x1004",
+        "pc_tainted": false,
+        "expressions": [
+          {
+            "id": 0,
+            "ast": "(_ bv4100 32)",
+            "value": "0x1004",
+            "comment": "Program Counter",
+            "tainted": false
+          }
+        ],
+        "written_registers": [
+          1300
+        ]
+      },
+      {
+        "arch": 2,
+        "thumb": true,
+        "code": "00bf",
+        "fault": 0,
+        "disassembly": "nop",
+        "pc": "0x1002",
+        "pc_tainted": false,
+        "expressions": [
+          {
+            "id": 0,
+            "ast": "(_ bv4098 32)",
+            "value": "0x1002",
+            "comment": "Program Counter",
+            "tainted": false
+          }
+        ],
+        "written_registers": [
+          1300
+        ]
+      }
+    ]
+  },
+  "limits": "Exploratory original-only probes; no Rust comparison or gate."
+}

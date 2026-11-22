@@ -1,0 +1,407 @@
+{
+  "passed": true,
+  "checkpoint": "ADR-039 ARM LEA and symbolic array reads",
+  "gates": {
+    "units": {
+      "symbolic-address": {
+        "fmt": true,
+        "clippy": true,
+        "cargo test": true,
+        "unsafe": true,
+        "lockfile": true,
+        "ported": true,
+        "size": true,
+        "error cases": true,
+        "panics": true,
+        "build": true,
+        "api": true,
+        "behavior": true
+      },
+      "architecture-values": {
+        "fmt": true,
+        "clippy": true,
+        "cargo test": true,
+        "unsafe": true,
+        "lockfile": true,
+        "ported": true,
+        "size": true,
+        "error cases": true,
+        "panics": true,
+        "build": true,
+        "api": true,
+        "behavior": true
+      },
+      "aarch64": {
+        "fmt": true,
+        "clippy": true,
+        "cargo test": true,
+        "unsafe": true,
+        "lockfile": true,
+        "ported": true,
+        "size": true,
+        "error cases": true,
+        "panics": true,
+        "build": true,
+        "api": true,
+        "behavior": true
+      },
+      "arm32": {
+        "fmt": true,
+        "clippy": true,
+        "cargo test": true,
+        "unsafe": true,
+        "lockfile": true,
+        "ported": true,
+        "size": true,
+        "error cases": true,
+        "panics": true,
+        "build": true,
+        "api": true,
+        "behavior": true
+      },
+      "concrete-cpu": {
+        "fmt": true,
+        "clippy": true,
+        "cargo test": true,
+        "unsafe": true,
+        "lockfile": true,
+        "ported": true,
+        "size": true,
+        "error cases": true,
+        "panics": true,
+        "build": true,
+        "api": true,
+        "behavior": true
+      },
+      "ast-foundation": {
+        "fmt": true,
+        "clippy": true,
+        "cargo test": true,
+        "unsafe": true,
+        "lockfile": true,
+        "ported": true,
+        "size": true,
+        "error cases": true,
+        "panics": true,
+        "build": true,
+        "api": true,
+        "behavior": true
+      },
+      "ast-bitvector": {
+        "fmt": true,
+        "clippy": true,
+        "cargo test": true,
+        "unsafe": true,
+        "lockfile": true,
+        "ported": true,
+        "size": true,
+        "error cases": true,
+        "panics": true,
+        "build": true,
+        "api": true,
+        "behavior": true
+      },
+      "ast-transform": {
+        "fmt": true,
+        "clippy": true,
+        "cargo test": true,
+        "unsafe": true,
+        "lockfile": true,
+        "ported": true,
+        "size": true,
+        "error cases": true,
+        "panics": true,
+        "build": true,
+        "api": true,
+        "behavior": true
+      },
+      "ast-predicate": {
+        "fmt": true,
+        "clippy": true,
+        "cargo test": true,
+        "unsafe": true,
+        "lockfile": true,
+        "ported": true,
+        "size": true,
+        "error cases": true,
+        "panics": true,
+        "build": true,
+        "api": true,
+        "behavior": true
+      },
+      "ast-statement": {
+        "fmt": true,
+        "clippy": true,
+        "cargo test": true,
+        "unsafe": true,
+        "lockfile": true,
+        "ported": true,
+        "size": true,
+        "error cases": true,
+        "panics": true,
+        "build": true,
+        "api": true,
+        "behavior": true
+      },
+      "ast-array": {
+        "fmt": true,
+        "clippy": true,
+        "cargo test": true,
+        "unsafe": true,
+        "lockfile": true,
+        "ported": true,
+        "size": true,
+        "error cases": true,
+        "panics": true,
+        "build": true,
+        "api": true,
+        "behavior": true
+      },
+      "path-constraint": {
+        "fmt": true,
+        "clippy": true,
+        "cargo test": true,
+        "unsafe": true,
+        "lockfile": true,
+        "ported": true,
+        "size": true,
+        "error cases": true,
+        "panics": true,
+        "build": true,
+        "api": true,
+        "behavior": true
+      },
+      "instruction": {
+        "fmt": true,
+        "clippy": true,
+        "cargo test": true,
+        "unsafe": true,
+        "lockfile": true,
+        "ported": true,
+        "size": true,
+        "error cases": true,
+        "panics": true,
+        "build": true,
+        "api": true,
+        "behavior": true
+      },
+      "path-manager": {
+        "fmt": true,
+        "clippy": true,
+        "cargo test": true,
+        "unsafe": true,
+        "lockfile": true,
+        "ported": true,
+        "size": true,
+        "error cases": true,
+        "panics": true,
+        "build": true,
+        "api": true,
+        "behavior": true
+      },
+      "symbolic-registry": {
+        "fmt": true,
+        "clippy": true,
+        "cargo test": true,
+        "unsafe": true,
+        "lockfile": true,
+        "ported": true,
+        "size": true,
+        "error cases": true,
+        "panics": true,
+        "build": true,
+        "api": true,
+        "behavior": true
+      },
+      "symbolic-register": {
+        "fmt": true,
+        "clippy": true,
+        "cargo test": true,
+        "unsafe": true,
+        "lockfile": true,
+        "ported": true,
+        "size": true,
+        "error cases": true,
+        "panics": true,
+        "build": true,
+        "api": true,
+        "behavior": true
+      },
+      "symbolic-memory": {
+        "fmt": true,
+        "clippy": true,
+        "cargo test": true,
+        "unsafe": true,
+        "lockfile": true,
+        "ported": true,
+        "size": true,
+        "error cases": true,
+        "panics": true,
+        "build": true,
+        "api": true,
+        "behavior": true
+      },
+      "symbolic-array-memory": {
+        "fmt": true,
+        "clippy": true,
+        "cargo test": true,
+        "unsafe": true,
+        "lockfile": true,
+        "ported": true,
+        "size": true,
+        "error cases": true,
+        "panics": true,
+        "build": true,
+        "api": true,
+        "behavior": true
+      }
+    },
+    "all_passed": true
+  },
+  "workspace": {
+    "workspace-fmt": {
+      "passed": true,
+      "tail": ""
+    },
+    "workspace-check": {
+      "passed": true,
+      "tail": "hub\\Ferriton\\rust\\ast-transform-unit)\n   Compiling ferriton-path-constraint v0.1.0 (C:\\Users\\jason\\Desktop\\A\\github\\Ferriton\\rust\\path-constraint-unit)\n   Compiling ferriton-symbolic-address v0.1.0 (C:\\Users\\jason\\Desktop\\A\\github\\Ferriton\\rust\\symbolic-address-unit)\n   Compiling ferriton-ast-foundation v0.1.0 (C:\\Users\\jason\\Desktop\\A\\github\\Ferriton\\rust\\ast-foundation-unit)\n   Compiling ferriton-architecture-values v0.1.0 (C:\\Users\\jason\\Desktop\\A\\github\\Ferriton\\rust\\architecture-values-unit)\n   Compiling ferriton-numeric v0.1.0 (C:\\Users\\jason\\Desktop\\A\\github\\Ferriton\\rust\\numeric-unit)\n   Compiling ferriton-ast-bitvector v0.1.0 (C:\\Users\\jason\\Desktop\\A\\github\\Ferriton\\rust\\ast-bitvector-unit)\n   Compiling ferriton-path-manager v0.1.0 (C:\\Users\\jason\\Desktop\\A\\github\\Ferriton\\rust\\path-manager-unit)\n   Compiling ferriton-symbolic-register v0.1.0 (C:\\Users\\jason\\Desktop\\A\\github\\Ferriton\\rust\\symbolic-register-unit)\n   Compiling ferriton-aarch64 v0.1.0 (C:\\Users\\jason\\Desktop\\A\\github\\Ferriton\\rust\\aarch64-unit)\n   Compiling ferriton-modes v0.1.0 (C:\\Users\\jason\\Desktop\\A\\github\\Ferriton\\rust\\modes-unit)\n    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.66s\n"
+    },
+    "workspace-clippy": {
+      "passed": true,
+      "tail": "op\\A\\github\\Ferriton\\rust\\ast-predicate-unit)\n   Compiling ferriton-ast-statement v0.1.0 (C:\\Users\\jason\\Desktop\\A\\github\\Ferriton\\rust\\ast-statement-unit)\n   Compiling ferriton-instruction v0.1.0 (C:\\Users\\jason\\Desktop\\A\\github\\Ferriton\\rust\\instruction-unit)\n   Compiling ferriton-ast-array v0.1.0 (C:\\Users\\jason\\Desktop\\A\\github\\Ferriton\\rust\\ast-array-unit)\n   Compiling ferriton-numeric v0.1.0 (C:\\Users\\jason\\Desktop\\A\\github\\Ferriton\\rust\\numeric-unit)\n   Compiling ferriton-ast-foundation v0.1.0 (C:\\Users\\jason\\Desktop\\A\\github\\Ferriton\\rust\\ast-foundation-unit)\n   Compiling ferriton-aarch64 v0.1.0 (C:\\Users\\jason\\Desktop\\A\\github\\Ferriton\\rust\\aarch64-unit)\n   Compiling ferriton-symbolic-register v0.1.0 (C:\\Users\\jason\\Desktop\\A\\github\\Ferriton\\rust\\symbolic-register-unit)\n   Compiling ferriton-symbolic-registry v0.1.0 (C:\\Users\\jason\\Desktop\\A\\github\\Ferriton\\rust\\symbolic-registry-unit)\n   Compiling ferriton-ast-bitvector v0.1.0 (C:\\Users\\jason\\Desktop\\A\\github\\Ferriton\\rust\\ast-bitvector-unit)\n   Compiling ferriton-ast-transform v0.1.0 (C:\\Users\\jason\\Desktop\\A\\github\\Ferriton\\rust\\ast-transform-unit)\n    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.45s\n"
+    },
+    "workspace-test": {
+      "passed": true,
+      "tail": "8bd3ad35543940c\\out\\ferriton_symbolic_register-e8bd3ad35543940c.exe)\n     Running unittests src\\lib.rs (target\\debug\\build\\ferriton-symbolic-registry/9f66a0aab61899ca\\out\\ferriton_symbolic_registry-9f66a0aab61899ca.exe)\n     Running unittests src\\lib.rs (target\\debug\\build\\ferriton-symbolic-variable/520263297545d42b\\out\\ferriton_symbolic_variable-520263297545d42b.exe)\n   Doc-tests ferriton_aarch64\n   Doc-tests ferriton_architecture_values\n   Doc-tests ferriton_arm_operands\n   Doc-tests ferriton_arm32\n   Doc-tests ferriton_ast_array\n   Doc-tests ferriton_ast_bitvector\n   Doc-tests ferriton_ast_foundation\n   Doc-tests ferriton_ast_predicate\n   Doc-tests ferriton_ast_statement\n   Doc-tests ferriton_ast_transform\n   Doc-tests ferriton_concrete_cpu\n   Doc-tests ferriton_concrete_cpu_core\n   Doc-tests ferriton_instruction\n   Doc-tests ferriton_modes\n   Doc-tests ferriton_numeric\n   Doc-tests ferriton_path_constraint\n   Doc-tests ferriton_path_manager\n   Doc-tests ferriton_symbolic_address\n   Doc-tests ferriton_symbolic_array_memory\n   Doc-tests ferriton_symbolic_memory\n   Doc-tests ferriton_symbolic_register\n   Doc-tests ferriton_symbolic_registry\n   Doc-tests ferriton_symbolic_variable\n"
+    },
+    "workspace-release": {
+      "passed": true,
+      "tail": "top\\A\\github\\Ferriton\\rust\\path-constraint-unit)\n   Compiling ferriton-concrete-cpu v0.1.0 (C:\\Users\\jason\\Desktop\\A\\github\\Ferriton\\rust\\concrete-cpu-unit)\n   Compiling ferriton-symbolic-registry v0.1.0 (C:\\Users\\jason\\Desktop\\A\\github\\Ferriton\\rust\\symbolic-registry-unit)\n   Compiling ferriton-numeric v0.1.0 (C:\\Users\\jason\\Desktop\\A\\github\\Ferriton\\rust\\numeric-unit)\n   Compiling ferriton-path-manager v0.1.0 (C:\\Users\\jason\\Desktop\\A\\github\\Ferriton\\rust\\path-manager-unit)\n   Compiling ferriton-symbolic-register v0.1.0 (C:\\Users\\jason\\Desktop\\A\\github\\Ferriton\\rust\\symbolic-register-unit)\n   Compiling ferriton-modes v0.1.0 (C:\\Users\\jason\\Desktop\\A\\github\\Ferriton\\rust\\modes-unit)\n   Compiling ferriton-aarch64 v0.1.0 (C:\\Users\\jason\\Desktop\\A\\github\\Ferriton\\rust\\aarch64-unit)\n   Compiling ferriton-symbolic-variable v0.1.0 (C:\\Users\\jason\\Desktop\\A\\github\\Ferriton\\rust\\symbolic-variable-unit)\n   Compiling ferriton-ast-foundation v0.1.0 (C:\\Users\\jason\\Desktop\\A\\github\\Ferriton\\rust\\ast-foundation-unit)\n   Compiling ferriton-symbolic-address v0.1.0 (C:\\Users\\jason\\Desktop\\A\\github\\Ferriton\\rust\\symbolic-address-unit)\n    Finished `release` profile [optimized] target(s) in 30.72s\n"
+    },
+    "isolated-core-test": {
+      "passed": true,
+      "tail": "les for the non root package will be ignored, specify profiles at the workspace root:\npackage:   C:\\Users\\jason\\Desktop\\A\\github\\Ferriton\\rust\\symbolic-address-unit\\Cargo.toml\nworkspace: C:\\Users\\jason\\Desktop\\A\\github\\Ferriton\\Cargo.toml\n    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.12s\n     Running tests\\public_api.rs (target\\debug\\build\\ferriton-ast-foundation-core/50d8c9ce1a1d7828\\out\\public_api-50d8c9ce1a1d7828.exe)\n     Running tests\\symbolic_address.rs (target\\debug\\build\\ferriton-ast-foundation-core/f4f2aa2b5307895f\\out\\symbolic_address-f4f2aa2b5307895f.exe)\n     Running tests\\symbolic_array_memory.rs (target\\debug\\build\\ferriton-ast-foundation-core/0f84732e9110aed3\\out\\symbolic_array_memory-0f84732e9110aed3.exe)\n     Running tests\\symbolic_memory.rs (target\\debug\\build\\ferriton-ast-foundation-core/07ef4416de46fb34\\out\\symbolic_memory-07ef4416de46fb34.exe)\n     Running tests\\symbolic_register.rs (target\\debug\\build\\ferriton-ast-foundation-core/70e0bb25417a5e49\\out\\symbolic_register-70e0bb25417a5e49.exe)\n     Running tests\\symbolic_registry.rs (target\\debug\\build\\ferriton-ast-foundation-core/453b72584acd5ee4\\out\\symbolic_registry-453b72584acd5ee4.exe)\n"
+    },
+    "isolated-observer-check": {
+      "passed": true,
+      "tail": "Ferriton\\rust\\symbolic-registry-unit\\Cargo.toml\nworkspace: C:\\Users\\jason\\Desktop\\A\\github\\Ferriton\\Cargo.toml\nwarning: profiles for the non root package will be ignored, specify profiles at the workspace root:\npackage:   C:\\Users\\jason\\Desktop\\A\\github\\Ferriton\\rust\\symbolic-register-unit\\Cargo.toml\nworkspace: C:\\Users\\jason\\Desktop\\A\\github\\Ferriton\\Cargo.toml\nwarning: profiles for the non root package will be ignored, specify profiles at the workspace root:\npackage:   C:\\Users\\jason\\Desktop\\A\\github\\Ferriton\\rust\\symbolic-memory-unit\\Cargo.toml\nworkspace: C:\\Users\\jason\\Desktop\\A\\github\\Ferriton\\Cargo.toml\nwarning: profiles for the non root package will be ignored, specify profiles at the workspace root:\npackage:   C:\\Users\\jason\\Desktop\\A\\github\\Ferriton\\rust\\symbolic-array-memory-unit\\Cargo.toml\nworkspace: C:\\Users\\jason\\Desktop\\A\\github\\Ferriton\\Cargo.toml\nwarning: profiles for the non root package will be ignored, specify profiles at the workspace root:\npackage:   C:\\Users\\jason\\Desktop\\A\\github\\Ferriton\\rust\\symbolic-address-unit\\Cargo.toml\nworkspace: C:\\Users\\jason\\Desktop\\A\\github\\Ferriton\\Cargo.toml\n    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.08s\n"
+    }
+  },
+  "adapter": {
+    "cases": 219,
+    "passed": 219,
+    "mismatches": 0
+  },
+  "shadow": {
+    "old": {
+      "passed": 219,
+      "total": 219,
+      "comparisons": 0,
+      "mismatches": 0
+    },
+    "shadow": {
+      "passed": 219,
+      "total": 219,
+      "comparisons": 219,
+      "mismatches": 0
+    },
+    "new": {
+      "passed": 219,
+      "total": 219,
+      "comparisons": 0,
+      "mismatches": 0
+    },
+    "original-override": {
+      "passed": 219,
+      "total": 219,
+      "comparisons": 0,
+      "mismatches": 0
+    }
+  },
+  "retained": {
+    "units": {
+      "aarch64": [
+        201,
+        201
+      ],
+      "architecture-values": [
+        2049,
+        2049
+      ],
+      "arm32": [
+        802,
+        802
+      ],
+      "arm-operands": [
+        1815,
+        1815
+      ],
+      "ast-array": [
+        166,
+        166
+      ],
+      "ast-bitvector": [
+        3227,
+        3227
+      ],
+      "ast-foundation": [
+        879,
+        879
+      ],
+      "ast-predicate": [
+        1554,
+        1554
+      ],
+      "ast-statement": [
+        994,
+        994
+      ],
+      "ast-transform": [
+        2081,
+        2081
+      ],
+      "concrete-cpu": [
+        2131,
+        2131
+      ],
+      "instruction": [
+        1245,
+        1245
+      ],
+      "modes": [
+        4707,
+        4707
+      ],
+      "numeric": [
+        3409,
+        3409
+      ],
+      "path-constraint": [
+        891,
+        891
+      ],
+      "path-manager": [
+        278,
+        278
+      ],
+      "symbolic-memory": [
+        444,
+        444
+      ],
+      "symbolic-register": [
+        217,
+        217
+      ],
+      "symbolic-registry": [
+        739,
+        739
+      ],
+      "symbolic-variable": [
+        2392,
+        2392
+      ]
+    },
+    "cases": 30221
+  }
+}

@@ -1,0 +1,233 @@
+{
+  "shadows": {
+    "args": [
+      "C:\\Python314\\python.exe",
+      "C:\\Users\\jason\\Desktop\\A\\github\\Ferriton\\rust\\path-constraint-integration\\check_shadows.py"
+    ],
+    "cwd": "C:\\Users\\jason\\Desktop\\A\\github\\Ferriton",
+    "exit_code": 0,
+    "log_sha256": "06baf4e9d62a285b479b927d722bed669114c7a075c99f941d4d294a3a3e6f32"
+  },
+  "workspace-fmt": {
+    "args": [
+      "cargo",
+      "fmt",
+      "--all",
+      "--",
+      "--check"
+    ],
+    "cwd": "C:\\Users\\jason\\Desktop\\A\\github\\Ferriton",
+    "exit_code": 0,
+    "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "workspace-check": {
+    "args": [
+      "cargo",
+      "check",
+      "--workspace",
+      "--locked"
+    ],
+    "cwd": "C:\\Users\\jason\\Desktop\\A\\github\\Ferriton",
+    "exit_code": 0,
+    "log_sha256": "46d5c8aa65a9d8c159a4d182f1357b7637f1602c75d718c0af350053da5e1319"
+  },
+  "workspace-clippy": {
+    "args": [
+      "cargo",
+      "clippy",
+      "--workspace",
+      "--all-targets",
+      "--locked",
+      "--",
+      "-D",
+      "warnings"
+    ],
+    "cwd": "C:\\Users\\jason\\Desktop\\A\\github\\Ferriton",
+    "exit_code": 0,
+    "log_sha256": "c7702bc71ef55a21e996dd0185d9d5f48e217d2935d154a580ad84a8f15c7589"
+  },
+  "workspace-tests": {
+    "args": [
+      "cargo",
+      "test",
+      "--workspace",
+      "--locked"
+    ],
+    "cwd": "C:\\Users\\jason\\Desktop\\A\\github\\Ferriton",
+    "exit_code": 0,
+    "log_sha256": "5eb47adf386472f72c491c55068f1d26ba72844a2fb7a477a41d6c251372bfee"
+  },
+  "workspace-release": {
+    "args": [
+      "cargo",
+      "build",
+      "--workspace",
+      "--release",
+      "--locked"
+    ],
+    "cwd": "C:\\Users\\jason\\Desktop\\A\\github\\Ferriton",
+    "exit_code": 0,
+    "log_sha256": "c5d14973107b1bba3b60b25e677cdf3da27ac90d04912e2e15b620872d535fa5"
+  },
+  "consumer-fmt": {
+    "args": [
+      "cargo",
+      "fmt",
+      "--manifest-path",
+      "C:\\Users\\jason\\Desktop\\A\\github\\Ferriton\\rust\\path-constraint-integration\\consumer\\Cargo.toml",
+      "--",
+      "--check"
+    ],
+    "cwd": "C:\\Users\\jason\\Desktop\\A\\github\\Ferriton",
+    "exit_code": 0,
+    "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "consumer-check": {
+    "args": [
+      "cargo",
+      "check",
+      "--manifest-path",
+      "C:\\Users\\jason\\Desktop\\A\\github\\Ferriton\\rust\\path-constraint-integration\\consumer\\Cargo.toml",
+      "--locked"
+    ],
+    "cwd": "C:\\Users\\jason\\Desktop\\A\\github\\Ferriton",
+    "exit_code": 0,
+    "log_sha256": "0f734b793aed951eaea3945db3ded79a98a3db01b53e48c2642c098dbef7ae8b"
+  },
+  "consumer-clippy": {
+    "args": [
+      "cargo",
+      "clippy",
+      "--manifest-path",
+      "C:\\Users\\jason\\Desktop\\A\\github\\Ferriton\\rust\\path-constraint-integration\\consumer\\Cargo.toml",
+      "--all-targets",
+      "--locked",
+      "--",
+      "-D",
+      "warnings"
+    ],
+    "cwd": "C:\\Users\\jason\\Desktop\\A\\github\\Ferriton",
+    "exit_code": 0,
+    "log_sha256": "f62454899b296eea9dd421b935494c68340abdfbcf112c25fd9990cc3a673c6c"
+  },
+  "consumer-tests": {
+    "args": [
+      "cargo",
+      "test",
+      "--manifest-path",
+      "C:\\Users\\jason\\Desktop\\A\\github\\Ferriton\\rust\\path-constraint-integration\\consumer\\Cargo.toml",
+      "--locked"
+    ],
+    "cwd": "C:\\Users\\jason\\Desktop\\A\\github\\Ferriton",
+    "exit_code": 0,
+    "log_sha256": "dd0b90eeb146df569870c60edaa7cf2a8bf91aa05c9c7b87fa6faf0ba68c8d71"
+  },
+  "consumer-release": {
+    "args": [
+      "cargo",
+      "build",
+      "--manifest-path",
+      "C:\\Users\\jason\\Desktop\\A\\github\\Ferriton\\rust\\path-constraint-integration\\consumer\\Cargo.toml",
+      "--release",
+      "--locked"
+    ],
+    "cwd": "C:\\Users\\jason\\Desktop\\A\\github\\Ferriton",
+    "exit_code": 0,
+    "log_sha256": "5de696a35eb41b93313b4a24fca5f276c4d8704a3cd81ce8fd6c44e18f187175"
+  },
+  "original-native": {
+    "args": [
+      "C:\\Python314\\python.exe",
+      "C:\\Users\\jason\\Desktop\\A\\github\\Ferriton\\rust\\path-constraint-integration\\original_getters.py"
+    ],
+    "cwd": "C:\\Users\\jason\\Desktop\\A\\github\\Ferriton",
+    "exit_code": 0,
+    "log_sha256": "d7e7cad8ee79f064523c96db74b87f0aaf3fd9dbc2127c93351da920011dbf8c"
+  },
+  "original-rust": {
+    "args": [
+      "C:\\Python314\\python.exe",
+      "C:\\Users\\jason\\Desktop\\A\\github\\Ferriton\\rust\\path-constraint-integration\\original_getters.py",
+      "--rust"
+    ],
+    "cwd": "C:\\Users\\jason\\Desktop\\A\\github\\Ferriton",
+    "exit_code": 0,
+    "log_sha256": "201d099f416993d8c5ef9718c19d58b32108b6ad3251fc0042e47653fdac5bc1"
+  },
+  "consumer-tree": {
+    "args": [
+      "cargo",
+      "tree",
+      "--manifest-path",
+      "C:\\Users\\jason\\Desktop\\A\\github\\Ferriton\\rust\\path-constraint-integration\\consumer\\Cargo.toml",
+      "--locked",
+      "--edges",
+      "normal",
+      "--charset",
+      "ascii"
+    ],
+    "cwd": "C:\\Users\\jason\\Desktop\\A\\github\\Ferriton",
+    "exit_code": 0,
+    "log_sha256": "0a61f5121ca9637537c87ea10c303992b763c213c07300a25d52c208212f374e"
+  },
+  "consumer-empty-directory": {
+    "args": [
+      "C:\\Users\\jason\\Desktop\\A\\github\\Ferriton\\rust\\path-constraint-integration\\consumer\\target\\release\\ferriton-path-constraint-consumer.exe",
+      "--small-stack"
+    ],
+    "cwd": "C:\\Users\\jason\\AppData\\Local\\Temp\\ferriton-path-oj9xjbf6",
+    "exit_code": 0,
+    "log_sha256": "630932a1fe7afb45216919b352249a79a7c03636f830ce73deb5442f6e89c15d"
+  },
+  "final-map": {
+    "args": [
+      "C:\\Users\\jason\\Desktop\\A\\github\\rust-anything\\target\\debug\\rust-anything.exe",
+      "map",
+      "C:\\Users\\jason\\Desktop\\A\\github\\Ferriton\\rust\\reference",
+      "--crates",
+      "C:\\Users\\jason\\Desktop\\A\\github\\Ferriton\\rust",
+      "--check",
+      "--json"
+    ],
+    "cwd": "C:\\Users\\jason\\Desktop\\A\\github\\Ferriton",
+    "exit_code": 0,
+    "log_sha256": "5e0e38d26e6ff9d8559fc1ca0a7dc1af328438d4df0cadbee338fa31fab0833e"
+  },
+  "port-map": {
+    "args": [
+      "C:\\Users\\jason\\Desktop\\A\\github\\rust-anything\\target\\debug\\rust-anything.exe",
+      "map",
+      "C:\\Users\\jason\\Desktop\\A\\github\\Ferriton\\rust\\reference",
+      "--crates",
+      "C:\\Users\\jason\\Desktop\\A\\github\\Ferriton\\rust",
+      "--check"
+    ],
+    "cwd": "C:\\Users\\jason\\Desktop\\A\\github\\Ferriton",
+    "exit_code": 0,
+    "log_sha256": "54f288b4c578abb1a7f22e52a76ea5aa333aab649c1e2eec62b57d0648421626"
+  },
+  "original-pin": {
+    "args": [
+      "git",
+      "-C",
+      "C:\\Users\\jason\\Desktop\\A\\github\\Triton",
+      "rev-parse",
+      "HEAD"
+    ],
+    "cwd": "C:\\Users\\jason\\Desktop\\A\\github\\Ferriton",
+    "exit_code": 0,
+    "log_sha256": "201a7db49a3c5795f7e53794f9fc6b5e0a1d48b215499207f4733a8f24c4a323"
+  },
+  "original-status": {
+    "args": [
+      "git",
+      "-C",
+      "C:\\Users\\jason\\Desktop\\A\\github\\Triton",
+      "status",
+      "--porcelain"
+    ],
+    "cwd": "C:\\Users\\jason\\Desktop\\A\\github\\Ferriton",
+    "exit_code": 0,
+    "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+}

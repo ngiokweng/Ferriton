@@ -1,0 +1,35 @@
+[
+  {
+    "name": "fmt",
+    "passed": true,
+    "log": "workspace-fmt.log"
+  },
+  {
+    "name": "clippy",
+    "passed": true,
+    "log": "workspace-clippy.log"
+  },
+  {
+    "name": "test",
+    "passed": true,
+    "log": "workspace-test.log",
+    "passed_tests": 64
+  },
+  {
+    "name": "release-build",
+    "passed": true,
+    "log": "workspace-release-build.log"
+  },
+  {
+    "name": "typed-consumer-build",
+    "passed": true,
+    "log": "workspace-typed-consumer-build.log"
+  },
+  {
+    "name": "typed-consumer-run",
+    "passed": true,
+    "stdout": "AArch64 x0=0x1234; ARM32 APSR=0x80000000; Thumb=true",
+    "working_directory": "empty temporary directory",
+    "python_environment": "removed"
+  }
+]

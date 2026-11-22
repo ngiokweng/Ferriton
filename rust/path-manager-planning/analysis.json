@@ -1,0 +1,2304 @@
+{
+  "schema": "rust-anything/analyze@1",
+  "language": "python",
+  "summary": {
+    "packages": 2,
+    "source_files": 71,
+    "test_files": 1,
+    "ui_files": 0,
+    "loc": 9201,
+    "units": 27,
+    "ready": 15,
+    "caution": 5,
+    "blocked": 7,
+    "keep": 0,
+    "parse_errors": 0
+  },
+  "packages": [
+    {
+      "name": "Ferriton",
+      "dir": "",
+      "order": 1,
+      "runtime": "portable",
+      "workspace_deps": [],
+      "test_files": 1,
+      "units": [
+        "rust/",
+        "rust/ast-array-planning/",
+        "rust/ast-bitvector-planning/",
+        "rust/ast-foundation-planning/",
+        "rust/ast-planning/",
+        "rust/ast-predicate-integration/",
+        "rust/ast-predicate-planning/",
+        "rust/ast-statement-integration/",
+        "rust/ast-statement-planning/",
+        "rust/ast-transform-integration/",
+        "rust/ast-transform-planning/",
+        "rust/cpu-integration/",
+        "rust/decoder-properties/",
+        "rust/instruction-planning/",
+        "rust/oracle-native/",
+        "rust/path-constraint-integration/",
+        "rust/path-constraint-planning/",
+        "rust/path-manager-planning/",
+        "rust/reference/",
+        "rust/semantics-leaves-integration/",
+        "rust/semantics-planning/",
+        "rust/value-integration/"
+      ]
+    },
+    {
+      "name": "rust/instruction-integration",
+      "dir": "rust/instruction-integration",
+      "order": 2,
+      "runtime": "portable",
+      "workspace_deps": [],
+      "test_files": 0,
+      "units": [
+        "rust/instruction-integration/check_shadows.py",
+        "rust/instruction-integration/configure.py",
+        "rust/instruction-integration/original_getters.py",
+        "rust/instruction-integration/seal_docs.py",
+        "rust/instruction-integration/verify.py"
+      ]
+    }
+  ],
+  "units": [
+    {
+      "id": "rust/",
+      "package": "Ferriton",
+      "files": [
+        "rust/generate_arm32_specs.py",
+        "rust/generate_specs.py"
+      ],
+      "loc": 128,
+      "wave": 0,
+      "readiness": 97,
+      "status": "blocked",
+      "bridge": "pyo3",
+      "platforms": [],
+      "risks": [
+        {
+          "risk": "dynamic-code",
+          "severity": "high",
+          "count": 1,
+          "samples": [
+            "rust/generate_specs.py:26"
+          ]
+        }
+      ],
+      "internal_deps": [],
+      "workspace_deps": [],
+      "external_deps": [],
+      "direct_tests": 0,
+      "fan_in": 0,
+      "density": 21.1,
+      "priority": 91,
+      "exports": 0,
+      "bridgeable": 0,
+      "notes": [
+        "Uses dynamic code (eval, new Function or computed imports).",
+        "Leaf: imports no other unit."
+      ]
+    },
+    {
+      "id": "rust/ast-array-planning/",
+      "package": "Ferriton",
+      "files": [
+        "rust/ast-array-planning/corpus.py",
+        "rust/ast-array-planning/generate_native.py",
+        "rust/ast-array-planning/verify.py"
+      ],
+      "loc": 653,
+      "wave": 0,
+      "readiness": 45,
+      "status": "caution",
+      "bridge": "pyo3",
+      "platforms": [],
+      "risks": [
+        {
+          "risk": "string-offsets",
+          "severity": "high",
+          "count": 2,
+          "samples": [
+            "rust/ast-array-planning/verify.py:90",
+            "rust/ast-array-planning/verify.py:98"
+          ]
+        },
+        {
+          "risk": "unordered-iteration",
+          "severity": "high",
+          "count": 1,
+          "samples": [
+            "rust/ast-array-planning/verify.py:156"
+          ]
+        },
+        {
+          "risk": "generators",
+          "severity": "medium",
+          "count": 58,
+          "samples": [
+            "rust/ast-array-planning/corpus.py:27",
+            "rust/ast-array-planning/corpus.py:27",
+            "rust/ast-array-planning/corpus.py:29"
+          ]
+        },
+        {
+          "risk": "dynamic-typing",
+          "severity": "medium",
+          "count": 7,
+          "samples": [
+            "rust/ast-array-planning/corpus.py:4",
+            "rust/ast-array-planning/verify.py:19",
+            "rust/ast-array-planning/verify.py:23"
+          ]
+        },
+        {
+          "risk": "integer-semantics",
+          "severity": "medium",
+          "count": 4,
+          "samples": [
+            "rust/ast-array-planning/corpus.py:44",
+            "rust/ast-array-planning/corpus.py:45",
+            "rust/ast-array-planning/corpus.py:163"
+          ]
+        },
+        {
+          "risk": "number-semantics",
+          "severity": "low",
+          "count": 1,
+          "samples": [
+            "rust/ast-array-planning/corpus.py:176"
+          ]
+        }
+      ],
+      "internal_deps": [],
+      "workspace_deps": [],
+      "external_deps": [
+        "ast-array",
+        "corpus"
+      ],
+      "direct_tests": 0,
+      "fan_in": 0,
+      "density": 6.6,
+      "priority": 48,
+      "exports": 8,
+      "bridgeable": 3,
+      "notes": [
+        "2 PyPI dependencies not in the crate table: check them by hand.",
+        "Leaf: imports no other unit."
+      ]
+    },
+    {
+      "id": "rust/ast-bitvector-planning/",
+      "package": "Ferriton",
+      "files": [
+        "rust/ast-bitvector-planning/corpus.py",
+        "rust/ast-bitvector-planning/generate_native.py",
+        "rust/ast-bitvector-planning/original_tests.py",
+        "rust/ast-bitvector-planning/verify.py"
+      ],
+      "loc": 479,
+      "wave": 0,
+      "readiness": 24,
+      "status": "caution",
+      "bridge": "pyo3",
+      "platforms": [],
+      "risks": [
+        {
+          "risk": "string-offsets",
+          "severity": "high",
+          "count": 2,
+          "samples": [
+            "rust/ast-bitvector-planning/original_tests.py:96",
+            "rust/ast-bitvector-planning/original_tests.py:96"
+          ]
+        },
+        {
+          "risk": "unordered-iteration",
+          "severity": "high",
+          "count": 2,
+          "samples": [
+            "rust/ast-bitvector-planning/verify.py:77",
+            "rust/ast-bitvector-planning/verify.py:107"
+          ]
+        },
+        {
+          "risk": "generators",
+          "severity": "medium",
+          "count": 24,
+          "samples": [
+            "rust/ast-bitvector-planning/corpus.py:36",
+            "rust/ast-bitvector-planning/corpus.py:36",
+            "rust/ast-bitvector-planning/corpus.py:57"
+          ]
+        },
+        {
+          "risk": "dynamic-typing",
+          "severity": "medium",
+          "count": 16,
+          "samples": [
+            "rust/ast-bitvector-planning/corpus.py:16",
+            "rust/ast-bitvector-planning/original_tests.py:43",
+            "rust/ast-bitvector-planning/original_tests.py:46"
+          ]
+        },
+        {
+          "risk": "integer-semantics",
+          "severity": "medium",
+          "count": 7,
+          "samples": [
+            "rust/ast-bitvector-planning/corpus.py:25",
+            "rust/ast-bitvector-planning/corpus.py:25",
+            "rust/ast-bitvector-planning/corpus.py:34"
+          ]
+        },
+        {
+          "risk": "class-inheritance",
+          "severity": "medium",
+          "count": 2,
+          "samples": [
+            "rust/ast-bitvector-planning/original_tests.py:42",
+            "rust/ast-bitvector-planning/original_tests.py:68"
+          ]
+        },
+        {
+          "risk": "division-semantics",
+          "severity": "medium",
+          "count": 1,
+          "samples": [
+            "rust/ast-bitvector-planning/verify.py:124"
+          ]
+        },
+        {
+          "risk": "exceptions",
+          "severity": "low",
+          "count": 2,
+          "samples": [
+            "rust/ast-bitvector-planning/original_tests.py:65",
+            "rust/ast-bitvector-planning/verify.py:155"
+          ]
+        }
+      ],
+      "internal_deps": [],
+      "workspace_deps": [],
+      "external_deps": [
+        "-ast-bitvector-oracle",
+        "ast-bitvector",
+        "ast-foundation",
+        "corpus",
+        "generate-native",
+        "original-tests"
+      ],
+      "direct_tests": 0,
+      "fan_in": 0,
+      "density": 13.2,
+      "priority": 54,
+      "exports": 15,
+      "bridgeable": 8,
+      "notes": [
+        "6 PyPI dependencies not in the crate table: check them by hand.",
+        "Leaf: imports no other unit."
+      ]
+    },
+    {
+      "id": "rust/ast-foundation-planning/",
+      "package": "Ferriton",
+      "files": [
+        "rust/ast-foundation-planning/corpus.py",
+        "rust/ast-foundation-planning/original_tests.py",
+        "rust/ast-foundation-planning/verify.py"
+      ],
+      "loc": 753,
+      "wave": 0,
+      "readiness": 9,
+      "status": "blocked",
+      "bridge": "pyo3",
+      "platforms": [],
+      "risks": [
+        {
+          "risk": "string-offsets",
+          "severity": "high",
+          "count": 2,
+          "samples": [
+            "rust/ast-foundation-planning/original_tests.py:289",
+            "rust/ast-foundation-planning/original_tests.py:289"
+          ]
+        },
+        {
+          "risk": "dynamic-code",
+          "severity": "high",
+          "count": 2,
+          "samples": [
+            "rust/ast-foundation-planning/original_tests.py:56",
+            "rust/ast-foundation-planning/original_tests.py:56"
+          ]
+        },
+        {
+          "risk": "unordered-iteration",
+          "severity": "high",
+          "count": 1,
+          "samples": [
+            "rust/ast-foundation-planning/verify.py:113"
+          ]
+        },
+        {
+          "risk": "generators",
+          "severity": "medium",
+          "count": 54,
+          "samples": [
+            "rust/ast-foundation-planning/corpus.py:50",
+            "rust/ast-foundation-planning/corpus.py:50",
+            "rust/ast-foundation-planning/corpus.py:54"
+          ]
+        },
+        {
+          "risk": "dynamic-typing",
+          "severity": "medium",
+          "count": 45,
+          "samples": [
+            "rust/ast-foundation-planning/corpus.py:4",
+            "rust/ast-foundation-planning/corpus.py:9",
+            "rust/ast-foundation-planning/corpus.py:13"
+          ]
+        },
+        {
+          "risk": "integer-semantics",
+          "severity": "medium",
+          "count": 18,
+          "samples": [
+            "rust/ast-foundation-planning/corpus.py:45",
+            "rust/ast-foundation-planning/corpus.py:45",
+            "rust/ast-foundation-planning/corpus.py:45"
+          ]
+        },
+        {
+          "risk": "division-semantics",
+          "severity": "medium",
+          "count": 4,
+          "samples": [
+            "rust/ast-foundation-planning/corpus.py:49",
+            "rust/ast-foundation-planning/corpus.py:199",
+            "rust/ast-foundation-planning/original_tests.py:171"
+          ]
+        },
+        {
+          "risk": "number-semantics",
+          "severity": "low",
+          "count": 3,
+          "samples": [
+            "rust/ast-foundation-planning/corpus.py:52",
+            "rust/ast-foundation-planning/verify.py:148",
+            "rust/ast-foundation-planning/verify.py:174"
+          ]
+        }
+      ],
+      "internal_deps": [],
+      "workspace_deps": [],
+      "external_deps": [
+        "-ast-foundation-oracle",
+        "ast-foundation",
+        "corpus",
+        "original-tests",
+        "triton"
+      ],
+      "direct_tests": 0,
+      "fan_in": 0,
+      "density": 10.1,
+      "priority": 37,
+      "exports": 0,
+      "bridgeable": 0,
+      "notes": [
+        "Uses dynamic code (eval, new Function or computed imports).",
+        "5 PyPI dependencies not in the crate table: check them by hand.",
+        "Leaf: imports no other unit."
+      ]
+    },
+    {
+      "id": "rust/ast-planning/",
+      "package": "Ferriton",
+      "files": [
+        "rust/ast-planning/inspect_graph.py"
+      ],
+      "loc": 240,
+      "wave": 0,
+      "readiness": 87,
+      "status": "ready",
+      "bridge": "pyo3",
+      "platforms": [],
+      "risks": [
+        {
+          "risk": "dynamic-typing",
+          "severity": "medium",
+          "count": 5,
+          "samples": [
+            "rust/ast-planning/inspect_graph.py:20",
+            "rust/ast-planning/inspect_graph.py:24",
+            "rust/ast-planning/inspect_graph.py:28"
+          ]
+        },
+        {
+          "risk": "exceptions",
+          "severity": "low",
+          "count": 3,
+          "samples": [
+            "rust/ast-planning/inspect_graph.py:32",
+            "rust/ast-planning/inspect_graph.py:79",
+            "rust/ast-planning/inspect_graph.py:83"
+          ]
+        }
+      ],
+      "internal_deps": [],
+      "workspace_deps": [],
+      "external_deps": [
+        "triton"
+      ],
+      "direct_tests": 0,
+      "fan_in": 0,
+      "density": 5.4,
+      "priority": 72,
+      "exports": 7,
+      "bridgeable": 6,
+      "notes": [
+        "1 PyPI dependencies not in the crate table: check them by hand.",
+        "Leaf: imports no other unit."
+      ]
+    },
+    {
+      "id": "rust/ast-predicate-integration/",
+      "package": "Ferriton",
+      "files": [
+        "rust/ast-predicate-integration/supplement.py",
+        "rust/ast-predicate-integration/verify.py"
+      ],
+      "loc": 234,
+      "wave": 0,
+      "readiness": 68,
+      "status": "ready",
+      "bridge": "pyo3",
+      "platforms": [],
+      "risks": [
+        {
+          "risk": "string-offsets",
+          "severity": "high",
+          "count": 2,
+          "samples": [
+            "rust/ast-predicate-integration/verify.py:40",
+            "rust/ast-predicate-integration/verify.py:40"
+          ]
+        },
+        {
+          "risk": "dynamic-regex",
+          "severity": "high",
+          "count": 1,
+          "samples": [
+            "rust/ast-predicate-integration/verify.py:175"
+          ]
+        },
+        {
+          "risk": "unordered-iteration",
+          "severity": "high",
+          "count": 1,
+          "samples": [
+            "rust/ast-predicate-integration/verify.py:125"
+          ]
+        },
+        {
+          "risk": "dynamic-typing",
+          "severity": "medium",
+          "count": 3,
+          "samples": [
+            "rust/ast-predicate-integration/verify.py:28",
+            "rust/ast-predicate-integration/verify.py:32",
+            "rust/ast-predicate-integration/verify.py:36"
+          ]
+        },
+        {
+          "risk": "generators",
+          "severity": "medium",
+          "count": 2,
+          "samples": [
+            "rust/ast-predicate-integration/supplement.py:32",
+            "rust/ast-predicate-integration/supplement.py:32"
+          ]
+        }
+      ],
+      "internal_deps": [],
+      "workspace_deps": [],
+      "external_deps": [
+        "ast-predicate",
+        "corpus"
+      ],
+      "direct_tests": 0,
+      "fan_in": 0,
+      "density": 14.5,
+      "priority": 76,
+      "exports": 9,
+      "bridgeable": 6,
+      "notes": [
+        "2 PyPI dependencies not in the crate table: check them by hand.",
+        "Leaf: imports no other unit."
+      ]
+    },
+    {
+      "id": "rust/ast-predicate-planning/",
+      "package": "Ferriton",
+      "files": [
+        "rust/ast-predicate-planning/corpus.py",
+        "rust/ast-predicate-planning/generate_native.py",
+        "rust/ast-predicate-planning/original_tests.py",
+        "rust/ast-predicate-planning/verify.py"
+      ],
+      "loc": 661,
+      "wave": 0,
+      "readiness": 0,
+      "status": "caution",
+      "bridge": "pyo3",
+      "platforms": [],
+      "risks": [
+        {
+          "risk": "string-offsets",
+          "severity": "high",
+          "count": 10,
+          "samples": [
+            "rust/ast-predicate-planning/generate_native.py:55",
+            "rust/ast-predicate-planning/generate_native.py:56",
+            "rust/ast-predicate-planning/generate_native.py:60"
+          ]
+        },
+        {
+          "risk": "unordered-iteration",
+          "severity": "high",
+          "count": 7,
+          "samples": [
+            "rust/ast-predicate-planning/corpus.py:197",
+            "rust/ast-predicate-planning/verify.py:128",
+            "rust/ast-predicate-planning/verify.py:132"
+          ]
+        },
+        {
+          "risk": "generators",
+          "severity": "medium",
+          "count": 42,
+          "samples": [
+            "rust/ast-predicate-planning/corpus.py:60",
+            "rust/ast-predicate-planning/corpus.py:60",
+            "rust/ast-predicate-planning/corpus.py:69"
+          ]
+        },
+        {
+          "risk": "dynamic-typing",
+          "severity": "medium",
+          "count": 24,
+          "samples": [
+            "rust/ast-predicate-planning/corpus.py:17",
+            "rust/ast-predicate-planning/corpus.py:23",
+            "rust/ast-predicate-planning/corpus.py:31"
+          ]
+        },
+        {
+          "risk": "integer-semantics",
+          "severity": "medium",
+          "count": 7,
+          "samples": [
+            "rust/ast-predicate-planning/corpus.py:44",
+            "rust/ast-predicate-planning/corpus.py:45",
+            "rust/ast-predicate-planning/corpus.py:45"
+          ]
+        },
+        {
+          "risk": "class-inheritance",
+          "severity": "medium",
+          "count": 3,
+          "samples": [
+            "rust/ast-predicate-planning/original_tests.py:19",
+            "rust/ast-predicate-planning/original_tests.py:27",
+            "rust/ast-predicate-planning/original_tests.py:66"
+          ]
+        },
+        {
+          "risk": "division-semantics",
+          "severity": "medium",
+          "count": 1,
+          "samples": [
+            "rust/ast-predicate-planning/verify.py:165"
+          ]
+        },
+        {
+          "risk": "exceptions",
+          "severity": "low",
+          "count": 2,
+          "samples": [
+            "rust/ast-predicate-planning/verify.py:83",
+            "rust/ast-predicate-planning/verify.py:209"
+          ]
+        }
+      ],
+      "internal_deps": [],
+      "workspace_deps": [],
+      "external_deps": [
+        "-ast-predicate-oracle",
+        "ast-bitvector",
+        "ast-foundation",
+        "ast-predicate",
+        "ast-transform",
+        "corpus",
+        "generate-native",
+        "original-tests"
+      ],
+      "direct_tests": 0,
+      "fan_in": 0,
+      "density": 16.5,
+      "priority": 38,
+      "exports": 20,
+      "bridgeable": 11,
+      "notes": [
+        "8 PyPI dependencies not in the crate table: check them by hand.",
+        "Leaf: imports no other unit."
+      ]
+    },
+    {
+      "id": "rust/ast-statement-integration/",
+      "package": "Ferriton",
+      "files": [
+        "rust/ast-statement-integration/verify.py"
+      ],
+      "loc": 214,
+      "wave": 0,
+      "readiness": 80,
+      "status": "ready",
+      "bridge": "pyo3",
+      "platforms": [],
+      "risks": [
+        {
+          "risk": "string-offsets",
+          "severity": "high",
+          "count": 2,
+          "samples": [
+            "rust/ast-statement-integration/verify.py:42",
+            "rust/ast-statement-integration/verify.py:42"
+          ]
+        },
+        {
+          "risk": "dynamic-regex",
+          "severity": "high",
+          "count": 1,
+          "samples": [
+            "rust/ast-statement-integration/verify.py:200"
+          ]
+        },
+        {
+          "risk": "unordered-iteration",
+          "severity": "high",
+          "count": 1,
+          "samples": [
+            "rust/ast-statement-integration/verify.py:154"
+          ]
+        },
+        {
+          "risk": "dynamic-typing",
+          "severity": "medium",
+          "count": 3,
+          "samples": [
+            "rust/ast-statement-integration/verify.py:28",
+            "rust/ast-statement-integration/verify.py:32",
+            "rust/ast-statement-integration/verify.py:36"
+          ]
+        }
+      ],
+      "internal_deps": [],
+      "workspace_deps": [],
+      "external_deps": [],
+      "direct_tests": 0,
+      "fan_in": 0,
+      "density": 14.5,
+      "priority": 82,
+      "exports": 8,
+      "bridgeable": 7,
+      "notes": [
+        "Leaf: imports no other unit."
+      ]
+    },
+    {
+      "id": "rust/ast-statement-planning/",
+      "package": "Ferriton",
+      "files": [
+        "rust/ast-statement-planning/corpus.py",
+        "rust/ast-statement-planning/generate_native.py",
+        "rust/ast-statement-planning/original_tests.py",
+        "rust/ast-statement-planning/verify.py"
+      ],
+      "loc": 640,
+      "wave": 0,
+      "readiness": 0,
+      "status": "caution",
+      "bridge": "pyo3",
+      "platforms": [],
+      "risks": [
+        {
+          "risk": "unordered-iteration",
+          "severity": "high",
+          "count": 10,
+          "samples": [
+            "rust/ast-statement-planning/corpus.py:184",
+            "rust/ast-statement-planning/verify.py:44",
+            "rust/ast-statement-planning/verify.py:111"
+          ]
+        },
+        {
+          "risk": "string-offsets",
+          "severity": "high",
+          "count": 7,
+          "samples": [
+            "rust/ast-statement-planning/corpus.py:93",
+            "rust/ast-statement-planning/generate_native.py:48",
+            "rust/ast-statement-planning/generate_native.py:59"
+          ]
+        },
+        {
+          "risk": "generators",
+          "severity": "medium",
+          "count": 36,
+          "samples": [
+            "rust/ast-statement-planning/corpus.py:51",
+            "rust/ast-statement-planning/corpus.py:51",
+            "rust/ast-statement-planning/corpus.py:65"
+          ]
+        },
+        {
+          "risk": "dynamic-typing",
+          "severity": "medium",
+          "count": 33,
+          "samples": [
+            "rust/ast-statement-planning/corpus.py:16",
+            "rust/ast-statement-planning/corpus.py:22",
+            "rust/ast-statement-planning/corpus.py:29"
+          ]
+        },
+        {
+          "risk": "integer-semantics",
+          "severity": "medium",
+          "count": 4,
+          "samples": [
+            "rust/ast-statement-planning/corpus.py:49",
+            "rust/ast-statement-planning/corpus.py:186",
+            "rust/ast-statement-planning/corpus.py:192"
+          ]
+        },
+        {
+          "risk": "class-inheritance",
+          "severity": "medium",
+          "count": 3,
+          "samples": [
+            "rust/ast-statement-planning/original_tests.py:19",
+            "rust/ast-statement-planning/original_tests.py:46",
+            "rust/ast-statement-planning/original_tests.py:82"
+          ]
+        },
+        {
+          "risk": "division-semantics",
+          "severity": "medium",
+          "count": 1,
+          "samples": [
+            "rust/ast-statement-planning/verify.py:146"
+          ]
+        },
+        {
+          "risk": "exceptions",
+          "severity": "low",
+          "count": 2,
+          "samples": [
+            "rust/ast-statement-planning/verify.py:104",
+            "rust/ast-statement-planning/verify.py:212"
+          ]
+        }
+      ],
+      "internal_deps": [],
+      "workspace_deps": [],
+      "external_deps": [
+        "-ast-statement-oracle",
+        "ast-bitvector",
+        "ast-foundation",
+        "ast-predicate",
+        "ast-statement",
+        "ast-transform",
+        "corpus",
+        "generate-native",
+        "original-tests"
+      ],
+      "direct_tests": 0,
+      "fan_in": 0,
+      "density": 11.1,
+      "priority": 35,
+      "exports": 21,
+      "bridgeable": 12,
+      "notes": [
+        "9 PyPI dependencies not in the crate table: check them by hand.",
+        "Leaf: imports no other unit."
+      ]
+    },
+    {
+      "id": "rust/ast-transform-integration/",
+      "package": "Ferriton",
+      "files": [
+        "rust/ast-transform-integration/verify.py"
+      ],
+      "loc": 148,
+      "wave": 0,
+      "readiness": 79,
+      "status": "ready",
+      "bridge": "pyo3",
+      "platforms": [],
+      "risks": [
+        {
+          "risk": "string-offsets",
+          "severity": "high",
+          "count": 2,
+          "samples": [
+            "rust/ast-transform-integration/verify.py:40",
+            "rust/ast-transform-integration/verify.py:40"
+          ]
+        },
+        {
+          "risk": "dynamic-regex",
+          "severity": "high",
+          "count": 1,
+          "samples": [
+            "rust/ast-transform-integration/verify.py:141"
+          ]
+        },
+        {
+          "risk": "unordered-iteration",
+          "severity": "high",
+          "count": 1,
+          "samples": [
+            "rust/ast-transform-integration/verify.py:101"
+          ]
+        },
+        {
+          "risk": "dynamic-typing",
+          "severity": "medium",
+          "count": 3,
+          "samples": [
+            "rust/ast-transform-integration/verify.py:27",
+            "rust/ast-transform-integration/verify.py:31",
+            "rust/ast-transform-integration/verify.py:35"
+          ]
+        },
+        {
+          "risk": "division-semantics",
+          "severity": "medium",
+          "count": 1,
+          "samples": [
+            "rust/ast-transform-integration/verify.py:74"
+          ]
+        }
+      ],
+      "internal_deps": [],
+      "workspace_deps": [],
+      "external_deps": [],
+      "direct_tests": 0,
+      "fan_in": 0,
+      "density": 15.5,
+      "priority": 82,
+      "exports": 7,
+      "bridgeable": 6,
+      "notes": [
+        "Leaf: imports no other unit."
+      ]
+    },
+    {
+      "id": "rust/ast-transform-planning/",
+      "package": "Ferriton",
+      "files": [
+        "rust/ast-transform-planning/corpus.py",
+        "rust/ast-transform-planning/generate_native.py",
+        "rust/ast-transform-planning/original_tests.py",
+        "rust/ast-transform-planning/verify.py"
+      ],
+      "loc": 601,
+      "wave": 0,
+      "readiness": 0,
+      "status": "blocked",
+      "bridge": "pyo3",
+      "platforms": [],
+      "risks": [
+        {
+          "risk": "string-offsets",
+          "severity": "high",
+          "count": 6,
+          "samples": [
+            "rust/ast-transform-planning/corpus.py:56",
+            "rust/ast-transform-planning/generate_native.py:64",
+            "rust/ast-transform-planning/generate_native.py:70"
+          ]
+        },
+        {
+          "risk": "dynamic-code",
+          "severity": "high",
+          "count": 2,
+          "samples": [
+            "rust/ast-transform-planning/original_tests.py:85",
+            "rust/ast-transform-planning/original_tests.py:85"
+          ]
+        },
+        {
+          "risk": "unordered-iteration",
+          "severity": "high",
+          "count": 1,
+          "samples": [
+            "rust/ast-transform-planning/verify.py:114"
+          ]
+        },
+        {
+          "risk": "generators",
+          "severity": "medium",
+          "count": 32,
+          "samples": [
+            "rust/ast-transform-planning/corpus.py:57",
+            "rust/ast-transform-planning/corpus.py:57",
+            "rust/ast-transform-planning/corpus.py:65"
+          ]
+        },
+        {
+          "risk": "dynamic-typing",
+          "severity": "medium",
+          "count": 29,
+          "samples": [
+            "rust/ast-transform-planning/corpus.py:14",
+            "rust/ast-transform-planning/corpus.py:27",
+            "rust/ast-transform-planning/original_tests.py:22"
+          ]
+        },
+        {
+          "risk": "integer-semantics",
+          "severity": "medium",
+          "count": 17,
+          "samples": [
+            "rust/ast-transform-planning/corpus.py:36",
+            "rust/ast-transform-planning/corpus.py:37",
+            "rust/ast-transform-planning/corpus.py:56"
+          ]
+        },
+        {
+          "risk": "division-semantics",
+          "severity": "medium",
+          "count": 3,
+          "samples": [
+            "rust/ast-transform-planning/corpus.py:50",
+            "rust/ast-transform-planning/corpus.py:68",
+            "rust/ast-transform-planning/verify.py:141"
+          ]
+        },
+        {
+          "risk": "class-inheritance",
+          "severity": "medium",
+          "count": 2,
+          "samples": [
+            "rust/ast-transform-planning/original_tests.py:21",
+            "rust/ast-transform-planning/original_tests.py:59"
+          ]
+        },
+        {
+          "risk": "number-semantics",
+          "severity": "low",
+          "count": 3,
+          "samples": [
+            "rust/ast-transform-planning/corpus.py:36",
+            "rust/ast-transform-planning/corpus.py:86",
+            "rust/ast-transform-planning/corpus.py:91"
+          ]
+        },
+        {
+          "risk": "exceptions",
+          "severity": "low",
+          "count": 1,
+          "samples": [
+            "rust/ast-transform-planning/verify.py:166"
+          ]
+        }
+      ],
+      "internal_deps": [],
+      "workspace_deps": [],
+      "external_deps": [
+        "-ast-transform-oracle",
+        "ast-bitvector",
+        "ast-foundation",
+        "ast-transform",
+        "corpus",
+        "generate-native",
+        "original-tests"
+      ],
+      "direct_tests": 0,
+      "fan_in": 0,
+      "density": 14.8,
+      "priority": 38,
+      "exports": 0,
+      "bridgeable": 0,
+      "notes": [
+        "Uses dynamic code (eval, new Function or computed imports).",
+        "7 PyPI dependencies not in the crate table: check them by hand.",
+        "Leaf: imports no other unit."
+      ]
+    },
+    {
+      "id": "rust/cpu-integration/",
+      "package": "Ferriton",
+      "files": [
+        "rust/cpu-integration/validate_checkpoint.py"
+      ],
+      "loc": 187,
+      "wave": 0,
+      "readiness": 83,
+      "status": "ready",
+      "bridge": "pyo3",
+      "platforms": [],
+      "risks": [
+        {
+          "risk": "unordered-iteration",
+          "severity": "high",
+          "count": 3,
+          "samples": [
+            "rust/cpu-integration/validate_checkpoint.py:80",
+            "rust/cpu-integration/validate_checkpoint.py:169",
+            "rust/cpu-integration/validate_checkpoint.py:169"
+          ]
+        },
+        {
+          "risk": "dynamic-regex",
+          "severity": "high",
+          "count": 1,
+          "samples": [
+            "rust/cpu-integration/validate_checkpoint.py:153"
+          ]
+        },
+        {
+          "risk": "dynamic-typing",
+          "severity": "medium",
+          "count": 3,
+          "samples": [
+            "rust/cpu-integration/validate_checkpoint.py:20",
+            "rust/cpu-integration/validate_checkpoint.py:24",
+            "rust/cpu-integration/validate_checkpoint.py:28"
+          ]
+        }
+      ],
+      "internal_deps": [],
+      "workspace_deps": [],
+      "external_deps": [],
+      "direct_tests": 0,
+      "fan_in": 0,
+      "density": 16.6,
+      "priority": 84,
+      "exports": 8,
+      "bridgeable": 6,
+      "notes": [
+        "Leaf: imports no other unit."
+      ]
+    },
+    {
+      "id": "rust/decoder-properties/",
+      "package": "Ferriton",
+      "files": [
+        "rust/decoder-properties/check_shadows.py",
+        "rust/decoder-properties/ferriton_arm32_shadow.py"
+      ],
+      "loc": 171,
+      "wave": 0,
+      "readiness": 77,
+      "status": "blocked",
+      "bridge": "pyo3",
+      "platforms": [],
+      "risks": [
+        {
+          "risk": "dynamic-code",
+          "severity": "high",
+          "count": 2,
+          "samples": [
+            "rust/decoder-properties/ferriton_arm32_shadow.py:71",
+            "rust/decoder-properties/ferriton_arm32_shadow.py:78"
+          ]
+        },
+        {
+          "risk": "dynamic-typing",
+          "severity": "medium",
+          "count": 25,
+          "samples": [
+            "rust/decoder-properties/check_shadows.py:20",
+            "rust/decoder-properties/ferriton_arm32_shadow.py:19",
+            "rust/decoder-properties/ferriton_arm32_shadow.py:20"
+          ]
+        },
+        {
+          "risk": "reflection",
+          "severity": "medium",
+          "count": 1,
+          "samples": [
+            "rust/decoder-properties/ferriton_arm32_shadow.py:48"
+          ]
+        },
+        {
+          "risk": "integer-semantics",
+          "severity": "medium",
+          "count": 1,
+          "samples": [
+            "rust/decoder-properties/ferriton_arm32_shadow.py:16"
+          ]
+        },
+        {
+          "risk": "exceptions",
+          "severity": "low",
+          "count": 7,
+          "samples": [
+            "rust/decoder-properties/check_shadows.py:30",
+            "rust/decoder-properties/check_shadows.py:34",
+            "rust/decoder-properties/check_shadows.py:37"
+          ]
+        }
+      ],
+      "internal_deps": [],
+      "workspace_deps": [],
+      "external_deps": [],
+      "direct_tests": 0,
+      "fan_in": 0,
+      "density": 7.6,
+      "priority": 71,
+      "exports": 0,
+      "bridgeable": 0,
+      "notes": [
+        "Uses dynamic code (eval, new Function or computed imports).",
+        "Leaf: imports no other unit."
+      ]
+    },
+    {
+      "id": "rust/instruction-integration/check_shadows.py",
+      "package": "rust/instruction-integration",
+      "files": [
+        "rust/instruction-integration/check_shadows.py"
+      ],
+      "loc": 12,
+      "wave": 0,
+      "readiness": 96,
+      "status": "ready",
+      "bridge": "pyo3",
+      "platforms": [],
+      "risks": [
+        {
+          "risk": "string-offsets",
+          "severity": "high",
+          "count": 1,
+          "samples": [
+            "rust/instruction-integration/check_shadows.py:13"
+          ]
+        }
+      ],
+      "internal_deps": [],
+      "workspace_deps": [],
+      "external_deps": [],
+      "direct_tests": 0,
+      "fan_in": 0,
+      "density": 16.7,
+      "priority": 74,
+      "exports": 0,
+      "bridgeable": 0,
+      "notes": [
+        "Leaf: imports no other unit.",
+        "No tests found: write characterization tests against the original code first."
+      ]
+    },
+    {
+      "id": "rust/instruction-integration/configure.py",
+      "package": "rust/instruction-integration",
+      "files": [
+        "rust/instruction-integration/configure.py"
+      ],
+      "loc": 23,
+      "wave": 0,
+      "readiness": 99,
+      "status": "ready",
+      "bridge": "pyo3",
+      "platforms": [],
+      "risks": [],
+      "internal_deps": [],
+      "workspace_deps": [],
+      "external_deps": [],
+      "direct_tests": 0,
+      "fan_in": 0,
+      "density": 4.3,
+      "priority": 61,
+      "exports": 0,
+      "bridgeable": 0,
+      "notes": [
+        "Leaf: imports no other unit.",
+        "No tests found: write characterization tests against the original code first."
+      ]
+    },
+    {
+      "id": "rust/instruction-integration/original_getters.py",
+      "package": "rust/instruction-integration",
+      "files": [
+        "rust/instruction-integration/original_getters.py"
+      ],
+      "loc": 28,
+      "wave": 0,
+      "readiness": 87,
+      "status": "ready",
+      "bridge": "pyo3",
+      "platforms": [],
+      "risks": [
+        {
+          "risk": "string-offsets",
+          "severity": "high",
+          "count": 1,
+          "samples": [
+            "rust/instruction-integration/original_getters.py:14"
+          ]
+        }
+      ],
+      "internal_deps": [],
+      "workspace_deps": [],
+      "external_deps": [
+        "ferriton-instruction",
+        "instruction"
+      ],
+      "direct_tests": 0,
+      "fan_in": 0,
+      "density": 3.6,
+      "priority": 54,
+      "exports": 0,
+      "bridgeable": 0,
+      "notes": [
+        "2 PyPI dependencies not in the crate table: check them by hand.",
+        "Leaf: imports no other unit.",
+        "No tests found: write characterization tests against the original code first."
+      ]
+    },
+    {
+      "id": "rust/instruction-integration/seal_docs.py",
+      "package": "rust/instruction-integration",
+      "files": [
+        "rust/instruction-integration/seal_docs.py"
+      ],
+      "loc": 24,
+      "wave": 1,
+      "readiness": 99,
+      "status": "ready",
+      "bridge": "pyo3",
+      "platforms": [],
+      "risks": [],
+      "internal_deps": [
+        "rust/instruction-integration/verify.py"
+      ],
+      "workspace_deps": [],
+      "external_deps": [],
+      "direct_tests": 0,
+      "fan_in": 0,
+      "density": 12.5,
+      "priority": 78,
+      "exports": 0,
+      "bridgeable": 0,
+      "notes": [
+        "No tests found: write characterization tests against the original code first."
+      ]
+    },
+    {
+      "id": "rust/instruction-integration/verify.py",
+      "package": "rust/instruction-integration",
+      "files": [
+        "rust/instruction-integration/verify.py"
+      ],
+      "loc": 256,
+      "wave": 0,
+      "readiness": 61,
+      "status": "ready",
+      "bridge": "pyo3",
+      "platforms": [],
+      "risks": [
+        {
+          "risk": "unordered-iteration",
+          "severity": "high",
+          "count": 9,
+          "samples": [
+            "rust/instruction-integration/verify.py:110",
+            "rust/instruction-integration/verify.py:117",
+            "rust/instruction-integration/verify.py:190"
+          ]
+        },
+        {
+          "risk": "string-offsets",
+          "severity": "high",
+          "count": 6,
+          "samples": [
+            "rust/instruction-integration/verify.py:50",
+            "rust/instruction-integration/verify.py:50",
+            "rust/instruction-integration/verify.py:95"
+          ]
+        },
+        {
+          "risk": "dynamic-typing",
+          "severity": "medium",
+          "count": 4,
+          "samples": [
+            "rust/instruction-integration/verify.py:29",
+            "rust/instruction-integration/verify.py:33",
+            "rust/instruction-integration/verify.py:37"
+          ]
+        },
+        {
+          "risk": "exceptions",
+          "severity": "low",
+          "count": 1,
+          "samples": [
+            "rust/instruction-integration/verify.py:112"
+          ]
+        }
+      ],
+      "internal_deps": [],
+      "workspace_deps": [],
+      "external_deps": [],
+      "direct_tests": 0,
+      "fan_in": 1,
+      "density": 21.5,
+      "priority": 66,
+      "exports": 7,
+      "bridgeable": 5,
+      "notes": [
+        "Leaf: imports no other unit.",
+        "No tests found: write characterization tests against the original code first."
+      ]
+    },
+    {
+      "id": "rust/instruction-planning/",
+      "package": "Ferriton",
+      "files": [
+        "rust/instruction-planning/corpus.py",
+        "rust/instruction-planning/generate_native.py",
+        "rust/instruction-planning/verify.py"
+      ],
+      "loc": 545,
+      "wave": 0,
+      "readiness": 12,
+      "status": "blocked",
+      "bridge": "pyo3",
+      "platforms": [],
+      "risks": [
+        {
+          "risk": "unordered-iteration",
+          "severity": "high",
+          "count": 9,
+          "samples": [
+            "rust/instruction-planning/verify.py:54",
+            "rust/instruction-planning/verify.py:99",
+            "rust/instruction-planning/verify.py:99"
+          ]
+        },
+        {
+          "risk": "string-offsets",
+          "severity": "high",
+          "count": 5,
+          "samples": [
+            "rust/instruction-planning/verify.py:18",
+            "rust/instruction-planning/verify.py:33",
+            "rust/instruction-planning/verify.py:33"
+          ]
+        },
+        {
+          "risk": "dynamic-code",
+          "severity": "high",
+          "count": 2,
+          "samples": [
+            "rust/instruction-planning/verify.py:220",
+            "rust/instruction-planning/verify.py:220"
+          ]
+        },
+        {
+          "risk": "generators",
+          "severity": "medium",
+          "count": 66,
+          "samples": [
+            "rust/instruction-planning/corpus.py:46",
+            "rust/instruction-planning/corpus.py:46",
+            "rust/instruction-planning/corpus.py:50"
+          ]
+        },
+        {
+          "risk": "integer-semantics",
+          "severity": "medium",
+          "count": 25,
+          "samples": [
+            "rust/instruction-planning/corpus.py:48",
+            "rust/instruction-planning/corpus.py:54",
+            "rust/instruction-planning/corpus.py:54"
+          ]
+        },
+        {
+          "risk": "dynamic-typing",
+          "severity": "medium",
+          "count": 16,
+          "samples": [
+            "rust/instruction-planning/corpus.py:5",
+            "rust/instruction-planning/corpus.py:22",
+            "rust/instruction-planning/corpus.py:30"
+          ]
+        },
+        {
+          "risk": "division-semantics",
+          "severity": "medium",
+          "count": 8,
+          "samples": [
+            "rust/instruction-planning/corpus.py:159",
+            "rust/instruction-planning/verify.py:56",
+            "rust/instruction-planning/verify.py:115"
+          ]
+        },
+        {
+          "risk": "number-semantics",
+          "severity": "low",
+          "count": 4,
+          "samples": [
+            "rust/instruction-planning/verify.py:115",
+            "rust/instruction-planning/verify.py:115",
+            "rust/instruction-planning/verify.py:154"
+          ]
+        }
+      ],
+      "internal_deps": [],
+      "workspace_deps": [],
+      "external_deps": [
+        "corpus",
+        "instruction"
+      ],
+      "direct_tests": 0,
+      "fan_in": 0,
+      "density": 16.1,
+      "priority": 49,
+      "exports": 0,
+      "bridgeable": 0,
+      "notes": [
+        "Uses dynamic code (eval, new Function or computed imports).",
+        "2 PyPI dependencies not in the crate table: check them by hand.",
+        "Leaf: imports no other unit."
+      ]
+    },
+    {
+      "id": "rust/oracle-native/",
+      "package": "Ferriton",
+      "files": [
+        "rust/oracle-native/check_oracle.py"
+      ],
+      "loc": 22,
+      "wave": 0,
+      "readiness": 98,
+      "status": "ready",
+      "bridge": "pyo3",
+      "platforms": [],
+      "risks": [
+        {
+          "risk": "exceptions",
+          "severity": "low",
+          "count": 3,
+          "samples": [
+            "rust/oracle-native/check_oracle.py:11",
+            "rust/oracle-native/check_oracle.py:16",
+            "rust/oracle-native/check_oracle.py:25"
+          ]
+        }
+      ],
+      "internal_deps": [],
+      "workspace_deps": [],
+      "external_deps": [
+        "triton"
+      ],
+      "direct_tests": 0,
+      "fan_in": 0,
+      "density": 4.5,
+      "priority": 68,
+      "exports": 0,
+      "bridgeable": 0,
+      "notes": [
+        "1 PyPI dependencies not in the crate table: check them by hand.",
+        "Leaf: imports no other unit."
+      ]
+    },
+    {
+      "id": "rust/path-constraint-integration/",
+      "package": "Ferriton",
+      "files": [
+        "rust/path-constraint-integration/check_shadows.py",
+        "rust/path-constraint-integration/original_getters.py",
+        "rust/path-constraint-integration/verify.py"
+      ],
+      "loc": 331,
+      "wave": 0,
+      "readiness": 54,
+      "status": "ready",
+      "bridge": "pyo3",
+      "platforms": [],
+      "risks": [
+        {
+          "risk": "unordered-iteration",
+          "severity": "high",
+          "count": 11,
+          "samples": [
+            "rust/path-constraint-integration/verify.py:105",
+            "rust/path-constraint-integration/verify.py:112",
+            "rust/path-constraint-integration/verify.py:130"
+          ]
+        },
+        {
+          "risk": "string-offsets",
+          "severity": "high",
+          "count": 8,
+          "samples": [
+            "rust/path-constraint-integration/check_shadows.py:51",
+            "rust/path-constraint-integration/original_getters.py:14",
+            "rust/path-constraint-integration/verify.py:49"
+          ]
+        },
+        {
+          "risk": "dynamic-typing",
+          "severity": "medium",
+          "count": 5,
+          "samples": [
+            "rust/path-constraint-integration/check_shadows.py:14",
+            "rust/path-constraint-integration/verify.py:29",
+            "rust/path-constraint-integration/verify.py:33"
+          ]
+        },
+        {
+          "risk": "exceptions",
+          "severity": "low",
+          "count": 1,
+          "samples": [
+            "rust/path-constraint-integration/verify.py:107"
+          ]
+        }
+      ],
+      "internal_deps": [],
+      "workspace_deps": [],
+      "external_deps": [
+        "ferriton-path-constraint",
+        "path-constraint"
+      ],
+      "direct_tests": 0,
+      "fan_in": 0,
+      "density": 16.6,
+      "priority": 69,
+      "exports": 8,
+      "bridgeable": 5,
+      "notes": [
+        "2 PyPI dependencies not in the crate table: check them by hand.",
+        "Leaf: imports no other unit."
+      ]
+    },
+    {
+      "id": "rust/path-constraint-planning/",
+      "package": "Ferriton",
+      "files": [
+        "rust/path-constraint-planning/corpus.py",
+        "rust/path-constraint-planning/generate_native.py",
+        "rust/path-constraint-planning/verify.py"
+      ],
+      "loc": 526,
+      "wave": 0,
+      "readiness": 24,
+      "status": "blocked",
+      "bridge": "pyo3",
+      "platforms": [],
+      "risks": [
+        {
+          "risk": "unordered-iteration",
+          "severity": "high",
+          "count": 10,
+          "samples": [
+            "rust/path-constraint-planning/verify.py:56",
+            "rust/path-constraint-planning/verify.py:204",
+            "rust/path-constraint-planning/verify.py:206"
+          ]
+        },
+        {
+          "risk": "string-offsets",
+          "severity": "high",
+          "count": 3,
+          "samples": [
+            "rust/path-constraint-planning/verify.py:19",
+            "rust/path-constraint-planning/verify.py:69",
+            "rust/path-constraint-planning/verify.py:210"
+          ]
+        },
+        {
+          "risk": "dynamic-code",
+          "severity": "high",
+          "count": 2,
+          "samples": [
+            "rust/path-constraint-planning/verify.py:155",
+            "rust/path-constraint-planning/verify.py:155"
+          ]
+        },
+        {
+          "risk": "generators",
+          "severity": "medium",
+          "count": 36,
+          "samples": [
+            "rust/path-constraint-planning/corpus.py:73",
+            "rust/path-constraint-planning/corpus.py:73",
+            "rust/path-constraint-planning/corpus.py:80"
+          ]
+        },
+        {
+          "risk": "integer-semantics",
+          "severity": "medium",
+          "count": 14,
+          "samples": [
+            "rust/path-constraint-planning/corpus.py:81",
+            "rust/path-constraint-planning/corpus.py:83",
+            "rust/path-constraint-planning/corpus.py:94"
+          ]
+        },
+        {
+          "risk": "dynamic-typing",
+          "severity": "medium",
+          "count": 11,
+          "samples": [
+            "rust/path-constraint-planning/corpus.py:5",
+            "rust/path-constraint-planning/corpus.py:18",
+            "rust/path-constraint-planning/verify.py:24"
+          ]
+        },
+        {
+          "risk": "division-semantics",
+          "severity": "medium",
+          "count": 1,
+          "samples": [
+            "rust/path-constraint-planning/corpus.py:89"
+          ]
+        },
+        {
+          "risk": "number-semantics",
+          "severity": "low",
+          "count": 1,
+          "samples": [
+            "rust/path-constraint-planning/corpus.py:104"
+          ]
+        }
+      ],
+      "internal_deps": [],
+      "workspace_deps": [],
+      "external_deps": [
+        "corpus",
+        "path-constraint"
+      ],
+      "direct_tests": 0,
+      "fan_in": 0,
+      "density": 12.5,
+      "priority": 55,
+      "exports": 0,
+      "bridgeable": 0,
+      "notes": [
+        "Uses dynamic code (eval, new Function or computed imports).",
+        "2 PyPI dependencies not in the crate table: check them by hand.",
+        "Leaf: imports no other unit."
+      ]
+    },
+    {
+      "id": "rust/path-manager-planning/",
+      "package": "Ferriton",
+      "files": [
+        "rust/path-manager-planning/bootstrap_baseline.py",
+        "rust/path-manager-planning/corpus.py",
+        "rust/path-manager-planning/generate_native.py",
+        "rust/path-manager-planning/verify.py"
+      ],
+      "loc": 800,
+      "wave": 0,
+      "readiness": 10,
+      "status": "blocked",
+      "bridge": "pyo3",
+      "platforms": [],
+      "risks": [
+        {
+          "risk": "unordered-iteration",
+          "severity": "high",
+          "count": 9,
+          "samples": [
+            "rust/path-manager-planning/bootstrap_baseline.py:17",
+            "rust/path-manager-planning/verify.py:70",
+            "rust/path-manager-planning/verify.py:301"
+          ]
+        },
+        {
+          "risk": "string-offsets",
+          "severity": "high",
+          "count": 5,
+          "samples": [
+            "rust/path-manager-planning/bootstrap_baseline.py:37",
+            "rust/path-manager-planning/bootstrap_baseline.py:39",
+            "rust/path-manager-planning/verify.py:21"
+          ]
+        },
+        {
+          "risk": "dynamic-code",
+          "severity": "high",
+          "count": 2,
+          "samples": [
+            "rust/path-manager-planning/verify.py:258",
+            "rust/path-manager-planning/verify.py:258"
+          ]
+        },
+        {
+          "risk": "generators",
+          "severity": "medium",
+          "count": 40,
+          "samples": [
+            "rust/path-manager-planning/corpus.py:75",
+            "rust/path-manager-planning/corpus.py:75",
+            "rust/path-manager-planning/corpus.py:78"
+          ]
+        },
+        {
+          "risk": "dynamic-typing",
+          "severity": "medium",
+          "count": 32,
+          "samples": [
+            "rust/path-manager-planning/bootstrap_baseline.py:20",
+            "rust/path-manager-planning/corpus.py:8",
+            "rust/path-manager-planning/corpus.py:12"
+          ]
+        },
+        {
+          "risk": "division-semantics",
+          "severity": "medium",
+          "count": 5,
+          "samples": [
+            "rust/path-manager-planning/corpus.py:60",
+            "rust/path-manager-planning/corpus.py:62",
+            "rust/path-manager-planning/corpus.py:127"
+          ]
+        },
+        {
+          "risk": "integer-semantics",
+          "severity": "medium",
+          "count": 3,
+          "samples": [
+            "rust/path-manager-planning/corpus.py:4",
+            "rust/path-manager-planning/corpus.py:5",
+            "rust/path-manager-planning/corpus.py:161"
+          ]
+        }
+      ],
+      "internal_deps": [],
+      "workspace_deps": [],
+      "external_deps": [
+        "-path-manager-oracle",
+        "corpus",
+        "path-manager"
+      ],
+      "direct_tests": 0,
+      "fan_in": 0,
+      "density": 9.6,
+      "priority": 37,
+      "exports": 0,
+      "bridgeable": 0,
+      "notes": [
+        "Uses dynamic code (eval, new Function or computed imports).",
+        "3 PyPI dependencies not in the crate table: check them by hand.",
+        "Leaf: imports no other unit."
+      ]
+    },
+    {
+      "id": "rust/reference/",
+      "package": "Ferriton",
+      "files": [
+        "rust/reference/aarch64.py",
+        "rust/reference/architecture_values.py",
+        "rust/reference/arm32.py",
+        "rust/reference/arm_operands.py",
+        "rust/reference/ast_array.py",
+        "rust/reference/ast_bitvector.py",
+        "rust/reference/ast_foundation.py",
+        "rust/reference/ast_predicate.py",
+        "rust/reference/ast_statement.py",
+        "rust/reference/ast_transform.py",
+        "rust/reference/concrete_cpu.py",
+        "rust/reference/instruction.py",
+        "rust/reference/modes.py",
+        "rust/reference/numeric.py",
+        "rust/reference/path_constraint.py",
+        "rust/reference/path_manager.py",
+        "rust/reference/symbolic_variable.py"
+      ],
+      "loc": 858,
+      "wave": 0,
+      "readiness": 0,
+      "status": "caution",
+      "bridge": "pyo3",
+      "platforms": [],
+      "risks": [
+        {
+          "risk": "string-offsets",
+          "severity": "high",
+          "count": 1,
+          "samples": [
+            "rust/reference/concrete_cpu.py:68"
+          ]
+        },
+        {
+          "risk": "unordered-iteration",
+          "severity": "high",
+          "count": 1,
+          "samples": [
+            "rust/reference/architecture_values.py:20"
+          ]
+        },
+        {
+          "risk": "dynamic-typing",
+          "severity": "medium",
+          "count": 75,
+          "samples": [
+            "rust/reference/aarch64.py:16",
+            "rust/reference/aarch64.py:31",
+            "rust/reference/aarch64.py:38"
+          ]
+        },
+        {
+          "risk": "integer-semantics",
+          "severity": "medium",
+          "count": 13,
+          "samples": [
+            "rust/reference/architecture_values.py:68",
+            "rust/reference/architecture_values.py:68",
+            "rust/reference/architecture_values.py:81"
+          ]
+        },
+        {
+          "risk": "division-semantics",
+          "severity": "medium",
+          "count": 1,
+          "samples": [
+            "rust/reference/concrete_cpu.py:62"
+          ]
+        },
+        {
+          "risk": "exceptions",
+          "severity": "low",
+          "count": 20,
+          "samples": [
+            "rust/reference/aarch64.py:68",
+            "rust/reference/aarch64.py:78",
+            "rust/reference/architecture_values.py:29"
+          ]
+        }
+      ],
+      "internal_deps": [],
+      "workspace_deps": [],
+      "external_deps": [
+        "-architecture-values-oracle",
+        "-arm-operand-oracle",
+        "-ast-array-oracle",
+        "-ast-bitvector-oracle",
+        "-ast-foundation-oracle",
+        "-ast-predicate-oracle",
+        "-ast-statement-oracle",
+        "-ast-transform-oracle",
+        "-concrete-cpu-oracle",
+        "-instruction-oracle",
+        "-modes-oracle",
+        "-path-constraint-oracle",
+        "-path-manager-oracle",
+        "-symbolic-variable-oracle",
+        "triton"
+      ],
+      "direct_tests": 0,
+      "fan_in": 0,
+      "density": 5.7,
+      "priority": 24,
+      "exports": 17,
+      "bridgeable": 17,
+      "notes": [
+        "15 PyPI dependencies not in the crate table: check them by hand.",
+        "Leaf: imports no other unit."
+      ]
+    },
+    {
+      "id": "rust/semantics-leaves-integration/",
+      "package": "Ferriton",
+      "files": [
+        "rust/semantics-leaves-integration/verify.py"
+      ],
+      "loc": 274,
+      "wave": 0,
+      "readiness": 78,
+      "status": "ready",
+      "bridge": "pyo3",
+      "platforms": [],
+      "risks": [
+        {
+          "risk": "unordered-iteration",
+          "severity": "high",
+          "count": 7,
+          "samples": [
+            "rust/semantics-leaves-integration/verify.py:19",
+            "rust/semantics-leaves-integration/verify.py:51",
+            "rust/semantics-leaves-integration/verify.py:72"
+          ]
+        },
+        {
+          "risk": "dynamic-typing",
+          "severity": "medium",
+          "count": 7,
+          "samples": [
+            "rust/semantics-leaves-integration/verify.py:23",
+            "rust/semantics-leaves-integration/verify.py:27",
+            "rust/semantics-leaves-integration/verify.py:31"
+          ]
+        },
+        {
+          "risk": "exceptions",
+          "severity": "low",
+          "count": 1,
+          "samples": [
+            "rust/semantics-leaves-integration/verify.py:41"
+          ]
+        }
+      ],
+      "internal_deps": [],
+      "workspace_deps": [],
+      "external_deps": [],
+      "direct_tests": 0,
+      "fan_in": 0,
+      "density": 13.5,
+      "priority": 81,
+      "exports": 11,
+      "bridgeable": 9,
+      "notes": [
+        "Leaf: imports no other unit."
+      ]
+    },
+    {
+      "id": "rust/semantics-planning/",
+      "package": "Ferriton",
+      "files": [
+        "rust/semantics-planning/inspect_scope.py"
+      ],
+      "loc": 183,
+      "wave": 0,
+      "readiness": 86,
+      "status": "ready",
+      "bridge": "pyo3",
+      "platforms": [],
+      "risks": [
+        {
+          "risk": "unordered-iteration",
+          "severity": "high",
+          "count": 2,
+          "samples": [
+            "rust/semantics-planning/inspect_scope.py:32",
+            "rust/semantics-planning/inspect_scope.py:78"
+          ]
+        },
+        {
+          "risk": "dynamic-typing",
+          "severity": "medium",
+          "count": 1,
+          "samples": [
+            "rust/semantics-planning/inspect_scope.py:107"
+          ]
+        },
+        {
+          "risk": "exceptions",
+          "severity": "low",
+          "count": 1,
+          "samples": [
+            "rust/semantics-planning/inspect_scope.py:116"
+          ]
+        }
+      ],
+      "internal_deps": [],
+      "workspace_deps": [],
+      "external_deps": [
+        "triton"
+      ],
+      "direct_tests": 0,
+      "fan_in": 0,
+      "density": 8.2,
+      "priority": 77,
+      "exports": 4,
+      "bridgeable": 2,
+      "notes": [
+        "1 PyPI dependencies not in the crate table: check them by hand.",
+        "Leaf: imports no other unit."
+      ]
+    },
+    {
+      "id": "rust/value-integration/",
+      "package": "Ferriton",
+      "files": [
+        "rust/value-integration/verify.py"
+      ],
+      "loc": 210,
+      "wave": 0,
+      "readiness": 82,
+      "status": "ready",
+      "bridge": "pyo3",
+      "platforms": [],
+      "risks": [
+        {
+          "risk": "unordered-iteration",
+          "severity": "high",
+          "count": 2,
+          "samples": [
+            "rust/value-integration/verify.py:125",
+            "rust/value-integration/verify.py:151"
+          ]
+        },
+        {
+          "risk": "dynamic-regex",
+          "severity": "high",
+          "count": 1,
+          "samples": [
+            "rust/value-integration/verify.py:179"
+          ]
+        },
+        {
+          "risk": "dynamic-typing",
+          "severity": "medium",
+          "count": 6,
+          "samples": [
+            "rust/value-integration/verify.py:21",
+            "rust/value-integration/verify.py:25",
+            "rust/value-integration/verify.py:29"
+          ]
+        }
+      ],
+      "internal_deps": [],
+      "workspace_deps": [],
+      "external_deps": [],
+      "direct_tests": 0,
+      "fan_in": 0,
+      "density": 16.2,
+      "priority": 84,
+      "exports": 9,
+      "bridgeable": 4,
+      "notes": [
+        "Leaf: imports no other unit."
+      ]
+    }
+  ],
+  "start_here": [
+    "rust/cpu-integration/",
+    "rust/value-integration/",
+    "rust/ast-statement-integration/",
+    "rust/ast-transform-integration/",
+    "rust/semantics-leaves-integration/",
+    "rust/semantics-planning/",
+    "rust/ast-predicate-integration/",
+    "rust/ast-planning/",
+    "rust/path-constraint-integration/",
+    "rust/instruction-integration/verify.py"
+  ],
+  "dependencies": [
+    {
+      "name": "corpus",
+      "used_by": 10,
+      "crates": null,
+      "fit": "unknown",
+      "note": ""
+    },
+    {
+      "name": "ast-foundation",
+      "used_by": 5,
+      "crates": null,
+      "fit": "unknown",
+      "note": ""
+    },
+    {
+      "name": "original-tests",
+      "used_by": 5,
+      "crates": null,
+      "fit": "unknown",
+      "note": ""
+    },
+    {
+      "name": "triton",
+      "used_by": 5,
+      "crates": null,
+      "fit": "unknown",
+      "note": ""
+    },
+    {
+      "name": "ast-bitvector",
+      "used_by": 4,
+      "crates": null,
+      "fit": "unknown",
+      "note": ""
+    },
+    {
+      "name": "generate-native",
+      "used_by": 4,
+      "crates": null,
+      "fit": "unknown",
+      "note": ""
+    },
+    {
+      "name": "ast-predicate",
+      "used_by": 3,
+      "crates": null,
+      "fit": "unknown",
+      "note": ""
+    },
+    {
+      "name": "ast-transform",
+      "used_by": 3,
+      "crates": null,
+      "fit": "unknown",
+      "note": ""
+    },
+    {
+      "name": "-ast-bitvector-oracle",
+      "used_by": 2,
+      "crates": null,
+      "fit": "unknown",
+      "note": ""
+    },
+    {
+      "name": "-ast-foundation-oracle",
+      "used_by": 2,
+      "crates": null,
+      "fit": "unknown",
+      "note": ""
+    },
+    {
+      "name": "-ast-predicate-oracle",
+      "used_by": 2,
+      "crates": null,
+      "fit": "unknown",
+      "note": ""
+    },
+    {
+      "name": "-ast-statement-oracle",
+      "used_by": 2,
+      "crates": null,
+      "fit": "unknown",
+      "note": ""
+    },
+    {
+      "name": "-ast-transform-oracle",
+      "used_by": 2,
+      "crates": null,
+      "fit": "unknown",
+      "note": ""
+    },
+    {
+      "name": "-path-manager-oracle",
+      "used_by": 2,
+      "crates": null,
+      "fit": "unknown",
+      "note": ""
+    },
+    {
+      "name": "instruction",
+      "used_by": 2,
+      "crates": null,
+      "fit": "unknown",
+      "note": ""
+    },
+    {
+      "name": "path-constraint",
+      "used_by": 2,
+      "crates": null,
+      "fit": "unknown",
+      "note": ""
+    },
+    {
+      "name": "-architecture-values-oracle",
+      "used_by": 1,
+      "crates": null,
+      "fit": "unknown",
+      "note": ""
+    },
+    {
+      "name": "-arm-operand-oracle",
+      "used_by": 1,
+      "crates": null,
+      "fit": "unknown",
+      "note": ""
+    },
+    {
+      "name": "-ast-array-oracle",
+      "used_by": 1,
+      "crates": null,
+      "fit": "unknown",
+      "note": ""
+    },
+    {
+      "name": "-concrete-cpu-oracle",
+      "used_by": 1,
+      "crates": null,
+      "fit": "unknown",
+      "note": ""
+    },
+    {
+      "name": "-instruction-oracle",
+      "used_by": 1,
+      "crates": null,
+      "fit": "unknown",
+      "note": ""
+    },
+    {
+      "name": "-modes-oracle",
+      "used_by": 1,
+      "crates": null,
+      "fit": "unknown",
+      "note": ""
+    },
+    {
+      "name": "-path-constraint-oracle",
+      "used_by": 1,
+      "crates": null,
+      "fit": "unknown",
+      "note": ""
+    },
+    {
+      "name": "-symbolic-variable-oracle",
+      "used_by": 1,
+      "crates": null,
+      "fit": "unknown",
+      "note": ""
+    },
+    {
+      "name": "ast-array",
+      "used_by": 1,
+      "crates": null,
+      "fit": "unknown",
+      "note": ""
+    },
+    {
+      "name": "ast-statement",
+      "used_by": 1,
+      "crates": null,
+      "fit": "unknown",
+      "note": ""
+    },
+    {
+      "name": "ferriton-instruction",
+      "used_by": 1,
+      "crates": null,
+      "fit": "unknown",
+      "note": ""
+    },
+    {
+      "name": "ferriton-path-constraint",
+      "used_by": 1,
+      "crates": null,
+      "fit": "unknown",
+      "note": ""
+    },
+    {
+      "name": "path-manager",
+      "used_by": 1,
+      "crates": null,
+      "fit": "unknown",
+      "note": ""
+    }
+  ]
+}

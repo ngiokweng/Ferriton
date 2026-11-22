@@ -1,0 +1,40 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "C:\\Users\\jason\\Desktop\\A\\github\\Ferriton\\rust\\reference",
+  "unit": "ast_predicate.py",
+  "language": "python",
+  "kind": "pyo3",
+  "crate_name": "ferriton-ast-predicate",
+  "exports": [
+    {
+      "name": "scenario",
+      "file": "ast_predicate.py",
+      "line": 20,
+      "params": [
+        {
+          "name": "request",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    }
+  ],
+  "classes": [],
+  "js_only": [],
+  "size_sources": [
+    "../../../Triton/src/libtriton/ast/ast.cpp",
+    "../../../Triton/src/libtriton/ast/astContext.cpp",
+    "../../../Triton/src/libtriton/ast/representations/astSmtRepresentation.cpp",
+    "../../../Triton/src/libtriton/ast/representations/astPythonRepresentation.cpp",
+    "../../../Triton/src/libtriton/ast/representations/astPcodeRepresentation.cpp",
+    "../../../Triton/src/libtriton/engines/symbolic/symbolicExpression.cpp",
+    "../../../Triton/src/libtriton/arch/memoryAccess.cpp",
+    "../../../Triton/src/libtriton/includes/triton/astContext.hpp"
+  ]
+}

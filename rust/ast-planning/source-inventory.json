@@ -1,0 +1,158 @@
+{
+  "commit": "0ff0315021c416995e169334b25eb84f818caaeb",
+  "files": {
+    "src/libtriton/arch/instruction.cpp": {
+      "sha256": "5ef93f9ae337a633307b042fad79b88236c128929964f93b0940ada0598d31b3",
+      "lines": 561
+    },
+    "src/libtriton/arch/memoryAccess.cpp": {
+      "sha256": "7d53f5e8d50772846fa139d10c98170aac3c2e4a9cc6d5368700fef20b062317",
+      "lines": 261
+    },
+    "src/libtriton/arch/operandWrapper.cpp": {
+      "sha256": "91ef72752a8bfddd9cfb8802f9b79fc2685fcc9f3c5160ad3e02ee6632146025",
+      "lines": 203
+    },
+    "src/libtriton/ast/ast.cpp": {
+      "sha256": "96bd69f506470ed66bf55009a71c2c8f5a60f22089fa5bbfb0bb6e0ea782f881",
+      "lines": 3773
+    },
+    "src/libtriton/ast/astContext.cpp": {
+      "sha256": "52061f2cdf688c9458a30a6e9fd43a54dad72b4514a73efd2b21fcea231c27c8",
+      "lines": 1315
+    },
+    "src/libtriton/ast/bitwuzla/tritonToBitwuzla.cpp": {
+      "sha256": "0d64ac492440f08c6788cc4b0919c4343a59936bb4490e4245268c7aec06a04f",
+      "lines": 322
+    },
+    "src/libtriton/ast/llvm/llvmToTriton.cpp": {
+      "sha256": "fe23e404150d3d36bc66e892b54ef0ab24fc4039ba7fb7adbc985553582ead4d",
+      "lines": 302
+    },
+    "src/libtriton/ast/llvm/tritonToLLVM.cpp": {
+      "sha256": "a34bea4befa1ce3d57accc7dc7eb2487491b46694529bb36cb5ca0b98bfeebfc",
+      "lines": 394
+    },
+    "src/libtriton/ast/representations/astPcodeRepresentation.cpp": {
+      "sha256": "cce0aac4a67a7b33689c631286aac8acc0f345f4906a178618f8d54e309e54b3",
+      "lines": 553
+    },
+    "src/libtriton/ast/representations/astPythonRepresentation.cpp": {
+      "sha256": "0e308417361b626e394745bc1dc27496c8166192665028bbdfe279896f418407",
+      "lines": 544
+    },
+    "src/libtriton/ast/representations/astRepresentation.cpp": {
+      "sha256": "de8de4bc145abe8f16cc1b386136dac287f5ca66dc30b57aa6dc3985cd35cc62",
+      "lines": 73
+    },
+    "src/libtriton/ast/representations/astSmtRepresentation.cpp": {
+      "sha256": "288d5b00f8ecaf4aa31796f6d49074338ba9a771fde32c03a055115d25c8338c",
+      "lines": 538
+    },
+    "src/libtriton/ast/z3/tritonToZ3.cpp": {
+      "sha256": "b7f0da205e562d3ede507581aa34d883ab3350cc0710f259f6b3d2bfaf5cd461",
+      "lines": 338
+    },
+    "src/libtriton/ast/z3/z3ToTriton.cpp": {
+      "sha256": "9fa780352cad36654e619ebbe6182d730b60b3d82782df372451964b57b99ef5",
+      "lines": 461
+    },
+    "src/libtriton/callbacks/callbacks.cpp": {
+      "sha256": "0f0b1dc25c12b4b669431de4e988da951bd85b67c21d49e26b7d9df47e7d14d8",
+      "lines": 338
+    },
+    "src/libtriton/engines/symbolic/symbolicExpression.cpp": {
+      "sha256": "b8bb156fdf0c0ea81256aa94ca7c43ec1ac561e856cefdd637901758c78c106e",
+      "lines": 296
+    },
+    "src/libtriton/includes/triton/ast.hpp": {
+      "sha256": "ea2c0d10ac7ab573094557259fb3f1f80ce50fc9ac3b71c51e16bd316f8566c6",
+      "lines": 957
+    },
+    "src/libtriton/includes/triton/astContext.hpp": {
+      "sha256": "242063369266b754601aa44b0242741dda601930d16f43fda0fb7e6d22e27b41",
+      "lines": 374
+    },
+    "src/libtriton/includes/triton/astEnums.hpp": {
+      "sha256": "ac32520731837852f0666f6325c7ed6d3480d1a2bddf61d94536cb1b0e3d0e69",
+      "lines": 112
+    },
+    "src/libtriton/includes/triton/astPcodeRepresentation.hpp": {
+      "sha256": "c082adf38b2dc95778e2366ac361960532ecfef11d221a37de2be2af6bab0559",
+      "lines": 225
+    },
+    "src/libtriton/includes/triton/astPythonRepresentation.hpp": {
+      "sha256": "5f3d1e140a2706ec20befd02411de16f96281168abcd1a693e6c144d944d5a68",
+      "lines": 225
+    },
+    "src/libtriton/includes/triton/astRepresentation.hpp": {
+      "sha256": "3c35629cfb5f9dac44f8490767ea43e6ee869580c7319e259d8e8c9cc499394f",
+      "lines": 80
+    },
+    "src/libtriton/includes/triton/astSmtRepresentation.hpp": {
+      "sha256": "b7f801dbfe34a82985907cb71c4b9aa4d3027bafcabf4e64730e1501c4530777",
+      "lines": 224
+    },
+    "src/libtriton/includes/triton/callbacks.hpp": {
+      "sha256": "6d12735898b58b2db0116e983e9eb4aca75d2a2e5c7d199f71e32bc93692cf7b",
+      "lines": 185
+    },
+    "src/libtriton/includes/triton/callbacksEnums.hpp": {
+      "sha256": "5f3522313520da264fd694c272dfb7f5685d792e6f576a1094997466c2cfb72a",
+      "lines": 42
+    },
+    "src/libtriton/includes/triton/instruction.hpp": {
+      "sha256": "82ed29baa9651a733bd83a6cc1be0f34277b580fbc3231ccce71374facd65c96",
+      "lines": 337
+    },
+    "src/libtriton/includes/triton/memoryAccess.hpp": {
+      "sha256": "76449599eb023796661f81f905f9cb3da1dfce0bd545fe576369811389f506f0",
+      "lines": 182
+    },
+    "src/libtriton/includes/triton/operandWrapper.hpp": {
+      "sha256": "ed04a401dbc01f1cf867202d517690b5f89d47359f158ac2d09b9c8d5d9d99a9",
+      "lines": 131
+    },
+    "src/libtriton/includes/triton/symbolicExpression.hpp": {
+      "sha256": "00f1b7e87e7f83f91a31812f645226f80b77e4447a73593c980ce7ca253ad85d",
+      "lines": 183
+    },
+    "src/testers/unittests/test_ast_conversion.py": {
+      "sha256": "b14ec21d610b9149419044efd62d65ae7b668d1ae09938b1e25ffdb1be5bae9a",
+      "lines": 555
+    },
+    "src/testers/unittests/test_ast_deep.py": {
+      "sha256": "c911b96551839e17fd035d3cc30e421bea2c67b53ea053ce7edfb22f84da1648",
+      "lines": 55
+    },
+    "src/testers/unittests/test_ast_duplication.py": {
+      "sha256": "192ed2b8ed1b6ec2fd0bda4e34fae4ca21bdbb2a258938d5e48e3a224edd0f50",
+      "lines": 83
+    },
+    "src/testers/unittests/test_ast_eval.py": {
+      "sha256": "8d0ddfdc58332c53afe3fff87a42abe2147df919f72aa5e1492cbe828bcc1d2d",
+      "lines": 885
+    },
+    "src/testers/unittests/test_ast_lifetime.cpp": {
+      "sha256": "7209aad165a4d36779d6ca167618b3a23665188866b6f67a4e4cf8a15ce63781",
+      "lines": 218
+    },
+    "src/testers/unittests/test_ast_reference.py": {
+      "sha256": "9c09d7407a2061ffec2f07798326d83b1f0162da933974444b3614e2f990bc6c",
+      "lines": 55
+    },
+    "src/testers/unittests/test_ast_representation.py": {
+      "sha256": "ade98252331bc1e88627906717c14c4aa469e139df8b913010ca0610f322e7c9",
+      "lines": 282
+    },
+    "src/testers/unittests/test_ast_simplification.py": {
+      "sha256": "828d98280994a61198279f067d44d8c5975ecd93130c3b74fb5e98405efc0348",
+      "lines": 742
+    },
+    "src/testers/unittests/test_ast_utils.py": {
+      "sha256": "496ab83f4baec124fb7010f533d5ab9b495eaa7ff0eaa968913bb1f248d01365",
+      "lines": 57
+    }
+  },
+  "purpose": "Selected primary-source evidence, not a C++ analyzer graph"
+}

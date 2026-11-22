@@ -1,0 +1,129 @@
+{
+  "passed": true,
+  "checkpoint": "ADR-020",
+  "native": {
+    "scenarios": 1870,
+    "runs_per_scenario": 2,
+    "operations_per_run": 75817,
+    "distinct_errors": 17,
+    "reachable_selected_errors": 13,
+    "original_test_methods": 20,
+    "independent_native_query_checks": 3192,
+    "retained_native_cases": {
+      "ast-foundation-unit": 879,
+      "ast-bitvector-unit": 3227
+    },
+    "source_hashes": 39,
+    "native_inventory_hashes": 15,
+    "planning_artifacts_unchanged": 18,
+    "original_clean": true
+  },
+  "gates_and_diffs": {
+    "ast-transform": {
+      "checks": 12,
+      "passed": 2081,
+      "total": 2081
+    },
+    "ast-foundation": {
+      "checks": 12,
+      "passed": 879,
+      "total": 879
+    },
+    "ast-bitvector": {
+      "checks": 12,
+      "passed": 3227,
+      "total": 3227
+    },
+    "numeric": {
+      "checks": 12,
+      "passed": 3409,
+      "total": 3409
+    }
+  },
+  "preservation": {
+    "total": 180,
+    "unchanged": 175,
+    "intentional_changes": {
+      "Cargo.lock": {
+        "before": "a7cc72c237709142c4d4b679b69a5679f88517d4e7e4972026c1d4a35552304a",
+        "after": "f2c365661e8f951b272d92554b85b8bf282006cac376750bea7dad7e1cb38cf1",
+        "reason": "Add that local package; registry package identities are unchanged."
+      },
+      "Cargo.toml": {
+        "before": "eb7ea1dc8322a4300ecc19436b5c1960294f82d373d15bf22af784c414873bce",
+        "after": "916d7435a8acef72c6315079b4eae06c5069f958c81894d467c528ba70806714",
+        "reason": "Add the generated transform verification crate to the workspace."
+      },
+      "rust/ast-bitvector-unit/python/ferriton_ast_bitvector/_native.pyd": {
+        "before": "8f2194a1db4966dfb1cbcdfbfa00202fe528ac88cc0b539aec9fa1a75e348189",
+        "after": "954d5b7ab6b913ae753b2b071ffeecf9f6c6360d31247e96b5ed6e4d50c0290b",
+        "reason": "Rebuild the existing verification module against the extended shared source."
+      },
+      "rust/ast-foundation-unit/.rust-anything/diff-history.jsonl": {
+        "before": "aa3949d18bc137df1e5b44d99e9a70e19975f730bc13e4e337d56c482f4538cd",
+        "after": "6b1196d1d987adc99a66cdd560f98dc23ff2457c5f3462dbe2b20700404f5869",
+        "reason": "Record exact retained cases for the changed shared source."
+      },
+      "rust/ast-foundation-unit/src/port.rs": {
+        "before": "90fd001884e964f141def6d5dfbf7aef89f3fd842f06afb4bf5d1f9add4a9203",
+        "after": "7105ab96c7ec063c615b1a37d0c15fc5ccce3add6db45c355d90e073f676b7ad",
+        "reason": "Extend the one shared production graph and focused Rust tests."
+      }
+    },
+    "registry_dependencies_unchanged": true
+  },
+  "workspace_tests": 119,
+  "consumer": {
+    "standalone_workspace": true,
+    "python_or_json_dependency": false,
+    "stack_bytes": 262144,
+    "graph_construction_steps": 20000,
+    "release_empty_directory": true
+  },
+  "benchmark": [
+    {
+      "fn": "scenario",
+      "cases": 2081,
+      "original_ns": 362073.3781988477,
+      "rust_ns": 247174.5795253011,
+      "speedup": 1.4648487675966104
+    }
+  ],
+  "known_differences": [],
+  "float_tolerance": null,
+  "whole_library_cutover": false,
+  "existing_ports": 11,
+  "changed_upstream": 0,
+  "artifacts_sha256": {
+    "Cargo.toml": "916d7435a8acef72c6315079b4eae06c5069f958c81894d467c528ba70806714",
+    "Cargo.lock": "f2c365661e8f951b272d92554b85b8bf282006cac376750bea7dad7e1cb38cf1",
+    "rust/ast-foundation-unit/src/port.rs": "7105ab96c7ec063c615b1a37d0c15fc5ccce3add6db45c355d90e073f676b7ad",
+    "rust/ast-transform-integration/consumer/Cargo.lock": "1f23bca393b20087e6254bf121b1fa1e27d45512f83429bae78226bb8049752b",
+    "rust/ast-transform-integration/consumer/Cargo.toml": "4fc9e3aba5b6ff5ac988d028b4bc68144260a3262ba320da591b9d0b064b3dd0",
+    "rust/ast-transform-integration/consumer/src/main.rs": "537dc4cd2fb450a3c539d81fcb68ffffcbe66b5924048b468335430ce7fa1da8",
+    "rust/ast-transform-integration/consumer/tests/small_stack.rs": "15dbbd3ef776cde584307218962a91a297625577ed6f9f7d44b8abd959e1387c",
+    "rust/ast-transform-unit/.gitignore": "9d645029f3fb432ef0ca5ac90f5554644488b7e486f6c3e8578a100b9085ca02",
+    "rust/ast-transform-unit/build.rs": "619d6658e2e4e542a13fb43d8ccbc9403567002142b21f2bcc84c8d7a41eca50",
+    "rust/ast-transform-unit/Cargo.toml": "251c4a490c67cfb17acd2462ba634331a23bc2309f58232bb500ed86ffda51f8",
+    "rust/ast-transform-unit/cases.jsonl": "a17f74776cba043b61af1d9092661248b9f5d1f26216dda7d6988e3c85862d86",
+    "rust/ast-transform-unit/check_shadow.py": "d27b01d836440843f89185d4a2af0a6f0c949c4525c3b589aa9f67f9524584e7",
+    "rust/ast-transform-unit/README.md": "d6572ff6f072086c3882c2aab6189ee0f52d2c9728a2ffe53868dddf00f83133",
+    "rust/ast-transform-unit/recorded-from.json": "4d9da6b3925a865af72783bc4ba1110d6ca55d2f7afb6a7170d2cd4e90891c69",
+    "rust/ast-transform-unit/rust-anything.json": "0f66163bff0c4e212707ab55ad2f8aa33ea2cbb8a809478c51924a2ea67cc155",
+    "rust/ast-transform-unit/.rust-anything/bench-modules.json": "2b65e8346cd830244420a308680ee1842cfc822f158388e2d6a890fcad21a545",
+    "rust/ast-transform-unit/.rust-anything/bench.json": "5a06d187ee845f59cb2b1f7b6570e22036744ef1e08a36e6b8f52f69650469b0",
+    "rust/ast-transform-unit/.rust-anything/diff-history.jsonl": "caa84a40fda509183d756f027ac0cbb12c8f4a97f0e792d5d4b477587f0f6f0d",
+    "rust/ast-transform-unit/.rust-anything/diff.json": "59b43663e6bc554d6c029fad95268a76020b25f0c2ec28b30d144ab0a9a67385",
+    "rust/ast-transform-unit/.rust-anything/driver.py": "36848e13ebcc49b2530ab538cdb060e3308334753735e9801db4ba2b7ba8c7d9",
+    "rust/ast-transform-unit/.rust-anything/record-inputs.json": "75be54ccc9863059e6280580f1b06ef3d26c81b40e0fbe98f3f1e66ef9b11644",
+    "rust/ast-transform-unit/.rust-anything/record-part.jsonl": "a17f74776cba043b61af1d9092661248b9f5d1f26216dda7d6988e3c85862d86",
+    "rust/ast-transform-unit/.rust-anything/record-progress": "176a420842b4819f4dc8f9e816b19742e28c0582a7452322957422f861c31de6",
+    "rust/ast-transform-unit/.rust-anything/record-stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "rust/ast-transform-unit/.rust-anything/timed-out.json": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "rust/ast-transform-unit/shadow/ferriton_ast_transform_shadow.py": "3bd216696fb8befb33cd05f7104b2b02805626333ce392a8648ea4be7474f50f",
+    "rust/ast-transform-unit/src/lib.rs": "02eb22f222ff77439c9c5df6ddb9c12e04705251a4026d1788eb1b7508cdccf1",
+    "rust/ast-transform-unit/src/port.rs": "ab38fc2eae2dbd566f2f2d0d661a6aa6c70b62f510fbd9c0d3fb0ac1e0e1d714",
+    "rust/ast-transform-unit/python/ferriton_ast_transform/_native.pyd": "b57cf3dde43827eb695bbc5f2216a4c540e29f100b2ff2e15cb1959a2acfbc6d",
+    "rust/ast-transform-unit/python/ferriton_ast_transform/__init__.py": "99324365647d62a4a99199fb97ed2633126913a410b37cfc30a1a3cf7190a92b"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "passed": true,
+  "cases": 8,
+  "runs_per_case": 2,
+  "cpu_probe_passed": true,
+  "cpu_probe_stdout": "{\"aarch64\":{\"x0\":\"1122334455667788\",\"w0\":\"55667788\",\"x0_after_w0\":\"11223344aabbccdd\",\"xzr\":\"0000000000000000\",\"wzr\":\"00000000\",\"flags_initial\":\"1111\",\"spsr_after_c_clear\":\"dfffffff\",\"c_after_clear\":\"0\",\"q0\":\"112233445566778899aabbccddeeff00\",\"v0\":\"112233445566778899aabbccddeeff00\",\"d0\":\"99aabbccddeeff00\",\"s0\":\"ddeeff00\",\"q0_after_d0\":\"11223344556677880102030405060708\",\"exclusive_full\":1,\"exclusive_partial\":1,\"exclusive_outside\":0,\"exclusive_after_clear\":1,\"memory_after_clear\":0,\"x0_after_clear\":\"0000000000000000\",\"clone_exclusive\":1,\"clone_after_remove\":0,\"original_after_clone_remove\":1},\"arm32\":{\"r0\":\"12345678\",\"exclusive\":1,\"exclusive_after_clear\":1}}\n",
+  "probe_sha256": "d349f310dd569a3521402a778f852d581149315f75656606517c7962031ab195",
+  "recordings_modified": false
+}

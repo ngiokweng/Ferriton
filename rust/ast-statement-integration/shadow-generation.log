@@ -1,0 +1,2 @@
+Wrote C:\Users\jason\Desktop\A\github\Ferriton\rust\ast-statement-unit\shadow\ferriton_ast_statement_shadow.py (scenario)
+Import it in place of the original. RUST_ANYTHING_MODE=old|shadow|new switches at runtime.

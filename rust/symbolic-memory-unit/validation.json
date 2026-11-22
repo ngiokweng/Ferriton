@@ -1,0 +1,56 @@
+{
+  "passed": true,
+  "checkpoint": "ADR-036",
+  "native": {
+    "oracle_commit": "0ff0315021c416995e169334b25eb84f818caaeb",
+    "characterization_observations_matched": 226,
+    "operations_per_run": 2782,
+    "invalid_transport_requests_matched": 7,
+    "exact_native_errors": 6
+  },
+  "adapter": {
+    "recorded_cases": 444,
+    "diff": {"passed": 444, "total": 444},
+    "gate": {"passed": 12, "total": 12},
+    "shadow": {
+      "modes": ["old", "shadow", "new", "original override"],
+      "cases_per_mode": 444,
+      "comparisons": 444,
+      "mismatches": 0
+    },
+    "benchmark": {
+      "min_ms_per_side": 1500,
+      "original_ns_per_case": 272732,
+      "rust_ns_per_case": 154161,
+      "speedup": 1.77,
+      "verdict": "Ship it"
+    }
+  },
+  "retained_rust_cases": {
+    "architecture-values": 2049,
+    "aarch64": 201,
+    "arm32": 802,
+    "concrete-cpu": 2131,
+    "ast-foundation": 879,
+    "ast-bitvector": 3227,
+    "ast-transform": 2081,
+    "ast-predicate": 1554,
+    "ast-statement": 994,
+    "ast-array": 166,
+    "path-constraint": 891,
+    "instruction": 1245,
+    "path-manager": 278,
+    "symbolic-registry": 739,
+    "symbolic-register": 217
+  },
+  "retained_rust_case_total": 17454,
+  "binding_free_consumer_tests": 2,
+  "workspace_checks": {
+    "cargo_check_all_targets": "passed with --locked --offline",
+    "clippy_all_targets": "passed with --locked --offline and -D warnings",
+    "cargo_test": "525 passed with --locked --offline",
+    "release_build": "passed with --locked --offline",
+    "observer_verification_without_arm_cores": "passed"
+  },
+  "adapter_map": {"ported": 20, "total": 20, "changed_upstream": 0}
+}

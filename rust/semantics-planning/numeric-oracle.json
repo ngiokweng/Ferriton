@@ -1,0 +1,14 @@
+{
+  "original_commit": "0ff0315021c416995e169334b25eb84f818caaeb",
+  "module_sha256": "1be976a3ebda552e0afdf56a2e632f75303bc0ca430ba0dd1cf1e49f062a2044",
+  "sources": {
+    "src/libtriton/ast/ast.cpp": "96bd69f506470ed66bf55009a71c2c8f5a60f22089fa5bbfb0bb6e0ea782f881",
+    "src/libtriton/ast/astContext.cpp": "52061f2cdf688c9458a30a6e9fd43a54dad72b4514a73efd2b21fcea231c27c8",
+    "src/libtriton/includes/triton/ast.hpp": "ea2c0d10ac7ab573094557259fb3f1f80ce50fc9ac3b71c51e16bd316f8566c6",
+    "src/libtriton/includes/triton/tritonTypes.hpp": "369581473783ac3523fcb160ced0b3a2d8610174b7d7cc8ffacec6c769787cec",
+    "src/libtriton/includes/triton/uintwide_t.h": "f74caf78a0c52f5a67cc034a5bea1d668278fa988ecc5a1d13a45bffcd998b76",
+    "src/libtriton/bindings/python/objects/pyAstContext.cpp": "a5e2bb7a24eadee2c77bf93e9be64f6b1b8b4bc61ad00b4deaeaa5d9abf45581",
+    "src/libtriton/bindings/python/objects/pyAstNode.cpp": "779039a3e815fb59365069c8bce92581096915a6a386421ed6395829b745eab3",
+    "src/libtriton/includes/triton/cpuSize.hpp": "f7b38cc3df507df57d5f5e1d34c8bf740c102e961bc6a3f39fb2350386ae86f9"
+  }
+}

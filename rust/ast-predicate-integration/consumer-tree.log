@@ -1,0 +1,19 @@
+ferriton-ast-predicate-consumer v0.1.0 (C:\Users\jason\Desktop\A\github\Ferriton\rust\ast-predicate-integration\consumer)
+|-- ferriton-ast-foundation-core v0.1.0 (C:\Users\jason\Desktop\A\github\Ferriton\rust\ast-foundation-core)
+|   |-- ferriton-architecture-values-core v0.1.0 (C:\Users\jason\Desktop\A\github\Ferriton\rust\architecture-values-core)
+|   |   |-- ferriton-arm-operands-core v0.1.0 (C:\Users\jason\Desktop\A\github\Ferriton\rust\arm-operands-core)
+|   |   `-- num-bigint v0.4.8
+|   |       |-- num-integer v0.1.47
+|   |       |   `-- num-traits v0.2.19
+|   |       `-- num-traits v0.2.19
+|   |-- ferriton-modes-core v0.1.0 (C:\Users\jason\Desktop\A\github\Ferriton\rust\modes-core)
+|   |-- ferriton-numeric-core v0.1.0 (C:\Users\jason\Desktop\A\github\Ferriton\rust\numeric-core)
+|   |   |-- num-bigint v0.4.8 (*)
+|   |   `-- num-traits v0.2.19
+|   |-- ferriton-symbolic-variable-core v0.1.0 (C:\Users\jason\Desktop\A\github\Ferriton\rust\symbolic-variable-core)
+|   |-- num-bigint v0.4.8 (*)
+|   `-- num-traits v0.2.19
+|-- ferriton-modes-core v0.1.0 (C:\Users\jason\Desktop\A\github\Ferriton\rust\modes-core)
+|-- ferriton-numeric-core v0.1.0 (C:\Users\jason\Desktop\A\github\Ferriton\rust\numeric-core) (*)
+|-- ferriton-symbolic-variable-core v0.1.0 (C:\Users\jason\Desktop\A\github\Ferriton\rust\symbolic-variable-core)
+`-- num-bigint v0.4.8 (*)

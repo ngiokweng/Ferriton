@@ -1,0 +1,85 @@
+warning: profiles for the non root package will be ignored, specify profiles at the workspace root:
+package:   C:\Users\jason\Desktop\A\github\Ferriton\rust\aarch64-unit\Cargo.toml
+workspace: C:\Users\jason\Desktop\A\github\Ferriton\Cargo.toml
+warning: profiles for the non root package will be ignored, specify profiles at the workspace root:
+package:   C:\Users\jason\Desktop\A\github\Ferriton\rust\arm32-unit\Cargo.toml
+workspace: C:\Users\jason\Desktop\A\github\Ferriton\Cargo.toml
+warning: profiles for the non root package will be ignored, specify profiles at the workspace root:
+package:   C:\Users\jason\Desktop\A\github\Ferriton\rust\arm-operands-unit\Cargo.toml
+workspace: C:\Users\jason\Desktop\A\github\Ferriton\Cargo.toml
+warning: profiles for the non root package will be ignored, specify profiles at the workspace root:
+package:   C:\Users\jason\Desktop\A\github\Ferriton\rust\symbolic-variable-unit\Cargo.toml
+workspace: C:\Users\jason\Desktop\A\github\Ferriton\Cargo.toml
+warning: profiles for the non root package will be ignored, specify profiles at the workspace root:
+package:   C:\Users\jason\Desktop\A\github\Ferriton\rust\modes-unit\Cargo.toml
+workspace: C:\Users\jason\Desktop\A\github\Ferriton\Cargo.toml
+warning: profiles for the non root package will be ignored, specify profiles at the workspace root:
+package:   C:\Users\jason\Desktop\A\github\Ferriton\rust\numeric-unit\Cargo.toml
+workspace: C:\Users\jason\Desktop\A\github\Ferriton\Cargo.toml
+warning: profiles for the non root package will be ignored, specify profiles at the workspace root:
+package:   C:\Users\jason\Desktop\A\github\Ferriton\rust\architecture-values-unit\Cargo.toml
+workspace: C:\Users\jason\Desktop\A\github\Ferriton\Cargo.toml
+warning: profiles for the non root package will be ignored, specify profiles at the workspace root:
+package:   C:\Users\jason\Desktop\A\github\Ferriton\rust\concrete-cpu-unit\Cargo.toml
+workspace: C:\Users\jason\Desktop\A\github\Ferriton\Cargo.toml
+warning: profiles for the non root package will be ignored, specify profiles at the workspace root:
+package:   C:\Users\jason\Desktop\A\github\Ferriton\rust\ast-foundation-unit\Cargo.toml
+workspace: C:\Users\jason\Desktop\A\github\Ferriton\Cargo.toml
+warning: profiles for the non root package will be ignored, specify profiles at the workspace root:
+package:   C:\Users\jason\Desktop\A\github\Ferriton\rust\ast-bitvector-unit\Cargo.toml
+workspace: C:\Users\jason\Desktop\A\github\Ferriton\Cargo.toml
+warning: profiles for the non root package will be ignored, specify profiles at the workspace root:
+package:   C:\Users\jason\Desktop\A\github\Ferriton\rust\ast-transform-unit\Cargo.toml
+workspace: C:\Users\jason\Desktop\A\github\Ferriton\Cargo.toml
+warning: profiles for the non root package will be ignored, specify profiles at the workspace root:
+package:   C:\Users\jason\Desktop\A\github\Ferriton\rust\ast-predicate-unit\Cargo.toml
+workspace: C:\Users\jason\Desktop\A\github\Ferriton\Cargo.toml
+warning: profiles for the non root package will be ignored, specify profiles at the workspace root:
+package:   C:\Users\jason\Desktop\A\github\Ferriton\rust\ast-statement-unit\Cargo.toml
+workspace: C:\Users\jason\Desktop\A\github\Ferriton\Cargo.toml
+warning: profiles for the non root package will be ignored, specify profiles at the workspace root:
+package:   C:\Users\jason\Desktop\A\github\Ferriton\rust\ast-array-unit\Cargo.toml
+workspace: C:\Users\jason\Desktop\A\github\Ferriton\Cargo.toml
+warning: profiles for the non root package will be ignored, specify profiles at the workspace root:
+package:   C:\Users\jason\Desktop\A\github\Ferriton\rust\path-constraint-unit\Cargo.toml
+workspace: C:\Users\jason\Desktop\A\github\Ferriton\Cargo.toml
+warning: profiles for the non root package will be ignored, specify profiles at the workspace root:
+package:   C:\Users\jason\Desktop\A\github\Ferriton\rust\instruction-unit\Cargo.toml
+workspace: C:\Users\jason\Desktop\A\github\Ferriton\Cargo.toml
+warning: profiles for the non root package will be ignored, specify profiles at the workspace root:
+package:   C:\Users\jason\Desktop\A\github\Ferriton\rust\path-manager-unit\Cargo.toml
+workspace: C:\Users\jason\Desktop\A\github\Ferriton\Cargo.toml
+warning: profiles for the non root package will be ignored, specify profiles at the workspace root:
+package:   C:\Users\jason\Desktop\A\github\Ferriton\rust\symbolic-registry-unit\Cargo.toml
+workspace: C:\Users\jason\Desktop\A\github\Ferriton\Cargo.toml
+warning: profiles for the non root package will be ignored, specify profiles at the workspace root:
+package:   C:\Users\jason\Desktop\A\github\Ferriton\rust\symbolic-register-unit\Cargo.toml
+workspace: C:\Users\jason\Desktop\A\github\Ferriton\Cargo.toml
+warning: profiles for the non root package will be ignored, specify profiles at the workspace root:
+package:   C:\Users\jason\Desktop\A\github\Ferriton\rust\symbolic-memory-unit\Cargo.toml
+workspace: C:\Users\jason\Desktop\A\github\Ferriton\Cargo.toml
+warning: profiles for the non root package will be ignored, specify profiles at the workspace root:
+package:   C:\Users\jason\Desktop\A\github\Ferriton\rust\symbolic-array-memory-unit\Cargo.toml
+workspace: C:\Users\jason\Desktop\A\github\Ferriton\Cargo.toml
+   Compiling ferriton-architecture-values-core v0.1.0 (C:\Users\jason\Desktop\A\github\Ferriton\rust\architecture-values-core)
+   Compiling ferriton-arm32-core v0.1.0 (C:\Users\jason\Desktop\A\github\Ferriton\rust\arm32-core)
+   Compiling ferriton-ast-foundation-core v0.1.0 (C:\Users\jason\Desktop\A\github\Ferriton\rust\ast-foundation-core)
+   Compiling ferriton-aarch64-core v0.1.0 (C:\Users\jason\Desktop\A\github\Ferriton\rust\aarch64-core)
+error[E0277]: `NodeHandle` doesn't implement `Debug`
+   --> rust\ast-foundation-core\tests\symbolic_array_memory.rs:242:42
+    |
+242 |         registry.memory_ast(&cpu, &word).unwrap_err(),
+    |                                          ^^^^^^^^^^ the trait `Debug` is not implemented for `NodeHandle`
+    |
+note: required by a bound in `Result::<T, E>::unwrap_err`
+   --> /rustc/0ef1bc386059596dada8fb65b50425aab2ea637a/library/core\src\result.rs:1323:4
+
+error[E0599]: no variant, associated function, or constant named `Bvadd` found for enum `NodeType` in the current scope
+   --> rust\ast-foundation-core\tests\symbolic_array_memory.rs:287:49
+    |
+287 |         assert_eq!(index.node_type(), NodeType::Bvadd);
+    |                                                 ^^^^^ variant, associated function, or constant not found in `NodeType`
+
+Some errors have detailed explanations: E0277, E0599.
+For more information about an error, try `rustc --explain E0277`.
+error: could not compile `ferriton-ast-foundation-core` (test "symbolic_array_memory") due to 2 previous errors

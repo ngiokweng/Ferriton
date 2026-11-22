@@ -1,0 +1,2229 @@
+{
+  "passed": true,
+  "checkpoint": "ADR-038",
+  "oracle": {
+    "commit": "0ff0315021c416995e169334b25eb84f818caaeb",
+    "tracked_worktree_clean": true,
+    "source_lock_count": 39,
+    "selected_source_count": 15,
+    "full_status": "?? doc/triton-aarch64-learning.html\n",
+    "pyd_sha256": "1be976a3ebda552e0afdf56a2e632f75303bc0ca430ba0dd1cf1e49f062a2044"
+  },
+  "native": {
+    "scenarios": 158,
+    "native_runs_per_scenario": 10,
+    "operations_per_run": 2932,
+    "independent_assertions": 1212,
+    "original_tests": {
+      "files": {
+        "test_symbolic_array.py": {
+          "methods": [
+            "test_8"
+          ],
+          "source_sha256": "c2f572c19fbf4d8749d7dcf058cfc3d9eaedeff75c99f5a82a3ca0d8d7cc9ece"
+        },
+        "test_symbolic.py": {
+          "methods": [
+            "test_bind_expr_to_memory",
+            "test_bind_expr_to_multi_memory"
+          ],
+          "source_sha256": "54dd83ce984b0db86303f2adc5e0ecfd4b330aa7072425e37e081c044d88a3e0"
+        }
+      },
+      "architectures": [
+        "arm32",
+        "aarch64"
+      ],
+      "runs_per_method_per_architecture": 2,
+      "fixture_changes": "ARM architecture; array/load/store modes enabled; method bodies unchanged",
+      "excluded": "test_symbolic_array test_1..7,9,10 require x86 instruction execution and/or a solver"
+    },
+    "retained_native_replay_total": 30221
+  },
+  "adapter_diff": {
+    "total": 377,
+    "passed": 377,
+    "failed": 0,
+    "missing": [],
+    "mismatches": [],
+    "trend": {
+      "passed": [
+        371,
+        377
+      ],
+      "total": 377,
+      "stalled": false
+    }
+  },
+  "benchmark": [
+    {
+      "fn": "scenario",
+      "cases": 377,
+      "original_ns": 421733.42173425015,
+      "rust_ns": 320853.784950585,
+      "speedup": 1.3144099945687153
+    }
+  ],
+  "gate_tool": {
+    "executable": "C:\\Users\\jason\\Desktop\\A\\github\\rust-anything\\target\\debug\\rust-anything.exe",
+    "sha256": "934eafa3443a274187ccf04fd79e638d041fb1891de60bbc5474bc3bbe2de878",
+    "reason": "Existing native size_sources support; same executable fingerprint as ADR-027/029",
+    "stock_gate_failure_retained": "gate-architecture-values-stock.json"
+  },
+  "source_audit": {
+    "native_contract_sources": {
+      "src/libtriton/engines/symbolic/symbolicEngine.cpp": {
+        "sha256": "8f99a1f616880a51c68105b81e56d36acc0100748d96145a29f47171a224db62",
+        "selected_windows_1_based_inclusive": [
+          [
+            123,
+            156
+          ],
+          [
+            186,
+            199
+          ],
+          [
+            383,
+            388
+          ],
+          [
+            583,
+            625
+          ],
+          [
+            859,
+            909
+          ],
+          [
+            1170,
+            1215
+          ],
+          [
+            1316,
+            1340
+          ]
+        ],
+        "selected_code_lines": 137
+      },
+      "src/libtriton/context/context.cpp": {
+        "sha256": "be54fe36ef109005a64f0c4e46b571cb1c137cd22428877676afcfd1201e2f8f",
+        "selected_windows_1_based_inclusive": [
+          [
+            390,
+            432
+          ]
+        ],
+        "selected_code_lines": 21
+      },
+      "src/libtriton/ast/ast.cpp": {
+        "sha256": "96bd69f506470ed66bf55009a71c2c8f5a60f22089fa5bbfb0bb6e0ea782f881",
+        "selected_windows_1_based_inclusive": [
+          [
+            2270,
+            2306
+          ]
+        ],
+        "selected_code_lines": 27
+      },
+      "src/libtriton/ast/representations/astPcodeRepresentation.cpp": {
+        "sha256": "cce0aac4a67a7b33689c631286aac8acc0f345f4906a178618f8d54e309e54b3",
+        "selected_windows_1_based_inclusive": [
+          [
+            489,
+            498
+          ]
+        ],
+        "selected_code_lines": 9
+      }
+    },
+    "selected_native_code_lines": 194,
+    "shared_model_added_or_changed_code_lines_excluding_tests": 121,
+    "facade_size_gate": {
+      "name": "size",
+      "passed": true,
+      "detail": "391 lines of Rust for 142 lines of Python (2.8x)"
+    },
+    "exact_native_error_messages_and_occurrences": {
+      "AArch64Cpu::setConcreteMemoryValue(): You cannot set this concrete value (too big) to this memory access.": 2,
+      "Arm32Cpu::setConcreteMemoryValue(): You cannot set this concrete value (too big) to this memory access.": 2,
+      "BvNode::init(): Size cannot be equal to zero.": 4,
+      "BvNode::init(): Size cannot be greater than triton::bitsize::max_supported.": 4,
+      "ConcatNode::init(): Cannot take an array as argument.": 4,
+      "MemoryAccess::MemoryAccess(): size cannot be zero.": 4,
+      "MemoryAccess::MemoryAccess(): size must be aligned.": 4,
+      "SymbolicEngine::assignSymbolicExpressionToMemory(): The size of the symbolic expression is not equal to the memory access.": 8,
+      "SymbolicEngine::setConcreteVariableValue(): Can not set this value (too big) to this symbolic variable.": 4
+    },
+    "scope": "Selected fixed-address memory/Context and exposed CONCAT/Pcode contracts; original adapter catches native errors into observations. Allocation failure, symbolic LEA, copy/removal and instructions remain excluded."
+  },
+  "shadow": [
+    {
+      "mode": "old",
+      "matched": 377,
+      "calls": 0,
+      "mismatches": 0
+    },
+    {
+      "mode": "shadow",
+      "matched": 377,
+      "calls": 377,
+      "mismatches": 0
+    },
+    {
+      "mode": "new",
+      "matched": 377,
+      "calls": 0,
+      "mismatches": 0
+    },
+    {
+      "mode": "original override",
+      "matched": 377,
+      "calls": 0,
+      "mismatches": 0
+    }
+  ],
+  "direct_gates": {
+    "architecture-values": {
+      "passed": true,
+      "checks": [
+        {
+          "name": "fmt",
+          "passed": true,
+          "detail": "formatted"
+        },
+        {
+          "name": "clippy",
+          "passed": true,
+          "detail": "no warnings"
+        },
+        {
+          "name": "cargo test",
+          "passed": true,
+          "detail": "passed"
+        },
+        {
+          "name": "unsafe",
+          "passed": true,
+          "detail": "0 unsafe uses, each with a `// SAFETY:` comment"
+        },
+        {
+          "name": "lockfile",
+          "passed": true,
+          "detail": "warning: no Cargo.lock yet; keep the one the build writes, so builds are reproducible"
+        },
+        {
+          "name": "ported",
+          "passed": true,
+          "detail": "nothing in port.rs is `unimplemented!`, `todo!` or only a `panic!`"
+        },
+        {
+          "name": "size",
+          "passed": true,
+          "detail": "814 lines of Rust for 329 lines across 4 configured source files (2.5x)"
+        },
+        {
+          "name": "error cases",
+          "passed": true,
+          "detail": "the original fails on purpose nowhere"
+        },
+        {
+          "name": "panics",
+          "passed": true,
+          "detail": "no unwrap, expect or panic where the original returns an error"
+        },
+        {
+          "name": "build",
+          "passed": true,
+          "detail": "built rust/architecture-values-unit\\python\\ferriton_architecture_values"
+        },
+        {
+          "name": "api",
+          "passed": true,
+          "detail": "exports scenario"
+        },
+        {
+          "name": "behavior",
+          "passed": true,
+          "detail": "2049/2049 recorded cases match"
+        }
+      ]
+    },
+    "aarch64": {
+      "passed": true,
+      "checks": [
+        {
+          "name": "fmt",
+          "passed": true,
+          "detail": "formatted"
+        },
+        {
+          "name": "clippy",
+          "passed": true,
+          "detail": "no warnings"
+        },
+        {
+          "name": "cargo test",
+          "passed": true,
+          "detail": "passed"
+        },
+        {
+          "name": "unsafe",
+          "passed": true,
+          "detail": "0 unsafe uses, each with a `// SAFETY:` comment"
+        },
+        {
+          "name": "lockfile",
+          "passed": true,
+          "detail": "warning: no Cargo.lock yet; keep the one the build writes, so builds are reproducible"
+        },
+        {
+          "name": "ported",
+          "passed": true,
+          "detail": "nothing in port.rs is `unimplemented!`, `todo!` or only a `panic!`"
+        },
+        {
+          "name": "size",
+          "passed": true,
+          "detail": "1308 lines of Rust for 2897 lines across 2 configured source files (0.5x)"
+        },
+        {
+          "name": "error cases",
+          "passed": true,
+          "detail": "the original fails on purpose nowhere"
+        },
+        {
+          "name": "panics",
+          "passed": true,
+          "detail": "no unwrap, expect or panic where the original returns an error"
+        },
+        {
+          "name": "build",
+          "passed": true,
+          "detail": "built rust/aarch64-unit\\python\\ferriton_aarch64"
+        },
+        {
+          "name": "api",
+          "passed": true,
+          "detail": "exports scenario"
+        },
+        {
+          "name": "behavior",
+          "passed": true,
+          "detail": "201/201 recorded cases match"
+        }
+      ]
+    },
+    "arm32": {
+      "passed": true,
+      "checks": [
+        {
+          "name": "fmt",
+          "passed": true,
+          "detail": "formatted"
+        },
+        {
+          "name": "clippy",
+          "passed": true,
+          "detail": "no warnings"
+        },
+        {
+          "name": "cargo test",
+          "passed": true,
+          "detail": "passed"
+        },
+        {
+          "name": "unsafe",
+          "passed": true,
+          "detail": "0 unsafe uses, each with a `// SAFETY:` comment"
+        },
+        {
+          "name": "lockfile",
+          "passed": true,
+          "detail": "warning: no Cargo.lock yet; keep the one the build writes, so builds are reproducible"
+        },
+        {
+          "name": "ported",
+          "passed": true,
+          "detail": "nothing in port.rs is `unimplemented!`, `todo!` or only a `panic!`"
+        },
+        {
+          "name": "size",
+          "passed": true,
+          "detail": "1279 lines of Rust for 2082 lines across 2 configured source files (0.6x)"
+        },
+        {
+          "name": "error cases",
+          "passed": true,
+          "detail": "the original fails on purpose nowhere"
+        },
+        {
+          "name": "panics",
+          "passed": true,
+          "detail": "no unwrap, expect or panic where the original returns an error"
+        },
+        {
+          "name": "build",
+          "passed": true,
+          "detail": "built rust/arm32-unit\\python\\ferriton_arm32"
+        },
+        {
+          "name": "api",
+          "passed": true,
+          "detail": "exports scenario"
+        },
+        {
+          "name": "behavior",
+          "passed": true,
+          "detail": "802/802 recorded cases match"
+        }
+      ]
+    },
+    "concrete-cpu": {
+      "passed": true,
+      "checks": [
+        {
+          "name": "fmt",
+          "passed": true,
+          "detail": "formatted"
+        },
+        {
+          "name": "clippy",
+          "passed": true,
+          "detail": "no warnings"
+        },
+        {
+          "name": "cargo test",
+          "passed": true,
+          "detail": "passed"
+        },
+        {
+          "name": "unsafe",
+          "passed": true,
+          "detail": "0 unsafe uses, each with a `// SAFETY:` comment"
+        },
+        {
+          "name": "lockfile",
+          "passed": true,
+          "detail": "warning: no Cargo.lock yet; keep the one the build writes, so builds are reproducible"
+        },
+        {
+          "name": "ported",
+          "passed": true,
+          "detail": "nothing in port.rs is `unimplemented!`, `todo!` or only a `panic!`"
+        },
+        {
+          "name": "size",
+          "passed": true,
+          "detail": "2 lines of Rust for 2495 lines across 6 configured source files (0.0x)"
+        },
+        {
+          "name": "error cases",
+          "passed": true,
+          "detail": "the original fails on purpose nowhere"
+        },
+        {
+          "name": "panics",
+          "passed": true,
+          "detail": "no unwrap, expect or panic where the original returns an error"
+        },
+        {
+          "name": "build",
+          "passed": true,
+          "detail": "built rust/concrete-cpu-unit\\python\\ferriton_concrete_cpu"
+        },
+        {
+          "name": "api",
+          "passed": true,
+          "detail": "exports scenario"
+        },
+        {
+          "name": "behavior",
+          "passed": true,
+          "detail": "2131/2131 recorded cases match"
+        }
+      ]
+    },
+    "ast-foundation": {
+      "passed": true,
+      "checks": [
+        {
+          "name": "fmt",
+          "passed": true,
+          "detail": "formatted"
+        },
+        {
+          "name": "clippy",
+          "passed": true,
+          "detail": "no warnings"
+        },
+        {
+          "name": "cargo test",
+          "passed": true,
+          "detail": "passed"
+        },
+        {
+          "name": "unsafe",
+          "passed": true,
+          "detail": "0 unsafe uses, each with a `// SAFETY:` comment"
+        },
+        {
+          "name": "lockfile",
+          "passed": true,
+          "detail": "warning: no Cargo.lock yet; keep the one the build writes, so builds are reproducible"
+        },
+        {
+          "name": "ported",
+          "passed": true,
+          "detail": "nothing in port.rs is `unimplemented!`, `todo!` or only a `panic!`"
+        },
+        {
+          "name": "size",
+          "passed": true,
+          "detail": "9282 lines of Rust for 4907 lines across 8 configured source files (1.9x)"
+        },
+        {
+          "name": "error cases",
+          "passed": true,
+          "detail": "the original fails on purpose nowhere"
+        },
+        {
+          "name": "panics",
+          "passed": true,
+          "detail": "no unwrap, expect or panic where the original returns an error"
+        },
+        {
+          "name": "build",
+          "passed": true,
+          "detail": "built rust/ast-foundation-unit\\python\\ferriton_ast_foundation"
+        },
+        {
+          "name": "api",
+          "passed": true,
+          "detail": "exports scenario"
+        },
+        {
+          "name": "behavior",
+          "passed": true,
+          "detail": "879/879 recorded cases match"
+        }
+      ]
+    },
+    "ast-bitvector": {
+      "passed": true,
+      "checks": [
+        {
+          "name": "fmt",
+          "passed": true,
+          "detail": "formatted"
+        },
+        {
+          "name": "clippy",
+          "passed": true,
+          "detail": "no warnings"
+        },
+        {
+          "name": "cargo test",
+          "passed": true,
+          "detail": "passed"
+        },
+        {
+          "name": "unsafe",
+          "passed": true,
+          "detail": "0 unsafe uses, each with a `// SAFETY:` comment"
+        },
+        {
+          "name": "lockfile",
+          "passed": true,
+          "detail": "warning: no Cargo.lock yet; keep the one the build writes, so builds are reproducible"
+        },
+        {
+          "name": "ported",
+          "passed": true,
+          "detail": "nothing in port.rs is `unimplemented!`, `todo!` or only a `panic!`"
+        },
+        {
+          "name": "size",
+          "passed": true,
+          "detail": "6 lines of Rust for 4743 lines across 7 configured source files (0.0x)"
+        },
+        {
+          "name": "error cases",
+          "passed": true,
+          "detail": "the original fails on purpose nowhere"
+        },
+        {
+          "name": "panics",
+          "passed": true,
+          "detail": "no unwrap, expect or panic where the original returns an error"
+        },
+        {
+          "name": "build",
+          "passed": true,
+          "detail": "built rust/ast-bitvector-unit\\python\\ferriton_ast_bitvector"
+        },
+        {
+          "name": "api",
+          "passed": true,
+          "detail": "exports scenario"
+        },
+        {
+          "name": "behavior",
+          "passed": true,
+          "detail": "3227/3227 recorded cases match"
+        }
+      ]
+    },
+    "ast-transform": {
+      "passed": true,
+      "checks": [
+        {
+          "name": "fmt",
+          "passed": true,
+          "detail": "formatted"
+        },
+        {
+          "name": "clippy",
+          "passed": true,
+          "detail": "no warnings"
+        },
+        {
+          "name": "cargo test",
+          "passed": true,
+          "detail": "passed"
+        },
+        {
+          "name": "unsafe",
+          "passed": true,
+          "detail": "0 unsafe uses, each with a `// SAFETY:` comment"
+        },
+        {
+          "name": "lockfile",
+          "passed": true,
+          "detail": "warning: no Cargo.lock yet; keep the one the build writes, so builds are reproducible"
+        },
+        {
+          "name": "ported",
+          "passed": true,
+          "detail": "nothing in port.rs is `unimplemented!`, `todo!` or only a `panic!`"
+        },
+        {
+          "name": "size",
+          "passed": true,
+          "detail": "6 lines of Rust for 4907 lines across 8 configured source files (0.0x)"
+        },
+        {
+          "name": "error cases",
+          "passed": true,
+          "detail": "the original fails on purpose nowhere"
+        },
+        {
+          "name": "panics",
+          "passed": true,
+          "detail": "no unwrap, expect or panic where the original returns an error"
+        },
+        {
+          "name": "build",
+          "passed": true,
+          "detail": "built rust/ast-transform-unit\\python\\ferriton_ast_transform"
+        },
+        {
+          "name": "api",
+          "passed": true,
+          "detail": "exports scenario"
+        },
+        {
+          "name": "behavior",
+          "passed": true,
+          "detail": "2081/2081 recorded cases match"
+        }
+      ]
+    },
+    "ast-predicate": {
+      "passed": true,
+      "checks": [
+        {
+          "name": "fmt",
+          "passed": true,
+          "detail": "formatted"
+        },
+        {
+          "name": "clippy",
+          "passed": true,
+          "detail": "no warnings"
+        },
+        {
+          "name": "cargo test",
+          "passed": true,
+          "detail": "passed"
+        },
+        {
+          "name": "unsafe",
+          "passed": true,
+          "detail": "0 unsafe uses, each with a `// SAFETY:` comment"
+        },
+        {
+          "name": "lockfile",
+          "passed": true,
+          "detail": "warning: no Cargo.lock yet; keep the one the build writes, so builds are reproducible"
+        },
+        {
+          "name": "ported",
+          "passed": true,
+          "detail": "nothing in port.rs is `unimplemented!`, `todo!` or only a `panic!`"
+        },
+        {
+          "name": "size",
+          "passed": true,
+          "detail": "6 lines of Rust for 4907 lines across 8 configured source files (0.0x)"
+        },
+        {
+          "name": "error cases",
+          "passed": true,
+          "detail": "the original fails on purpose nowhere"
+        },
+        {
+          "name": "panics",
+          "passed": true,
+          "detail": "no unwrap, expect or panic where the original returns an error"
+        },
+        {
+          "name": "build",
+          "passed": true,
+          "detail": "built rust/ast-predicate-unit\\python\\ferriton_ast_predicate"
+        },
+        {
+          "name": "api",
+          "passed": true,
+          "detail": "exports scenario"
+        },
+        {
+          "name": "behavior",
+          "passed": true,
+          "detail": "1554/1554 recorded cases match"
+        }
+      ]
+    },
+    "ast-statement": {
+      "passed": true,
+      "checks": [
+        {
+          "name": "fmt",
+          "passed": true,
+          "detail": "formatted"
+        },
+        {
+          "name": "clippy",
+          "passed": true,
+          "detail": "no warnings"
+        },
+        {
+          "name": "cargo test",
+          "passed": true,
+          "detail": "passed"
+        },
+        {
+          "name": "unsafe",
+          "passed": true,
+          "detail": "0 unsafe uses, each with a `// SAFETY:` comment"
+        },
+        {
+          "name": "lockfile",
+          "passed": true,
+          "detail": "warning: no Cargo.lock yet; keep the one the build writes, so builds are reproducible"
+        },
+        {
+          "name": "ported",
+          "passed": true,
+          "detail": "nothing in port.rs is `unimplemented!`, `todo!` or only a `panic!`"
+        },
+        {
+          "name": "size",
+          "passed": true,
+          "detail": "6 lines of Rust for 4907 lines across 8 configured source files (0.0x)"
+        },
+        {
+          "name": "error cases",
+          "passed": true,
+          "detail": "the original fails on purpose nowhere"
+        },
+        {
+          "name": "panics",
+          "passed": true,
+          "detail": "no unwrap, expect or panic where the original returns an error"
+        },
+        {
+          "name": "build",
+          "passed": true,
+          "detail": "built rust/ast-statement-unit\\python\\ferriton_ast_statement"
+        },
+        {
+          "name": "api",
+          "passed": true,
+          "detail": "exports scenario"
+        },
+        {
+          "name": "behavior",
+          "passed": true,
+          "detail": "994/994 recorded cases match"
+        }
+      ]
+    },
+    "ast-array": {
+      "passed": true,
+      "checks": [
+        {
+          "name": "fmt",
+          "passed": true,
+          "detail": "formatted"
+        },
+        {
+          "name": "clippy",
+          "passed": true,
+          "detail": "no warnings"
+        },
+        {
+          "name": "cargo test",
+          "passed": true,
+          "detail": "passed"
+        },
+        {
+          "name": "unsafe",
+          "passed": true,
+          "detail": "0 unsafe uses, each with a `// SAFETY:` comment"
+        },
+        {
+          "name": "lockfile",
+          "passed": true,
+          "detail": "warning: no Cargo.lock yet; keep the one the build writes, so builds are reproducible"
+        },
+        {
+          "name": "ported",
+          "passed": true,
+          "detail": "nothing in port.rs is `unimplemented!`, `todo!` or only a `panic!`"
+        },
+        {
+          "name": "size",
+          "passed": true,
+          "detail": "6 lines of Rust for 27 lines of Python (0.2x)"
+        },
+        {
+          "name": "error cases",
+          "passed": true,
+          "detail": "the original fails on purpose nowhere"
+        },
+        {
+          "name": "panics",
+          "passed": true,
+          "detail": "no unwrap, expect or panic where the original returns an error"
+        },
+        {
+          "name": "build",
+          "passed": true,
+          "detail": "built rust/ast-array-unit\\python\\ferriton_ast_array"
+        },
+        {
+          "name": "api",
+          "passed": true,
+          "detail": "exports scenario"
+        },
+        {
+          "name": "behavior",
+          "passed": true,
+          "detail": "166/166 recorded cases match"
+        }
+      ]
+    },
+    "path-constraint": {
+      "passed": true,
+      "checks": [
+        {
+          "name": "fmt",
+          "passed": true,
+          "detail": "formatted"
+        },
+        {
+          "name": "clippy",
+          "passed": true,
+          "detail": "no warnings"
+        },
+        {
+          "name": "cargo test",
+          "passed": true,
+          "detail": "passed"
+        },
+        {
+          "name": "unsafe",
+          "passed": true,
+          "detail": "0 unsafe uses, each with a `// SAFETY:` comment"
+        },
+        {
+          "name": "lockfile",
+          "passed": true,
+          "detail": "warning: no Cargo.lock yet; keep the one the build writes, so builds are reproducible"
+        },
+        {
+          "name": "ported",
+          "passed": true,
+          "detail": "nothing in port.rs is `unimplemented!`, `todo!` or only a `panic!`"
+        },
+        {
+          "name": "size",
+          "passed": true,
+          "detail": "6 lines of Rust for 27 lines of Python (0.2x)"
+        },
+        {
+          "name": "error cases",
+          "passed": true,
+          "detail": "the original fails on purpose nowhere"
+        },
+        {
+          "name": "panics",
+          "passed": true,
+          "detail": "no unwrap, expect or panic where the original returns an error"
+        },
+        {
+          "name": "build",
+          "passed": true,
+          "detail": "built rust/path-constraint-unit\\python\\ferriton_path_constraint"
+        },
+        {
+          "name": "api",
+          "passed": true,
+          "detail": "exports scenario"
+        },
+        {
+          "name": "behavior",
+          "passed": true,
+          "detail": "891/891 recorded cases match"
+        }
+      ]
+    },
+    "instruction": {
+      "passed": true,
+      "checks": [
+        {
+          "name": "fmt",
+          "passed": true,
+          "detail": "formatted"
+        },
+        {
+          "name": "clippy",
+          "passed": true,
+          "detail": "no warnings"
+        },
+        {
+          "name": "cargo test",
+          "passed": true,
+          "detail": "passed"
+        },
+        {
+          "name": "unsafe",
+          "passed": true,
+          "detail": "0 unsafe uses, each with a `// SAFETY:` comment"
+        },
+        {
+          "name": "lockfile",
+          "passed": true,
+          "detail": "warning: no Cargo.lock yet; keep the one the build writes, so builds are reproducible"
+        },
+        {
+          "name": "ported",
+          "passed": true,
+          "detail": "nothing in port.rs is `unimplemented!`, `todo!` or only a `panic!`"
+        },
+        {
+          "name": "size",
+          "passed": true,
+          "detail": "6 lines of Rust for 5507 lines across 11 configured source files (0.0x)"
+        },
+        {
+          "name": "error cases",
+          "passed": true,
+          "detail": "the original fails on purpose nowhere"
+        },
+        {
+          "name": "panics",
+          "passed": true,
+          "detail": "no unwrap, expect or panic where the original returns an error"
+        },
+        {
+          "name": "build",
+          "passed": true,
+          "detail": "built rust/instruction-unit\\python\\ferriton_instruction"
+        },
+        {
+          "name": "api",
+          "passed": true,
+          "detail": "exports scenario"
+        },
+        {
+          "name": "behavior",
+          "passed": true,
+          "detail": "1245/1245 recorded cases match"
+        }
+      ]
+    },
+    "path-manager": {
+      "passed": true,
+      "checks": [
+        {
+          "name": "fmt",
+          "passed": true,
+          "detail": "formatted"
+        },
+        {
+          "name": "clippy",
+          "passed": true,
+          "detail": "no warnings"
+        },
+        {
+          "name": "cargo test",
+          "passed": true,
+          "detail": "passed"
+        },
+        {
+          "name": "unsafe",
+          "passed": true,
+          "detail": "0 unsafe uses, each with a `// SAFETY:` comment"
+        },
+        {
+          "name": "lockfile",
+          "passed": true,
+          "detail": "warning: no Cargo.lock yet; keep the one the build writes, so builds are reproducible"
+        },
+        {
+          "name": "ported",
+          "passed": true,
+          "detail": "nothing in port.rs is `unimplemented!`, `todo!` or only a `panic!`"
+        },
+        {
+          "name": "size",
+          "passed": true,
+          "detail": "6 lines of Rust for 6020 lines across 19 configured source files (0.0x)"
+        },
+        {
+          "name": "error cases",
+          "passed": true,
+          "detail": "the original fails on purpose nowhere"
+        },
+        {
+          "name": "panics",
+          "passed": true,
+          "detail": "no unwrap, expect or panic where the original returns an error"
+        },
+        {
+          "name": "build",
+          "passed": true,
+          "detail": "built rust/path-manager-unit\\python\\ferriton_path_manager"
+        },
+        {
+          "name": "api",
+          "passed": true,
+          "detail": "exports scenario"
+        },
+        {
+          "name": "behavior",
+          "passed": true,
+          "detail": "278/278 recorded cases match"
+        }
+      ]
+    },
+    "symbolic-registry": {
+      "passed": true,
+      "checks": [
+        {
+          "name": "fmt",
+          "passed": true,
+          "detail": "formatted"
+        },
+        {
+          "name": "clippy",
+          "passed": true,
+          "detail": "no warnings"
+        },
+        {
+          "name": "cargo test",
+          "passed": true,
+          "detail": "passed"
+        },
+        {
+          "name": "unsafe",
+          "passed": true,
+          "detail": "0 unsafe uses, each with a `// SAFETY:` comment"
+        },
+        {
+          "name": "lockfile",
+          "passed": true,
+          "detail": "warning: no Cargo.lock yet; keep the one the build writes, so builds are reproducible"
+        },
+        {
+          "name": "ported",
+          "passed": true,
+          "detail": "nothing in port.rs is `unimplemented!`, `todo!` or only a `panic!`"
+        },
+        {
+          "name": "size",
+          "passed": true,
+          "detail": "6 lines of Rust for 30 lines of Python (0.2x)"
+        },
+        {
+          "name": "error cases",
+          "passed": true,
+          "detail": "the original fails on purpose nowhere"
+        },
+        {
+          "name": "panics",
+          "passed": true,
+          "detail": "no unwrap, expect or panic where the original returns an error"
+        },
+        {
+          "name": "build",
+          "passed": true,
+          "detail": "built rust/symbolic-registry-unit\\python\\ferriton_symbolic_registry"
+        },
+        {
+          "name": "api",
+          "passed": true,
+          "detail": "exports scenario"
+        },
+        {
+          "name": "behavior",
+          "passed": true,
+          "detail": "739/739 recorded cases match"
+        }
+      ]
+    },
+    "symbolic-register": {
+      "passed": true,
+      "checks": [
+        {
+          "name": "fmt",
+          "passed": true,
+          "detail": "formatted"
+        },
+        {
+          "name": "clippy",
+          "passed": true,
+          "detail": "no warnings"
+        },
+        {
+          "name": "cargo test",
+          "passed": true,
+          "detail": "passed"
+        },
+        {
+          "name": "unsafe",
+          "passed": true,
+          "detail": "0 unsafe uses, each with a `// SAFETY:` comment"
+        },
+        {
+          "name": "lockfile",
+          "passed": true,
+          "detail": "warning: no Cargo.lock yet; keep the one the build writes, so builds are reproducible"
+        },
+        {
+          "name": "ported",
+          "passed": true,
+          "detail": "nothing in port.rs is `unimplemented!`, `todo!` or only a `panic!`"
+        },
+        {
+          "name": "size",
+          "passed": true,
+          "detail": "4 lines of Rust for 25 lines of Python (0.2x)"
+        },
+        {
+          "name": "error cases",
+          "passed": true,
+          "detail": "the original fails on purpose nowhere"
+        },
+        {
+          "name": "panics",
+          "passed": true,
+          "detail": "no unwrap, expect or panic where the original returns an error"
+        },
+        {
+          "name": "build",
+          "passed": true,
+          "detail": "built rust/symbolic-register-unit\\python\\ferriton_symbolic_register"
+        },
+        {
+          "name": "api",
+          "passed": true,
+          "detail": "exports scenario"
+        },
+        {
+          "name": "behavior",
+          "passed": true,
+          "detail": "217/217 recorded cases match"
+        }
+      ]
+    },
+    "symbolic-memory": {
+      "passed": true,
+      "checks": [
+        {
+          "name": "fmt",
+          "passed": true,
+          "detail": "formatted"
+        },
+        {
+          "name": "clippy",
+          "passed": true,
+          "detail": "no warnings"
+        },
+        {
+          "name": "cargo test",
+          "passed": true,
+          "detail": "passed"
+        },
+        {
+          "name": "unsafe",
+          "passed": true,
+          "detail": "0 unsafe uses, each with a `// SAFETY:` comment"
+        },
+        {
+          "name": "lockfile",
+          "passed": true,
+          "detail": "warning: no Cargo.lock yet; keep the one the build writes, so builds are reproducible"
+        },
+        {
+          "name": "ported",
+          "passed": true,
+          "detail": "nothing in port.rs is `unimplemented!`, `todo!` or only a `panic!`"
+        },
+        {
+          "name": "size",
+          "passed": true,
+          "detail": "375 lines of Rust for 138 lines of Python (2.7x)"
+        },
+        {
+          "name": "error cases",
+          "passed": true,
+          "detail": "the original fails on purpose nowhere"
+        },
+        {
+          "name": "panics",
+          "passed": true,
+          "detail": "no unwrap, expect or panic where the original returns an error"
+        },
+        {
+          "name": "build",
+          "passed": true,
+          "detail": "built rust/symbolic-memory-unit\\python\\ferriton_symbolic_memory"
+        },
+        {
+          "name": "api",
+          "passed": true,
+          "detail": "exports scenario"
+        },
+        {
+          "name": "behavior",
+          "passed": true,
+          "detail": "444/444 recorded cases match"
+        }
+      ]
+    },
+    "symbolic-array-memory": {
+      "passed": true,
+      "checks": [
+        {
+          "name": "fmt",
+          "passed": true,
+          "detail": "formatted"
+        },
+        {
+          "name": "clippy",
+          "passed": true,
+          "detail": "no warnings"
+        },
+        {
+          "name": "cargo test",
+          "passed": true,
+          "detail": "passed"
+        },
+        {
+          "name": "unsafe",
+          "passed": true,
+          "detail": "0 unsafe uses, each with a `// SAFETY:` comment"
+        },
+        {
+          "name": "lockfile",
+          "passed": true,
+          "detail": "warning: no Cargo.lock yet; keep the one the build writes, so builds are reproducible"
+        },
+        {
+          "name": "ported",
+          "passed": true,
+          "detail": "nothing in port.rs is `unimplemented!`, `todo!` or only a `panic!`"
+        },
+        {
+          "name": "size",
+          "passed": true,
+          "detail": "391 lines of Rust for 142 lines of Python (2.8x)"
+        },
+        {
+          "name": "error cases",
+          "passed": true,
+          "detail": "the original fails on purpose nowhere"
+        },
+        {
+          "name": "panics",
+          "passed": true,
+          "detail": "no unwrap, expect or panic where the original returns an error"
+        },
+        {
+          "name": "build",
+          "passed": true,
+          "detail": "built rust/symbolic-array-memory-unit\\python\\ferriton_symbolic_array_memory"
+        },
+        {
+          "name": "api",
+          "passed": true,
+          "detail": "exports scenario"
+        },
+        {
+          "name": "behavior",
+          "passed": true,
+          "detail": "377/377 recorded cases match"
+        }
+      ]
+    }
+  },
+  "retained_rust_cases": {
+    "aarch64": 201,
+    "architecture-values": 2049,
+    "arm32": 802,
+    "arm-operands": 1815,
+    "ast-array": 166,
+    "ast-bitvector": 3227,
+    "ast-foundation": 879,
+    "ast-predicate": 1554,
+    "ast-statement": 994,
+    "ast-transform": 2081,
+    "concrete-cpu": 2131,
+    "instruction": 1245,
+    "modes": 4707,
+    "numeric": 3409,
+    "path-constraint": 891,
+    "path-manager": 278,
+    "symbolic-memory": 444,
+    "symbolic-register": 217,
+    "symbolic-registry": 739,
+    "symbolic-variable": 2392
+  },
+  "retained_rust_case_total": 30221,
+  "workspace_tests": 549,
+  "isolated_core_tests": 12,
+  "standalone_consumer_tests": 2,
+  "deep_history": {
+    "architectures": [
+      "arm32",
+      "aarch64"
+    ],
+    "stack_bytes": 262144,
+    "stores_each": 10000,
+    "minimum_levels": 20000,
+    "retained_read_snapshots_each": 5,
+    "release_subprocess": true,
+    "traversal_unroll_print_and_release": true
+  },
+  "preservation": {
+    "baseline_artifacts": 852,
+    "unchanged": 839,
+    "approved_changed_paths": [
+      "Cargo.lock",
+      "Cargo.toml",
+      "rust/DECISIONS.md",
+      "rust/GLOSSARY.md",
+      "rust/HANDOFF.md",
+      "rust/MAP.md",
+      "rust/PORT_MAP.md",
+      "rust/aarch64-unit/src/port.rs",
+      "rust/architecture-values-unit/src/port.rs",
+      "rust/arm32-unit/src/port.rs",
+      "rust/ast-foundation-core/tests/symbolic_memory.rs",
+      "rust/ast-foundation-unit/src/port.rs",
+      "rust/symbolic-memory-unit/src/port.rs"
+    ],
+    "new_recording_and_generated_bindings_unchanged": true,
+    "historical_planning_artifacts_unchanged": true,
+    "known_diffs": 0
+  },
+  "dependency_audit": {
+    "ast_core_no_python_json_oracle": true,
+    "consumer_no_python_oracle_or_observer": true,
+    "retained_cpu_json_decoder_dependency": true,
+    "new_production_dependencies": 0
+  },
+  "adapter_map": {
+    "ported": 21,
+    "total": 21,
+    "changed_upstream": 0
+  },
+  "implementation_sha256": {
+    "Cargo.lock": "655948bbff11977700c9bfc14962c76d480a2cace2f95a14d1338a31dbd0a9fa",
+    "Cargo.toml": "18904ef2526e5f898391a780620e95dea8fd3c5cd5a9afd94a64fb2e31a6e5ff",
+    "rust/aarch64-unit/src/port.rs": "8b5159887039f750abd760d52529e7b497b6d8c31024a2a8455c5cc8789add8e",
+    "rust/architecture-values-unit/src/port.rs": "5202e02e31c91a29182241ef90af796548abf5540096edb2e9d53cdaf43fc8ac",
+    "rust/arm32-unit/src/port.rs": "c937d14f3ac18140b36f623f790ea759d109cec0d81e9c5a43291e3fa6912dd1",
+    "rust/ast-foundation-core/tests/symbolic_memory.rs": "0714e9388f3e49ea20d00f0335857ffbd87a3cf859d132fe45099cef3c7b2b4f",
+    "rust/ast-foundation-unit/src/port.rs": "a2c5dd3d3729eeaeb139721fd59a0e454814338cf3874061dc22c3068f8b2d84",
+    "rust/symbolic-memory-unit/src/port.rs": "5f6447a3c2af04aa41ad45a5d668819fd62873c3958669cbba60e8ac80be6389"
+  },
+  "artifact_sha256": {
+    "rust/symbolic-array-memory-integration/baseline.json": "3e05a7bb255cb463c63042ef0005d1c442196a28ec8157eb6ac61a3ffa729c6a",
+    "rust/symbolic-array-memory-integration/before.zip": "59be64e62741fd6641ca3b65c491ccdabfe72f5505a0c05e75452194cb2db5bf",
+    "rust/symbolic-array-memory-integration/generated-bindings.json": "f5e10c3c6b684e85bbf3018b498ea16c916710a83bba8c023165be77438e80ee",
+    "rust/symbolic-array-memory-integration/initial-recording.json": "bdaea58678cb718107d991f0c5ff0c9ad4dbf972d2446ea2fc98a3f8581e030c",
+    "rust/symbolic-array-memory-integration/setup.py": "cf5d3c969c2b07fa1290d0d356bb52daa129a9bde2a4cd9be0074d01f8771250",
+    "rust/symbolic-array-memory-integration/configure.py": "a390f749a6005b653aaf6ecfeb3fbfa165b9f8a6fed9f24846f234a6dcc374a5",
+    "rust/symbolic-array-memory-integration/run.py": "c80f95cf5977a76a0e22047a48c7595469078824092da5ca3592941169ce41fa",
+    "rust/symbolic-array-memory-integration/checks.py": "7ffa37794128734e910dcd5ff39eb5e88fa52dca5a4b6ae24a640f193bbd39c5",
+    "rust/symbolic-array-memory-integration/check_shadow.py": "3e39392e5f4d9e743dd6ed95c0f29a85a1ba48a1ab7c691baef7f513f79426c9",
+    "rust/symbolic-array-memory-integration/verify.py": "2382fdf3297792d6d17c7f0e7ce6bbd5f4af7bd07380c1035874c75d81322fb4",
+    "rust/symbolic-array-memory-integration/native-evidence.json": "c18ad4a75fc4b5788577304c3bdeea58213982cffda865780bed534cc5f7627c",
+    "rust/symbolic-array-memory-integration/source-audit.json": "7b83b05b8921202c3685bd86a47fb2df19960bb6d6cb8a1807c1130909003fd1",
+    "rust/symbolic-array-memory-integration/approved-changes.patch": "72ef6a32d001e1005f5d10702856a07e627736ce98729180e27fb3fd7ce32dc3",
+    "rust/symbolic-array-memory-integration/README.md": "29a8815f79836eb2652f3d033b5419e76ed7f016df5a9c8f01511cf666d30cc6",
+    "rust/symbolic-array-memory-integration/consumer/Cargo.toml": "cde2faf602b716955d851466aca13485639d23f8d872d2cd35a4d3539d4c3207",
+    "rust/symbolic-array-memory-integration/consumer/Cargo.lock": "b22c09845e78c1e6b5e699b2750231fca98f61115ced5f6d4bc2d86937599971",
+    "rust/symbolic-array-memory-integration/consumer/src/main.rs": "9e3f98c0cfa7c799be7054076c818330e930549f3a076c960b4694fe7996bfa0",
+    "rust/symbolic-array-memory-unit/src/port.rs": "e741097bd08e7b145d4314e12b158e8bdeaf03b11e5181db796ffbc3f5e5f288",
+    "rust/symbolic-array-memory-unit/Cargo.toml": "d27c558c742dac3ebbf4005bc23e1875c427a42483b63581795e661d3ebeae9b",
+    "rust/symbolic-array-memory-unit/README.md": "2de789c3e0d232d0b7d04d113b54f4df5285dcd28724cfecfad257a56a690b41",
+    "rust/symbolic-array-memory-unit/shadow/ferriton_symbolic_array_memory_shadow.py": "0643f7e9a863a43b11de883051e0e0606b2b23098861e06926675aa26b0b52aa",
+    "rust/ast-foundation-core/tests/symbolic_array_memory.rs": "32cbead36092ef8bcc95ffaefd1000b7c31d7c3eb642b1885319bcaf86b51d60",
+    "rust/MAP.md": "801c700c660be7505a292fa180e7d303b5f405afb90137b4e33533a671b2d735",
+    "rust/DECISIONS.md": "dc2eaacba741a6f0a2296f9e97af1f4656ea4afd43ed884c30632fdf28eecd29",
+    "rust/HANDOFF.md": "c504cd2bad73fd0e520e786c20af87d817daf5076ff0abd4875d847b92b4925e",
+    "rust/PORT_MAP.md": "b823737344c3a74bfb0d9a4681db83026787ee58d575947ddccb796a553259a1",
+    "rust/GLOSSARY.md": "8367c09a7bad8830555bb08915ede655258d16e136aeb1ac6690fd9b5947265d"
+  },
+  "required_command_results": {
+    "build-fixed": {
+      "command": [
+        "rust-anything",
+        "build",
+        "rust/symbolic-array-memory-unit"
+      ],
+      "exit_code": 0,
+      "seconds": 6.081
+    },
+    "diff-fixed": {
+      "command": [
+        "rust-anything",
+        "diff",
+        "rust/symbolic-array-memory-unit",
+        "--json"
+      ],
+      "exit_code": 0,
+      "seconds": 0.405
+    },
+    "graph-tests-fixed": {
+      "command": [
+        "cargo",
+        "test",
+        "-p",
+        "ferriton-ast-foundation",
+        "--lib",
+        "--offline"
+      ],
+      "exit_code": 0,
+      "seconds": 4.324
+    },
+    "core-tests-passed": {
+      "command": [
+        "cargo",
+        "test",
+        "-p",
+        "ferriton-ast-foundation-core",
+        "--locked",
+        "--offline",
+        "--test",
+        "symbolic_array_memory"
+      ],
+      "exit_code": 0,
+      "seconds": 0.88
+    },
+    "workspace-fmt": {
+      "command": [
+        "cargo",
+        "fmt",
+        "--all",
+        "--",
+        "--check"
+      ],
+      "exit_code": 0,
+      "seconds": 1.509
+    },
+    "workspace-check": {
+      "command": [
+        "cargo",
+        "check",
+        "--workspace",
+        "--all-targets",
+        "--locked",
+        "--offline"
+      ],
+      "exit_code": 0,
+      "seconds": 3.931
+    },
+    "workspace-clippy": {
+      "command": [
+        "cargo",
+        "clippy",
+        "--workspace",
+        "--all-targets",
+        "--locked",
+        "--offline",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exit_code": 0,
+      "seconds": 6.544
+    },
+    "workspace-test": {
+      "command": [
+        "cargo",
+        "test",
+        "--workspace",
+        "--locked",
+        "--offline"
+      ],
+      "exit_code": 0,
+      "seconds": 99.306
+    },
+    "workspace-release": {
+      "command": [
+        "cargo",
+        "build",
+        "--workspace",
+        "--release",
+        "--locked",
+        "--offline"
+      ],
+      "exit_code": 0,
+      "seconds": 143.985
+    },
+    "isolated-core-test": {
+      "command": [
+        "cargo",
+        "test",
+        "-p",
+        "ferriton-ast-foundation-core",
+        "--locked",
+        "--offline"
+      ],
+      "exit_code": 0,
+      "seconds": 1.93
+    },
+    "isolated-observer-check": {
+      "command": [
+        "cargo",
+        "check",
+        "-p",
+        "ferriton-ast-foundation-observer",
+        "--no-default-features",
+        "--features",
+        "verification",
+        "--locked",
+        "--offline"
+      ],
+      "exit_code": 0,
+      "seconds": 1.069
+    },
+    "consumer-fmt": {
+      "command": [
+        "cargo",
+        "fmt",
+        "--manifest-path",
+        "rust/symbolic-array-memory-integration/consumer/Cargo.toml",
+        "--",
+        "--check"
+      ],
+      "exit_code": 0,
+      "seconds": 0.103
+    },
+    "consumer-check": {
+      "command": [
+        "cargo",
+        "check",
+        "--manifest-path",
+        "rust/symbolic-array-memory-integration/consumer/Cargo.toml",
+        "--all-targets",
+        "--locked",
+        "--offline"
+      ],
+      "exit_code": 0,
+      "seconds": 10.332
+    },
+    "consumer-clippy": {
+      "command": [
+        "cargo",
+        "clippy",
+        "--manifest-path",
+        "rust/symbolic-array-memory-integration/consumer/Cargo.toml",
+        "--all-targets",
+        "--locked",
+        "--offline",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exit_code": 0,
+      "seconds": 0.491
+    },
+    "consumer-tests": {
+      "command": [
+        "cargo",
+        "test",
+        "--manifest-path",
+        "rust/symbolic-array-memory-integration/consumer/Cargo.toml",
+        "--release",
+        "--locked",
+        "--offline"
+      ],
+      "exit_code": 0,
+      "seconds": 1.544
+    },
+    "consumer-release": {
+      "command": [
+        "cargo",
+        "build",
+        "--manifest-path",
+        "rust/symbolic-array-memory-integration/consumer/Cargo.toml",
+        "--release",
+        "--locked",
+        "--offline"
+      ],
+      "exit_code": 0,
+      "seconds": 0.78
+    },
+    "consumer-small-stack": {
+      "command": [
+        "C:\\Users\\jason\\Desktop\\A\\github\\Ferriton\\rust\\symbolic-array-memory-integration\\consumer\\target\\release\\ferriton-symbolic-array-memory-consumer.exe",
+        "--small-stack"
+      ],
+      "exit_code": 0,
+      "seconds": 0.582
+    },
+    "consumer-dependencies": {
+      "command": [
+        "cargo",
+        "tree",
+        "--manifest-path",
+        "rust/symbolic-array-memory-integration/consumer/Cargo.toml",
+        "--edges",
+        "normal",
+        "--locked",
+        "--offline"
+      ],
+      "exit_code": 0,
+      "seconds": 0.135
+    },
+    "core-dependencies": {
+      "command": [
+        "cargo",
+        "tree",
+        "-p",
+        "ferriton-ast-foundation-core",
+        "--edges",
+        "normal",
+        "--locked",
+        "--offline"
+      ],
+      "exit_code": 0,
+      "seconds": 0.18
+    },
+    "benchmark": {
+      "command": [
+        "rust-anything",
+        "bench",
+        "rust/symbolic-array-memory-unit",
+        "--min-ms",
+        "1500",
+        "--json"
+      ],
+      "exit_code": 0,
+      "seconds": 3.638
+    },
+    "generate-shadow": {
+      "command": [
+        "rust-anything",
+        "shadow",
+        "rust/symbolic-array-memory-unit"
+      ],
+      "exit_code": 0,
+      "seconds": 0.012
+    },
+    "shadow-replay": {
+      "command": [
+        "python",
+        "rust/symbolic-array-memory-integration/check_shadow.py"
+      ],
+      "exit_code": 0,
+      "seconds": 0.936
+    },
+    "native-verification": {
+      "command": [
+        "python",
+        "rust/symbolic-array-memory-integration/verify.py",
+        "--native"
+      ],
+      "exit_code": 0,
+      "seconds": 22.269
+    },
+    "build-aarch64": {
+      "command": [
+        "rust-anything",
+        "build",
+        "rust/aarch64-unit"
+      ],
+      "exit_code": 0,
+      "seconds": 2.172
+    },
+    "diff-aarch64": {
+      "command": [
+        "rust-anything",
+        "diff",
+        "rust/aarch64-unit",
+        "--json"
+      ],
+      "exit_code": 0,
+      "seconds": 0.384
+    },
+    "build-architecture-values": {
+      "command": [
+        "rust-anything",
+        "build",
+        "rust/architecture-values-unit"
+      ],
+      "exit_code": 0,
+      "seconds": 2.954
+    },
+    "diff-architecture-values": {
+      "command": [
+        "rust-anything",
+        "diff",
+        "rust/architecture-values-unit",
+        "--json"
+      ],
+      "exit_code": 0,
+      "seconds": 0.629
+    },
+    "build-arm32": {
+      "command": [
+        "rust-anything",
+        "build",
+        "rust/arm32-unit"
+      ],
+      "exit_code": 0,
+      "seconds": 1.865
+    },
+    "diff-arm32": {
+      "command": [
+        "rust-anything",
+        "diff",
+        "rust/arm32-unit",
+        "--json"
+      ],
+      "exit_code": 0,
+      "seconds": 0.734
+    },
+    "build-arm-operands": {
+      "command": [
+        "rust-anything",
+        "build",
+        "rust/arm-operands-unit"
+      ],
+      "exit_code": 0,
+      "seconds": 1.275
+    },
+    "diff-arm-operands": {
+      "command": [
+        "rust-anything",
+        "diff",
+        "rust/arm-operands-unit",
+        "--json"
+      ],
+      "exit_code": 0,
+      "seconds": 0.285
+    },
+    "build-ast-array": {
+      "command": [
+        "rust-anything",
+        "build",
+        "rust/ast-array-unit"
+      ],
+      "exit_code": 0,
+      "seconds": 21.214
+    },
+    "diff-ast-array": {
+      "command": [
+        "rust-anything",
+        "diff",
+        "rust/ast-array-unit",
+        "--json"
+      ],
+      "exit_code": 0,
+      "seconds": 0.239
+    },
+    "build-ast-bitvector": {
+      "command": [
+        "rust-anything",
+        "build",
+        "rust/ast-bitvector-unit"
+      ],
+      "exit_code": 0,
+      "seconds": 16.319
+    },
+    "diff-ast-bitvector": {
+      "command": [
+        "rust-anything",
+        "diff",
+        "rust/ast-bitvector-unit",
+        "--json"
+      ],
+      "exit_code": 0,
+      "seconds": 1.695
+    },
+    "build-ast-foundation": {
+      "command": [
+        "rust-anything",
+        "build",
+        "rust/ast-foundation-unit"
+      ],
+      "exit_code": 0,
+      "seconds": 15.029
+    },
+    "diff-ast-foundation": {
+      "command": [
+        "rust-anything",
+        "diff",
+        "rust/ast-foundation-unit",
+        "--json"
+      ],
+      "exit_code": 0,
+      "seconds": 0.302
+    },
+    "build-ast-predicate": {
+      "command": [
+        "rust-anything",
+        "build",
+        "rust/ast-predicate-unit"
+      ],
+      "exit_code": 0,
+      "seconds": 15.039
+    },
+    "diff-ast-predicate": {
+      "command": [
+        "rust-anything",
+        "diff",
+        "rust/ast-predicate-unit",
+        "--json"
+      ],
+      "exit_code": 0,
+      "seconds": 2.984
+    },
+    "build-ast-statement": {
+      "command": [
+        "rust-anything",
+        "build",
+        "rust/ast-statement-unit"
+      ],
+      "exit_code": 0,
+      "seconds": 14.56
+    },
+    "diff-ast-statement": {
+      "command": [
+        "rust-anything",
+        "diff",
+        "rust/ast-statement-unit",
+        "--json"
+      ],
+      "exit_code": 0,
+      "seconds": 2.522
+    },
+    "build-ast-transform": {
+      "command": [
+        "rust-anything",
+        "build",
+        "rust/ast-transform-unit"
+      ],
+      "exit_code": 0,
+      "seconds": 15.298
+    },
+    "diff-ast-transform": {
+      "command": [
+        "rust-anything",
+        "diff",
+        "rust/ast-transform-unit",
+        "--json"
+      ],
+      "exit_code": 0,
+      "seconds": 1.128
+    },
+    "build-concrete-cpu": {
+      "command": [
+        "rust-anything",
+        "build",
+        "rust/concrete-cpu-unit"
+      ],
+      "exit_code": 0,
+      "seconds": 2.798
+    },
+    "diff-concrete-cpu": {
+      "command": [
+        "rust-anything",
+        "diff",
+        "rust/concrete-cpu-unit",
+        "--json"
+      ],
+      "exit_code": 0,
+      "seconds": 3.775
+    },
+    "build-instruction": {
+      "command": [
+        "rust-anything",
+        "build",
+        "rust/instruction-unit"
+      ],
+      "exit_code": 0,
+      "seconds": 16.005
+    },
+    "diff-instruction": {
+      "command": [
+        "rust-anything",
+        "diff",
+        "rust/instruction-unit",
+        "--json"
+      ],
+      "exit_code": 0,
+      "seconds": 0.506
+    },
+    "build-modes": {
+      "command": [
+        "rust-anything",
+        "build",
+        "rust/modes-unit"
+      ],
+      "exit_code": 0,
+      "seconds": 1.477
+    },
+    "diff-modes": {
+      "command": [
+        "rust-anything",
+        "diff",
+        "rust/modes-unit",
+        "--json"
+      ],
+      "exit_code": 0,
+      "seconds": 0.397
+    },
+    "build-numeric": {
+      "command": [
+        "rust-anything",
+        "build",
+        "rust/numeric-unit"
+      ],
+      "exit_code": 0,
+      "seconds": 1.859
+    },
+    "diff-numeric": {
+      "command": [
+        "rust-anything",
+        "diff",
+        "rust/numeric-unit",
+        "--json"
+      ],
+      "exit_code": 0,
+      "seconds": 0.573
+    },
+    "build-path-constraint": {
+      "command": [
+        "rust-anything",
+        "build",
+        "rust/path-constraint-unit"
+      ],
+      "exit_code": 0,
+      "seconds": 16.455
+    },
+    "diff-path-constraint": {
+      "command": [
+        "rust-anything",
+        "diff",
+        "rust/path-constraint-unit",
+        "--json"
+      ],
+      "exit_code": 0,
+      "seconds": 0.302
+    },
+    "build-path-manager": {
+      "command": [
+        "rust-anything",
+        "build",
+        "rust/path-manager-unit"
+      ],
+      "exit_code": 0,
+      "seconds": 15.503
+    },
+    "diff-path-manager": {
+      "command": [
+        "rust-anything",
+        "diff",
+        "rust/path-manager-unit",
+        "--json"
+      ],
+      "exit_code": 0,
+      "seconds": 0.221
+    },
+    "build-symbolic-memory": {
+      "command": [
+        "rust-anything",
+        "build",
+        "rust/symbolic-memory-unit"
+      ],
+      "exit_code": 0,
+      "seconds": 11.16
+    },
+    "diff-symbolic-memory": {
+      "command": [
+        "rust-anything",
+        "diff",
+        "rust/symbolic-memory-unit",
+        "--json"
+      ],
+      "exit_code": 0,
+      "seconds": 0.37
+    },
+    "build-symbolic-register": {
+      "command": [
+        "rust-anything",
+        "build",
+        "rust/symbolic-register-unit"
+      ],
+      "exit_code": 0,
+      "seconds": 23.652
+    },
+    "diff-symbolic-register": {
+      "command": [
+        "rust-anything",
+        "diff",
+        "rust/symbolic-register-unit",
+        "--json"
+      ],
+      "exit_code": 0,
+      "seconds": 0.305
+    },
+    "build-symbolic-registry": {
+      "command": [
+        "rust-anything",
+        "build",
+        "rust/symbolic-registry-unit"
+      ],
+      "exit_code": 0,
+      "seconds": 20.234
+    },
+    "diff-symbolic-registry": {
+      "command": [
+        "rust-anything",
+        "diff",
+        "rust/symbolic-registry-unit",
+        "--json"
+      ],
+      "exit_code": 0,
+      "seconds": 0.273
+    },
+    "build-symbolic-variable": {
+      "command": [
+        "rust-anything",
+        "build",
+        "rust/symbolic-variable-unit"
+      ],
+      "exit_code": 0,
+      "seconds": 1.387
+    },
+    "diff-symbolic-variable": {
+      "command": [
+        "rust-anything",
+        "diff",
+        "rust/symbolic-variable-unit",
+        "--json"
+      ],
+      "exit_code": 0,
+      "seconds": 0.354
+    },
+    "gate-architecture-values": {
+      "command": [
+        "C:\\Users\\jason\\Desktop\\A\\github\\rust-anything\\target\\debug\\rust-anything.exe",
+        "gate",
+        "rust/architecture-values-unit",
+        "--json"
+      ],
+      "exit_code": 0,
+      "seconds": 7.797
+    },
+    "gate-aarch64": {
+      "command": [
+        "C:\\Users\\jason\\Desktop\\A\\github\\rust-anything\\target\\debug\\rust-anything.exe",
+        "gate",
+        "rust/aarch64-unit",
+        "--json"
+      ],
+      "exit_code": 0,
+      "seconds": 24.769
+    },
+    "gate-arm32": {
+      "command": [
+        "C:\\Users\\jason\\Desktop\\A\\github\\rust-anything\\target\\debug\\rust-anything.exe",
+        "gate",
+        "rust/arm32-unit",
+        "--json"
+      ],
+      "exit_code": 0,
+      "seconds": 35.31
+    },
+    "gate-concrete-cpu": {
+      "command": [
+        "C:\\Users\\jason\\Desktop\\A\\github\\rust-anything\\target\\debug\\rust-anything.exe",
+        "gate",
+        "rust/concrete-cpu-unit",
+        "--json"
+      ],
+      "exit_code": 0,
+      "seconds": 60.991
+    },
+    "gate-ast-foundation": {
+      "command": [
+        "C:\\Users\\jason\\Desktop\\A\\github\\rust-anything\\target\\debug\\rust-anything.exe",
+        "gate",
+        "rust/ast-foundation-unit",
+        "--json"
+      ],
+      "exit_code": 0,
+      "seconds": 45.334
+    },
+    "gate-ast-bitvector": {
+      "command": [
+        "C:\\Users\\jason\\Desktop\\A\\github\\rust-anything\\target\\debug\\rust-anything.exe",
+        "gate",
+        "rust/ast-bitvector-unit",
+        "--json"
+      ],
+      "exit_code": 0,
+      "seconds": 27.029
+    },
+    "gate-ast-transform": {
+      "command": [
+        "C:\\Users\\jason\\Desktop\\A\\github\\rust-anything\\target\\debug\\rust-anything.exe",
+        "gate",
+        "rust/ast-transform-unit",
+        "--json"
+      ],
+      "exit_code": 0,
+      "seconds": 25.597
+    },
+    "gate-ast-predicate": {
+      "command": [
+        "C:\\Users\\jason\\Desktop\\A\\github\\rust-anything\\target\\debug\\rust-anything.exe",
+        "gate",
+        "rust/ast-predicate-unit",
+        "--json"
+      ],
+      "exit_code": 0,
+      "seconds": 28.721
+    },
+    "gate-ast-statement": {
+      "command": [
+        "C:\\Users\\jason\\Desktop\\A\\github\\rust-anything\\target\\debug\\rust-anything.exe",
+        "gate",
+        "rust/ast-statement-unit",
+        "--json"
+      ],
+      "exit_code": 0,
+      "seconds": 24.29
+    },
+    "gate-ast-array": {
+      "command": [
+        "C:\\Users\\jason\\Desktop\\A\\github\\rust-anything\\target\\debug\\rust-anything.exe",
+        "gate",
+        "rust/ast-array-unit",
+        "--json"
+      ],
+      "exit_code": 0,
+      "seconds": 18.365
+    },
+    "gate-path-constraint": {
+      "command": [
+        "C:\\Users\\jason\\Desktop\\A\\github\\rust-anything\\target\\debug\\rust-anything.exe",
+        "gate",
+        "rust/path-constraint-unit",
+        "--json"
+      ],
+      "exit_code": 0,
+      "seconds": 15.897
+    },
+    "gate-instruction": {
+      "command": [
+        "C:\\Users\\jason\\Desktop\\A\\github\\rust-anything\\target\\debug\\rust-anything.exe",
+        "gate",
+        "rust/instruction-unit",
+        "--json"
+      ],
+      "exit_code": 0,
+      "seconds": 16.361
+    },
+    "gate-path-manager": {
+      "command": [
+        "C:\\Users\\jason\\Desktop\\A\\github\\rust-anything\\target\\debug\\rust-anything.exe",
+        "gate",
+        "rust/path-manager-unit",
+        "--json"
+      ],
+      "exit_code": 0,
+      "seconds": 15.901
+    },
+    "gate-symbolic-registry": {
+      "command": [
+        "C:\\Users\\jason\\Desktop\\A\\github\\rust-anything\\target\\debug\\rust-anything.exe",
+        "gate",
+        "rust/symbolic-registry-unit",
+        "--json"
+      ],
+      "exit_code": 0,
+      "seconds": 15.853
+    },
+    "gate-symbolic-register": {
+      "command": [
+        "C:\\Users\\jason\\Desktop\\A\\github\\rust-anything\\target\\debug\\rust-anything.exe",
+        "gate",
+        "rust/symbolic-register-unit",
+        "--json"
+      ],
+      "exit_code": 0,
+      "seconds": 7.345
+    },
+    "gate-symbolic-memory": {
+      "command": [
+        "C:\\Users\\jason\\Desktop\\A\\github\\rust-anything\\target\\debug\\rust-anything.exe",
+        "gate",
+        "rust/symbolic-memory-unit",
+        "--json"
+      ],
+      "exit_code": 0,
+      "seconds": 5.454
+    },
+    "gate-symbolic-array-memory": {
+      "command": [
+        "C:\\Users\\jason\\Desktop\\A\\github\\rust-anything\\target\\debug\\rust-anything.exe",
+        "gate",
+        "rust/symbolic-array-memory-unit",
+        "--json"
+      ],
+      "exit_code": 0,
+      "seconds": 3.862
+    }
+  }
+}

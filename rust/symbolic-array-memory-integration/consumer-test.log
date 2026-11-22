@@ -1,0 +1,54 @@
+
+running 2 tests
+test tests::real_cpu_typed_memory_array_contract ... ok
+test tests::retained_twenty_thousand_level_history_on_small_stack ... FAILED
+
+failures:
+
+---- tests::retained_twenty_thousand_level_history_on_small_stack stdout ----
+
+thread '<unnamed>' (40628) panicked at src\main.rs:94:5:
+assertion `left == right` failed
+  left: 10004
+ right: 10001
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+thread 'tests::retained_twenty_thousand_level_history_on_small_stack' (30904) panicked at src\main.rs:139:10:
+called `Result::unwrap()` on an `Err` value: Any { .. }
+
+
+failures:
+    tests::retained_twenty_thousand_level_history_on_small_stack
+
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+     Locking 30 packages to highest Rust 1.97 compatible versions
+      Adding num-bigint v0.4.8 (available: v0.5.1)
+   Compiling autocfg v1.5.1
+   Compiling find-msvc-tools v0.1.15
+   Compiling shlex v2.0.1
+   Compiling zmij v1.0.23
+   Compiling serde_core v1.0.229
+   Compiling ferriton-arm-operands-core v0.1.0 (C:\Users\jason\Desktop\A\github\Ferriton\rust\arm-operands-core)
+   Compiling serde_json v1.0.154
+   Compiling memchr v2.8.3
+   Compiling static_assertions v1.1.0
+   Compiling itoa v1.0.19
+   Compiling hex v0.4.3
+   Compiling ferriton-symbolic-variable-core v0.1.0 (C:\Users\jason\Desktop\A\github\Ferriton\rust\symbolic-variable-core)
+   Compiling ferriton-modes-core v0.1.0 (C:\Users\jason\Desktop\A\github\Ferriton\rust\modes-core)
+   Compiling num-traits v0.2.19
+   Compiling cc v1.11.3
+   Compiling num-integer v0.1.47
+   Compiling num-bigint v0.4.8
+   Compiling capstone-sys v0.18.0
+   Compiling ferriton-architecture-values-core v0.1.0 (C:\Users\jason\Desktop\A\github\Ferriton\rust\architecture-values-core)
+   Compiling ferriton-numeric-core v0.1.0 (C:\Users\jason\Desktop\A\github\Ferriton\rust\numeric-core)
+   Compiling ferriton-ast-foundation-core v0.1.0 (C:\Users\jason\Desktop\A\github\Ferriton\rust\ast-foundation-core)
+   Compiling capstone v0.14.0 (C:\Users\jason\Desktop\A\github\Ferriton\rust\vendor\capstone)
+   Compiling ferriton-arm32-core v0.1.0 (C:\Users\jason\Desktop\A\github\Ferriton\rust\arm32-core)
+   Compiling ferriton-aarch64-core v0.1.0 (C:\Users\jason\Desktop\A\github\Ferriton\rust\aarch64-core)
+   Compiling ferriton-symbolic-array-memory-consumer v0.1.0 (C:\Users\jason\Desktop\A\github\Ferriton\rust\symbolic-array-memory-integration\consumer)
+    Finished `release` profile [optimized] target(s) in 22.72s
+     Running unittests src\main.rs (rust\symbolic-array-memory-integration\consumer\target\release\build\ferriton-symbolic-array-memory-consumer/c3be68f0723f6ef7\out\ferriton_symbolic_array_memory_consumer-c3be68f0723f6ef7.exe)
+error: test failed, to rerun pass `--bin ferriton-symbolic-array-memory-consumer`

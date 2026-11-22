@@ -1,0 +1,29 @@
+{
+  "passed": true,
+  "checks": [
+    {
+      "mode": "old",
+      "cases": 4707,
+      "calls": 0,
+      "mismatches": 0
+    },
+    {
+      "mode": "shadow",
+      "cases": 4707,
+      "calls": 4707,
+      "mismatches": 0
+    },
+    {
+      "mode": "new",
+      "cases": 4707,
+      "calls": 0,
+      "mismatches": 0
+    },
+    {
+      "mode": "kill-switch",
+      "cases": 4707,
+      "calls": 0,
+      "mismatches": 0
+    }
+  ]
+}

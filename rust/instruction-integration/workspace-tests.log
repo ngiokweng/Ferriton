@@ -1,0 +1,714 @@
+
+running 10 tests
+test port::tests::aliases_match_cpu_storage ... ok
+test port::tests::public_cpu_api_matches_alias_and_memory_rules ... ok
+test port::tests::reset_retains_exclusive_tags ... ok
+test port::tests::source_ids_match ... ok
+test port::tests::shared_properties_preserve_shift_storage_and_extension_errors ... ok
+test port::tests::capstone_decodes_sysreg ... ok
+test port::tests::capstone_decodes_aarch64 ... ok
+test port::tests::public_api_disassembly_and_exclusive_tags ... ok
+test port::tests::shared_properties_reach_register_immediate_and_memory_operands ... ok
+test port::tests::recorded_characterization_corpus_matches ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.36s
+
+
+running 5 tests
+test both_cpus_keep_independent_wrapping_memory_and_exclusive_tags ... ok
+test plain_arm32_target_replays_native_fields_missing_from_python ... ok
+test interleaved_decoders_keep_thumb_it_and_architecture_state_separate ... ok
+test public_register_types_preserve_architecture_specific_storage_and_errors ... ok
+test both_plain_targets_replay_the_retained_cpu_corpora ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.91s
+
+
+running 4 tests
+test plain_value_consumer_retains_range_and_float_quirks ... ok
+test invalid_constructor_bypass_is_distinct_from_direct_and_foreign_lookup ... ok
+test metadata_copies_do_not_mutate_cpu_state_or_later_metadata ... ok
+test both_cpu_sources_match_every_native_metadata_snapshot_and_lookup_error ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.84s
+
+
+running 5 tests
+test port::tests::identity_overlap_and_copies_are_independent ... ok
+test port::tests::failing_range_setters_leave_native_state_and_wrapping_width ... ok
+test port::tests::immediate_inference_mutation_and_native_float_rules ... ok
+test port::tests::invalid_cpu_id_bypasses_the_metadata_resolver ... ok
+test port::tests::complete_recorded_characterization_corpus_matches ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.83s
+
+
+running 8 tests
+test port::tests::copying_preserves_independent_storage_and_signed_vector_index ... ok
+test port::tests::extension_widths_and_type_changes_do_not_clear_size ... ok
+test port::tests::failed_extension_retains_mutation_and_error_precedence ... ok
+test port::tests::default_fields_match_native_constructor ... ok
+test port::tests::invalid_enum_setters_preserve_previous_state ... ok
+test port::tests::vas_names_sizes_and_one_q_quirk ... ok
+test port::tests::transport_validates_whole_request_before_running_it ... ok
+test port::tests::recorded_native_characterization_matches ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.27s
+
+
+running 11 tests
+test port::tests::malformed_hex_and_unsupported_operands_return_errors ... ok
+test port::tests::memory_wrap_errors_and_exclusive_tags ... ok
+test port::tests::pc_mode_transition_and_clear_preserve_thumb ... ok
+test port::tests::shared_shift_properties_keep_register_and_immediate_values_separate ... ok
+test port::tests::register_metadata_and_flags_share_only_storage ... ok
+test port::tests::it_state_survives_clear_and_nested_error ... ok
+test port::tests::shared_subtraction_properties_preserve_immediate_value_and_defaults ... ok
+test port::tests::thumb_operand_duplication_and_pop_pc_control_flow ... ok
+test port::tests::native_pc_relative_subtraction_and_shift_fields ... ok
+test port::tests::native_recordings_match_fields_missing_from_python ... ok
+test port::tests::recorded_characterization_corpus_matches ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.98s
+
+
+running 42 tests
+test port::model::tests::array_index_size_keeps_full_u32_and_numeric_factory_validates_bitvector_width ... ok
+test port::model::tests::array_memory_is_sparse_hash_independent_and_store_is_a_snapshot ... ok
+test port::model::tests::copied_logical_references_keep_native_snapshot_until_initialized ... ok
+test port::model::tests::deep_reference_graph_on_small_stack_child ... ok
+test port::model::tests::factories_compare_full_shift_counts_before_narrowing_or_width_checks ... ok
+test port::model::tests::failed_mutation_keeps_the_installed_child_and_old_cache ... ok
+test port::model::tests::instruction_assignment_and_collision_removal_release_all_replaced_owners ... ok
+test port::model::tests::instruction_buffer_errors_assignment_and_clear_omissions ... ok
+test port::model::tests::instruction_collision_groups_preserve_first_snapshot_and_remove_coarsely ... ok
+test port::model::tests::instruction_queries_use_overlap_and_immediate_equality ... ok
+test port::model::tests::integer_payload_is_not_evaluation_and_hash_is_unsigned_512 ... ok
+test port::model::tests::ite_symbolization_uses_selected_branch_but_keeps_all_graph_edges ... ok
+test port::model::tests::instruction_live_expressions_writeback_and_sticky_taint ... ok
+test port::model::tests::logical_late_errors_leave_partial_caches_parents_and_old_hash ... ok
+test port::model::tests::logical_printers_keep_native_parentheses_and_chained_xor ... ok
+test port::model::tests::memory_access_equality_ignores_lea_and_origin_value_is_independent ... ok
+test port::model::tests::logical_reference_transitions_trigger_updates_after_concrete_suppression ... ok
+test port::model::tests::mixed_context_printers_dispatch_each_child_and_extra_children_remain_dependencies ... ok
+test port::model::tests::operand_inactive_payload_retains_lea_and_selected_comparisons ... ok
+test port::model::tests::path_assignment_releases_replaced_roots_and_getter_retains_ownership ... ok
+test port::model::tests::path_copies_own_metadata_but_share_mutable_predicates ... ok
+test port::model::tests::path_defaults_and_all_five_errors_preserve_state ... ok
+test port::model::tests::path_first_taken_order_boundaries_and_unfiltered_nodes ... ok
+test port::model::tests::predicate_hashes_preserve_order_and_extra_child_printing_contract ... ok
+test port::model::tests::path_reference_and_variable_updates_do_not_rewrite_taken_metadata ... ok
+test port::model::tests::predicate_modes_preserve_types_and_ite_bypasses_validation_in_receiver ... ok
+test port::model::tests::reference_aware_transform_simplification_preserves_source_identity ... ok
+test port::model::tests::stale_reference_cache_tracks_the_real_expression_root ... ok
+test port::model::tests::raw_or_cache_reaches_division_shifts_and_constant_folding ... ok
+test port::model::tests::statement_alias_printers_use_live_metadata_and_quantifier_categories ... ok
+test port::model::tests::statement_string_hashes_match_signed_native_bytes_and_preserve_nul ... ok
+test port::model::tests::predicates_compare_raw_u512_caches_with_native_signed_extension ... ok
+test port::model::tests::statement_let_copies_raw_body_without_alias_resolution ... ok
+test port::model::tests::transform_mutation_keeps_native_partial_caches_and_stale_hash ... ok
+test port::model::tests::statement_parent_multiplicity_and_extra_children_survive_reinitialization ... ok
+test port::model::tests::transform_factories_preserve_context_identity_and_folding_order ... ok
+test port::model::tests::transforms_preserve_raw_caches_and_wrapped_positive_widths ... ok
+test port::model::tests::statement_string_init_ignores_children_but_copy_and_set_child_register_them ... ok
+test port::model::tests::statement_failed_mutations_commit_edges_and_preserve_old_caches ... ok
+test port::model::tests::statement_categories_contexts_and_identity_ignore_factory_modes ... ok
+test port::model::tests::deep_owned_graph_release_and_render_are_iterative ... ok
+test port::model::tests::deep_reference_graph_small_stack_subprocess ... ok
+
+test result: ok. 42 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.49s
+
+
+running 42 tests
+test port::model::tests::deep_reference_graph_on_small_stack_child ... ok
+test port::model::tests::instruction_assignment_and_collision_removal_release_all_replaced_owners ... ok
+test port::model::tests::factories_compare_full_shift_counts_before_narrowing_or_width_checks ... ok
+test port::model::tests::failed_mutation_keeps_the_installed_child_and_old_cache ... ok
+test port::model::tests::copied_logical_references_keep_native_snapshot_until_initialized ... ok
+test port::model::tests::array_index_size_keeps_full_u32_and_numeric_factory_validates_bitvector_width ... ok
+test port::model::tests::instruction_buffer_errors_assignment_and_clear_omissions ... ok
+test port::model::tests::instruction_live_expressions_writeback_and_sticky_taint ... ok
+test port::model::tests::instruction_collision_groups_preserve_first_snapshot_and_remove_coarsely ... ok
+test port::model::tests::instruction_queries_use_overlap_and_immediate_equality ... ok
+test port::model::tests::integer_payload_is_not_evaluation_and_hash_is_unsigned_512 ... ok
+test port::model::tests::array_memory_is_sparse_hash_independent_and_store_is_a_snapshot ... ok
+test port::model::tests::ite_symbolization_uses_selected_branch_but_keeps_all_graph_edges ... ok
+test port::model::tests::logical_printers_keep_native_parentheses_and_chained_xor ... ok
+test port::model::tests::logical_reference_transitions_trigger_updates_after_concrete_suppression ... ok
+test port::model::tests::logical_late_errors_leave_partial_caches_parents_and_old_hash ... ok
+test port::model::tests::operand_inactive_payload_retains_lea_and_selected_comparisons ... ok
+test port::model::tests::memory_access_equality_ignores_lea_and_origin_value_is_independent ... ok
+test port::model::tests::path_assignment_releases_replaced_roots_and_getter_retains_ownership ... ok
+test port::model::tests::path_copies_own_metadata_but_share_mutable_predicates ... ok
+test port::model::tests::mixed_context_printers_dispatch_each_child_and_extra_children_remain_dependencies ... ok
+test port::model::tests::path_defaults_and_all_five_errors_preserve_state ... ok
+test port::model::tests::path_first_taken_order_boundaries_and_unfiltered_nodes ... ok
+test port::model::tests::path_reference_and_variable_updates_do_not_rewrite_taken_metadata ... ok
+test port::model::tests::predicate_hashes_preserve_order_and_extra_child_printing_contract ... ok
+test port::model::tests::raw_or_cache_reaches_division_shifts_and_constant_folding ... ok
+test port::model::tests::predicate_modes_preserve_types_and_ite_bypasses_validation_in_receiver ... ok
+test port::model::tests::reference_aware_transform_simplification_preserves_source_identity ... ok
+test port::model::tests::stale_reference_cache_tracks_the_real_expression_root ... ok
+test port::model::tests::statement_alias_printers_use_live_metadata_and_quantifier_categories ... ok
+test port::model::tests::statement_let_copies_raw_body_without_alias_resolution ... ok
+test port::model::tests::predicates_compare_raw_u512_caches_with_native_signed_extension ... ok
+test port::model::tests::transform_mutation_keeps_native_partial_caches_and_stale_hash ... ok
+test port::model::tests::statement_string_hashes_match_signed_native_bytes_and_preserve_nul ... ok
+test port::model::tests::transform_factories_preserve_context_identity_and_folding_order ... ok
+test port::model::tests::statement_categories_contexts_and_identity_ignore_factory_modes ... ok
+test port::model::tests::statement_string_init_ignores_children_but_copy_and_set_child_register_them ... ok
+test port::model::tests::transforms_preserve_raw_caches_and_wrapped_positive_widths ... ok
+test port::model::tests::statement_parent_multiplicity_and_extra_children_survive_reinitialization ... ok
+test port::model::tests::statement_failed_mutations_commit_edges_and_preserve_old_caches ... ok
+test port::model::tests::deep_owned_graph_release_and_render_are_iterative ... ok
+test port::model::tests::deep_reference_graph_small_stack_subprocess ... ok
+
+test result: ok. 42 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.47s
+
+
+running 7 tests
+test deep_graphs_on_small_stack_child ... ok
+test graph_nodes_remain_expression_roots_and_plain_dependency_surface ... ok
+test optimizations_use_full_shift_count_and_constant_folding_keeps_native_masks ... ok
+test public_array_select_store_api_is_binding_free_and_snapshot_based ... ok
+test raw_bvor_value_composes_without_normalizing_cached_bits ... ok
+test public_graph_builds_all_seventeen_scalar_node_kinds ... ok
+test deep_graphs_on_small_stack_subprocess ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.56s
+
+
+running 42 tests
+test port::tests::array_index_size_keeps_full_u32_and_numeric_factory_validates_bitvector_width ... ok
+test port::tests::array_memory_is_sparse_hash_independent_and_store_is_a_snapshot ... ok
+test port::tests::deep_reference_graph_on_small_stack_child ... ok
+test port::tests::factories_compare_full_shift_counts_before_narrowing_or_width_checks ... ok
+test port::tests::failed_mutation_keeps_the_installed_child_and_old_cache ... ok
+test port::tests::instruction_assignment_and_collision_removal_release_all_replaced_owners ... ok
+test port::tests::instruction_collision_groups_preserve_first_snapshot_and_remove_coarsely ... ok
+test port::tests::instruction_buffer_errors_assignment_and_clear_omissions ... ok
+test port::tests::integer_payload_is_not_evaluation_and_hash_is_unsigned_512 ... ok
+test port::tests::instruction_live_expressions_writeback_and_sticky_taint ... ok
+test port::tests::ite_symbolization_uses_selected_branch_but_keeps_all_graph_edges ... ok
+test port::tests::instruction_queries_use_overlap_and_immediate_equality ... ok
+test port::tests::copied_logical_references_keep_native_snapshot_until_initialized ... ok
+test port::tests::logical_late_errors_leave_partial_caches_parents_and_old_hash ... ok
+test port::tests::logical_printers_keep_native_parentheses_and_chained_xor ... ok
+test port::tests::memory_access_equality_ignores_lea_and_origin_value_is_independent ... ok
+test port::tests::logical_reference_transitions_trigger_updates_after_concrete_suppression ... ok
+test port::tests::operand_inactive_payload_retains_lea_and_selected_comparisons ... ok
+test port::tests::mixed_context_printers_dispatch_each_child_and_extra_children_remain_dependencies ... ok
+test port::tests::path_assignment_releases_replaced_roots_and_getter_retains_ownership ... ok
+test port::tests::path_copies_own_metadata_but_share_mutable_predicates ... ok
+test port::tests::path_defaults_and_all_five_errors_preserve_state ... ok
+test port::tests::path_first_taken_order_boundaries_and_unfiltered_nodes ... ok
+test port::tests::path_reference_and_variable_updates_do_not_rewrite_taken_metadata ... ok
+test port::tests::predicate_hashes_preserve_order_and_extra_child_printing_contract ... ok
+test port::tests::predicate_modes_preserve_types_and_ite_bypasses_validation_in_receiver ... ok
+test port::tests::raw_or_cache_reaches_division_shifts_and_constant_folding ... ok
+test port::tests::stale_reference_cache_tracks_the_real_expression_root ... ok
+test port::tests::reference_aware_transform_simplification_preserves_source_identity ... ok
+test port::tests::statement_alias_printers_use_live_metadata_and_quantifier_categories ... ok
+test port::tests::predicates_compare_raw_u512_caches_with_native_signed_extension ... ok
+test port::tests::statement_let_copies_raw_body_without_alias_resolution ... ok
+test port::tests::statement_failed_mutations_commit_edges_and_preserve_old_caches ... ok
+test port::tests::statement_categories_contexts_and_identity_ignore_factory_modes ... ok
+test port::tests::statement_parent_multiplicity_and_extra_children_survive_reinitialization ... ok
+test port::tests::statement_string_hashes_match_signed_native_bytes_and_preserve_nul ... ok
+test port::tests::transform_factories_preserve_context_identity_and_folding_order ... ok
+test port::tests::transform_mutation_keeps_native_partial_caches_and_stale_hash ... ok
+test port::tests::transforms_preserve_raw_caches_and_wrapped_positive_widths ... ok
+test port::tests::statement_string_init_ignores_children_but_copy_and_set_child_register_them ... ok
+test port::tests::deep_owned_graph_release_and_render_are_iterative ... ok
+test port::tests::deep_reference_graph_small_stack_subprocess ... ok
+
+test result: ok. 42 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.50s
+
+
+running 1 test
+test external_consumer_uses_graph_expression_variable_and_memory_apis ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 42 tests
+test port::model::tests::deep_reference_graph_on_small_stack_child ... ok
+test port::model::tests::array_index_size_keeps_full_u32_and_numeric_factory_validates_bitvector_width ... ok
+test port::model::tests::instruction_buffer_errors_assignment_and_clear_omissions ... ok
+test port::model::tests::array_memory_is_sparse_hash_independent_and_store_is_a_snapshot ... ok
+test port::model::tests::instruction_assignment_and_collision_removal_release_all_replaced_owners ... ok
+test port::model::tests::copied_logical_references_keep_native_snapshot_until_initialized ... ok
+test port::model::tests::instruction_live_expressions_writeback_and_sticky_taint ... ok
+test port::model::tests::instruction_collision_groups_preserve_first_snapshot_and_remove_coarsely ... ok
+test port::model::tests::factories_compare_full_shift_counts_before_narrowing_or_width_checks ... ok
+test port::model::tests::instruction_queries_use_overlap_and_immediate_equality ... ok
+test port::model::tests::integer_payload_is_not_evaluation_and_hash_is_unsigned_512 ... ok
+test port::model::tests::ite_symbolization_uses_selected_branch_but_keeps_all_graph_edges ... ok
+test port::model::tests::failed_mutation_keeps_the_installed_child_and_old_cache ... ok
+test port::model::tests::logical_printers_keep_native_parentheses_and_chained_xor ... ok
+test port::model::tests::logical_reference_transitions_trigger_updates_after_concrete_suppression ... ok
+test port::model::tests::memory_access_equality_ignores_lea_and_origin_value_is_independent ... ok
+test port::model::tests::logical_late_errors_leave_partial_caches_parents_and_old_hash ... ok
+test port::model::tests::operand_inactive_payload_retains_lea_and_selected_comparisons ... ok
+test port::model::tests::mixed_context_printers_dispatch_each_child_and_extra_children_remain_dependencies ... ok
+test port::model::tests::path_assignment_releases_replaced_roots_and_getter_retains_ownership ... ok
+test port::model::tests::path_copies_own_metadata_but_share_mutable_predicates ... ok
+test port::model::tests::path_first_taken_order_boundaries_and_unfiltered_nodes ... ok
+test port::model::tests::path_reference_and_variable_updates_do_not_rewrite_taken_metadata ... ok
+test port::model::tests::stale_reference_cache_tracks_the_real_expression_root ... ok
+test port::model::tests::predicate_hashes_preserve_order_and_extra_child_printing_contract ... ok
+test port::model::tests::reference_aware_transform_simplification_preserves_source_identity ... ok
+test port::model::tests::predicate_modes_preserve_types_and_ite_bypasses_validation_in_receiver ... ok
+test port::model::tests::statement_alias_printers_use_live_metadata_and_quantifier_categories ... ok
+test port::model::tests::raw_or_cache_reaches_division_shifts_and_constant_folding ... ok
+test port::model::tests::path_defaults_and_all_five_errors_preserve_state ... ok
+test port::model::tests::predicates_compare_raw_u512_caches_with_native_signed_extension ... ok
+test port::model::tests::statement_categories_contexts_and_identity_ignore_factory_modes ... ok
+test port::model::tests::statement_failed_mutations_commit_edges_and_preserve_old_caches ... ok
+test port::model::tests::statement_let_copies_raw_body_without_alias_resolution ... ok
+test port::model::tests::statement_string_hashes_match_signed_native_bytes_and_preserve_nul ... ok
+test port::model::tests::transform_factories_preserve_context_identity_and_folding_order ... ok
+test port::model::tests::statement_parent_multiplicity_and_extra_children_survive_reinitialization ... ok
+test port::model::tests::transform_mutation_keeps_native_partial_caches_and_stale_hash ... ok
+test port::model::tests::statement_string_init_ignores_children_but_copy_and_set_child_register_them ... ok
+test port::model::tests::transforms_preserve_raw_caches_and_wrapped_positive_widths ... ok
+test port::model::tests::deep_owned_graph_release_and_render_are_iterative ... ok
+test port::model::tests::deep_reference_graph_small_stack_subprocess ... ok
+
+test result: ok. 42 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.48s
+
+
+running 42 tests
+test port::model::tests::deep_reference_graph_on_small_stack_child ... ok
+test port::model::tests::array_index_size_keeps_full_u32_and_numeric_factory_validates_bitvector_width ... ok
+test port::model::tests::array_memory_is_sparse_hash_independent_and_store_is_a_snapshot ... ok
+test port::model::tests::copied_logical_references_keep_native_snapshot_until_initialized ... ok
+test port::model::tests::factories_compare_full_shift_counts_before_narrowing_or_width_checks ... ok
+test port::model::tests::instruction_assignment_and_collision_removal_release_all_replaced_owners ... ok
+test port::model::tests::instruction_collision_groups_preserve_first_snapshot_and_remove_coarsely ... ok
+test port::model::tests::instruction_live_expressions_writeback_and_sticky_taint ... ok
+test port::model::tests::logical_late_errors_leave_partial_caches_parents_and_old_hash ... ok
+test port::model::tests::integer_payload_is_not_evaluation_and_hash_is_unsigned_512 ... ok
+test port::model::tests::failed_mutation_keeps_the_installed_child_and_old_cache ... ok
+test port::model::tests::instruction_buffer_errors_assignment_and_clear_omissions ... ok
+test port::model::tests::ite_symbolization_uses_selected_branch_but_keeps_all_graph_edges ... ok
+test port::model::tests::instruction_queries_use_overlap_and_immediate_equality ... ok
+test port::model::tests::logical_printers_keep_native_parentheses_and_chained_xor ... ok
+test port::model::tests::memory_access_equality_ignores_lea_and_origin_value_is_independent ... ok
+test port::model::tests::logical_reference_transitions_trigger_updates_after_concrete_suppression ... ok
+test port::model::tests::operand_inactive_payload_retains_lea_and_selected_comparisons ... ok
+test port::model::tests::mixed_context_printers_dispatch_each_child_and_extra_children_remain_dependencies ... ok
+test port::model::tests::path_assignment_releases_replaced_roots_and_getter_retains_ownership ... ok
+test port::model::tests::path_copies_own_metadata_but_share_mutable_predicates ... ok
+test port::model::tests::path_defaults_and_all_five_errors_preserve_state ... ok
+test port::model::tests::path_first_taken_order_boundaries_and_unfiltered_nodes ... ok
+test port::model::tests::path_reference_and_variable_updates_do_not_rewrite_taken_metadata ... ok
+test port::model::tests::predicate_hashes_preserve_order_and_extra_child_printing_contract ... ok
+test port::model::tests::raw_or_cache_reaches_division_shifts_and_constant_folding ... ok
+test port::model::tests::predicate_modes_preserve_types_and_ite_bypasses_validation_in_receiver ... ok
+test port::model::tests::stale_reference_cache_tracks_the_real_expression_root ... ok
+test port::model::tests::reference_aware_transform_simplification_preserves_source_identity ... ok
+test port::model::tests::statement_alias_printers_use_live_metadata_and_quantifier_categories ... ok
+test port::model::tests::predicates_compare_raw_u512_caches_with_native_signed_extension ... ok
+test port::model::tests::statement_categories_contexts_and_identity_ignore_factory_modes ... ok
+test port::model::tests::statement_let_copies_raw_body_without_alias_resolution ... ok
+test port::model::tests::statement_failed_mutations_commit_edges_and_preserve_old_caches ... ok
+test port::model::tests::statement_parent_multiplicity_and_extra_children_survive_reinitialization ... ok
+test port::model::tests::statement_string_hashes_match_signed_native_bytes_and_preserve_nul ... ok
+test port::model::tests::transform_factories_preserve_context_identity_and_folding_order ... ok
+test port::model::tests::transform_mutation_keeps_native_partial_caches_and_stale_hash ... ok
+test port::model::tests::statement_string_init_ignores_children_but_copy_and_set_child_register_them ... ok
+test port::model::tests::transforms_preserve_raw_caches_and_wrapped_positive_widths ... ok
+test port::model::tests::deep_owned_graph_release_and_render_are_iterative ... ok
+test port::model::tests::deep_reference_graph_small_stack_subprocess ... ok
+
+test result: ok. 42 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.50s
+
+
+running 42 tests
+test port::model::tests::deep_reference_graph_on_small_stack_child ... ok
+test port::model::tests::failed_mutation_keeps_the_installed_child_and_old_cache ... ok
+test port::model::tests::factories_compare_full_shift_counts_before_narrowing_or_width_checks ... ok
+test port::model::tests::copied_logical_references_keep_native_snapshot_until_initialized ... ok
+test port::model::tests::array_index_size_keeps_full_u32_and_numeric_factory_validates_bitvector_width ... ok
+test port::model::tests::instruction_assignment_and_collision_removal_release_all_replaced_owners ... ok
+test port::model::tests::array_memory_is_sparse_hash_independent_and_store_is_a_snapshot ... ok
+test port::model::tests::instruction_buffer_errors_assignment_and_clear_omissions ... ok
+test port::model::tests::instruction_collision_groups_preserve_first_snapshot_and_remove_coarsely ... ok
+test port::model::tests::ite_symbolization_uses_selected_branch_but_keeps_all_graph_edges ... ok
+test port::model::tests::logical_printers_keep_native_parentheses_and_chained_xor ... ok
+test port::model::tests::instruction_queries_use_overlap_and_immediate_equality ... ok
+test port::model::tests::integer_payload_is_not_evaluation_and_hash_is_unsigned_512 ... ok
+test port::model::tests::instruction_live_expressions_writeback_and_sticky_taint ... ok
+test port::model::tests::memory_access_equality_ignores_lea_and_origin_value_is_independent ... ok
+test port::model::tests::logical_reference_transitions_trigger_updates_after_concrete_suppression ... ok
+test port::model::tests::logical_late_errors_leave_partial_caches_parents_and_old_hash ... ok
+test port::model::tests::mixed_context_printers_dispatch_each_child_and_extra_children_remain_dependencies ... ok
+test port::model::tests::operand_inactive_payload_retains_lea_and_selected_comparisons ... ok
+test port::model::tests::path_assignment_releases_replaced_roots_and_getter_retains_ownership ... ok
+test port::model::tests::path_copies_own_metadata_but_share_mutable_predicates ... ok
+test port::model::tests::predicate_modes_preserve_types_and_ite_bypasses_validation_in_receiver ... ok
+test port::model::tests::path_defaults_and_all_five_errors_preserve_state ... ok
+test port::model::tests::predicate_hashes_preserve_order_and_extra_child_printing_contract ... ok
+test port::model::tests::path_reference_and_variable_updates_do_not_rewrite_taken_metadata ... ok
+test port::model::tests::path_first_taken_order_boundaries_and_unfiltered_nodes ... ok
+test port::model::tests::raw_or_cache_reaches_division_shifts_and_constant_folding ... ok
+test port::model::tests::reference_aware_transform_simplification_preserves_source_identity ... ok
+test port::model::tests::stale_reference_cache_tracks_the_real_expression_root ... ok
+test port::model::tests::predicates_compare_raw_u512_caches_with_native_signed_extension ... ok
+test port::model::tests::statement_alias_printers_use_live_metadata_and_quantifier_categories ... ok
+test port::model::tests::statement_parent_multiplicity_and_extra_children_survive_reinitialization ... ok
+test port::model::tests::statement_categories_contexts_and_identity_ignore_factory_modes ... ok
+test port::model::tests::transform_factories_preserve_context_identity_and_folding_order ... ok
+test port::model::tests::statement_failed_mutations_commit_edges_and_preserve_old_caches ... ok
+test port::model::tests::statement_string_hashes_match_signed_native_bytes_and_preserve_nul ... ok
+test port::model::tests::statement_let_copies_raw_body_without_alias_resolution ... ok
+test port::model::tests::transform_mutation_keeps_native_partial_caches_and_stale_hash ... ok
+test port::model::tests::transforms_preserve_raw_caches_and_wrapped_positive_widths ... ok
+test port::model::tests::statement_string_init_ignores_children_but_copy_and_set_child_register_them ... ok
+test port::model::tests::deep_owned_graph_release_and_render_are_iterative ... ok
+test port::model::tests::deep_reference_graph_small_stack_subprocess ... ok
+
+test result: ok. 42 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.48s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 2 tests
+test tests::retained_cpu_state_and_mode_are_separate_from_metadata ... ok
+test tests::typed_register_and_memory_boundary ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 5 tests
+test exclusive_tag_size_errors_do_not_change_tags ... ok
+test memory_wraps_and_rejects_invalid_writes_without_mutation ... ok
+test arm32_status_alias_thumb_mode_and_it_state_are_preserved ... ok
+test typed_decode_keeps_vector_lane_and_memory_metadata ... ok
+test register_aliases_and_failed_writes_preserve_cpu_state ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+
+running 42 tests
+test port::model::tests::deep_reference_graph_on_small_stack_child ... ok
+test port::model::tests::array_index_size_keeps_full_u32_and_numeric_factory_validates_bitvector_width ... ok
+test port::model::tests::factories_compare_full_shift_counts_before_narrowing_or_width_checks ... ok
+test port::model::tests::failed_mutation_keeps_the_installed_child_and_old_cache ... ok
+test port::model::tests::array_memory_is_sparse_hash_independent_and_store_is_a_snapshot ... ok
+test port::model::tests::copied_logical_references_keep_native_snapshot_until_initialized ... ok
+test port::model::tests::instruction_assignment_and_collision_removal_release_all_replaced_owners ... ok
+test port::model::tests::instruction_buffer_errors_assignment_and_clear_omissions ... ok
+test port::model::tests::instruction_collision_groups_preserve_first_snapshot_and_remove_coarsely ... ok
+test port::model::tests::instruction_queries_use_overlap_and_immediate_equality ... ok
+test port::model::tests::integer_payload_is_not_evaluation_and_hash_is_unsigned_512 ... ok
+test port::model::tests::instruction_live_expressions_writeback_and_sticky_taint ... ok
+test port::model::tests::ite_symbolization_uses_selected_branch_but_keeps_all_graph_edges ... ok
+test port::model::tests::memory_access_equality_ignores_lea_and_origin_value_is_independent ... ok
+test port::model::tests::logical_printers_keep_native_parentheses_and_chained_xor ... ok
+test port::model::tests::logical_reference_transitions_trigger_updates_after_concrete_suppression ... ok
+test port::model::tests::operand_inactive_payload_retains_lea_and_selected_comparisons ... ok
+test port::model::tests::mixed_context_printers_dispatch_each_child_and_extra_children_remain_dependencies ... ok
+test port::model::tests::path_assignment_releases_replaced_roots_and_getter_retains_ownership ... ok
+test port::model::tests::logical_late_errors_leave_partial_caches_parents_and_old_hash ... ok
+test port::model::tests::path_copies_own_metadata_but_share_mutable_predicates ... ok
+test port::model::tests::path_defaults_and_all_five_errors_preserve_state ... ok
+test port::model::tests::predicate_hashes_preserve_order_and_extra_child_printing_contract ... ok
+test port::model::tests::path_first_taken_order_boundaries_and_unfiltered_nodes ... ok
+test port::model::tests::path_reference_and_variable_updates_do_not_rewrite_taken_metadata ... ok
+test port::model::tests::predicate_modes_preserve_types_and_ite_bypasses_validation_in_receiver ... ok
+test port::model::tests::stale_reference_cache_tracks_the_real_expression_root ... ok
+test port::model::tests::reference_aware_transform_simplification_preserves_source_identity ... ok
+test port::model::tests::raw_or_cache_reaches_division_shifts_and_constant_folding ... ok
+test port::model::tests::statement_alias_printers_use_live_metadata_and_quantifier_categories ... ok
+test port::model::tests::statement_categories_contexts_and_identity_ignore_factory_modes ... ok
+test port::model::tests::statement_failed_mutations_commit_edges_and_preserve_old_caches ... ok
+test port::model::tests::predicates_compare_raw_u512_caches_with_native_signed_extension ... ok
+test port::model::tests::statement_parent_multiplicity_and_extra_children_survive_reinitialization ... ok
+test port::model::tests::statement_let_copies_raw_body_without_alias_resolution ... ok
+test port::model::tests::statement_string_hashes_match_signed_native_bytes_and_preserve_nul ... ok
+test port::model::tests::transform_factories_preserve_context_identity_and_folding_order ... ok
+test port::model::tests::statement_string_init_ignores_children_but_copy_and_set_child_register_them ... ok
+test port::model::tests::transform_mutation_keeps_native_partial_caches_and_stale_hash ... ok
+test port::model::tests::transforms_preserve_raw_caches_and_wrapped_positive_widths ... ok
+test port::model::tests::deep_owned_graph_release_and_render_are_iterative ... ok
+test port::model::tests::deep_reference_graph_small_stack_subprocess ... ok
+
+test result: ok. 42 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.49s
+
+
+running 4 tests
+test port::tests::clear_and_default_have_different_pc_tracking_state ... ok
+test port::tests::every_subset_has_independent_flags_and_copies ... ok
+test port::tests::transport_preserves_python_json_and_strict_field_types ... ok
+test port::tests::native_recorded_scenarios_match_without_normalization ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.50s
+
+
+running 7 tests
+test port::tests::evaluated_cache_keeps_high_bits_and_checks_the_uint512_domain ... ok
+test port::tests::shifts_narrow_counts_and_saturate ... ok
+test port::tests::native_or_accepts_mismatched_width_without_masking ... ok
+test port::tests::signed_cache_sign_extends_by_or_without_discarding_high_bits ... ok
+test port::tests::wrapping_and_defined_zero_division ... ok
+test port::tests::signed_remainder_and_modulo_differ ... ok
+test port::tests::complete_native_recording_matches_exactly ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.93s
+
+
+running 4 tests
+test variable_core_keeps_native_copy_text_and_constructor_errors ... ok
+test numeric_core_retains_native_width_errors_and_fixed_512_arithmetic ... ok
+test test_consumer_routes_to_all_three_public_targets ... ok
+test mode_core_keeps_all_subsets_and_copy_independence ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 42 tests
+test port::model::tests::array_memory_is_sparse_hash_independent_and_store_is_a_snapshot ... ok
+test port::model::tests::array_index_size_keeps_full_u32_and_numeric_factory_validates_bitvector_width ... ok
+test port::model::tests::deep_reference_graph_on_small_stack_child ... ok
+test port::model::tests::copied_logical_references_keep_native_snapshot_until_initialized ... ok
+test port::model::tests::failed_mutation_keeps_the_installed_child_and_old_cache ... ok
+test port::model::tests::factories_compare_full_shift_counts_before_narrowing_or_width_checks ... ok
+test port::model::tests::instruction_buffer_errors_assignment_and_clear_omissions ... ok
+test port::model::tests::instruction_assignment_and_collision_removal_release_all_replaced_owners ... ok
+test port::model::tests::integer_payload_is_not_evaluation_and_hash_is_unsigned_512 ... ok
+test port::model::tests::instruction_collision_groups_preserve_first_snapshot_and_remove_coarsely ... ok
+test port::model::tests::instruction_live_expressions_writeback_and_sticky_taint ... ok
+test port::model::tests::ite_symbolization_uses_selected_branch_but_keeps_all_graph_edges ... ok
+test port::model::tests::logical_late_errors_leave_partial_caches_parents_and_old_hash ... ok
+test port::model::tests::instruction_queries_use_overlap_and_immediate_equality ... ok
+test port::model::tests::memory_access_equality_ignores_lea_and_origin_value_is_independent ... ok
+test port::model::tests::logical_reference_transitions_trigger_updates_after_concrete_suppression ... ok
+test port::model::tests::logical_printers_keep_native_parentheses_and_chained_xor ... ok
+test port::model::tests::operand_inactive_payload_retains_lea_and_selected_comparisons ... ok
+test port::model::tests::mixed_context_printers_dispatch_each_child_and_extra_children_remain_dependencies ... ok
+test port::model::tests::path_assignment_releases_replaced_roots_and_getter_retains_ownership ... ok
+test port::model::tests::path_defaults_and_all_five_errors_preserve_state ... ok
+test port::model::tests::path_copies_own_metadata_but_share_mutable_predicates ... ok
+test port::model::tests::path_first_taken_order_boundaries_and_unfiltered_nodes ... ok
+test port::model::tests::predicate_hashes_preserve_order_and_extra_child_printing_contract ... ok
+test port::model::tests::path_reference_and_variable_updates_do_not_rewrite_taken_metadata ... ok
+test port::model::tests::predicate_modes_preserve_types_and_ite_bypasses_validation_in_receiver ... ok
+test port::model::tests::raw_or_cache_reaches_division_shifts_and_constant_folding ... ok
+test port::model::tests::reference_aware_transform_simplification_preserves_source_identity ... ok
+test port::model::tests::stale_reference_cache_tracks_the_real_expression_root ... ok
+test port::model::tests::predicates_compare_raw_u512_caches_with_native_signed_extension ... ok
+test port::model::tests::statement_alias_printers_use_live_metadata_and_quantifier_categories ... ok
+test port::model::tests::statement_parent_multiplicity_and_extra_children_survive_reinitialization ... ok
+test port::model::tests::statement_failed_mutations_commit_edges_and_preserve_old_caches ... ok
+test port::model::tests::statement_let_copies_raw_body_without_alias_resolution ... ok
+test port::model::tests::statement_string_hashes_match_signed_native_bytes_and_preserve_nul ... ok
+test port::model::tests::transforms_preserve_raw_caches_and_wrapped_positive_widths ... ok
+test port::model::tests::statement_string_init_ignores_children_but_copy_and_set_child_register_them ... ok
+test port::model::tests::transform_factories_preserve_context_identity_and_folding_order ... ok
+test port::model::tests::transform_mutation_keeps_native_partial_caches_and_stale_hash ... ok
+test port::model::tests::statement_categories_contexts_and_identity_ignore_factory_modes ... ok
+test port::model::tests::deep_owned_graph_release_and_render_are_iterative ... ok
+test port::model::tests::deep_reference_graph_small_stack_subprocess ... ok
+
+test result: ok. 42 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.49s
+
+
+running 5 tests
+test port::tests::alias_name_and_comment_stay_independent_in_copies ... ok
+test port::tests::ordering_uses_only_the_caller_supplied_id ... ok
+test port::tests::malformed_request_is_rejected_before_any_native_style_operations ... ok
+test port::tests::failed_replacement_preserves_current_and_saved_objects ... ok
+test port::tests::native_recorded_scenarios_match_without_normalization ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.47s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+warning: profiles for the non root package will be ignored, specify profiles at the workspace root:
+package:   C:\Users\jason\Desktop\A\github\Ferriton\rust\aarch64-unit\Cargo.toml
+workspace: C:\Users\jason\Desktop\A\github\Ferriton\Cargo.toml
+warning: profiles for the non root package will be ignored, specify profiles at the workspace root:
+package:   C:\Users\jason\Desktop\A\github\Ferriton\rust\arm32-unit\Cargo.toml
+workspace: C:\Users\jason\Desktop\A\github\Ferriton\Cargo.toml
+warning: profiles for the non root package will be ignored, specify profiles at the workspace root:
+package:   C:\Users\jason\Desktop\A\github\Ferriton\rust\arm-operands-unit\Cargo.toml
+workspace: C:\Users\jason\Desktop\A\github\Ferriton\Cargo.toml
+warning: profiles for the non root package will be ignored, specify profiles at the workspace root:
+package:   C:\Users\jason\Desktop\A\github\Ferriton\rust\symbolic-variable-unit\Cargo.toml
+workspace: C:\Users\jason\Desktop\A\github\Ferriton\Cargo.toml
+warning: profiles for the non root package will be ignored, specify profiles at the workspace root:
+package:   C:\Users\jason\Desktop\A\github\Ferriton\rust\modes-unit\Cargo.toml
+workspace: C:\Users\jason\Desktop\A\github\Ferriton\Cargo.toml
+warning: profiles for the non root package will be ignored, specify profiles at the workspace root:
+package:   C:\Users\jason\Desktop\A\github\Ferriton\rust\numeric-unit\Cargo.toml
+workspace: C:\Users\jason\Desktop\A\github\Ferriton\Cargo.toml
+warning: profiles for the non root package will be ignored, specify profiles at the workspace root:
+package:   C:\Users\jason\Desktop\A\github\Ferriton\rust\architecture-values-unit\Cargo.toml
+workspace: C:\Users\jason\Desktop\A\github\Ferriton\Cargo.toml
+warning: profiles for the non root package will be ignored, specify profiles at the workspace root:
+package:   C:\Users\jason\Desktop\A\github\Ferriton\rust\concrete-cpu-unit\Cargo.toml
+workspace: C:\Users\jason\Desktop\A\github\Ferriton\Cargo.toml
+warning: profiles for the non root package will be ignored, specify profiles at the workspace root:
+package:   C:\Users\jason\Desktop\A\github\Ferriton\rust\ast-foundation-unit\Cargo.toml
+workspace: C:\Users\jason\Desktop\A\github\Ferriton\Cargo.toml
+warning: profiles for the non root package will be ignored, specify profiles at the workspace root:
+package:   C:\Users\jason\Desktop\A\github\Ferriton\rust\ast-bitvector-unit\Cargo.toml
+workspace: C:\Users\jason\Desktop\A\github\Ferriton\Cargo.toml
+warning: profiles for the non root package will be ignored, specify profiles at the workspace root:
+package:   C:\Users\jason\Desktop\A\github\Ferriton\rust\ast-transform-unit\Cargo.toml
+workspace: C:\Users\jason\Desktop\A\github\Ferriton\Cargo.toml
+warning: profiles for the non root package will be ignored, specify profiles at the workspace root:
+package:   C:\Users\jason\Desktop\A\github\Ferriton\rust\ast-predicate-unit\Cargo.toml
+workspace: C:\Users\jason\Desktop\A\github\Ferriton\Cargo.toml
+warning: profiles for the non root package will be ignored, specify profiles at the workspace root:
+package:   C:\Users\jason\Desktop\A\github\Ferriton\rust\ast-statement-unit\Cargo.toml
+workspace: C:\Users\jason\Desktop\A\github\Ferriton\Cargo.toml
+warning: profiles for the non root package will be ignored, specify profiles at the workspace root:
+package:   C:\Users\jason\Desktop\A\github\Ferriton\rust\ast-array-unit\Cargo.toml
+workspace: C:\Users\jason\Desktop\A\github\Ferriton\Cargo.toml
+warning: profiles for the non root package will be ignored, specify profiles at the workspace root:
+package:   C:\Users\jason\Desktop\A\github\Ferriton\rust\path-constraint-unit\Cargo.toml
+workspace: C:\Users\jason\Desktop\A\github\Ferriton\Cargo.toml
+warning: profiles for the non root package will be ignored, specify profiles at the workspace root:
+package:   C:\Users\jason\Desktop\A\github\Ferriton\rust\instruction-unit\Cargo.toml
+workspace: C:\Users\jason\Desktop\A\github\Ferriton\Cargo.toml
+   Compiling ferriton-ast-foundation-core v0.1.0 (C:\Users\jason\Desktop\A\github\Ferriton\rust\ast-foundation-core)
+   Compiling ferriton-instruction v0.1.0 (C:\Users\jason\Desktop\A\github\Ferriton\rust\instruction-unit)
+   Compiling ferriton-ast-transform v0.1.0 (C:\Users\jason\Desktop\A\github\Ferriton\rust\ast-transform-unit)
+   Compiling ferriton-ast-bitvector v0.1.0 (C:\Users\jason\Desktop\A\github\Ferriton\rust\ast-bitvector-unit)
+   Compiling ferriton-ast-statement v0.1.0 (C:\Users\jason\Desktop\A\github\Ferriton\rust\ast-statement-unit)
+   Compiling ferriton-path-constraint v0.1.0 (C:\Users\jason\Desktop\A\github\Ferriton\rust\path-constraint-unit)
+   Compiling ferriton-ast-array v0.1.0 (C:\Users\jason\Desktop\A\github\Ferriton\rust\ast-array-unit)
+   Compiling ferriton-ast-foundation v0.1.0 (C:\Users\jason\Desktop\A\github\Ferriton\rust\ast-foundation-unit)
+   Compiling ferriton-ast-predicate v0.1.0 (C:\Users\jason\Desktop\A\github\Ferriton\rust\ast-predicate-unit)
+   Compiling ferriton-numeric v0.1.0 (C:\Users\jason\Desktop\A\github\Ferriton\rust\numeric-unit)
+   Compiling ferriton-ast-bitvector-consumer v0.1.0 (C:\Users\jason\Desktop\A\github\Ferriton\rust\ast-bitvector-integration\consumer)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 50.05s
+     Running unittests src\lib.rs (target\debug\build\ferriton-aarch64/d8fed16dfce2bcd8\out\ferriton_aarch64-d8fed16dfce2bcd8.exe)
+     Running tests\both_cpus.rs (target\debug\build\ferriton-aarch64-core/5345e18060f8f514\out\both_cpus-5345e18060f8f514.exe)
+     Running tests\register_metadata.rs (target\debug\build\ferriton-aarch64-core/27da72684031b9cb\out\register_metadata-27da72684031b9cb.exe)
+     Running unittests src\lib.rs (target\debug\build\ferriton-architecture-values/d81655e0ffce546d\out\ferriton_architecture_values-d81655e0ffce546d.exe)
+     Running unittests src\lib.rs (target\debug\build\ferriton-arm-operands/0fbb7ac3abd18dc2\out\ferriton_arm_operands-0fbb7ac3abd18dc2.exe)
+     Running unittests src\lib.rs (target\debug\build\ferriton-arm32/25a706ec7e6bd194\out\ferriton_arm32-25a706ec7e6bd194.exe)
+     Running unittests src\lib.rs (target\debug\build\ferriton-ast-array/64d2bf3f2b755caa\out\ferriton_ast_array-64d2bf3f2b755caa.exe)
+     Running unittests src\lib.rs (target\debug\build\ferriton-ast-bitvector/0e32268df22836fb\out\ferriton_ast_bitvector-0e32268df22836fb.exe)
+     Running tests\public_operators.rs (target\debug\build\ferriton-ast-bitvector-consumer/8a761e485a4d518e\out\public_operators-8a761e485a4d518e.exe)
+     Running unittests src\lib.rs (target\debug\build\ferriton-ast-foundation/a309db91a2f41c63\out\ferriton_ast_foundation-a309db91a2f41c63.exe)
+     Running tests\public_api.rs (target\debug\build\ferriton-ast-foundation-core/16d5337671690f2b\out\public_api-16d5337671690f2b.exe)
+     Running unittests src\lib.rs (target\debug\build\ferriton-ast-predicate/a9fb6ad43f32be7d\out\ferriton_ast_predicate-a9fb6ad43f32be7d.exe)
+     Running unittests src\lib.rs (target\debug\build\ferriton-ast-statement/e5c1c7be57c6bf39\out\ferriton_ast_statement-e5c1c7be57c6bf39.exe)
+     Running unittests src\lib.rs (target\debug\build\ferriton-ast-transform/94063560cae58bf6\out\ferriton_ast_transform-94063560cae58bf6.exe)
+     Running unittests src\lib.rs (target\debug\build\ferriton-concrete-cpu/afd36763e1fae6a1\out\ferriton_concrete_cpu-afd36763e1fae6a1.exe)
+     Running unittests src\lib.rs (target\debug\build\ferriton-concrete-cpu-core/3e097476eff43fc9\out\ferriton_concrete_cpu_core-3e097476eff43fc9.exe)
+     Running tests\facade.rs (target\debug\build\ferriton-concrete-cpu-core/07e441522a98f59c\out\facade-07e441522a98f59c.exe)
+     Running unittests src\lib.rs (target\debug\build\ferriton-instruction/426cf4ebae31caa2\out\ferriton_instruction-426cf4ebae31caa2.exe)
+     Running unittests src\lib.rs (target\debug\build\ferriton-modes/5032f87333d4d586\out\ferriton_modes-5032f87333d4d586.exe)
+     Running unittests src\lib.rs (target\debug\build\ferriton-numeric/89c30316f89001d0\out\ferriton_numeric-89c30316f89001d0.exe)
+     Running tests\leaves.rs (target\debug\build\ferriton-numeric-core/b197e26f0fbb9dd5\out\leaves-b197e26f0fbb9dd5.exe)
+     Running unittests src\lib.rs (target\debug\build\ferriton-path-constraint/9caa1e983d8a55ea\out\ferriton_path_constraint-9caa1e983d8a55ea.exe)
+     Running unittests src\lib.rs (target\debug\build\ferriton-symbolic-variable/196ae45b0b676389\out\ferriton_symbolic_variable-196ae45b0b676389.exe)
+   Doc-tests ferriton_aarch64
+   Doc-tests ferriton_architecture_values
+   Doc-tests ferriton_arm_operands
+   Doc-tests ferriton_arm32
+   Doc-tests ferriton_ast_array
+   Doc-tests ferriton_ast_bitvector
+   Doc-tests ferriton_ast_foundation
+   Doc-tests ferriton_ast_predicate
+   Doc-tests ferriton_ast_statement
+   Doc-tests ferriton_ast_transform
+   Doc-tests ferriton_concrete_cpu
+   Doc-tests ferriton_concrete_cpu_core
+   Doc-tests ferriton_instruction
+   Doc-tests ferriton_modes
+   Doc-tests ferriton_numeric
+   Doc-tests ferriton_path_constraint
+   Doc-tests ferriton_symbolic_variable

@@ -1,0 +1,26 @@
+{
+  "lifetime_tests": 6,
+  "graph_assertions": 16,
+  "outputs": {
+    "ast_lifetime": {
+      "runs": 2,
+      "identical": true,
+      "stdout": "PASS: parent allocation release\nPASS: repeated child and init\nPASS: replace one repeated child\nPASS: shared intermediate child\nPASS: null child during destruction\nPASS: copies and references\n6/6 tests passed\n",
+      "exe_sha256": "a65b90d4897aa3668c66cd977bea2b5e9ec19c9cd6f04126e5bfd8e38b65c025"
+    },
+    "ast_graph_probe": {
+      "runs": 2,
+      "identical": true,
+      "stdout": "variable_factory_aliases=true\nrepeated_child_one_parent=true\none_repeated_edge_remains=true\nweak_parent_released=true\nvariable_pool_is_weak=true\ndead_variable_tombstone=true\nnode_retains_context=true\nshallow_context_released=true\nexpression_replacement_keeps_cached_hash=true\nexpression_replacement_keeps_cached_depth=true\nnew_root_links_reference=true\nold_root_retains_reference_parent=true\nexpression_copy_shares_ast=true\nexpression_copy_omits_disassembly=true\nexpression_assignment_retains_disassembly=true\nexpression_assignment_copies_id=true\n",
+      "exe_sha256": "8c0956e9390fb287c47175a6b754cca6da7b5729e35f8a8c72e032f87f5f8c5c"
+    }
+  },
+  "native_dll_sha256": "1be976a3ebda552e0afdf56a2e632f75303bc0ca430ba0dd1cf1e49f062a2044",
+  "lifetime_original_sha256": "7209aad165a4d36779d6ca167618b3a23665188866b6f67a4e4cf8a15ce63781",
+  "native_import_library_sha256": "174776de5aab38bc341257610c0a4fef6168adaae95c973dbd8c7928856f8349",
+  "probe_source_sha256": "d49df343a39d83e898f702114e854b951431694553c76164eab75b4b78dda1de",
+  "probe_cmake_sha256": "d8c1fe87e85016b4f10f2982386a5b34f0fb487d094d2672e9bcb73d7edd81bc",
+  "lifetime_generated_sha256": "e95bec57515e23660ab0ed99dffaadb641119cad8d53b94df73e45548a54d311",
+  "fixture_change": "Exactly six ARCH_X86_64 -> ARCH_AARCH64 substitutions in generated copy; ARM-only Capstone.",
+  "limits": "Native oracle evidence only; there is no Rust graph implementation under test."
+}

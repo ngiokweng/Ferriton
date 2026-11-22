@@ -1,0 +1,371 @@
+{
+  "passed": true,
+  "checkpoint": "PathManager native characterization and single-unit plan",
+  "rust_implementation_started": false,
+  "fresh_rust_bridge_diff_benchmark_gate_claimed": false,
+  "oracle": {
+    "commit": "0ff0315021c416995e169334b25eb84f818caaeb",
+    "clean": true,
+    "dll_sha256": "1be976a3ebda552e0afdf56a2e632f75303bc0ca430ba0dd1cf1e49f062a2044",
+    "source_lock_hashes": 39,
+    "native_source_fingerprints": 27
+  },
+  "native_observations": {
+    "scenarios": 67,
+    "operations_per_run": 1514,
+    "identical_native_runs_per_scenario": 10,
+    "categories": {
+      "assignment": 1,
+      "copy": 2,
+      "empty": 4,
+      "errors": 2,
+      "fold": 8,
+      "instruction": 17,
+      "mode": 8,
+      "nonlogical": 1,
+      "ranges": 6,
+      "raw": 1,
+      "reach": 16,
+      "symbolized": 1
+    },
+    "operations": {
+      "context": 68,
+      "expression": 28,
+      "expression_taint": 9,
+      "instruction": 28,
+      "mode": 45,
+      "node": 511,
+      "path_add": 68,
+      "path_comment": 61,
+      "path_constraint": 62,
+      "path_manager": 68,
+      "path_manager_assign": 3,
+      "path_manager_clear": 7,
+      "path_manager_copy": 2,
+      "path_manager_pop": 29,
+      "path_manager_push_expr": 30,
+      "path_manager_push_node": 17,
+      "path_manager_push_path": 62,
+      "path_manager_range": 139,
+      "path_manager_reachable": 93,
+      "path_manager_state": 98,
+      "path_manager_thread": 24,
+      "path_thread": 61,
+      "variable": 1
+    },
+    "native_exact_errors": {
+      "LandNode::init(): Must take logical nodes as arguments.": 3,
+      "PathConstraint::getSourceAddress(): Something wrong, no branch.": 70,
+      "PathConstraint::getTakenAddress(): Something wrong, no branch taken.": 70,
+      "PathConstraint::getTakenPredicate(): Something wrong, no branch taken.": 135,
+      "PathConstraint::isMultipleBranches(): Path Constraint is empty.": 1,
+      "PathManager::getPathConstraints(): Invalid items extraction.": 77,
+      "PathManager::pushPathConstraint(): The node must be a logical node.": 1,
+      "PathManager::pushPathConstraint(): The node size cannot be zero.": 4,
+      "SymbolicExpression::getAst(): No AST defined.": 1
+    },
+    "unchanged_original_test_methods": {
+      "source": "src/testers/unittests/test_path_constraint.py",
+      "source_sha256": "b9bbf1aac678c0f74961c1d48ba44b91f64b8c3a61f7fe5ec44410546272cf5a",
+      "unchanged_method_bodies": [
+        "test_getPathConstraints",
+        "test_pushpop",
+        "test_reachingBB",
+        "test_pushPathConstraintComment"
+      ],
+      "runs_per_method": 2,
+      "fixture_substitution": "The unchanged method bodies run against direct native C++ PathManager observations; x86 instruction execution and solver-backed tests are not substituted or claimed."
+    },
+    "invalid_transport_requests": 8,
+    "retained_unit_cases": {
+      "ast-foundation": 879,
+      "ast-bitvector": 3227,
+      "ast-transform": 2081,
+      "ast-predicate": 1554,
+      "ast-statement": 994,
+      "ast-array": 166,
+      "path-constraint": 891,
+      "instruction": 1245
+    },
+    "retained_exact_cases": 11037
+  },
+  "analyzer": {
+    "summary": {
+      "packages": 2,
+      "source_files": 71,
+      "test_files": 1,
+      "ui_files": 0,
+      "loc": 9201,
+      "units": 27,
+      "ready": 15,
+      "caution": 5,
+      "blocked": 7,
+      "keep": 0,
+      "parse_errors": 0
+    },
+    "start_here": [
+      "rust/cpu-integration/",
+      "rust/value-integration/",
+      "rust/ast-statement-integration/",
+      "rust/ast-transform-integration/",
+      "rust/semantics-leaves-integration/",
+      "rust/semantics-planning/",
+      "rust/ast-predicate-integration/",
+      "rust/ast-planning/",
+      "rust/path-constraint-integration/",
+      "rust/instruction-integration/verify.py"
+    ],
+    "dependencies": [
+      {
+        "name": "corpus",
+        "used_by": 10,
+        "crates": null,
+        "fit": "unknown",
+        "note": ""
+      },
+      {
+        "name": "ast-foundation",
+        "used_by": 5,
+        "crates": null,
+        "fit": "unknown",
+        "note": ""
+      },
+      {
+        "name": "original-tests",
+        "used_by": 5,
+        "crates": null,
+        "fit": "unknown",
+        "note": ""
+      },
+      {
+        "name": "triton",
+        "used_by": 5,
+        "crates": null,
+        "fit": "unknown",
+        "note": ""
+      },
+      {
+        "name": "ast-bitvector",
+        "used_by": 4,
+        "crates": null,
+        "fit": "unknown",
+        "note": ""
+      },
+      {
+        "name": "generate-native",
+        "used_by": 4,
+        "crates": null,
+        "fit": "unknown",
+        "note": ""
+      },
+      {
+        "name": "ast-predicate",
+        "used_by": 3,
+        "crates": null,
+        "fit": "unknown",
+        "note": ""
+      },
+      {
+        "name": "ast-transform",
+        "used_by": 3,
+        "crates": null,
+        "fit": "unknown",
+        "note": ""
+      },
+      {
+        "name": "-ast-bitvector-oracle",
+        "used_by": 2,
+        "crates": null,
+        "fit": "unknown",
+        "note": ""
+      },
+      {
+        "name": "-ast-foundation-oracle",
+        "used_by": 2,
+        "crates": null,
+        "fit": "unknown",
+        "note": ""
+      },
+      {
+        "name": "-ast-predicate-oracle",
+        "used_by": 2,
+        "crates": null,
+        "fit": "unknown",
+        "note": ""
+      },
+      {
+        "name": "-ast-statement-oracle",
+        "used_by": 2,
+        "crates": null,
+        "fit": "unknown",
+        "note": ""
+      },
+      {
+        "name": "-ast-transform-oracle",
+        "used_by": 2,
+        "crates": null,
+        "fit": "unknown",
+        "note": ""
+      },
+      {
+        "name": "-path-manager-oracle",
+        "used_by": 2,
+        "crates": null,
+        "fit": "unknown",
+        "note": ""
+      },
+      {
+        "name": "instruction",
+        "used_by": 2,
+        "crates": null,
+        "fit": "unknown",
+        "note": ""
+      },
+      {
+        "name": "path-constraint",
+        "used_by": 2,
+        "crates": null,
+        "fit": "unknown",
+        "note": ""
+      },
+      {
+        "name": "-architecture-values-oracle",
+        "used_by": 1,
+        "crates": null,
+        "fit": "unknown",
+        "note": ""
+      },
+      {
+        "name": "-arm-operand-oracle",
+        "used_by": 1,
+        "crates": null,
+        "fit": "unknown",
+        "note": ""
+      },
+      {
+        "name": "-ast-array-oracle",
+        "used_by": 1,
+        "crates": null,
+        "fit": "unknown",
+        "note": ""
+      },
+      {
+        "name": "-concrete-cpu-oracle",
+        "used_by": 1,
+        "crates": null,
+        "fit": "unknown",
+        "note": ""
+      },
+      {
+        "name": "-instruction-oracle",
+        "used_by": 1,
+        "crates": null,
+        "fit": "unknown",
+        "note": ""
+      },
+      {
+        "name": "-modes-oracle",
+        "used_by": 1,
+        "crates": null,
+        "fit": "unknown",
+        "note": ""
+      },
+      {
+        "name": "-path-constraint-oracle",
+        "used_by": 1,
+        "crates": null,
+        "fit": "unknown",
+        "note": ""
+      },
+      {
+        "name": "-symbolic-variable-oracle",
+        "used_by": 1,
+        "crates": null,
+        "fit": "unknown",
+        "note": ""
+      },
+      {
+        "name": "ast-array",
+        "used_by": 1,
+        "crates": null,
+        "fit": "unknown",
+        "note": ""
+      },
+      {
+        "name": "ast-statement",
+        "used_by": 1,
+        "crates": null,
+        "fit": "unknown",
+        "note": ""
+      },
+      {
+        "name": "ferriton-instruction",
+        "used_by": 1,
+        "crates": null,
+        "fit": "unknown",
+        "note": ""
+      },
+      {
+        "name": "ferriton-path-constraint",
+        "used_by": 1,
+        "crates": null,
+        "fit": "unknown",
+        "note": ""
+      },
+      {
+        "name": "path-manager",
+        "used_by": 1,
+        "crates": null,
+        "fit": "unknown",
+        "note": ""
+      }
+    ]
+  },
+  "port_map": {
+    "ported_units": 16,
+    "not_ported": [
+      "path_manager.py"
+    ]
+  },
+  "preservation": {
+    "baseline_artifacts": 3909,
+    "unchanged_artifacts": 3904,
+    "changed_paths": [
+      "rust/DECISIONS.md",
+      "rust/GLOSSARY.md",
+      "rust/HANDOFF.md",
+      "rust/MAP.md",
+      "rust/PORT_MAP.md"
+    ]
+  },
+  "artifacts_sha256": {
+    "rust/DECISIONS.md": "203890dd0f0c51c7dcc772bc925dad99d0de6badccfdaf953f23d3c2b181ad49",
+    "rust/GLOSSARY.md": "5f93424942c710a666763855659dc47c002921d8a1e93d4ce0ea03c98c370743",
+    "rust/HANDOFF.md": "a5e9c48575a40d1484c63aab9f5a74b37ecc484747f7fd2a34066cf357448008",
+    "rust/MAP.md": "9f143acccd0d0c0d16fae9a2585a95b0388cc9a835ac64490e52b5dbf049dbf5",
+    "rust/path-manager-plan.md": "0fbb8cb2f4c45ce05d5501ce7663bb5720537aa6f0e3de52e67c1f53b3e037ab",
+    "rust/path-manager-planning/.gitignore": "d0f3717129fab94676d8cec19c34c8f13ee878380b754bf646cb348383dad5d6",
+    "rust/path-manager-planning/analysis.json": "587c6e875283e417fe63a20b9bf7f0e48cdcfa263e2a3121c2d317301cb647fc",
+    "rust/path-manager-planning/baseline.json": "083f1602eae4e75605a9037c81910fb46c56dafb29de04cf342b738b177bd131",
+    "rust/path-manager-planning/before/rust/DECISIONS.md": "7f49ee97bf1d0d75612b77c4d5812c8fe0acb246cafc424cecc0b65b14cc4fe6",
+    "rust/path-manager-planning/before/rust/GLOSSARY.md": "f4937ea1bdf2311fedc94ded72a7c9b6f1c1b2c57c680098c8e52aef0ce758a4",
+    "rust/path-manager-planning/before/rust/HANDOFF.md": "d7ec5e5d05eb4022659abcdd330057ed9eb501bddfbb24d6f2a14d01881ed20a",
+    "rust/path-manager-planning/before/rust/MAP.md": "63bcf0a42319ef4d4bc9ad5d6a2659172ce646753807f283aaecee4bc0a1cbde",
+    "rust/path-manager-planning/before/rust/PORT_MAP.md": "c3f5521d5b1bd82388ca5b0da0876521bbd6f9db22f7be2e7014f04ff11e1574",
+    "rust/path-manager-planning/bootstrap_baseline.py": "d605be054d5a5dc11eb0581975819f74ec664048e6cb8d4badc435da78602bd6",
+    "rust/path-manager-planning/corpus.py": "678150bdce3dbe084cbc2e9c1c58ef976133f9dd04b13dfa566b768a85ed0b72",
+    "rust/path-manager-planning/coverage.json": "43a839b17716c4a90247d2bfe4e6eaf68e4de158a5f63ac8b7eaf9446f7ebaec",
+    "rust/path-manager-planning/generate_native.py": "a3753f07e56ce0bf08c78f4b9ff6a5fcc562d5f6ecb09493c3289d5e10613103",
+    "rust/path-manager-planning/inputs.jsonl": "d8287ef39a232eece334dc14310eb5c2eb2fa072bb551d776b2e8335736a1c14",
+    "rust/path-manager-planning/native/CMakeLists.txt": "e45f0389ccb8cb0b9ab7a0acff4e03e4253ab9326b8669ca1464f9a568a8c60a",
+    "rust/path-manager-planning/observations.jsonl": "fc3697d842d1d44becf01e31da7f677355ed7246158926e5b356bba967c40ded",
+    "rust/path-manager-planning/port-map.json": "ccb713171bf3b0ef010a9687ae7557ad3fc30422fde077217188fdd1b6a5f0e7",
+    "rust/path-manager-planning/preservation.json": "7883a4d44169fd23395baa3dd56de4bc7e44b435f98c746a5fe545253fe153b4",
+    "rust/path-manager-planning/README.md": "14500bf486173bebe1aa074ef51ab35278492e1ac620590ef6619fc86f9a4a32",
+    "rust/path-manager-planning/source-inventory.json": "2f6e379a3a1f1dc5a1a2f7fa68494e0b43414028e8f54dfd8aa8ff99d9843f40",
+    "rust/path-manager-planning/verify.py": "5bfc910402c3428eea9e3a9ff5211830422e0694ad1fca2c523219638e9f05fe",
+    "rust/PORT_MAP.md": "955cc7ec11eed9a8b12a8d0c963274d1a82f6af864d71297b98316c23d5eb06a",
+    "rust/reference/path_manager.py": "09a7c7730471e482767e300ff03b47ec1204be3f32e5aefad92088b6832b9612",
+    "rust/research/path-manager-contracts.md": "84ef16baeba9356850039bddb00deee38a04609556f7c39456dddeeeb88c7ac6"
+  }
+}

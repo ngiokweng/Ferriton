@@ -1,0 +1,16 @@
+{
+  "source": "src/testers/unittests/test_path_constraint.py",
+  "source_sha256": "b9bbf1aac678c0f74961c1d48ba44b91f64b8c3a61f7fe5ec44410546272cf5a",
+  "unchanged_method_bodies": [
+    "test_isMultipleBranches",
+    "test_getTakenPredicate",
+    "test_getSourceAddress",
+    "test_getTakenAddress",
+    "test_getBranchConstraints"
+  ],
+  "runs_per_method": 2,
+  "native_query_calls": 10,
+  "fixture_substitution": "Original x86-processing setUp replaced by two native PathConstraint branches (true,17,108,true) and (false,17,23,false), using direct native getters. No x86 processing, path manager or solver result claimed.",
+  "backend": "Rust shared model",
+  "malformed_requests_rejected": 16
+}

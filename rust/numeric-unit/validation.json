@@ -1,0 +1,201 @@
+{
+  "date": "2026-11-21",
+  "checkpoint": "numeric value contract",
+  "decision": "ADR-008",
+  "oracle_commit": "0ff0315021c416995e169334b25eb84f818caaeb",
+  "original_worktree_clean": true,
+  "source_fingerprints_matched": 29,
+  "oracle_binary_sha256": "1be976a3ebda552e0afdf56a2e632f75303bc0ca430ba0dd1cf1e49f062a2044",
+  "retained_prior_sha256": {
+    "rust/aarch64-unit/cases.jsonl": "d9d5c1209fa791eaf4efc9732103022d47c0547a511612852fe5d09fd8f0b3a2",
+    "rust/aarch64-unit/src/port.rs": "6cf7d527bc5881bbbe5270b71f985cabca492711c554040e66e29f6c0821d730",
+    "rust/aarch64-unit/src/lib.rs": "2fe5e10acf7b79ec08a80618bf487c309e4496f3ba68f8dfd6e25f43de8d311e",
+    "rust/aarch64-unit/Cargo.toml": "ec9e231b56a4f938b3377754db969eba3ac2cce86a0c3b342b8030fc8a3c773b",
+    "rust/aarch64-unit/rust-anything.json": "3d14f776675911588650e1eca5499060bd7668315a379f48b9e2ffee5b0b44ca",
+    "rust/arm32-unit/cases.jsonl": "a05b91932ed4774f6205f8206f5985bb6f8c4fa332adaa3cf28e1e7f26568e09",
+    "rust/arm32-unit/src/port.rs": "d2d81a845014d4290fc17b476ad80565ed6f7fbad14af7754353b1f995813f32",
+    "rust/arm32-unit/src/lib.rs": "21098f1280a2400cdfd8e24415ed158d3c7e3dadcf6641925cc3d8243b5cd59a",
+    "rust/arm32-unit/Cargo.toml": "a46dfa89d9ca9e61ad64b7e43c2cf29c38abc1955b36918a7dd5de6cd7ab5af0",
+    "rust/arm32-unit/rust-anything.json": "d79b1c01642509550b93dfb593001243d4a76be74276c703ea799f7fbe4a903e",
+    "rust/arm-operands-unit/cases.jsonl": "8a3ac90f63fcd8c12a9a1e8d34b1853cc7c1811e7eeebf88513d3d9d3797a226",
+    "rust/arm-operands-unit/src/port.rs": "dd136f515a02f2ca892a6242f7464116ca7b7c5c6e633d077687630388805e3a",
+    "rust/arm-operands-unit/src/lib.rs": "c7256c367519e7e22a024a8d4578e0128b9e75da17ca7dfaefbc6c49d9804305",
+    "rust/arm-operands-unit/Cargo.toml": "1ea7711d6287c320b853e1c343990380f099092fad2e0fa89b27548efd764f41",
+    "rust/arm-operands-unit/rust-anything.json": "3b571c1cae9d5cc903ab627fe504e1683122a454e6127708c7a71ed15666c0b7",
+    "rust/symbolic-variable-unit/cases.jsonl": "c1e414882098e6a3d788699d7191bad83ec8d2b5126a3b3b43ad4184b4e57d28",
+    "rust/symbolic-variable-unit/src/port.rs": "67a973b6ad8615fee4b38bff239170b9288a0663a9d1e08e01a4176acdbc28ca",
+    "rust/symbolic-variable-unit/src/lib.rs": "58e5ab6b97a6d96ec8a0f1608fad586eb68d986b768749ea386081bc41935282",
+    "rust/symbolic-variable-unit/Cargo.toml": "de09b0ca3eff76cedfb0786e82eb2120036ca752a9b9459b90c54d0bc604b35f",
+    "rust/symbolic-variable-unit/rust-anything.json": "d71b023b54cd678f48c2d4fad23d5488307f536cfd33508c05ea0c7f5c510f38",
+    "rust/modes-unit/cases.jsonl": "a695d3c0abbd6f291bdf8c7db4f3373ae90bf7ecd0b3105c6ee9743a893f7f20",
+    "rust/modes-unit/src/port.rs": "062c31436e73a846a5ad8536688c65a596898808ebcd4689a2ef1bb585205219",
+    "rust/modes-unit/src/lib.rs": "3ee62778de9ad8a1dd006a03253d36929d640dca106908b849c29fa12709473d",
+    "rust/modes-unit/Cargo.toml": "d08792d13c156a766b83de79f3ecc84cce33c4fac5ee33a7658c6104d711496d",
+    "rust/modes-unit/rust-anything.json": "d6b2cfc2d0266e9333c352e4194bb6f3e0ece25e4a26cbbf8f4626f892fe666d",
+    "rust/arm-operands-core/Cargo.toml": "b4f2dd11ea80cd14d981f72ace55fd6f3baddeefc71a9bffde485990bed232d6",
+    "rust/oracle-native/triton.pyd": "1be976a3ebda552e0afdf56a2e632f75303bc0ca430ba0dd1cf1e49f062a2044"
+  },
+  "prior_corpus_hashes_matched": 5,
+  "gate": {
+    "passed": true,
+    "checks_passed": 12,
+    "report": "gate-result.json"
+  },
+  "diff": {
+    "passed": 3409,
+    "total": 3409,
+    "report": "diff-result.json"
+  },
+  "explicit_workloads": 3198,
+  "oracle_runs_per_explicit_case": 2,
+  "original_test_capture": {
+    "source": "C:\\Users\\jason\\Desktop\\A\\github\\Triton\\src\\testers\\unittests\\test_ast_eval.py",
+    "tests_run": 18,
+    "captured_calls": 1736,
+    "operations": {
+      "bv": 1138,
+      "bvsub": 15,
+      "bvadd": 15,
+      "bvxor": 15,
+      "bvor": 15,
+      "bvand": 15,
+      "bvnand": 15,
+      "bvnor": 15,
+      "bvxnor": 15,
+      "bvmul": 15,
+      "bvneg": 29,
+      "bvnot": 29,
+      "bvsdiv": 67,
+      "bvudiv": 67,
+      "bvashr": 60,
+      "bvlshr": 40,
+      "bvshl": 37,
+      "bvsmod": 67,
+      "bvsrem": 67
+    },
+    "native_results_checked_against_adapter": true,
+    "scope": "Original numeric test bodies with AArch64 fixture; solver queries disabled in the pinned oracle."
+  },
+  "native_operations_recorded": 68882,
+  "distinct_widths": 512,
+  "native_error_observations": 229,
+  "distinct_native_errors": 18,
+  "invalid_transport_cases": 273,
+  "unit_tests": 5,
+  "workspace_tests": 43,
+  "workspace_checks": [
+    {
+      "name": "fmt",
+      "command": [
+        "cargo",
+        "fmt",
+        "--all",
+        "--",
+        "--check"
+      ],
+      "passed": true,
+      "log": "workspace-fmt.log"
+    },
+    {
+      "name": "clippy",
+      "command": [
+        "cargo",
+        "clippy",
+        "--workspace",
+        "--all-targets",
+        "--locked",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "passed": true,
+      "log": "workspace-clippy.log"
+    },
+    {
+      "name": "test",
+      "command": [
+        "cargo",
+        "test",
+        "--workspace",
+        "--locked"
+      ],
+      "passed": true,
+      "log": "workspace-test.log",
+      "passed_tests": 43
+    },
+    {
+      "name": "release-build",
+      "command": [
+        "cargo",
+        "build",
+        "--release",
+        "--workspace",
+        "--locked"
+      ],
+      "passed": true,
+      "log": "workspace-release-build.log"
+    }
+  ],
+  "shadow": {
+    "passed": true,
+    "checks": [
+      {
+        "mode": "old",
+        "cases": 3409,
+        "calls": 0,
+        "mismatches": 0
+      },
+      {
+        "mode": "shadow",
+        "cases": 3409,
+        "calls": 3409,
+        "mismatches": 0
+      },
+      {
+        "mode": "new",
+        "cases": 3409,
+        "calls": 0,
+        "mismatches": 0
+      },
+      {
+        "mode": "kill-switch",
+        "cases": 3409,
+        "calls": 0,
+        "mismatches": 0
+      }
+    ]
+  },
+  "benchmark": [
+    {
+      "fn": "scenario",
+      "cases": 3409,
+      "original_ns": 246179.73013091736,
+      "rust_ns": 37392.84246561114,
+      "speedup": 6.583605682218999
+    }
+  ],
+  "benchmark_scope": "JSON/Python/native AST constant-evaluation scenarios; not raw C++ integer arithmetic.",
+  "numeric_methods_call_python_or_original": false,
+  "generated_bindings_modified": false,
+  "size_accounting": "Native ast.cpp is the source of the selected numeric evaluations; this does not claim its other behavior is ported.",
+  "known_differences": [],
+  "float_tolerance_changes": false,
+  "limits": [
+    "Numeric corpus observes independent operations on constants, not all expression compositions or AST graph behavior.",
+    "Native OR accepts mismatched widths and retains high bits; do not assume value is always masked to declared width.",
+    "Fixed-512-bit signed modulo intermediate overflow is intentionally preserved.",
+    "Oracle uses non-Boost wide integers; other backends and release targets require their own validation.",
+    "PyO3 and Python JSON are temporary verification transport; numeric methods use Rust arithmetic only.",
+    "Literal Python request strings with unpaired surrogates fail at generated PyO3 String conversion."
+  ],
+  "artifact_sha256": {
+    "src/port.rs": "074de721bb94663275bf113d44b5cf2dc76aa2194f4cdd16cfde52d80e048cdb",
+    "src/lib.rs": "cebc7bd0b96dd35ada4fc501e89e87829327a3fc0fe729589b27d0658f360a5c",
+    "Cargo.toml": "5d0153354e99059aedb77e54e019605e71dc0eeb40d8b87f3d7b53306395353f",
+    "rust-anything.json": "be35051c1d577b07c24a551762ffb29e1bf46492b06d51da8d78c91e79fb4060",
+    "cases.jsonl": "aac0507d3eec4bd81ed8b598a57c9626c14d6d9d5f3bd7d7ee1266ffad3d639e",
+    "inputs.jsonl": "1dc1ae45e9e8725f0a67d9c7e790dccab53b81bb14fc633a87142ffa8cb85665",
+    "../reference/numeric.py": "c9760f38894769941d751d1a6b21e4f0c2e85155bc496113558556f9d4a317c8",
+    "original-test-inputs.jsonl": "26b78924f12209e203eb773805ecc890d0400d716c8ee59eed4eb71facfba845"
+  }
+}

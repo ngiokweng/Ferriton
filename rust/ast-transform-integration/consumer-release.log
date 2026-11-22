@@ -1,0 +1,12 @@
+   Compiling autocfg v1.5.1
+   Compiling ferriton-arm-operands-core v0.1.0 (C:\Users\jason\Desktop\A\github\Ferriton\rust\arm-operands-core)
+   Compiling ferriton-symbolic-variable-core v0.1.0 (C:\Users\jason\Desktop\A\github\Ferriton\rust\symbolic-variable-core)
+   Compiling ferriton-modes-core v0.1.0 (C:\Users\jason\Desktop\A\github\Ferriton\rust\modes-core)
+   Compiling num-traits v0.2.19
+   Compiling num-integer v0.1.47
+   Compiling num-bigint v0.4.8
+   Compiling ferriton-architecture-values-core v0.1.0 (C:\Users\jason\Desktop\A\github\Ferriton\rust\architecture-values-core)
+   Compiling ferriton-numeric-core v0.1.0 (C:\Users\jason\Desktop\A\github\Ferriton\rust\numeric-core)
+   Compiling ferriton-ast-foundation-core v0.1.0 (C:\Users\jason\Desktop\A\github\Ferriton\rust\ast-foundation-core)
+   Compiling ferriton-ast-transform-consumer v0.1.0 (C:\Users\jason\Desktop\A\github\Ferriton\rust\ast-transform-integration\consumer)
+    Finished `release` profile [optimized] target(s) in 5.15s

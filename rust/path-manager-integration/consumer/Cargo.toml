@@ -1,0 +1,20 @@
+﻿[package]
+name = "ferriton-path-manager-consumer"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.97"
+publish = false
+
+[workspace]
+
+[dependencies]
+ferriton-ast-foundation-core = { path = "../../ast-foundation-core" }
+ferriton-modes-core = { path = "../../modes-core" }
+ferriton-numeric-core = { path = "../../numeric-core" }
+num-bigint = "0.4"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
+
+[lints.rust]
+unsafe_code = "forbid"

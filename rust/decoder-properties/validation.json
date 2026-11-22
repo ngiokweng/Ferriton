@@ -1,0 +1,120 @@
+{
+  "date": "2026-11-21",
+  "checkpoint": "decoder shared-property integration",
+  "decision": "ADR-004",
+  "oracle_commit": "0ff0315021c416995e169334b25eb84f818caaeb",
+  "gates": {
+    "aarch64": {
+      "passed": true,
+      "checks_passed": 12,
+      "checks_total": 12,
+      "report": "gate-aarch64.json"
+    },
+    "arm32": {
+      "passed": true,
+      "checks_passed": 12,
+      "checks_total": 12,
+      "report": "gate-arm32.json"
+    },
+    "arm-operands": {
+      "passed": true,
+      "checks_passed": 12,
+      "checks_total": 12,
+      "report": "gate-arm-operands.json"
+    }
+  },
+  "diff": {
+    "aarch64": {
+      "passed": 201,
+      "total": 201,
+      "sha256": "d9d5c1209fa791eaf4efc9732103022d47c0547a511612852fe5d09fd8f0b3a2",
+      "recordings_retained": true
+    },
+    "arm32": {
+      "passed": 802,
+      "total": 802,
+      "sha256": "a05b91932ed4774f6205f8206f5985bb6f8c4fa332adaa3cf28e1e7f26568e09",
+      "recordings_retained": true
+    },
+    "arm-operands": {
+      "passed": 1815,
+      "total": 1815,
+      "sha256": "8a3ac90f63fcd8c12a9a1e8d34b1853cc7c1811e7eeebf88513d3d9d3797a226",
+      "recordings_retained": true
+    }
+  },
+  "tests": {
+    "aarch64": 10,
+    "arm32": 11,
+    "arm_operands": 8,
+    "workspace": 29,
+    "new_tests": 5,
+    "arm32_native_recordings": 8
+  },
+  "workspace_checks": {
+    "fmt": "passed",
+    "clippy_all_targets": "passed with -D warnings",
+    "test": "cargo test --workspace --locked passed",
+    "release_build": "cargo build --release --workspace --locked passed",
+    "lockfile": "workspace-root Cargo.lock"
+  },
+  "core": {
+    "package": "ferriton-arm-operands-core",
+    "source": "../arm-operands-unit/src/port.rs",
+    "generated_bindings_modified": false,
+    "python_dependency": false,
+    "new_registry_dependencies": [],
+    "tests": "same source tested in arm-operands-unit; duplicate target tests disabled"
+  },
+  "source_fingerprints": {
+    "matched": 14,
+    "total": 14,
+    "original_worktree_clean": true
+  },
+  "shadow": {
+    "report": "shadow-result.json",
+    "unit_mode_checks": 12,
+    "compared_scenarios": 2818,
+    "mismatches": 0,
+    "full_corpus_kill_switches": 3
+  },
+  "benchmark": {
+    "aarch64": {
+      "fn": "scenario",
+      "cases": 201,
+      "original_ns": 1250598.2584894556,
+      "rust_ns": 898028.8556591603,
+      "speedup": 1.3926036458722773,
+      "classification": "faster",
+      "report": "bench-aarch64.json"
+    },
+    "arm32": {
+      "fn": "scenario",
+      "cases": 802,
+      "original_ns": 625104.1146002227,
+      "rust_ns": 568618.3291965831,
+      "speedup": 1.0993386644490513,
+      "classification": "tie",
+      "report": "bench-arm32.json"
+    }
+  },
+  "benchmark_scope": "verification adapters including JSON and Python/native boundaries; not raw native timings or a controlled before/after integration comparison",
+  "benchmark_verdict_rule": "rust-anything/src/harness.rs verdict: speedup >= 1.1 faster, < 0.9 slower, otherwise tie; both samples are shippable",
+  "known_differences": [],
+  "tolerance_changes": false,
+  "implementation_sha256": {
+    "Cargo.toml": "19fcfc70f5a8837a3e24ca4efabbc29389460338823b30ab9ec011b195cdb964",
+    "Cargo.lock": "7c27c836e25e9e5d457b94730fecf68f2a4fd662785bfccdd39c24540acf989b",
+    "rust/aarch64-unit/Cargo.toml": "ec9e231b56a4f938b3377754db969eba3ac2cce86a0c3b342b8030fc8a3c773b",
+    "rust/aarch64-unit/src/port.rs": "6cf7d527bc5881bbbe5270b71f985cabca492711c554040e66e29f6c0821d730",
+    "rust/arm32-unit/Cargo.toml": "a46dfa89d9ca9e61ad64b7e43c2cf29c38abc1955b36918a7dd5de6cd7ab5af0",
+    "rust/arm32-unit/src/port.rs": "d2d81a845014d4290fc17b476ad80565ed6f7fbad14af7754353b1f995813f32",
+    "rust/arm-operands-core/Cargo.toml": "b4f2dd11ea80cd14d981f72ace55fd6f3baddeefc71a9bffde485990bed232d6",
+    "rust/arm-operands-unit/src/port.rs": "dd136f515a02f2ca892a6242f7464116ca7b7c5c6e633d077687630388805e3a"
+  },
+  "limits": [
+    "Finite corpus; Rust Capstone 5.0.6 versus oracle 5.0.7",
+    "Catching Python adapters hide native throw sites from automatic gate scanner",
+    "Instruction-execution dependency/scope decision remains open"
+  ]
+}

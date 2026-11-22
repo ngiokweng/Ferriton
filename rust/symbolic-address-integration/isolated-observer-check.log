@@ -1,0 +1,67 @@
+warning: profiles for the non root package will be ignored, specify profiles at the workspace root:
+package:   C:\Users\jason\Desktop\A\github\Ferriton\rust\aarch64-unit\Cargo.toml
+workspace: C:\Users\jason\Desktop\A\github\Ferriton\Cargo.toml
+warning: profiles for the non root package will be ignored, specify profiles at the workspace root:
+package:   C:\Users\jason\Desktop\A\github\Ferriton\rust\arm32-unit\Cargo.toml
+workspace: C:\Users\jason\Desktop\A\github\Ferriton\Cargo.toml
+warning: profiles for the non root package will be ignored, specify profiles at the workspace root:
+package:   C:\Users\jason\Desktop\A\github\Ferriton\rust\arm-operands-unit\Cargo.toml
+workspace: C:\Users\jason\Desktop\A\github\Ferriton\Cargo.toml
+warning: profiles for the non root package will be ignored, specify profiles at the workspace root:
+package:   C:\Users\jason\Desktop\A\github\Ferriton\rust\symbolic-variable-unit\Cargo.toml
+workspace: C:\Users\jason\Desktop\A\github\Ferriton\Cargo.toml
+warning: profiles for the non root package will be ignored, specify profiles at the workspace root:
+package:   C:\Users\jason\Desktop\A\github\Ferriton\rust\modes-unit\Cargo.toml
+workspace: C:\Users\jason\Desktop\A\github\Ferriton\Cargo.toml
+warning: profiles for the non root package will be ignored, specify profiles at the workspace root:
+package:   C:\Users\jason\Desktop\A\github\Ferriton\rust\numeric-unit\Cargo.toml
+workspace: C:\Users\jason\Desktop\A\github\Ferriton\Cargo.toml
+warning: profiles for the non root package will be ignored, specify profiles at the workspace root:
+package:   C:\Users\jason\Desktop\A\github\Ferriton\rust\architecture-values-unit\Cargo.toml
+workspace: C:\Users\jason\Desktop\A\github\Ferriton\Cargo.toml
+warning: profiles for the non root package will be ignored, specify profiles at the workspace root:
+package:   C:\Users\jason\Desktop\A\github\Ferriton\rust\concrete-cpu-unit\Cargo.toml
+workspace: C:\Users\jason\Desktop\A\github\Ferriton\Cargo.toml
+warning: profiles for the non root package will be ignored, specify profiles at the workspace root:
+package:   C:\Users\jason\Desktop\A\github\Ferriton\rust\ast-foundation-unit\Cargo.toml
+workspace: C:\Users\jason\Desktop\A\github\Ferriton\Cargo.toml
+warning: profiles for the non root package will be ignored, specify profiles at the workspace root:
+package:   C:\Users\jason\Desktop\A\github\Ferriton\rust\ast-bitvector-unit\Cargo.toml
+workspace: C:\Users\jason\Desktop\A\github\Ferriton\Cargo.toml
+warning: profiles for the non root package will be ignored, specify profiles at the workspace root:
+package:   C:\Users\jason\Desktop\A\github\Ferriton\rust\ast-transform-unit\Cargo.toml
+workspace: C:\Users\jason\Desktop\A\github\Ferriton\Cargo.toml
+warning: profiles for the non root package will be ignored, specify profiles at the workspace root:
+package:   C:\Users\jason\Desktop\A\github\Ferriton\rust\ast-predicate-unit\Cargo.toml
+workspace: C:\Users\jason\Desktop\A\github\Ferriton\Cargo.toml
+warning: profiles for the non root package will be ignored, specify profiles at the workspace root:
+package:   C:\Users\jason\Desktop\A\github\Ferriton\rust\ast-statement-unit\Cargo.toml
+workspace: C:\Users\jason\Desktop\A\github\Ferriton\Cargo.toml
+warning: profiles for the non root package will be ignored, specify profiles at the workspace root:
+package:   C:\Users\jason\Desktop\A\github\Ferriton\rust\ast-array-unit\Cargo.toml
+workspace: C:\Users\jason\Desktop\A\github\Ferriton\Cargo.toml
+warning: profiles for the non root package will be ignored, specify profiles at the workspace root:
+package:   C:\Users\jason\Desktop\A\github\Ferriton\rust\path-constraint-unit\Cargo.toml
+workspace: C:\Users\jason\Desktop\A\github\Ferriton\Cargo.toml
+warning: profiles for the non root package will be ignored, specify profiles at the workspace root:
+package:   C:\Users\jason\Desktop\A\github\Ferriton\rust\instruction-unit\Cargo.toml
+workspace: C:\Users\jason\Desktop\A\github\Ferriton\Cargo.toml
+warning: profiles for the non root package will be ignored, specify profiles at the workspace root:
+package:   C:\Users\jason\Desktop\A\github\Ferriton\rust\path-manager-unit\Cargo.toml
+workspace: C:\Users\jason\Desktop\A\github\Ferriton\Cargo.toml
+warning: profiles for the non root package will be ignored, specify profiles at the workspace root:
+package:   C:\Users\jason\Desktop\A\github\Ferriton\rust\symbolic-registry-unit\Cargo.toml
+workspace: C:\Users\jason\Desktop\A\github\Ferriton\Cargo.toml
+warning: profiles for the non root package will be ignored, specify profiles at the workspace root:
+package:   C:\Users\jason\Desktop\A\github\Ferriton\rust\symbolic-register-unit\Cargo.toml
+workspace: C:\Users\jason\Desktop\A\github\Ferriton\Cargo.toml
+warning: profiles for the non root package will be ignored, specify profiles at the workspace root:
+package:   C:\Users\jason\Desktop\A\github\Ferriton\rust\symbolic-memory-unit\Cargo.toml
+workspace: C:\Users\jason\Desktop\A\github\Ferriton\Cargo.toml
+warning: profiles for the non root package will be ignored, specify profiles at the workspace root:
+package:   C:\Users\jason\Desktop\A\github\Ferriton\rust\symbolic-array-memory-unit\Cargo.toml
+workspace: C:\Users\jason\Desktop\A\github\Ferriton\Cargo.toml
+warning: profiles for the non root package will be ignored, specify profiles at the workspace root:
+package:   C:\Users\jason\Desktop\A\github\Ferriton\rust\symbolic-address-unit\Cargo.toml
+workspace: C:\Users\jason\Desktop\A\github\Ferriton\Cargo.toml
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.08s

@@ -1,0 +1,9 @@
+
+running 2 tests
+test tests::receiver_modes_identity_and_logical_reference_updates ... ok
+test tests::all_46_kinds_search_expressions_and_memory_lea ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.08s
+     Running unittests src\main.rs (rust\ast-predicate-integration\consumer\target\debug\build\ferriton-ast-predicate-consumer/5d175eea59db3c4d\out\ferriton_ast_predicate_consumer-5d175eea59db3c4d.exe)

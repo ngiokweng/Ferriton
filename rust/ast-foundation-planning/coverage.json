@@ -1,0 +1,340 @@
+{
+  "scenarios": 662,
+  "runs_per_scenario": 2,
+  "identical": true,
+  "operations_per_run": 12916,
+  "areas": {
+    "all-widths": 512,
+    "integer": 6,
+    "modes-and-identity": 80,
+    "error-state": 5,
+    "constructor-errors": 3,
+    "parents-and-copy": 5,
+    "variable-pool": 1,
+    "expressions": 2,
+    "memory-and-expression": 1,
+    "memory-values": 34,
+    "contexts": 2,
+    "lifetime": 1,
+    "hash-depth": 3,
+    "traversal": 1,
+    "original-tests": 6
+  },
+  "actions": {
+    "add_child": 4,
+    "alias": 4,
+    "alive_context": 3,
+    "alive_node": 6,
+    "child": 4,
+    "compare": 153,
+    "context": 666,
+    "context_assign": 1,
+    "dereference": 4,
+    "drop_context": 2,
+    "drop_expression": 1,
+    "drop_memory": 1,
+    "drop_node": 9,
+    "drop_variable": 1,
+    "duplicate": 14,
+    "expression": 530,
+    "expression_address": 1,
+    "expression_assign": 2,
+    "expression_ast": 7,
+    "expression_comment": 1,
+    "expression_copy": 1,
+    "expression_disassembly": 2,
+    "expression_memory": 2,
+    "expression_new_ast": 2,
+    "expression_register": 1,
+    "expression_state": 18,
+    "expression_tainted": 1,
+    "expression_type": 9,
+    "extract": 4,
+    "garbage": 1,
+    "init": 15,
+    "integer_value": 7,
+    "memory": 69,
+    "memory_address": 1,
+    "memory_assign": 1,
+    "memory_bits": 5,
+    "memory_compare": 28,
+    "memory_copy": 7,
+    "memory_high": 2,
+    "memory_immediate": 2,
+    "memory_lea": 5,
+    "memory_low": 1,
+    "memory_nested": 22,
+    "memory_pc": 1,
+    "memory_register": 3,
+    "memory_state": 33,
+    "mode": 162,
+    "node": 5883,
+    "node_state": 3416,
+    "parent_add": 1,
+    "parent_remove": 1,
+    "representation": 521,
+    "resize_children": 3,
+    "search": 4,
+    "set_child": 22,
+    "unroll": 6,
+    "variable": 698,
+    "variable_alias": 2,
+    "variable_init": 2,
+    "variable_node": 3,
+    "variable_update": 521,
+    "variable_value": 7,
+    "watch_context": 2,
+    "watch_node": 5
+  },
+  "distinct_native_errors": 32,
+  "native_error_observations": 54,
+  "errors": {
+    "AbstractNode::setChild(): Invalid index.": 2,
+    "AbstractNode::setChild(): child cannot be null.": 2,
+    "AstContext::getVariableNode(): This symbolic variable is dead.": 1,
+    "AstContext::getVariableValue(): This symbolic variable is dead.": 2,
+    "AstContext::initVariable(): Ast variable already initialized.": 1,
+    "AstContext::updateVariable(): This symbolic variable is dead.": 1,
+    "AstContext::updateVariable(): This symbolic variable is not assigned at any AbstractNode or does not exist.": 1,
+    "AstContext::updateVariable(): Variable does not exist.": 1,
+    "AstContext::variable(): Missmatching variable size.": 1,
+    "AstContext::variable(): This symbolic variable is dead.": 1,
+    "AstRepresentation::setMode(): Invalid representation mode.": 1,
+    "BitsVector::setBits(): The highest bit cannot be greater than triton::bitsize::max_supported.": 1,
+    "BitsVector::setBits(): The lower bit cannot be greater than highest.": 1,
+    "BitsVector::setHigh(): The highest bit cannot be greater than triton::bitsize::max_supported.": 1,
+    "BitsVector::setLow(): The lower bit cannot be greater than highest.": 1,
+    "BvNode::init(): Must take at least two children.": 1,
+    "BvNode::init(): Size cannot be equal to zero.": 2,
+    "BvNode::init(): Size cannot be greater than triton::bitsize::max_supported.": 3,
+    "BvaddNode::init(): Must take at least two children.": 1,
+    "BvaddNode::init(): Must take two nodes of same size.": 8,
+    "BvxorNode::init(): Must take at least two children.": 1,
+    "BvxorNode::init(): Must take two nodes of same size.": 5,
+    "MemoryAccess::MemoryAccess(): size cannot be zero.": 1,
+    "MemoryAccess::MemoryAccess(): size must be aligned.": 3,
+    "SymbolicExpression::getAst(): No AST defined.": 2,
+    "SymbolicExpression::getFormattedComment(): No AST defined.": 1,
+    "SymbolicExpression::getFormattedExpression(): No AST defined.": 1,
+    "SymbolicExpression::getFormattedId(): No AST defined.": 1,
+    "SymbolicExpression::getNewAst(): No AST defined.": 1,
+    "SymbolicVariable::SymbolicVariable(): Size cannot be greater than triton::bitsize::max_supported.": 2,
+    "SymbolicVariable::SymbolicVariable(): Size cannot be zero.": 1,
+    "triton::ast::getInteger(): You must provide an INTEGER_NODE.": 2
+  },
+  "source_error_inventory": [
+    {
+      "source": "src/libtriton/ast/ast.cpp:259",
+      "message": "AbstractNode::setChild(): Invalid index.",
+      "disposition": "observed",
+      "observations": 2
+    },
+    {
+      "source": "src/libtriton/ast/ast.cpp:262",
+      "message": "AbstractNode::setChild(): child cannot be null.",
+      "disposition": "observed",
+      "observations": 2
+    },
+    {
+      "source": "src/libtriton/ast/ast.cpp:492",
+      "message": "BvaddNode::init(): Must take at least two children.",
+      "disposition": "observed",
+      "observations": 1
+    },
+    {
+      "source": "src/libtriton/ast/ast.cpp:495",
+      "message": "BvaddNode::init(): Must take two nodes of same size.",
+      "disposition": "observed",
+      "observations": 8
+    },
+    {
+      "source": "src/libtriton/ast/ast.cpp:498",
+      "message": "BvaddNode::init(): Cannot take an array as argument.",
+      "disposition": "requires ARRAY input; outside the six-kind domain",
+      "observations": 0
+    },
+    {
+      "source": "src/libtriton/ast/ast.cpp:2115",
+      "message": "BvxorNode::init(): Must take at least two children.",
+      "disposition": "observed",
+      "observations": 1
+    },
+    {
+      "source": "src/libtriton/ast/ast.cpp:2118",
+      "message": "BvxorNode::init(): Must take two nodes of same size.",
+      "disposition": "observed",
+      "observations": 5
+    },
+    {
+      "source": "src/libtriton/ast/ast.cpp:2121",
+      "message": "BvxorNode::init(): Cannot take an array as argument.",
+      "disposition": "requires ARRAY input; outside the six-kind domain",
+      "observations": 0
+    },
+    {
+      "source": "src/libtriton/ast/ast.cpp:2173",
+      "message": "BvNode::init(): Must take at least two children.",
+      "disposition": "observed",
+      "observations": 1
+    },
+    {
+      "source": "src/libtriton/ast/ast.cpp:2179",
+      "message": "BvNode::init(): Size cannot be equal to zero.",
+      "disposition": "observed",
+      "observations": 2
+    },
+    {
+      "source": "src/libtriton/ast/ast.cpp:2182",
+      "message": "BvNode::init(): Size cannot be greater than triton::bitsize::max_supported.",
+      "disposition": "observed",
+      "observations": 3
+    },
+    {
+      "source": "src/libtriton/ast/astContext.cpp:1024",
+      "message": "AstContext::variable(): Missmatching variable size.",
+      "disposition": "observed",
+      "observations": 1
+    },
+    {
+      "source": "src/libtriton/ast/astContext.cpp:1029",
+      "message": "AstContext::variable(): This symbolic variable is dead.",
+      "disposition": "observed",
+      "observations": 1
+    },
+    {
+      "source": "src/libtriton/ast/astContext.cpp:1036",
+      "message": "AstContext::variable(): Not enough memory",
+      "disposition": "allocator-failure outside the normally allocated domain",
+      "observations": 0
+    },
+    {
+      "source": "src/libtriton/ast/astContext.cpp:1070",
+      "message": "AstContext::initVariable(): Ast variable already initialized.",
+      "disposition": "observed",
+      "observations": 1
+    },
+    {
+      "source": "src/libtriton/ast/astContext.cpp:1083",
+      "message": "AstContext::updateVariable(): This symbolic variable is dead.",
+      "disposition": "observed",
+      "observations": 1
+    },
+    {
+      "source": "src/libtriton/ast/astContext.cpp:1087",
+      "message": "AstContext::updateVariable(): This symbolic variable is not assigned at any AbstractNode or does not exist.",
+      "disposition": "observed",
+      "observations": 1
+    },
+    {
+      "source": "src/libtriton/ast/astContext.cpp:1098",
+      "message": "AstContext::getVariableNode(): This symbolic variable is dead.",
+      "disposition": "observed",
+      "observations": 1
+    },
+    {
+      "source": "src/libtriton/ast/astContext.cpp:1111",
+      "message": "AstContext::getVariableValue(): This symbolic variable is dead.",
+      "disposition": "observed",
+      "observations": 2
+    },
+    {
+      "source": "src/libtriton/ast/astContext.cpp:1114",
+      "message": "AstContext::updateVariable(): Variable does not exist.",
+      "disposition": "observed",
+      "observations": 1
+    },
+    {
+      "source": "src/libtriton/engines/symbolic/symbolicExpression.cpp:65",
+      "message": "SymbolicExpression::getAst(): No AST defined.",
+      "disposition": "observed",
+      "observations": 2
+    },
+    {
+      "source": "src/libtriton/engines/symbolic/symbolicExpression.cpp:72",
+      "message": "SymbolicExpression::getNewAst(): No AST defined.",
+      "disposition": "observed",
+      "observations": 1
+    },
+    {
+      "source": "src/libtriton/engines/symbolic/symbolicExpression.cpp:89",
+      "message": "SymbolicExpression::getFormattedId(): No AST defined.",
+      "disposition": "observed",
+      "observations": 1
+    },
+    {
+      "source": "src/libtriton/engines/symbolic/symbolicExpression.cpp:114",
+      "message": "SymbolicExpression::getFormattedId(): Invalid AST representation mode.",
+      "disposition": "unreachable via validated public setRepresentationMode",
+      "observations": 0
+    },
+    {
+      "source": "src/libtriton/engines/symbolic/symbolicExpression.cpp:120",
+      "message": "SymbolicExpression::getFormattedComment(): No AST defined.",
+      "disposition": "observed",
+      "observations": 1
+    },
+    {
+      "source": "src/libtriton/engines/symbolic/symbolicExpression.cpp:134",
+      "message": "SymbolicExpression::getFormattedComment(): Invalid AST representation mode.",
+      "disposition": "unreachable via validated public setRepresentationMode",
+      "observations": 0
+    },
+    {
+      "source": "src/libtriton/engines/symbolic/symbolicExpression.cpp:164",
+      "message": "SymbolicExpression::getFormattedExpression(): No AST defined.",
+      "disposition": "observed",
+      "observations": 1
+    },
+    {
+      "source": "src/libtriton/engines/symbolic/symbolicExpression.cpp:176",
+      "message": "SymbolicExpression::getFormattedExpression(): Invalid AST representation mode.",
+      "disposition": "unreachable via validated public setRepresentationMode",
+      "observations": 0
+    },
+    {
+      "source": "src/libtriton/ast/representations/astRepresentation.cpp:62",
+      "message": "AstRepresentation::setMode(): Invalid representation mode.",
+      "disposition": "observed",
+      "observations": 1
+    },
+    {
+      "source": "src/libtriton/arch/memoryAccess.cpp:29",
+      "message": "MemoryAccess::MemoryAccess(): size cannot be zero.",
+      "disposition": "observed",
+      "observations": 1
+    },
+    {
+      "source": "src/libtriton/arch/memoryAccess.cpp:39",
+      "message": "MemoryAccess::MemoryAccess(): size must be aligned.",
+      "disposition": "observed",
+      "observations": 3
+    },
+    {
+      "source": "src/libtriton/arch/bitsVector.cpp:60",
+      "message": "BitsVector::setHigh(): The highest bit cannot be greater than triton::bitsize::max_supported.",
+      "disposition": "observed",
+      "observations": 1
+    },
+    {
+      "source": "src/libtriton/arch/bitsVector.cpp:68",
+      "message": "BitsVector::setLow(): The lower bit cannot be greater than highest.",
+      "disposition": "observed",
+      "observations": 1
+    },
+    {
+      "source": "src/libtriton/arch/bitsVector.cpp:77",
+      "message": "BitsVector::setBits(): The highest bit cannot be greater than triton::bitsize::max_supported.",
+      "disposition": "observed",
+      "observations": 1
+    },
+    {
+      "source": "src/libtriton/arch/bitsVector.cpp:80",
+      "message": "BitsVector::setBits(): The lower bit cannot be greater than highest.",
+      "disposition": "observed",
+      "observations": 1
+    }
+  ],
+  "invalid_transport_examples": 7,
+  "noise_normalization": "none",
+  "recording_status": "native planning observations plus rust-anything-compatible inputs; no Rust unit/cases.jsonl yet"
+}

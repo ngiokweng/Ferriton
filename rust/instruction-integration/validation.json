@@ -1,0 +1,568 @@
+{
+  "passed": true,
+  "checkpoint": "ADR-029",
+  "gates_and_diffs": {
+    "instruction": {
+      "gate_checks_passed": 12,
+      "diff_passed": 1245,
+      "diff_total": 1245,
+      "size_check": "6 lines of Rust for 5507 lines across 11 configured source files (0.0x)"
+    },
+    "path-constraint": {
+      "gate_checks_passed": 12,
+      "diff_passed": 891,
+      "diff_total": 891,
+      "size_check": "6 lines of Rust for 27 lines of Python (0.2x)"
+    },
+    "ast-foundation": {
+      "gate_checks_passed": 12,
+      "diff_passed": 879,
+      "diff_total": 879,
+      "size_check": "7587 lines of Rust for 4907 lines across 8 configured source files (1.5x)"
+    },
+    "ast-bitvector": {
+      "gate_checks_passed": 12,
+      "diff_passed": 3227,
+      "diff_total": 3227,
+      "size_check": "6 lines of Rust for 4743 lines across 7 configured source files (0.0x)"
+    },
+    "ast-transform": {
+      "gate_checks_passed": 12,
+      "diff_passed": 2081,
+      "diff_total": 2081,
+      "size_check": "6 lines of Rust for 4907 lines across 8 configured source files (0.0x)"
+    },
+    "ast-predicate": {
+      "gate_checks_passed": 12,
+      "diff_passed": 1554,
+      "diff_total": 1554,
+      "size_check": "6 lines of Rust for 4907 lines across 8 configured source files (0.0x)"
+    },
+    "ast-statement": {
+      "gate_checks_passed": 12,
+      "diff_passed": 994,
+      "diff_total": 994,
+      "size_check": "6 lines of Rust for 4907 lines across 8 configured source files (0.0x)"
+    },
+    "ast-array": {
+      "gate_checks_passed": 12,
+      "diff_passed": 166,
+      "diff_total": 166,
+      "size_check": "6 lines of Rust for 27 lines of Python (0.2x)"
+    },
+    "numeric": {
+      "gate_checks_passed": 12,
+      "diff_passed": 3409,
+      "diff_total": 3409,
+      "size_check": "433 lines of Rust for 2427 lines across 1 configured source file (0.2x)"
+    }
+  },
+  "tool": {
+    "path": "../rust-anything/target/debug/rust-anything.exe",
+    "sha256": "934eafa3443a274187ccf04fd79e638d041fb1891de60bbc5474bc3bbe2de878"
+  },
+  "benchmark": [
+    {
+      "fn": "scenario",
+      "cases": 1245,
+      "original_ns": 163314.53817002624,
+      "rust_ns": 157416.22488736268,
+      "speedup": 1.0374695383965917
+    }
+  ],
+  "native": {
+    "scenarios": 1003,
+    "operations_per_run": 22568,
+    "identical_runs_each": 10,
+    "ast_kinds": 55,
+    "exact_native_errors": {
+      "Instruction::setOpcode(): Invalid size (too big).": 34,
+      "Instruction::addSymbolicExpression(): Cannot add a null expression.": 1,
+      "SymbolicExpression::getFormattedComment(): No AST defined.": 1,
+      "SymbolicExpression::getFormattedId(): No AST defined.": 1,
+      "SymbolicExpression::getAst(): No AST defined.": 1,
+      "SymbolicExpression::getFormattedExpression(): No AST defined.": 1
+    },
+    "source_lock_hashes": 39,
+    "inventory_hashes": 24,
+    "original_clean": true,
+    "transport_rejections": 27,
+    "retained_native_cases": {
+      "path-constraint": 891,
+      "ast-foundation": 879,
+      "ast-bitvector": 3227,
+      "ast-transform": 2081,
+      "ast-predicate": 1554,
+      "ast-statement": 994,
+      "ast-array": 166
+    }
+  },
+  "workspace_tests": 414,
+  "shadows": {
+    "instruction": [
+      {
+        "mode": "default",
+        "cases": 1245,
+        "calls": 1245,
+        "mismatches": 0
+      },
+      {
+        "mode": "old",
+        "cases": 1245,
+        "calls": 0,
+        "mismatches": 0
+      },
+      {
+        "mode": "shadow",
+        "cases": 1245,
+        "calls": 1245,
+        "mismatches": 0
+      },
+      {
+        "mode": "new",
+        "cases": 1245,
+        "calls": 0,
+        "mismatches": 0
+      },
+      {
+        "mode": "kill-switch",
+        "cases": 1245,
+        "calls": 0,
+        "mismatches": 0
+      }
+    ],
+    "path-constraint": [
+      {
+        "mode": "default",
+        "cases": 891,
+        "calls": 891,
+        "mismatches": 0
+      },
+      {
+        "mode": "old",
+        "cases": 891,
+        "calls": 0,
+        "mismatches": 0
+      },
+      {
+        "mode": "shadow",
+        "cases": 891,
+        "calls": 891,
+        "mismatches": 0
+      },
+      {
+        "mode": "new",
+        "cases": 891,
+        "calls": 0,
+        "mismatches": 0
+      },
+      {
+        "mode": "kill-switch",
+        "cases": 891,
+        "calls": 0,
+        "mismatches": 0
+      }
+    ],
+    "ast-foundation": [
+      {
+        "mode": "default",
+        "cases": 879,
+        "calls": 879,
+        "mismatches": 0
+      },
+      {
+        "mode": "old",
+        "cases": 879,
+        "calls": 0,
+        "mismatches": 0
+      },
+      {
+        "mode": "shadow",
+        "cases": 879,
+        "calls": 879,
+        "mismatches": 0
+      },
+      {
+        "mode": "new",
+        "cases": 879,
+        "calls": 0,
+        "mismatches": 0
+      },
+      {
+        "mode": "kill-switch",
+        "cases": 879,
+        "calls": 0,
+        "mismatches": 0
+      }
+    ],
+    "ast-bitvector": [
+      {
+        "mode": "default",
+        "cases": 3227,
+        "calls": 3227,
+        "mismatches": 0
+      },
+      {
+        "mode": "old",
+        "cases": 3227,
+        "calls": 0,
+        "mismatches": 0
+      },
+      {
+        "mode": "shadow",
+        "cases": 3227,
+        "calls": 3227,
+        "mismatches": 0
+      },
+      {
+        "mode": "new",
+        "cases": 3227,
+        "calls": 0,
+        "mismatches": 0
+      },
+      {
+        "mode": "kill-switch",
+        "cases": 3227,
+        "calls": 0,
+        "mismatches": 0
+      }
+    ],
+    "ast-transform": [
+      {
+        "mode": "default",
+        "cases": 2081,
+        "calls": 2081,
+        "mismatches": 0
+      },
+      {
+        "mode": "old",
+        "cases": 2081,
+        "calls": 0,
+        "mismatches": 0
+      },
+      {
+        "mode": "shadow",
+        "cases": 2081,
+        "calls": 2081,
+        "mismatches": 0
+      },
+      {
+        "mode": "new",
+        "cases": 2081,
+        "calls": 0,
+        "mismatches": 0
+      },
+      {
+        "mode": "kill-switch",
+        "cases": 2081,
+        "calls": 0,
+        "mismatches": 0
+      }
+    ],
+    "ast-predicate": [
+      {
+        "mode": "default",
+        "cases": 1554,
+        "calls": 1554,
+        "mismatches": 0
+      },
+      {
+        "mode": "old",
+        "cases": 1554,
+        "calls": 0,
+        "mismatches": 0
+      },
+      {
+        "mode": "shadow",
+        "cases": 1554,
+        "calls": 1554,
+        "mismatches": 0
+      },
+      {
+        "mode": "new",
+        "cases": 1554,
+        "calls": 0,
+        "mismatches": 0
+      },
+      {
+        "mode": "kill-switch",
+        "cases": 1554,
+        "calls": 0,
+        "mismatches": 0
+      }
+    ],
+    "ast-statement": [
+      {
+        "mode": "default",
+        "cases": 994,
+        "calls": 994,
+        "mismatches": 0
+      },
+      {
+        "mode": "old",
+        "cases": 994,
+        "calls": 0,
+        "mismatches": 0
+      },
+      {
+        "mode": "shadow",
+        "cases": 994,
+        "calls": 994,
+        "mismatches": 0
+      },
+      {
+        "mode": "new",
+        "cases": 994,
+        "calls": 0,
+        "mismatches": 0
+      },
+      {
+        "mode": "kill-switch",
+        "cases": 994,
+        "calls": 0,
+        "mismatches": 0
+      }
+    ],
+    "ast-array": [
+      {
+        "mode": "default",
+        "cases": 166,
+        "calls": 166,
+        "mismatches": 0
+      },
+      {
+        "mode": "old",
+        "cases": 166,
+        "calls": 0,
+        "mismatches": 0
+      },
+      {
+        "mode": "shadow",
+        "cases": 166,
+        "calls": 166,
+        "mismatches": 0
+      },
+      {
+        "mode": "new",
+        "cases": 166,
+        "calls": 0,
+        "mismatches": 0
+      },
+      {
+        "mode": "kill-switch",
+        "cases": 166,
+        "calls": 0,
+        "mismatches": 0
+      }
+    ],
+    "numeric": [
+      {
+        "mode": "default",
+        "cases": 3409,
+        "calls": 3409,
+        "mismatches": 0
+      },
+      {
+        "mode": "old",
+        "cases": 3409,
+        "calls": 0,
+        "mismatches": 0
+      },
+      {
+        "mode": "shadow",
+        "cases": 3409,
+        "calls": 3409,
+        "mismatches": 0
+      },
+      {
+        "mode": "new",
+        "cases": 3409,
+        "calls": 0,
+        "mismatches": 0
+      },
+      {
+        "mode": "kill-switch",
+        "cases": 3409,
+        "calls": 0,
+        "mismatches": 0
+      }
+    ]
+  },
+  "consumer": {
+    "standalone_workspace": true,
+    "binding_free": true,
+    "tests": 4,
+    "stack_bytes": 262144,
+    "depth": 20000,
+    "deep_release_paths": 6,
+    "release_empty_directory": true
+  },
+  "preservation": {
+    "baseline_artifacts": 915,
+    "unchanged_artifacts": 906,
+    "intentional_changes": {
+      "Cargo.lock": {
+        "before": "c90a16e7e70fd88f111ddd98917e763c9c97214307506fe767a5deefeb853b9e",
+        "after": "c8dc3778494e1df573724d6d5ced7ca787e1faa34b8d9bf8b21877afb29886e2",
+        "reason": "Add one local package; all existing lock packages remain exact."
+      },
+      "Cargo.toml": {
+        "before": "44a01555503fcccf5841db38d53ae7d06ab773b5b5650349653238ded00b7474",
+        "after": "6078bcdad1f41b5d2334580a533781d4599b64334a929576b65f5055078547f6",
+        "reason": "Add the single verification facade."
+      },
+      "rust/DECISIONS.md": {
+        "before": "b28e197d4fd0ca367f06f0723357d012277b143767da0ca1b2d4d23062468a46",
+        "after": "7f49ee97bf1d0d75612b77c4d5812c8fe0acb246cafc424cecc0b65b14cc4fe6",
+        "reason": "Record explicit user approval and implementation results."
+      },
+      "rust/GLOSSARY.md": {
+        "before": "bf8a9d6870eeaa9bf5e98dbd6780abff289b5cd23d2a7437a1f0211c8d7b1653",
+        "after": "f4937ea1bdf2311fedc94ded72a7c9b6f1c1b2c57c680098c8e52aef0ce758a4",
+        "reason": "Name the new public types."
+      },
+      "rust/HANDOFF.md": {
+        "before": "98b91c65901f69f93c455e48650abebdd9764f10b88af72b8c9e05a5a395b8cc",
+        "after": "d7ec5e5d05eb4022659abcdd330057ed9eb501bddfbb24d6f2a14d01881ed20a",
+        "reason": "Hand off the completed bounded unit."
+      },
+      "rust/MAP.md": {
+        "before": "8e2132448409233a0f958c4c0be3cdcf913a1e0f651b9cdee3b3b04b0d9ab096",
+        "after": "63bcf0a42319ef4d4bc9ad5d6a2659172ce646753807f283aaecee4bc0a1cbde",
+        "reason": "Claim and complete ADR-029."
+      },
+      "rust/PORT_MAP.md": {
+        "before": "6c5ee356507478a682a6297b4aaaf43f74668e77fe458d5bad51c70b5cd97c0d",
+        "after": "c3f5521d5b1bd82388ca5b0da0876521bbd6f9db22f7be2e7014f04ff11e1574",
+        "reason": "Refresh the measured sixteen-adapter map."
+      },
+      "rust/ast-foundation-unit/.rust-anything/diff-history.jsonl": {
+        "before": "de5f548521644a439123c1d83c3665dcc65a62d89428577517a4844487b39fef",
+        "after": "3c4742ed041d103141c3ca39e1439c5f72765d0709e0fd811482664e8d42a1dd",
+        "reason": "Tool-owned bounded replay history; pre-checkpoint bytes are archived."
+      },
+      "rust/ast-foundation-unit/src/port.rs": {
+        "before": "d3a53979f244dcb3affa93d239335e5d3a489c50ce0fd6569a780d64e46a3333",
+        "after": "0133f2068a29c4a810ef2601125cb0b23f6dbdbd4bae251446fac10d1b565d4b",
+        "reason": "Add the approved Instruction/OperandWrapper model and tests; complete native array expression formatting uncovered by its immutable recordings."
+      }
+    },
+    "archive_sha256": "963bcee259b407b9a9ad31c950ca952f71ba5ae1790fb431a9dc1fe7eaa73587",
+    "existing_lock_packages_unchanged": true,
+    "generated_bindings_unchanged": 3,
+    "initial_1245_recordings_unchanged": true
+  },
+  "known_differences": [],
+  "float_tolerance": null,
+  "accepted_equivalence_boundary": "Native first-key group order and exact membership; within-group raw-pointer order excluded. Native copy Thumb explicitly initialized before comparison.",
+  "measured_ports": 16,
+  "changed_upstream": 0,
+  "whole_library_cutover": false,
+  "artifacts_sha256": {
+    "Cargo.lock": "c8dc3778494e1df573724d6d5ced7ca787e1faa34b8d9bf8b21877afb29886e2",
+    "Cargo.toml": "6078bcdad1f41b5d2334580a533781d4599b64334a929576b65f5055078547f6",
+    "rust/ast-foundation-unit/src/port.rs": "0133f2068a29c4a810ef2601125cb0b23f6dbdbd4bae251446fac10d1b565d4b",
+    "rust/instruction-integration/check_shadows.py": "2b4216e59a2a72060acbb4870a3dbde4f4b5592aa0f55bfcad710f87d63bf9cd",
+    "rust/instruction-integration/configure.py": "df3e53bbdafa514cf9f9c07cee873f14e5aa73efd4eb3bd7da4a67f047288ba9",
+    "rust/instruction-integration/consumer/Cargo.lock": "60f09eda379a0832358f918ecc06ba2d8e62b4115c56e016cd0961032f2f472f",
+    "rust/instruction-integration/consumer/Cargo.toml": "7bc9958f3ba0dc4ece43fe04c866855640f7801ac5ab33ca7cba53825022768d",
+    "rust/instruction-integration/consumer/src/main.rs": "2e7f7f1012e4aeb0c413f97b662d518e045593d0050a11d9417696e0d1b38580",
+    "rust/instruction-integration/initial-cases.jsonl": "7da854c9085809037699225d969dbd0096cd010091b796e28233a083e1ec32cf",
+    "rust/instruction-integration/initial-recorded-from.json": "3f845899bcab4da9d8650a4d79180ff4352946a385b5f328bc1fc71354b2aaee",
+    "rust/instruction-integration/original_getters.py": "10ae35eec5b9c3dcaeb4ccb97e04cf1e4b78c157089b1b83abe27502a6422db8",
+    "rust/instruction-integration/production.diff": "2a4c4690bb7396d8bc0a85fad72525bf3c6ce4a9c82aed32e21c046c4b0b09f0",
+    "rust/instruction-integration/setup.py": "28cc4adcb53a90f3ee389f1a68abe298272600d938613ed1eaa4bce827e04eb4",
+    "rust/instruction-integration/verify.py": "8b12a9f52e7e69dc29525b011657e0daa9105eaaf622a37453830386818fbf6e",
+    "rust/instruction-unit/.gitignore": "9d645029f3fb432ef0ca5ac90f5554644488b7e486f6c3e8578a100b9085ca02",
+    "rust/instruction-unit/build.rs": "619d6658e2e4e542a13fb43d8ccbc9403567002142b21f2bcc84c8d7a41eca50",
+    "rust/instruction-unit/Cargo.toml": "b987e63a1dbb2e1ec04258472bf6dd9525656d42655b7ddd1e5dd6d1882ffb7d",
+    "rust/instruction-unit/cases.jsonl": "7da854c9085809037699225d969dbd0096cd010091b796e28233a083e1ec32cf",
+    "rust/instruction-unit/python/ferriton_instruction/__init__.py": "678ce887d9cf81c01bcbcc7d4b3994513fa2bb1aa308f03fddb58cff0ef24d91",
+    "rust/instruction-unit/README.md": "59248a71bbe7e897f58f603513f9e978fbe06f1e94e3609ca014dcc45b840e8a",
+    "rust/instruction-unit/recorded-from.json": "3f845899bcab4da9d8650a4d79180ff4352946a385b5f328bc1fc71354b2aaee",
+    "rust/instruction-unit/rust-anything.json": "6832b24f5fae60ef8652ec845585c6f0d2748f27f06b3aa38892f5e6f1999b67",
+    "rust/instruction-unit/shadow/ferriton_instruction_shadow.py": "bb3ba8059b6e2e29120df061bf08c8d23381e8b71761a9572bb80bc4ba82316d",
+    "rust/instruction-unit/src/lib.rs": "7fd039db0d05108016f22972453cc3e3a4fe2e6a689ec2c134d67483438d7f04",
+    "rust/instruction-unit/src/port.rs": "017a7b2d709d8c8a99d9885d1644524cd8a74da5d8af95c179c9174b7c17a461",
+    "rust/instruction-unit/test-inputs.jsonl": "c61fc5016f25479cd818cf05e51c67f22bf059ac039756c18f08084b70824f6f"
+  },
+  "reports_sha256": {
+    "rust/instruction-integration/baseline.json": "0651964427ae67cf6557f5f6f3020ccb3a24b759dbabc2d1a416189b14b7d0f7",
+    "rust/instruction-integration/bench.json": "bb966b426ba6091bc8eaf4c1a6afd37611348d3aaecd4ba9abb19627f05c87f1",
+    "rust/instruction-integration/bench.log": "bb966b426ba6091bc8eaf4c1a6afd37611348d3aaecd4ba9abb19627f05c87f1",
+    "rust/instruction-integration/commands.json": "68d3ba1cbb4b67e8bf82486596e5bbd90a2d53e11d0932465cc32e448c1b1680",
+    "rust/instruction-integration/consumer-check.log": "963e0691c342de4d4aad4edceb19d6e9e9648db0fb2cbfc691741ea7b6dedc51",
+    "rust/instruction-integration/consumer-clippy.log": "a02d21fd012ea84809aee2f3b32dc05abb1116a9067c77c3daf690178a740cec",
+    "rust/instruction-integration/consumer-empty-directory.log": "7e3d8943af638a2beef59aecb7c953ecf037c161c7efa5ff5a7ecc62747e13da",
+    "rust/instruction-integration/consumer-fmt.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "rust/instruction-integration/consumer-release.log": "247586c6e8b45d5a6ba8f0f81c56e537cfc6e5f60ee38a14327a1e070fec2d45",
+    "rust/instruction-integration/consumer-tests.log": "13cb8fd5b436747710755ca75d8ce375c48a606e869c52987f84e3da41b13b35",
+    "rust/instruction-integration/consumer-tree.log": "2cc6b659cb27869fdb9b4287cc0056f2b12e09b977a002d0fb245dce947ab54e",
+    "rust/instruction-integration/diff-ast-array.json": "16b46ab50df58839cc46c5b052a30ef1c80c8d9742eb9d2561ec88e2bec38035",
+    "rust/instruction-integration/diff-ast-array.log": "16b46ab50df58839cc46c5b052a30ef1c80c8d9742eb9d2561ec88e2bec38035",
+    "rust/instruction-integration/diff-ast-bitvector.json": "86b8a571ade65c888a69586deb3025079cc212af875b4bfe87733134235b4535",
+    "rust/instruction-integration/diff-ast-bitvector.log": "86b8a571ade65c888a69586deb3025079cc212af875b4bfe87733134235b4535",
+    "rust/instruction-integration/diff-ast-foundation.json": "f503b466362dfb726ad31ec51483e42e04f8b80b18fc677e78daf8218f2bea23",
+    "rust/instruction-integration/diff-ast-foundation.log": "f503b466362dfb726ad31ec51483e42e04f8b80b18fc677e78daf8218f2bea23",
+    "rust/instruction-integration/diff-ast-predicate.json": "09c4f42cb647335dc0f812f52b7cd63e3b4c64812996979e6eb404e2f72e9037",
+    "rust/instruction-integration/diff-ast-predicate.log": "09c4f42cb647335dc0f812f52b7cd63e3b4c64812996979e6eb404e2f72e9037",
+    "rust/instruction-integration/diff-ast-statement.json": "8513234b22597f470eb4548dc916b9a2f80cedbafb364a7a437dacf3ecfef6a3",
+    "rust/instruction-integration/diff-ast-statement.log": "8513234b22597f470eb4548dc916b9a2f80cedbafb364a7a437dacf3ecfef6a3",
+    "rust/instruction-integration/diff-ast-transform.json": "0ed22d27b05da6be17b3d85a37a9190cdc46d73c17b5488061dbad37840b3c9a",
+    "rust/instruction-integration/diff-ast-transform.log": "0ed22d27b05da6be17b3d85a37a9190cdc46d73c17b5488061dbad37840b3c9a",
+    "rust/instruction-integration/diff-instruction.json": "ba588fd04e41b3239d2e38cba659e99a0a90c34001d1a4f80c8c8c587194186f",
+    "rust/instruction-integration/diff-instruction.log": "ba588fd04e41b3239d2e38cba659e99a0a90c34001d1a4f80c8c8c587194186f",
+    "rust/instruction-integration/diff-numeric.json": "071b0cdc9a3a15f06f75b16cd8bb77f485cb98421e669e6be13f06d25fbb1035",
+    "rust/instruction-integration/diff-numeric.log": "071b0cdc9a3a15f06f75b16cd8bb77f485cb98421e669e6be13f06d25fbb1035",
+    "rust/instruction-integration/diff-path-constraint.json": "8f7a31beed9a813459c70b1496e7cb74d423e5a2e65735b9555fff8621fa8025",
+    "rust/instruction-integration/diff-path-constraint.log": "8f7a31beed9a813459c70b1496e7cb74d423e5a2e65735b9555fff8621fa8025",
+    "rust/instruction-integration/final-map.log": "b3d83a66559993c38f05000dfcee862078026b75ad85556a4462f988f8105389",
+    "rust/instruction-integration/first-tests.log": "40283b54c936b21e517e815942490719b5a73aa1a56ca53f84b2586a0b5c8ac5",
+    "rust/instruction-integration/gate-ast-array.json": "76e6b654ff4c31fff97304e437b2a64f6b6fc6a4f8c4abb7b10d7761d440b652",
+    "rust/instruction-integration/gate-ast-array.log": "76e6b654ff4c31fff97304e437b2a64f6b6fc6a4f8c4abb7b10d7761d440b652",
+    "rust/instruction-integration/gate-ast-bitvector.json": "e5c91aafea5f579899285a766894ad1817f0d593f249167ed21113b607244b70",
+    "rust/instruction-integration/gate-ast-bitvector.log": "e5c91aafea5f579899285a766894ad1817f0d593f249167ed21113b607244b70",
+    "rust/instruction-integration/gate-ast-foundation.json": "1c1e76e557f5d5085382d6f435ec88e2480bf1968be64893a115c2a9362c267c",
+    "rust/instruction-integration/gate-ast-foundation.log": "1c1e76e557f5d5085382d6f435ec88e2480bf1968be64893a115c2a9362c267c",
+    "rust/instruction-integration/gate-ast-predicate.json": "41cfc403bdeb3ac7b77fbff515fe8d11b1ba1c1681f80cd81874e53a2d73697c",
+    "rust/instruction-integration/gate-ast-predicate.log": "41cfc403bdeb3ac7b77fbff515fe8d11b1ba1c1681f80cd81874e53a2d73697c",
+    "rust/instruction-integration/gate-ast-statement.json": "4651f711b35c1b37870e46b5743651442a2a2e65a5f66ef26a5122b672e9735d",
+    "rust/instruction-integration/gate-ast-statement.log": "4651f711b35c1b37870e46b5743651442a2a2e65a5f66ef26a5122b672e9735d",
+    "rust/instruction-integration/gate-ast-transform.json": "76d060fbdc460f9c24b4b25c59df49a5a9301e14d1802c7429cd9b8968bea91d",
+    "rust/instruction-integration/gate-ast-transform.log": "76d060fbdc460f9c24b4b25c59df49a5a9301e14d1802c7429cd9b8968bea91d",
+    "rust/instruction-integration/gate-instruction.json": "91a0451d9fcee05af2cb69a2c91d256133b43482c1f1e80e77963e47881821c8",
+    "rust/instruction-integration/gate-instruction.log": "91a0451d9fcee05af2cb69a2c91d256133b43482c1f1e80e77963e47881821c8",
+    "rust/instruction-integration/gate-numeric.json": "6341e6beab046d4f3589c8880ea3fb6eed4801d863c734bd6bf805ac6fc73145",
+    "rust/instruction-integration/gate-numeric.log": "6341e6beab046d4f3589c8880ea3fb6eed4801d863c734bd6bf805ac6fc73145",
+    "rust/instruction-integration/gate-path-constraint.json": "ecb2261da5a0d0bf6ac430d8325b6315b3fe7cb47ba3b19dfbeeed3daf61ca91",
+    "rust/instruction-integration/gate-path-constraint.log": "ecb2261da5a0d0bf6ac430d8325b6315b3fe7cb47ba3b19dfbeeed3daf61ca91",
+    "rust/instruction-integration/generated-bindings.json": "906ae6d6438620626674a8ee94128f488c6a42ee71bb376820fd26242449b2f7",
+    "rust/instruction-integration/native-revalidation.json": "56226eddf53a2c886e64bf6b5ce0a0740a212fc0a22afa13c9fc04e795916523",
+    "rust/instruction-integration/original-native.json": "1a467655f43f790fc31b4940c545962ca4c9a1fb297a9b0544030ac6c8a8525a",
+    "rust/instruction-integration/original-native.log": "1a467655f43f790fc31b4940c545962ca4c9a1fb297a9b0544030ac6c8a8525a",
+    "rust/instruction-integration/original-pin.log": "201a7db49a3c5795f7e53794f9fc6b5e0a1d48b215499207f4733a8f24c4a323",
+    "rust/instruction-integration/original-rust.json": "ddc3a2e72cfa87efea6a8ad7d778e58c8cec37ab7f6076cff3431e215d9159f3",
+    "rust/instruction-integration/original-rust.log": "ddc3a2e72cfa87efea6a8ad7d778e58c8cec37ab7f6076cff3431e215d9159f3",
+    "rust/instruction-integration/original-status.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "rust/instruction-integration/port-map.log": "c3f5521d5b1bd82388ca5b0da0876521bbd6f9db22f7be2e7014f04ff11e1574",
+    "rust/instruction-integration/preservation.json": "fc123904818a4ffaca0f986121594e7516975ba45478f08cca101a30cd62dadd",
+    "rust/instruction-integration/shadow-generation.log": "3e2fe06f83aa0e491f92ac90e4534b0defad745808a59b3900e5ff70e287071f",
+    "rust/instruction-integration/shadows.json": "f6eb2de81665facaeb5f0c173135652432803498f451270d5bf36f87eccb739e",
+    "rust/instruction-integration/shadows.log": "f6eb2de81665facaeb5f0c173135652432803498f451270d5bf36f87eccb739e",
+    "rust/instruction-integration/tool.json": "7865ea24fa4ea5b9c0cb327ac4256324996811a8f8e269ef8419718dfc5eb406",
+    "rust/instruction-integration/workspace-check.log": "7061344b17f926afda88e55514aebadd3127eb03ecefd183d2c02a42871bb9d8",
+    "rust/instruction-integration/workspace-clippy.log": "c3341a440ecd960967ddd3df6600ecda3d77d9ee7c192b4a195ea9f7cdbb4610",
+    "rust/instruction-integration/workspace-fmt.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "rust/instruction-integration/workspace-release.log": "b10d696c99b5c03471ccca2037b9c1f7d25c8101f03e23a1501e810fa3b8785e",
+    "rust/instruction-integration/workspace-tests.log": "f54aa35165f52faf358037975088db82475b128af614bda0fdd9b023e50bc8e8"
+  },
+  "checkpoint_docs_sha256": {
+    "rust/MAP.md": "63bcf0a42319ef4d4bc9ad5d6a2659172ce646753807f283aaecee4bc0a1cbde",
+    "rust/HANDOFF.md": "d7ec5e5d05eb4022659abcdd330057ed9eb501bddfbb24d6f2a14d01881ed20a",
+    "rust/DECISIONS.md": "7f49ee97bf1d0d75612b77c4d5812c8fe0acb246cafc424cecc0b65b14cc4fe6",
+    "rust/GLOSSARY.md": "f4937ea1bdf2311fedc94ded72a7c9b6f1c1b2c57c680098c8e52aef0ce758a4",
+    "rust/instruction-integration/README.md": "9166b8c1baf8f8b85ba6031ada3729c5a22e76763c65847ed17469d1ef03e73e"
+  },
+  "documentation_sealed": true,
+  "completed_date": "2026-11-22"
+}

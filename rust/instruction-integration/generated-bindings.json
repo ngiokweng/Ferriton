@@ -1,0 +1,5 @@
+{
+  "src/lib.rs": "7fd039db0d05108016f22972453cc3e3a4fe2e6a689ec2c134d67483438d7f04",
+  "build.rs": "619d6658e2e4e542a13fb43d8ccbc9403567002142b21f2bcc84c8d7a41eca50",
+  "python/ferriton_instruction/__init__.py": "678ce887d9cf81c01bcbcc7d4b3994513fa2bb1aa308f03fddb58cff0ef24d91"
+}

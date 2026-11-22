@@ -1,0 +1,21 @@
+
+running 4 tests
+test tests::inactive_payload_and_returned_handle_release ... ok
+test tests::expressions_writeback_sticky_taint_and_overlap ... ok
+test tests::metadata_and_native_errors ... ok
+test tests::effects_shared_mutation_and_all_512_widths ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+   Compiling num-traits v0.2.19
+   Compiling ferriton-arm-operands-core v0.1.0 (C:\Users\jason\Desktop\A\github\Ferriton\rust\arm-operands-core)
+   Compiling ferriton-symbolic-variable-core v0.1.0 (C:\Users\jason\Desktop\A\github\Ferriton\rust\symbolic-variable-core)
+   Compiling ferriton-modes-core v0.1.0 (C:\Users\jason\Desktop\A\github\Ferriton\rust\modes-core)
+   Compiling num-integer v0.1.47
+   Compiling num-bigint v0.4.8
+   Compiling ferriton-architecture-values-core v0.1.0 (C:\Users\jason\Desktop\A\github\Ferriton\rust\architecture-values-core)
+   Compiling ferriton-numeric-core v0.1.0 (C:\Users\jason\Desktop\A\github\Ferriton\rust\numeric-core)
+   Compiling ferriton-ast-foundation-core v0.1.0 (C:\Users\jason\Desktop\A\github\Ferriton\rust\ast-foundation-core)
+   Compiling ferriton-instruction-consumer v0.1.0 (C:\Users\jason\Desktop\A\github\Ferriton\rust\instruction-integration\consumer)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.83s
+     Running unittests src\main.rs (rust\instruction-integration\consumer\target\debug\build\ferriton-instruction-consumer/bd62a60c922e4753\out\ferriton_instruction_consumer-bd62a60c922e4753.exe)

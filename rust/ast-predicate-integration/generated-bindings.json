@@ -1,0 +1,7 @@
+{
+  "sha256": {
+    "src/lib.rs": "5c61218e5858313591eff9d8c9e6eb85f798661abab1cb7f4bd5599d4ec5baa1",
+    "build.rs": "619d6658e2e4e542a13fb43d8ccbc9403567002142b21f2bcc84c8d7a41eca50",
+    "python/ferriton_ast_predicate/__init__.py": "01aac53411cd1abd826bbe5314ec2f4455ec50429bd036509114c319fe2f3319"
+  }
+}

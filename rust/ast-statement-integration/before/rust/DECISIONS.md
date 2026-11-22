@@ -1,0 +1,476 @@
+# Decisions
+
+## ADR-001: Rust library and architecture scope
+
+Status: accepted (2026-11-20)
+
+Context: The target is a Rust rewrite of Triton's architecture-specific implementation. The first unit is AArch64 CPU/register/disassembly; porting proceeds one unit at a time.
+
+Decision: Deliver a Rust library covering ARM32 and AArch64. Exclude x86 and RISC-V. Require exact observable behavior, including register metadata, memory rules, disassembly output, and error behavior.
+
+Consequences: Use the pinned Triton source build as the oracle and preserve source quirks. Differential coverage can demonstrate tested cases but cannot by itself prove equality for all possible inputs. Stop at the AArch64 checkpoint before starting ARM32.
+
+## ADR-002: Continue with the ARM32 CPU unit
+
+Status: accepted (2026-11-21)
+
+Context: AArch64 reached its checkpoint with gate passing. The user requested continuing with rust-anything.
+
+Decision: Port the next mapped unit: ARM32 concrete CPU, register metadata, and ARM/Thumb disassembly. Reuse the pinned source oracle and Capstone binding; characterize Thumb IT state and PC mode selection explicitly. Keep instruction execution semantics for the following checkpoint.
+
+Consequences: Deliver a separate `ferriton-arm32` crate and record observable errors exactly. Stop after this unit passes gate, reporting measured performance and remaining scope.
+
+## ADR-003: Continue with shared ARM operand properties
+
+Status: accepted (2026-11-21)
+
+Context: The user requested continuing with rust-anything after the ARM32 checkpoint. Source inspection shows both instruction-semantics classes require symbolic and taint engines, which ADR-001 excludes. The remaining shared `ArmOperandProperties` class is independent of those engines and is used by both CPU/disassembler implementations.
+
+Decision: Take that common architecture class as the next bounded unit. Deliver `ferriton-arm-operands`, preserving constructor, copy/assignment, getters, setters, enum IDs, errors, and state changes before exceptions. A native Python extension calls the pinned C++ implementation because the existing Python bindings do not expose its setters. No symbolic or taint implementation is added.
+
+Consequences: Characterize all enum values and extension-size error paths, gate this unit, then stop at its checkpoint. Full instruction execution remains open and needs an explicit scope decision about its engine dependencies. CPU decoders can adopt the shared type in a later separately verified change.
+
+## ADR-004: Integrate shared properties into both CPU decoders
+
+Status: accepted (2026-11-21)
+
+Context: The user requested continuing with rust-anything after the shared-property checkpoint. The next bounded unit in the handoff is adoption of that verified value type by the existing AArch64 and ARM32 decoder conversions.
+
+Decision: Reuse `ArmOperandProperties` for decoded register, immediate and memory-index properties. Retain the existing public JSON shape and exact original behavior, including extension errors, VAS register names, ARM32 RRX=1, independent register/immediate shifts and subtraction. Keep the original recordings intact; verify both CPU crates and the shared crate at this checkpoint.
+
+Consequences: Remove duplicate property calculations rather than add instruction execution. Benchmark the verification adapters, regenerate shadows, and stop after the integration passes gate. Instruction semantics still require a separate scope decision about the excluded symbolic/taint/AST dependencies.
+
+Integration detail: Directly depending on the shared verification crate made MSVC reject duplicate `PyInit__native` symbols from the generated Python bridges. `ferriton-arm-operands-core` therefore supplies a plain Rust library target whose source is the existing `arm-operands-unit/src/port.rs`. Both decoders use that target. There is one implementation file, no copied property logic, and no changes to generated bindings. The existing unit crate continues to run that file's tests and provide its characterization bridge.
+
+## ADR-005: Expand the ARM execution dependency scope
+
+Status: accepted for scope and dependency planning (2026-11-21); implementation plan and first unit subsequently approved in ADR-006.
+
+Context: After the decoder integration checkpoint, the user chose option 1: preserve Triton's ARM execution semantics by expanding scope to its required engine dependencies, and requested continuing. NOP itself creates a symbolic PC expression and changes taint; a concrete-only interpreter does not preserve the accepted behavior. Source inspection also finds AST/expression and architecture/callback data cycles.
+
+Decision: Include the AST, symbolic, taint, path, modes and shared architecture/IR dependencies required for faithful ARM32/AArch64 execution. This resolves the earlier engine-scope exclusion recorded in ADR-003/ADR-004 and the prior handoff. Retain the Rust library target, pinned original, exact observable-behavior requirement, and exclusion of x86/RISC-V execution. Produce a source-derived dependency plan before claiming the next implementation unit. The concrete proposal is [semantics-plan.md](semantics-plan.md), starting with the independent native SymbolicVariable metadata type; its approval is separate from the accepted scope choice.
+
+Consequences: The existing three CPU/property units remain completed only for their documented scope. AST and SymbolicExpression reference data must be designed together, with AST-bearing operand/instruction and callback contracts accounted for. Do not silently replace missing engine behavior with a concrete-only implementation or a generic solver AST. Z3/Bitwuzla/LLVM services are optional source-build capabilities, not execution prerequisites; their inclusion, backend and solver-capable oracle remain separate decisions before any such unit starts. Existing verification results and recordings are retained; this planning checkpoint introduces no newly gated Rust implementation.
+
+## ADR-006: Implement SymbolicVariable as the first semantics dependency
+
+Status: accepted (2026-11-21).
+
+Context: The user approved the concrete semantics migration plan and its first SymbolicVariable unit. The native class is independent of AST/CPU/solver state; the existing Python factory cannot independently exercise native constructor IDs/origins or copy operations.
+
+Decision: Port the native metadata class, including explicit kind/origin/id/size/alias construction, copy/assignment, seven getters, alias/comment setters, stream formatting and ID-only less-than. Use a native characterization helper linked to the pinned original, a thin Python adapter, and a generated PyO3 verification bridge. Keep engine factory ID allocation and ownership outside this unit. Preserve full UTF-8 strings, including embedded NUL, via length-aware native transport. Require a passing gate, full recorded diff, benchmark and shadow checks before completing the checkpoint.
+
+Consequences: Production metadata behavior uses Rust standard-library types; serde_json/PyO3 are characterization transport. Native enum fixtures use only the three declared kinds. Fixed-width metadata bounds are checked by the adapter to avoid undefined casts. Keep the original three recordings unchanged. Stop after this unit's checkpoint; Modes is the next proposed unit and needs its own go-ahead.
+
+Implementation checkpoint: [SymbolicVariable](symbolic-variable-unit/README.md) passes gate 12/12 and 2,392/2,392 recorded cases; workspace tests pass 34/34. The temporary scenario parser uses Python stdlib JSON through existing PyO3 to preserve the adapter's parsing behavior; no original adapter/helper is imported by Rust. Metadata methods remain std-only. The UTF-8 text domain includes NUL; arbitrary invalid-UTF8 native bytes, literal Python surrogate requests and pathological JSON-recursion error parity are documented transport limits. No generated bindings, prior recordings, native original source, known-difference exceptions or float tolerances were changed.
+
+## ADR-007: Continue with native Modes
+
+Status: accepted (2026-11-21).
+
+Context: The user requested continuing with rust-anything after the SymbolicVariable checkpoint. Modes is the next bounded unit in the approved semantics plan (wave 0b).
+
+Decision: Port the 12 declared mode IDs, constructor defaults, queries, enable/disable, clear and independent copy/assignment. Preserve PC_TRACKING_SYMBOLIC enabled on construction and disabled after clear. Record the native class through a fingerprinted helper and thin adapter, including all 4,096 declared-mode subsets; gate, benchmark and shadow this unit separately. Use std-only Rust behavior and existing PyO3/JSON verification transport.
+
+Consequences: Invalid or undeclared enum casts are outside the typed native API; reject them at the adapter boundary. Observations query IDs in declared order, exposing no unordered-set iteration order. Modes only stores flags; mode-dependent AST/engine effects stay in later units. Stop at its completed checkpoint before numeric/shared architecture contracts.
+
+Implementation checkpoint: [Modes](modes-unit/README.md) passes gate 12/12 and 4,707/4,707 recorded cases, covering all 4,096 flag subsets and 62,751 native operations. Four unit tests and all 38 workspace tests pass, as do locked clippy, formatting and locked release build. Full-corpus shadow reports no mismatches in every mode. The verification benchmark is 28,102.52 ns original versus 14,370.36 ns Rust (1.96x); it includes JSON/native transport and does not establish a raw mode-operation speedup. All four prior corpora and 17 prior implementation/configuration hashes are unchanged; all 21 tracked original-source hashes match. The temporary parser uses Python stdlib JSON through existing PyO3; native mode methods use std only. No generated bindings, original source, known differences or tolerances changed.
+
+## ADR-008: Continue with the width-aware numeric value contract
+
+Status: accepted (2026-11-21).
+
+Context: The user requested continuing with rust-anything after the Modes checkpoint. Wave 1 of the approved plan calls for numeric and shared CPU/architecture contracts before the coupled AST core. Existing research identifies num-bigint/num-traits as partial-fit dependencies already in the workspace.
+
+Decision: Take the numeric value portion as one bounded unit: 1..512-bit constants, wrapping add/subtract/multiply, negation, bitwise operations, unsigned/signed division and remainders, signed modulo, and the three shifts. Characterize the pinned native AST constant evaluator through a thin Python adapter, observing only numeric value, width and errors. Implement a native Rust BitVector value type using the existing arithmetic crates. Preserve low-u32 shift counts, defined division by zero and fixed-512-bit signed intermediates. Record every width, boundary/sign combinations and seeded inputs before porting.
+
+Consequences: This unit does not implement graph nodes, hash/depth, representation, mutation, references, mode-dependent rotations, extensions, comparisons or instruction execution. The shared CPU/operand/instruction/callback contract is documented alongside it and remains a later checkpoint. Keep all five prior corpora and implementations intact. Require build, exact diff, benchmark, full-corpus shadow and gate; stop after this unit.
+
+Implementation checkpoint: [Numeric values](numeric-unit/README.md) passes gate 12/12 and 3,409/3,409 cases, observing 68,882 native operations across all 512 widths. Eighteen original numeric test methods contributed 1,736 captured calls (687 distinct requests). Five Rust unit tests and all 43 workspace tests pass; locked clippy, formatting, locked release build and all shadow modes pass. The verification benchmark is 246,180 ns original versus 37,393 ns Rust (6.58x), including original AST construction and JSON/Python transport. Preserve native OR mismatched-width/unmasked-result behavior and signed modulo fixed-512 intermediate overflow. All five prior corpora and implementation/configuration baseline hashes remain intact; the original is clean with 29 tracked source fingerprints matching. [The contract design](research/numeric-and-architecture-contracts.md) specifies the next plain CPU library integration. No graph/CPU integration completion, known difference or float tolerance is implied.
+
+## ADR-009: Expose both verified CPUs as plain Rust libraries
+
+Status: accepted (2026-11-21).
+
+Context: The user requested continuing with rust-anything after the numeric checkpoint. The approved handoff specifies plain CPU targets before shared architecture types. Depending on both verification crates links duplicate generated `PyInit__native` entry points.
+
+Decision: Add `ferriton-aarch64-core` and `ferriton-arm32-core` library targets pointing directly at their existing verified `src/port.rs` files, following `ferriton-arm-operands-core`. Keep the generated bindings and implementations intact. Link both targets in a single Rust integration consumer, replay the retained CPU corpora through those targets, and check public state/decoder behavior and ARM32 native fields. Audit that their dependency closure contains no PyO3, Python bridge or original runtime. Re-run both CPU gates and the shared-property gate, locked workspace checks, full-corpus shadows and native ARM32 probes.
+
+Consequences: This checkpoint adds linkable library targets, with distinct existing Register wrappers and JSON disassembly/scenario APIs. Shared register/immediate/range contracts, AST-backed architecture data, callbacks and instruction execution remain subsequent units. No new registry dependency, known difference, tolerance change or recording replacement is needed. Stop after this integration checkpoint.
+
+Implementation checkpoint: [Plain CPU library integration](cpu-integration/README.md) links both core targets in one release consumer without PyO3 or original-runtime dependencies. Five new tests replay both retained CPU corpora (1,003 scenarios), eight native ARM32 cases and public state/decoder interactions. All 48 workspace tests, locked clippy, formatting, release build and the example from an empty directory pass. Both CPU gates and the shared-property gate pass 12/12; diff matches 2,818/2,818 cases and full-corpus shadows report zero mismatches. All six corpora and 61 retained artifact hashes match; the two new local packages are the only lockfile additions. The original remains clean with 29 source hashes matching. Verification benchmarks are 1.70x AArch64, 1.16x ARM32 and 3.17x shared properties; they measure adapter scenarios, not before/after integration speed. No original implementation, generated binding, recording, known difference or tolerance changed. Shared native range/register/immediate contracts are next.
+
+## ADR-010: Continue with shared architecture value types
+
+Status: accepted (2026-11-21).
+
+Context: The user requested continuing after ADR-009. The next bounded unit in the approved handoff is native range/register/immediate characterization.
+
+Decision: Port BitsVector range metadata (distinct from numeric BitVector), explicit Register metadata and Immediate values, including copy/assignment, inherited range/property mutations, native equality/ordering/overlap/formatting, integer size inference and floating encodings. Reuse the verified ARM operand properties and existing num-bigint. Port the original small half-conversion routine faithfully: its truncation/NaN rules differ from a general IEEE rounding helper. A RegisterSource trait represents the native CpuInterface metadata constructor; the verification adapter resolves real ARM CPU metadata through the verified plain targets. Keep CPU Register wrappers intact. Use a fingerprinted native helper, record before porting, then require build/diff/bench/shadow/gate and locked workspace checks.
+
+Consequences: No new registry dependency or tolerance is authorized. Explicit native enum fixtures are ARM IDs or INVALID; invalid cross-architecture lookups are native error cases. AST-backed operands, callbacks, common CPU facade and decoder adoption are later integration. Production value methods must not call Python or the original; JSON/PyO3 remains temporary verification transport. Stop at this unit's completed checkpoint.
+
+Implementation checkpoint: [Shared architecture values](architecture-values-unit/README.md) passes gate 12/12 and 2,049/2,049 cases. There are 1,826 explicit workloads run twice before porting, 22,867 native operations, all 512 range widths, 997 AArch64 and 21 ARM32 specifications, and 2,767 errors covering all 14 native messages. Thirty unchanged original test method bodies contribute 39 captured calls. Five Rust tests and all 53 workspace tests, locked clippy, formatting and release build pass; full-corpus shadow has zero mismatches in every mode. The adapter benchmark is 160,212 ns original versus 102,543 ns Rust (1.56x), including JSON/Python/native transport. All six prior corpora and 64 retained artifact hashes match; the one local package is the only lock addition. The original remains clean, with 39 source/test hashes matching. Value methods are Rust; the package still contains temporary PyO3 verification transport. A binding-free shared target and bounded CPU metadata integration follow; existing CPU wrappers, original source, generated bindings, recordings, known differences and tolerances are unchanged.
+
+## ADR-011: Expose binding-free values and typed CPU metadata
+
+Status: accepted (2026-11-21).
+
+Context: The user requested continuing with rust-anything after ADR-010. The handoff specifies a binding-free value target and real metadata resolution through both CPUs before broader facade/decoder adoption.
+
+Decision: Compile the verified architecture value implementation as `ferriton-architecture-values-core`, with its Python parser and private characterization resolver behind a verification feature enabled only by the existing unit package. Both CPU targets depend on this lower-level library and implement its RegisterSource trait using their source-derived metadata tables. Retain their existing Register wrappers. Verify all native metadata snapshots and errors from the retained value corpus through a Rust consumer, audit the dependency closure, and re-run value/CPU/property gates, locked workspace checks and full-corpus shadows.
+
+Consequences: The dependency direction is operand properties -> shared values -> CPUs, without a crate cycle or new registry dependency. No recording, generated binding, known difference or float tolerance changes. Shared value methods keep their existing implementation. CPU writes, typed decoder output, AST-bearing architecture data and callbacks remain later units. Stop after this integration checkpoint.
+
+Implementation checkpoint: [Binding-free values and typed CPU metadata](value-integration/README.md) passes four gates at 12/12 and 4,867/4,867 retained cases. Both CPUs implement the shared trait; a native consumer checks 1,038 recorded metadata observations, all 1,018 register specifications and both native lookup errors. All 57 workspace tests, locked clippy, formatting, release build and the empty-directory release consumer pass. Full-corpus shadows report zero mismatches across 16 unit/mode checks. All seven corpora and 67 retained artifact hashes match; value methods/verification logic are unchanged after formatting, and CPU changes only add the metadata implementation. No new registry dependency, original modification, generated binding change, recording replacement, known difference or tolerance change. Adapter speedups are 1.76x AArch64, 1.22x ARM32, 2.85x properties and 1.63x values; they do not measure direct metadata-boundary performance. Concrete facade/typed decoder adoption is next.
+
+## ADR-012: Continue with a concrete CPU facade and typed decoded snapshots
+
+Status: completed (2026-11-21).
+
+Context: The user requested continuing after ADR-011. The handoff specifies concrete CPU state operations and bounded typed decoder adoption before AST integration.
+
+Decision: Add a common ARM32/AArch64 facade using RegisterId, u64 addresses and a checked unsigned 512-bit value that never masks writes. Reuse verified CPU implementations and shared Register/Immediate values. Provide typed decoded instruction/operand/address snapshots, retaining vector indices, subtraction and PC-relative metadata without claiming native AST-bearing MemoryAccess or Instruction execution effects. Add a native CPU oracle seam, record state/error/decoder sequences before implementation, then gate the new characterization unit and re-run affected CPU/value/property gates and workspace checks. Preserve all previous corpora and generated bindings. Keep legacy CPU JSON shapes intact.
+
+Consequences: No engine/Context callback API or graph placeholder is added; prior callback behavior stays under existing CPU regression gates. Native exclusive tags and CPU clear/Thumb/IT state are exercised directly. No new registry dependency, known difference or tolerance is authorized. Typed facade methods are production Rust; the native oracle/Python bridge are verification only. Stop after this unit's checkpoint.
+
+Implementation checkpoint: [Concrete CPU facade and typed decoder](concrete-cpu-unit/README.md) passes its 12/12 gate and 2,131/2,131 native-recorded scenarios. Five external consumer tests cover typed values, aliases, failed-write state, memory wrapping/validation, exclusive-tag errors and persistence, Thumb/IT state, and decoder metadata. Four affected unit gates pass 12/12; all 4,949 retained scenarios match. The workspace's 64 tests, locked clippy, formatting, locked release build and empty-directory plain Rust release consumer pass. Full-corpus shadow checks have zero mismatches across old/shadow/new/kill-switch modes; eight native ARM32 probes pass twice each. The direct native oracle records 1,920 scenarios twice (36,286 operations, 25,276 decodes and 6,820 errors) and verifies nine pinned source fingerprints. All 81 prior integration artifacts are either unchanged or documented: 75 match exactly and six have recorded intentional changes. Cargo's registry dependencies remain unchanged.
+
+The plain Rust reads return `BigUint`/`Vec<u8>` values and decoded snapshots preserve vector-index, subtraction and PC-relative fields; old CPU JSON shapes remain intact. The JSON scenario bridge benchmark is 0.278x of the native Python/C++ route across three runs (0.269x to 0.284x), so it remains a verification path and is not wired into performance-sensitive callers. Direct typed-API performance is not measured. No original Triton source, retained recording, known difference or tolerance changed. AST graph ownership and execution remain open for the next separately approved unit.
+
+## ADR-013: AST/expression design evidence and leaf integration proposal
+
+Status: design checkpoint completed (2026-11-21); first leaf integration subsequently approved and completed under ADR-014. Graph implementation remains open.
+
+Context: The user requested continuing with rust-anything after ADR-012. The handoff's next bounded work is AST/expression ownership design. Native source couples AST/context/representations, SymbolicExpression and MemoryAccess through actual strong data references. Existing Numeric/Modes/SymbolicVariable behavior is verified, but their packages still import PyO3 and generated module entry points unconditionally.
+
+Design proposal: [ast-plan.md](ast-plan.md) recommends one binding-free shared model with safe Rc/Weak handles, explicit identity, weak counted parents, short interior borrows and native context retention rules. Preserve committed mutations after errors, skipped cache updates, parent-counter/copy quirks and dead variable names. First expose the three already verified leaf implementations through plain targets and verification-feature separation, then separately approve a bounded graph/reference adapter and implementation. Graph-owned full MemoryAccess origin data closes the type cycle; callback/Context orchestration stays above the model. No placeholder expression, solver substitution, new registry dependency, known difference or float tolerance is proposed. This paragraph records the reviewed proposal, not user approval to implement it.
+
+Evidence: [Design validation](ast-planning/validation.json) passes 10 Python graph scenarios, 16 native assertions and six reused original lifetime tests, twice each with identical results. The native lifetime test runs from a generated copy with exactly six architecture-fixture substitutions to AArch64 because the pinned oracle's Capstone is ARM-only. All 39 retained original-source hashes and 163 retained source/configuration/corpus files match. The original checkout is clean and the eight adapter ports map without stale recordings. Production Rust is unchanged; no new Rust gate/diff/benchmark is claimed and ADR-012 checks are retained historical evidence.
+
+Consequences: The proposed first integration checkpoint must preserve all 10,508 numeric/modes/variable cases, pass their three gates, link a single plain Rust consumer without Python or original-runtime dependencies, and pass locked workspace/consumer/shadow checks. Deep anchors/garbage, mixed contexts, cyclic inputs and raw pointer-dependent iteration order remain explicit graph characterization requirements. AST implementation and ARM execution remain open; solver/LLVM capabilities retain their separate decision boundary. Wait for approval of this concrete next implementation unit as required by rust-anything's plan checkpoint.
+
+## ADR-014: Expose binding-free semantics leaves
+
+Status: accepted and completed (2026-11-21).
+
+Context: The user explicitly approved starting the concrete first integration unit from ADR-013. AST production reuse needs Numeric, Modes and SymbolicVariable without the Python verification packages' generated module entry points.
+
+Decision: Add `ferriton-numeric-core`, `ferriton-modes-core` and `ferriton-symbolic-variable-core`, compiling each existing port file directly. Add verification guards only around imports, transport helpers and existing tests; keep that feature enabled by default in the unit packages. Leave generated bindings, adapters and recordings unchanged. One release consumer links all three plus shared values and both CPU targets; test-only orchestration drives typed APIs without importing any verification package. Modes/variable production dependencies are std-only; numeric uses existing arithmetic crates.
+
+Implementation checkpoint: [Validation](semantics-leaves-integration/validation.json) passes the three 12/12 gates and exact 10,508/10,508 retained cases. All 9,530 valid scenarios replay through the pure targets (142,293 operations, 813 native errors); 978 invalid JSON-transport requests stay in the gate/shadow corpus. Four external consumer tests and all 68 workspace tests pass. No-default-feature core-only tests, locked clippy/formatting/release workspace build, an empty-directory release consumer with Python environment removed, all 12 full-corpus shadow mode checks and the eight-adapter map pass. Dependency audits show no Python/original runtime or verification package in the production or consumer closures. Removing only verification guards recovers each prior port file exactly. All 39 source fingerprints match; of 163 retained artifacts, 155 are exact and eight are documented source/configuration changes. The lockfile adds only the three local packages; registry dependencies remain unchanged.
+
+Measurements: Verification scenario timings are 250,251 ns native vs 42,953 ns Rust for numeric (5.83x), 25,842 vs 13,366 for Modes (1.93x), and 39,118 vs 24,144 for SymbolicVariable (1.62x). These include JSON/Python/native transport and do not measure direct typed performance or an integration-caused speedup. Gates use the same existing source-built rust-anything as previous checkpoints, honoring configured native C++ size sources; its fingerprint is recorded in validation. No original source, generated binding, recording, known difference or float tolerance changed.
+
+Consequences: The leaf integration is complete. Stop at this checkpoint. The next bounded work is the AST/reference foundation's concrete adapter/coverage plan and subsequent separately approved port, including full MemoryAccess origin data and real expression references. No AST graph, callback/engine behavior, instruction execution, solver or LLVM capability is implied by this checkpoint.
+
+## ADR-015: Concrete AST/reference observation adapter and coverage plan
+
+Status: native adapter/planning checkpoint completed (2026-11-21); bounded Rust implementation proposed, awaiting approval.
+
+Context: The user requested continuing with rust-anything after ADR-014. Its next bounded work is the concrete graph/reference adapter and coverage plan, before graph implementation. The previous six-kind design required real expression objects, complete MemoryAccess origins, deep lifetime evidence and explicit treatment of raw parent order/cycles.
+
+Planning decision: Build a separate Python/native observation seam for INTEGER, BV, VARIABLE, BVADD, BVXOR and REFERENCE, native context/pool/mutation/copy operations, real SymbolicExpression and complete MemoryAccess values/LEA sharing. Analyze the thin adapter and prepare rust-anything-compatible inputs without generating an unapproved Rust graph scaffold. Reuse existing core dependencies and retain original source and recordings. The [concrete next-unit plan](ast-foundation-plan.md) proposes one coupled graph/model implementation and a shared plain core target; this ADR records the proposal and native evidence, not user approval of the implementation or its bounded input domain.
+
+Evidence: [Validation](ast-foundation-planning/validation.json) reproduces 662 native scenarios (12,916 operations) twice with exact agreement, all 512 legal widths and 32 native error messages (54 observations). Six unchanged original method bodies contribute 316 operations and 336 independent Python-native vs C++-native query checks across two runs. Eight more architecture-independent MemoryAccess methods run twice without capture. All six original native allocation/lifetime tests pass twice, with the exact six retained fixture substitutions. The selected-function error inventory names exclusions rather than claiming all-source branch coverage.
+
+Sixty isolated depth probes run twice. Forty-eight pass with 64 MiB stack, including boundary depths 9,999/10,000/10,001 and 19,999/20,000/20,001, intermediate handles, explicit/no garbage, and duplicate/unroll/printing at 10,001/20,001. Of twelve 256 KiB-stack probes, six at depth 512 pass and six at 10,001 exit with native stack overflow. These failures are reported, not normalized or adopted as required Rust crashes. Without garbage, depth anchors keep native contexts alive. Deep printer observations use byte counts/FNV1a digests; ordinary corpus strings are complete.
+
+Preservation: The original remains clean at its pinned commit. All 39 prior source fingerprints, 15 helper source/header fingerprints and 169 baseline artifacts match. The regenerated map shows eight existing ports with no upstream changes and one pending adapter, ast_foundation.py. No production Rust implementation, manifest, generated binding, prior recording, registry dependency, known difference or tolerance changed. ADR-014 gates/tests remain historical evidence; this native planning checkpoint has no new Rust gate/diff/benchmark result.
+
+Consequences: Review and approve the concrete next unit before bridge/record/Rust graph implementation. Its proposed domain is finite acyclic graphs with sharing, complete values and native parent relations; raw address-dependent parent-vector order, order-dependent partial propagation among several failing ancestors, arbitrary cycles and native null-pointer undefined behavior remain deferred. The normal-allocation error inventory excludes unreachable allocation failures and out-of-domain arrays. Other node families, Context/callback orchestration, engines, instruction execution, solver/LLVM capabilities and additional platforms remain later checkpoints. No intentional behavior difference is accepted by this planning ADR.
+
+## ADR-016: Implement the bounded AST/reference foundation
+
+Status: completed (2026-11-21).
+
+Context: The user requested continuing with [the concrete AST/reference foundation plan](ast-foundation-plan.md). At approval, ADR-015 had completed the native observation adapter and coverage checkpoint, and the plan defined a finite, acyclic-with-sharing scope with already-verified binding-free dependency cores.
+
+Decision: Accept the plan's next unit and implement its six supported node kinds, contexts, real SymbolicExpression, and full MemoryAccess in one coupled production model. Bridge and record `ast_foundation.py` before coding, preserve all recorded native behavior with no approved differences, provide a plain `ferriton-ast-foundation-core` target using the same `port.rs`, run the planned native and consumer checks, and stop after this checkpoint.
+
+Consequences: The bounded checkpoint passes an exact 879/879 diff and 12/12 AST gate. The plain core is verified through an external consumer; the locked workspace tests, clippy and release build pass. The checkpoint README records native revalidation, shadow-mode results and bridge benchmark limits. The accepted scope and exclusions remain as stated in [ast-foundation-plan.md](ast-foundation-plan.md): arbitrary cycles, raw address-dependent parent-vector ordering, unsupported node families, solver/LLVM capabilities, and engine orchestration are deferred.
+
+## ADR-017: Plan the scalar bitvector AST extension
+
+Status: native planning checkpoint completed (2026-11-21); implementation proposed, awaiting approval.
+
+Context: The user requested continuing with rust-anything after ADR-016. The
+next graph dependencies can reuse the existing numeric operations and model,
+but factory shortcuts, hashes, printers and mutation behavior require their
+own source-derived contract and native observations before Rust implementation.
+
+Planning decision: Prepare [one 17-kind scalar operator extension](ast-bitvector-plan.md),
+covering arithmetic, bitwise and shifts. Add a separate native observation seam
+generated from the fingerprinted foundation transport, preserve the old seam
+and recordings, research native risks, and analyze the new adapter. Propose
+extending the existing shared graph implementation with a verification-only
+facade and a checked numeric evaluated-value constructor that preserves cached
+high bits. This ADR accepts no new behavior difference and records no approval
+to implement the proposed Rust extension.
+
+Evidence: [Validation](ast-bitvector-planning/validation.json) passes 2,137
+native scenarios twice, 125,431 operations per corpus, all 512 widths for each
+of the 17 new kinds, all three representations, and all 31 reachable selected
+operator-init error messages. Including generic setChild errors, 33 distinct
+native messages are observed. Twelve unchanged original methods are captured
+twice, contributing 1,996 operations and 2,284 independent Python-native vs
+C++-native query checks across both runs. Four SX/ZX-containing originals run
+twice without capture; no original UREM test exists, and solver assertion
+branches do not run on the disabled oracle. Each new kind has hash-level
+511/512/513 observations; no additional deep native lifetime claim is made.
+
+Preservation: All 879 retained foundation observations match both native seams.
+The original remains clean at its pinned commit. All 39 prior source hashes,
+15 native helper source hashes and 150 baseline source/configuration/corpus
+artifacts match. The map reports nine existing ports with unchanged originals
+and one pending adapter. Production Rust, manifests, generated Rust bindings,
+prior recordings and registry dependencies are unchanged. Prior Rust gates
+remain historical, not freshly executed at this native planning checkpoint.
+
+Consequences: Preserve BVOR's mixed-width/unmasked quirk and the factory's full
+shift-count comparisons versus node u32 truncation. Reuse the single AST model
+and numeric evaluator through an explicit raw-cache boundary. The concrete plan
+requires exact new and retained diffs, new/foundation/numeric gates, a plain
+consumer, small-stack checks, benchmark/shadows and locked workspace checks.
+Other node families, arbitrary cycles, raw parent order, multiple failing
+ancestor ordering, arrays, null-pointer undefined behavior, engines,
+solver/LLVM capabilities and additional platforms remain outside this unit.
+Wait for approval of the concrete plan and this implementation unit before
+bridge/record/Rust changes, as required by rust-anything's plan checkpoint.
+
+## ADR-018: Implement the scalar bitvector AST extension
+
+Status: completed (2026-11-21).
+
+Context: The user explicitly approved the concrete ADR-017 plan and its next
+17-kind implementation unit.
+
+Decision: Implement [ast-bitvector-plan.md](ast-bitvector-plan.md) as one coupled
+checkpoint, including the shared graph extension, checked raw evaluated-value
+numeric boundary and new verification facade. Preserve prior recordings and
+original source, require the specified exact diffs, gates, consumer, small-stack,
+shadow and locked workspace checks, then stop before the next node family.
+
+Consequences: Claim codex-ast-bitvector-2026-11-21 is complete. The bounded
+implementation passes exact new, foundation and numeric diffs and gates; the
+plain consumer, deep small-stack cases, all shadow modes and locked workspace
+checks pass. The original quirk/domain decisions remain in force. No intentional
+difference, numeric tolerance, new registry dependency or engine implementation
+was introduced. The bridge benchmark is 0.83x the Python adapter, so it is not
+a speedup; typed-core performance was not measured.
+
+## ADR-019: Characterize and plan the seven bitvector transform kinds
+
+Status: native planning checkpoint completed (2026-11-21); concrete Rust
+implementation proposal awaiting approval.
+
+Context: The user requested continuing with rust-anything after ADR-018. The
+next bounded work is another graph family's source research, adapter and
+coverage plan before implementation. The seven transformations reuse the
+existing graph and operators; symbolic rotation and concat/extract
+simplification make a separate numeric-only port insufficient.
+
+Planning result: [ast-transform-plan.md](ast-transform-plan.md) proposes BSWAP,
+BVROL, BVROR, CONCAT, EXTRACT, SX and ZX in the single shared model. The new
+native seam calls the pinned original, with binary/vector/list concat and
+u32/AST rotation overloads. It preserves all prior transport sources. Explicit
+extern-template declarations use the DLL's exported collection factories,
+avoiding local instantiation of an unexported private simplifier.
+
+Evidence: [validation](ast-transform-planning/validation.json) passes 1,870
+native scenarios twice (75,817 operations per run), with all thirteen reachable
+selected initialization errors and seventeen distinct native messages. Width,
+mode, identity, full printers, raw OR composition, INTEGER narrowing,
+mutation/error state, references/contexts and all seven hash levels
+511/512/513 are covered. Twenty unchanged original test methods are captured
+twice, including four previously uncaptured SX/ZX-containing evaluator methods;
+the capture has 2,815 operations per corpus and 3,192 independent native Python
+vs C++ query checks across both runs. Solver assertions remain unavailable.
+
+Preservation: All 879 foundation and 3,227 scalar cases match their retained
+native seam and this seam. All 180 prior artifacts and 39 original-source hashes
+match; the original is clean at its pin. The canonical map shows ten unchanged
+ports and one unported adapter. Production Rust, manifests/lockfile, generated
+bindings, previous recordings, known differences and tolerances are unchanged.
+No fresh Rust gate/diff/benchmark is claimed.
+
+Proposed contract: Retain the established finite-acyclic positive-width domain;
+distinguish rotation overloads/modes and receiver contexts, preserve raw cached
+values and exact failures/text, and allow native u32-wrapping extensions whose
+result is 1..512 (for example `0xffffffff + 8 -> 7`). Width-zero scalar execution
+and other deferred/undefined behaviors remain excluded. This proposal requires
+explicit approval, including its wrapped-positive domain, before bridging and
+Rust implementation. The next unit must reuse existing graph ownership, pass
+new/retained gates and diffs, typed consumer/small-stack/shadow/workspace checks,
+and stop at its own checkpoint. No new registry crate or capability is proposed.
+
+## ADR-020: Implement the seven bitvector transform kinds
+
+Status: accepted and implementation checkpoint completed (2026-11-21).
+
+Authorization: The user's `$rust-anything 繼續` continues the concrete ADR-019
+implementation plan. Claim `codex-ast-transform-2026-11-21` covers this single
+unit, including native positive u32-wrapped extension widths and all completion
+checks in [ast-transform-plan.md](ast-transform-plan.md).
+
+Decision: Extend the existing shared graph with BSWAP, BVROL, BVROR, CONCAT,
+EXTRACT, SX and ZX; use a generated verification facade and the existing
+binding-free core. Preserve the established exclusions, recordings, exact
+behavior and original sources. Stop after this implementation checkpoint.
+
+Result: [The implementation checkpoint](ast-transform-integration/README.md)
+extends the single shared graph to 30 kinds and adds the generated transform
+verification facade. New exact diff is 2,081/2,081; foundation 879/879, scalar
+3,227/3,227 and numeric 3,409/3,409 remain exact. All four gates pass 12/12;
+the foundation gate scans the actual 4,153-line shared source. There are no
+known differences or tolerances, and no unsafe code or new registry dependency.
+
+Validation: All four shadow modes match the complete new corpus. A standalone
+plain Rust consumer composes every new kind, symbolic rotations, expressions
+and real memory LEA handles; its normal closure excludes Python/JSON. Its three
+tests and empty-directory release subprocess pass, including 20,000 successive
+transform nodes plus references on a 256 KiB stack with iterative render,
+traversal, duplicate/unroll and release. Locked workspace formatting, clippy,
+119 tests and release build pass.
+
+Native and preservation: 1,870 native scenarios repeat exactly twice (75,817
+operations each), observing all 13 reachable selected init errors and 17
+messages. Twenty unchanged methods repeat twice with 3,192 independent native
+Python/C++ checks; 4,106 earlier cases revalidate. The original is clean and
+39 source-lock plus 15 native inventory hashes match. All 18 planning artifacts
+are unchanged. Of 180 baseline artifacts, 175 are byte-identical; five expected
+implementation/build/history changes are individually recorded in
+[validation.json](ast-transform-integration/validation.json). Previous corpora,
+generated bindings, historical reference map and registry versions/checksums
+are preserved. The canonical map now measures 11/11 adapters, unchanged upstream.
+
+Timing: The new corpus measures original 362,073 ns/scenario and Rust 247,175
+ns/scenario, 1.46x including JSON/PyO3 transport. This does not establish typed
+core speed; ADR-018's separate scalar bridge result remains 0.83x. Later graph
+families, engines, instruction execution, solver/LLVM and whole-library cutover
+remain open. This claim is complete; stop before the next family plan.
+
+## ADR-021: Characterize and plan comparison, logical and ITE kinds
+
+Status: native planning checkpoint completed (2026-11-21); implementation
+proposal awaiting approval.
+
+Context: The user's rust-anything continuation after ADR-020 starts the next
+bounded family plan. Claim `codex-ast-predicate-plan-2026-11-21` is complete.
+The existing production graph still supports thirty kinds.
+
+Planning result: [ast-predicate-plan.md](ast-predicate-plan.md) proposes one
+sixteen-kind extension: eight signed/unsigned comparisons, EQUAL, DISTINCT,
+IFF, ITE, LAND, LNOT, LOR and LXOR. Reuse the single shared graph and binding-free
+core; add a generated verification facade only after approval. No new registry
+dependency, solver substitute or production source change is introduced.
+
+Evidence: [validation](ast-predicate-planning/validation.json) passes 1,341
+native scenarios twice, plus four full sequential paired replays against the
+same exact baseline: ten executions per scenario, 174,142 operations per run.
+All 35 reachable selected initialization errors and 37 distinct messages are
+observed. Coverage includes all widths 1..512, complete small comparisons,
+logical truth tables, collection overloads, contexts/modes, ITE symbolization
+and pre-validation identity, raw u512 caches, references, partial errors/copies,
+ancestor init, all printers and depth 511/512/513. Three unchanged original
+methods run twice with 180 independent native Python/C++ query checks; the oracle
+does not support solver assertions.
+
+Stability finding: A combined reference-chain/LNOT fixture exposed sibling
+update progress that depends on native parent pointer order when LNOT throws.
+This remains outside the established address-order contract, even with just
+one failing branch. Separate successful-chain suppression and single-path
+failure/recovery fixtures preserve the intended observations. Equivalent roots
+are independent to avoid inherited self-parent links. No output normalization,
+known difference, tolerance or existing Rust recording change is used.
+
+Preservation: All 6,187 prior foundation/scalar/transform cases match their old
+and new native seams. All 266 baseline artifacts, 39 source-lock and 15 native
+inventory hashes match; the original remains clean at its pin. The prior
+canonical map is preserved separately; the regenerated map shows eleven
+unchanged ports and the pending `ast_predicate.py` adapter. Production Rust,
+manifests, lockfile, prior recordings/bindings and earlier reports remain exact.
+No fresh Rust gate, differential or benchmark is claimed at this native checkpoint.
+
+Proposed contract: Preserve the current finite-acyclic positive-width domain,
+logical/BV distinction, native ITE mode selection before argument validation,
+receiver versus operand contexts, raw caches, partial-error writes and exact
+printers. All existing exclusions remain. The implementation must pass the
+new/retained diffs and gates, typed standalone/deep-small-stack consumer,
+shadow/benchmark and locked workspace checks in the plan. Await approval of
+this plan and its single implementation unit before bridge/record/Rust edits.
+
+## ADR-022: Implement comparisons, logical nodes and ITE
+
+Status: accepted and implementation checkpoint completed (2026-11-21).
+
+Context: The user requested continuing with rust-anything after ADR-021 prepared the concrete sixteen-kind plan and native observations.
+
+Decision: Implement that one approved plan, including native ITE pre-validation identity, logical versus scalar types, raw comparison caches, mutable errors, reference suppression, contexts, overloads and exact printers. Extend the one shared graph source and its binding-free core. Use a generated predicate verification facade, recorded before Rust edits, retaining all old recordings and generated bindings.
+
+Consequences: Require new and retained exact diffs/gates, bridge benchmark and all shadow modes, a pure typed consumer and 20,000-depth mixed graphs on 256 KiB, locked workspace/consumer checks and native/preservation audits. Stop after this implementation checkpoint. Deferred graph families and engines remain unapproved for implementation.
+
+Implementation checkpoint: [ADR-022 evidence](ast-predicate-integration/README.md) passes new diff 1,554/1,554 and five gates 12/12, retaining foundation 879, scalar 3,227, transforms 2,081 and numeric 3,409 exact cases. The single production graph now supports 46 kinds, with eight focused new tests; locked workspace checks pass 165 tests and release. The standalone consumer exercises all kinds, search, expressions and real LEA handles with no Python/original/JSON in its dependency closure, plus 20,000 mixed nodes on a 256 KiB stack in an empty-directory release subprocess. All four shadow modes agree, with zero mismatches.
+
+The initial 1,552-case recording remains an exact byte prefix after two native copy/reference scenarios were appended. Normal copied references retain cached snapshots without registering their expression root until explicit init, matching original shallowCopy; no propagation improvement was introduced. Native revalidation matches 1,341 scenarios ten times each (174,142 operations per run), all 35 reachable selected errors, three unchanged original methods and 6,187 prior graph cases. All 39 source-lock and 15 native inventory hashes match, and original/planning evidence and prior recordings/generated bindings remain intact.
+
+Bridge timing is 2,707,100 ns original versus 2,288,733 ns Rust (1.18x), including JSON/PyO3 transport. Typed-core performance remains unmeasured; historical scalar 0.83x and transform 1.46x samples remain separate. No tolerance or known difference was added. The canonical map measures twelve adapters, all ported with no changed originals; this does not complete ARM execution or whole-library cutover. Stop here before planning another family.
+
+## ADR-023: Characterize and plan non-array statements and bindings
+
+Status: native planning checkpoint completed (2026-11-21); concrete Rust
+implementation proposal awaiting approval.
+
+Context: The user's rust-anything continuation after ADR-022 starts the next
+bounded source-derived plan. Claim `codex-ast-statement-plan-2026-11-21`
+completes this native checkpoint. The production graph still has 46 kinds.
+
+Proposal: [ast-statement-plan.md](ast-statement-plan.md) describes one six-kind
+extension: ASSERT, COMPOUND, DECLARE, FORALL, LET and STRING. They require no
+arrays or solver/engine services and would complete all 52 non-array graph
+kinds. Reuse the same shared source and binding-free target, with a generated
+verification facade after approval. No new registry dependency, replacement
+solver/AST, production source or generated wrapper change is introduced.
+
+Evidence: [Native validation](ast-statement-planning/validation.json) passes
+783 scenarios ten times each (39,574 operations per run): an initial pair plus
+four complete paired sequential histories, with no normalization. All ten
+selected init errors and three DECLARE printer throw sites are observed, with
+13 distinct messages. Coverage includes all widths 1..512, three printers,
+byte-sensitive STRING hashes/UTF-8/NUL/empty payloads, contexts/modes/identity,
+collection overload/order/repeated binders, aliases, raw LET cache propagation,
+partial errors/copies, extra children, parent init, reference-root suppression,
+search/unroll and depth/hash boundaries. Three whole unchanged original
+representation/duplication methods run twice with 1,032 Python/C++ query checks.
+
+Derived rules: Only FORALL is logical; its cached evaluation is always zero.
+ASSERT is nonlogical despite its logical child. LET is nonlogical and copies
+its body's raw caches without alias substitution. STRING/COMPOUND have defined
+zero-width metadata. STRING init ignores children, but generic copy rewiring
+can register them. Native Python duplicate calls newInstance with true and
+unrolls references, distinct from normal C++ duplication. Invalid FORALL binder
+printing is UB and excluded; DECLARE invalid-sort printer messages are retained.
+
+Proposed string boundary: The typed core follows the C++ length-aware
+std::string/stream contract for valid UTF-8, including embedded NUL and current
+Windows signed-char hashes. Eight extra Python/C++ hash/text checks agree; two
+NUL fixtures explicitly show the original Python constructor's C-string
+truncation. That transport truncation is not proposed for the typed C++ core
+port. This concrete domain distinction, plus metadata width zero, is part of
+the pending implementation approval; no old recording is changed.
+
+Preservation: All 7,741 prior graph cases match old and new native seams. The
+original is clean at its pin, with 39 source-lock and 15 native inventory hashes
+intact. All 609 baseline artifacts are retained: 605 stay exact at their old
+paths, and four checkpoint documents are archived before updates. Production
+Rust, manifests/lockfile, prior recordings/generated bindings and previous
+reports remain byte-identical. The canonical map now measures thirteen
+adapters, twelve unchanged ports and one pending adapter. No fresh Rust
+gate/diff/benchmark is claimed at this native-only checkpoint.
+
+Consequences: Await approval of this concrete plan and single implementation
+unit before bridge/record/Rust edits. Require all completion checks in the plan:
+new plus five retained gates/diffs, a pure all-52-kind/deep-small-stack consumer,
+complete shadows/bridge benchmark, locked workspace/consumer checks and native
+preservation audits. All existing exclusions remain; array/engine families,
+solver/LLVM, other platforms and whole-library cutover are separate work.

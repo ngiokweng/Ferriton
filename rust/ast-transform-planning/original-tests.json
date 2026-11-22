@@ -1,0 +1,186 @@
+{
+  "sources": [
+    {
+      "source": "src/testers/unittests/test_ast_eval.py",
+      "source_sha256": "8d0ddfdc58332c53afe3fff87a42abe2147df919f72aa5e1492cbe828bcc1d2d",
+      "fixture_replacements": 1,
+      "fixture_transformation": "ARCH.X86_64/ARCH.X86 -> ARCH.AARCH64",
+      "unchanged_method_source_sha256": {
+        "test_bswap": "f440c6f6293121783acc171f12aa252618fca87578d06f001782ff8b830a5326",
+        "test_rol": "01b81e687380be490c92eeca7730a4657955c7dd0fe0ad996b41ffec1a58d0f8",
+        "test_ror": "3d283d3997d64dc66efe0e96e69692484a69df1bf906c1929934200ceefb3ce4",
+        "test_sdiv": "294f369f7278804197fafcc85db2cba135a413db0a2c117a7a598024f0537c49",
+        "test_udiv": "e5af4edbc332fefea9242b1ac640870e0a3823f8bf99d9ca114fd79ddc316530",
+        "test_smod": "2895d55458ec11acb414eb7e42ea9990b9676e84b14cb1853a4ede745ddc9fae",
+        "test_srem": "873f0883a71ec64d52fd82be145e6afce8c163b1c329eca3205f2d383b4aa333",
+        "check_ast": "68d25196b78bdc6268b17252130d24a114ab3c1c8d679b3483e78050715496b4"
+      }
+    },
+    {
+      "source": "src/testers/unittests/test_ast_simplification.py",
+      "source_sha256": "828d98280994a61198279f067d44d8c5975ecd93130c3b74fb5e98405efc0348",
+      "fixture_replacements": 6,
+      "fixture_transformation": "ARCH.X86_64/ARCH.X86 -> ARCH.AARCH64",
+      "unchanged_method_source_sha256": {
+        "test_extract_concat": "6ce851e01be4d47a0abfb4f5b5d13720c0132372fbc708892a5aaf243f8ee8c0",
+        "test_extract_concat_2": "73939a94463e9992286bf84d4dc07a99932f71cf65c62a5f2b6cf8cbcb5e87ff",
+        "test_extract_concat_3": "efb07260de1c9630fde9b14510d2de9f113011bfd62ae8ec8b44cd09c946202b",
+        "test_extract_extract": "7b3503db489edc4a1c9747c4422c16e16532cb1507a0d9fc7f026a39516c3332",
+        "test_extract_ref": "9d09da5be0ccebb5a73336d753c2f5eb6b17180861ed1bbbdcdd50647e982fbf"
+      }
+    },
+    {
+      "source": "src/testers/unittests/test_ast_simplification.py",
+      "source_sha256": "828d98280994a61198279f067d44d8c5975ecd93130c3b74fb5e98405efc0348",
+      "fixture_replacements": 6,
+      "fixture_transformation": "ARCH.X86_64/ARCH.X86 -> ARCH.AARCH64",
+      "unchanged_method_source_sha256": {
+        "test_extract_zx": "84663d273ceec13423756296806d67d362e2865d1243a7d3267bcd6bd45e5fe4",
+        "test_extract_sx": "7d5d92ccdb71a0802c07225304ac24391c0999c7999e7fa9e3f227e936df8e8b",
+        "test_concat_extract": "9267f56b7ce0cd1d9018da9e018970eeb8a34201538a16b0bcf56016a49b5f9c",
+        "test_concat_extract_2": "9a9499242dd3becfe05a966777cafae1c1ab216eb2f22b76d2392d5baa68be26",
+        "test_concat_extract_3": "c72aaca66497b299978e2232928b665b65371500c1801b7171343cfe7f0e15b3",
+        "test_concat_extract_4": "3531f1ed8bc4ba017ab82ba9ad056c74c555359075cc7b0c177f84616b6ac052",
+        "test_concat_extract_intersection": "590126cda5a2fd591ceacf68cd48217c6187d644aceff04567b9ba7cfb1bd0e2",
+        "test_concat_extract_order": "ccd1c16c5fefd3df5f85da28b46094155b694ba4d54da4a61c7543d508257784"
+      }
+    }
+  ],
+  "methods": [
+    {
+      "name": "original-TestAstEval-test_bswap",
+      "runs": 2,
+      "operations": 91,
+      "native_query_checks_per_run": 54
+    },
+    {
+      "name": "original-TestAstEval-test_rol",
+      "runs": 2,
+      "operations": 243,
+      "native_query_checks_per_run": 150
+    },
+    {
+      "name": "original-TestAstEval-test_ror",
+      "runs": 2,
+      "operations": 251,
+      "native_query_checks_per_run": 155
+    },
+    {
+      "name": "original-TestAstEval-test_sdiv",
+      "runs": 2,
+      "operations": 498,
+      "native_query_checks_per_run": 282
+    },
+    {
+      "name": "original-TestAstEval-test_udiv",
+      "runs": 2,
+      "operations": 498,
+      "native_query_checks_per_run": 282
+    },
+    {
+      "name": "original-TestAstEval-test_smod",
+      "runs": 2,
+      "operations": 498,
+      "native_query_checks_per_run": 282
+    },
+    {
+      "name": "original-TestAstEval-test_srem",
+      "runs": 2,
+      "operations": 498,
+      "native_query_checks_per_run": 282
+    },
+    {
+      "name": "original-TestAstSimplification4-test_extract_concat",
+      "runs": 2,
+      "operations": 12,
+      "native_query_checks_per_run": 5
+    },
+    {
+      "name": "original-TestAstSimplification4-test_extract_concat_2",
+      "runs": 2,
+      "operations": 51,
+      "native_query_checks_per_run": 28
+    },
+    {
+      "name": "original-TestAstSimplification4-test_extract_concat_3",
+      "runs": 2,
+      "operations": 21,
+      "native_query_checks_per_run": 10
+    },
+    {
+      "name": "original-TestAstSimplification4-test_extract_extract",
+      "runs": 2,
+      "operations": 10,
+      "native_query_checks_per_run": 4
+    },
+    {
+      "name": "original-TestAstSimplification4-test_extract_ref",
+      "runs": 2,
+      "operations": 18,
+      "native_query_checks_per_run": 7
+    },
+    {
+      "name": "original-TestAstSimplification5-test_extract_zx",
+      "runs": 2,
+      "operations": 13,
+      "native_query_checks_per_run": 6
+    },
+    {
+      "name": "original-TestAstSimplification5-test_extract_sx",
+      "runs": 2,
+      "operations": 13,
+      "native_query_checks_per_run": 6
+    },
+    {
+      "name": "original-TestAstSimplification5-test_concat_extract",
+      "runs": 2,
+      "operations": 16,
+      "native_query_checks_per_run": 7
+    },
+    {
+      "name": "original-TestAstSimplification5-test_concat_extract_2",
+      "runs": 2,
+      "operations": 19,
+      "native_query_checks_per_run": 8
+    },
+    {
+      "name": "original-TestAstSimplification5-test_concat_extract_3",
+      "runs": 2,
+      "operations": 23,
+      "native_query_checks_per_run": 10
+    },
+    {
+      "name": "original-TestAstSimplification5-test_concat_extract_4",
+      "runs": 2,
+      "operations": 12,
+      "native_query_checks_per_run": 5
+    },
+    {
+      "name": "original-TestAstSimplification5-test_concat_extract_intersection",
+      "runs": 2,
+      "operations": 18,
+      "native_query_checks_per_run": 8
+    },
+    {
+      "name": "original-TestAstSimplification5-test_concat_extract_order",
+      "runs": 2,
+      "operations": 12,
+      "native_query_checks_per_run": 5
+    }
+  ],
+  "captured_test_methods": 20,
+  "captured_test_runs": 40,
+  "captured_operations_per_run": 2815,
+  "independent_native_query_checks": 3192,
+  "operation_counts": {
+    "context": 20,
+    "expression": 4,
+    "mode": 17,
+    "node": 1166,
+    "node_state": 1596,
+    "variable": 12
+  },
+  "solver_limitation": "Pinned build has no Z3/Bitwuzla; solver assertions do not run. Characterization only.",
+  "excluded_original_tests": "Methods executing x86 instructions, callbacks or solver-only functionality remain outside this family.",
+  "rotation_test_limit": "Original rotation methods toggle SYMBOLIZE_INDEX_ROTATION after construction. New explicit corpus covers construction under this mode."
+}

@@ -1,0 +1,13 @@
+capstone-*/
+triton-*/
+cpu-probe-build/
+*.pyd
+*.dll
+*.lib
+*.exp
+*.obj
+*.ilk
+*.pdb
+*.ilk
+__pycache__/
+

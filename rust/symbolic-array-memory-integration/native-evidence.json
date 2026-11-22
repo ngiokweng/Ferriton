@@ -1,0 +1,71 @@
+{
+  "passed": true,
+  "oracle": {
+    "commit": "0ff0315021c416995e169334b25eb84f818caaeb",
+    "tracked_worktree_clean": true,
+    "source_lock_count": 39,
+    "selected_source_count": 15,
+    "full_status": "?? doc/triton-aarch64-learning.html\n",
+    "pyd_sha256": "1be976a3ebda552e0afdf56a2e632f75303bc0ca430ba0dd1cf1e49f062a2044"
+  },
+  "scenarios": 158,
+  "native_runs_per_scenario": 10,
+  "operations_per_run": 2932,
+  "independent_assertions": 1212,
+  "new_recorded_cases": 377,
+  "original_tests": {
+    "files": {
+      "test_symbolic_array.py": {
+        "methods": [
+          "test_8"
+        ],
+        "source_sha256": "c2f572c19fbf4d8749d7dcf058cfc3d9eaedeff75c99f5a82a3ca0d8d7cc9ece"
+      },
+      "test_symbolic.py": {
+        "methods": [
+          "test_bind_expr_to_memory",
+          "test_bind_expr_to_multi_memory"
+        ],
+        "source_sha256": "54dd83ce984b0db86303f2adc5e0ecfd4b330aa7072425e37e081c044d88a3e0"
+      }
+    },
+    "architectures": [
+      "arm32",
+      "aarch64"
+    ],
+    "runs_per_method_per_architecture": 2,
+    "fixture_changes": "ARM architecture; array/load/store modes enabled; method bodies unchanged",
+    "excluded": "test_symbolic_array test_1..7,9,10 require x86 instruction execution and/or a solver"
+  },
+  "retained_native_replays": {
+    "aarch64": 201,
+    "architecture-values": 2049,
+    "arm32": 802,
+    "arm-operands": 1815,
+    "ast-array": 166,
+    "ast-bitvector": 3227,
+    "ast-foundation": 879,
+    "ast-predicate": 1554,
+    "ast-statement": 994,
+    "ast-transform": 2081,
+    "concrete-cpu": 2131,
+    "instruction": 1245,
+    "modes": 4707,
+    "numeric": 3409,
+    "path-constraint": 891,
+    "path-manager": 278,
+    "symbolic-memory": 444,
+    "symbolic-register": 217,
+    "symbolic-registry": 739,
+    "symbolic-variable": 2392
+  },
+  "retained_native_replay_total": 30221,
+  "evidence_sha256": {
+    "rust/symbolic-array-memory-planning/verify.py": "cf9393f7f9fdc332bbcf47e8b26a17058f3d68f01f77f01b89d66cb87abcfa4d",
+    "rust/symbolic-array-memory-planning/corpus.py": "a21023111a58aad236732c7cec17caa7a7367936e8512abef464db0dee029d9b",
+    "rust/symbolic-array-memory-planning/observations.jsonl": "f85dea04cb579bbe525fd2b016dbd228ad0962b40f1e24272424d1348f0e832c",
+    "rust/symbolic-array-memory-planning/validation.json": "7d7d099a128e0a1cd4781013822e3fc273a87064645b07ff39af8ba5b7fb7570",
+    "rust/symbolic-array-memory-unit/cases.jsonl": "91a268f9a585476451bdff34f3667a3128947642084beb0ecd92026b767ba88c",
+    "rust/symbolic-array-memory-unit/recorded-from.json": "fd9a2a78de1a96a3b33e4a0a4b2d00a95c4778edb75499e0142d9a95e23ef82e"
+  }
+}

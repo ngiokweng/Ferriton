@@ -1,0 +1,308 @@
+{
+  "passed": true,
+  "checkpoint": "PathConstraint native characterization and single-unit implementation proposal",
+  "rust_implementation_started": false,
+  "fresh_rust_gate_diff_benchmark_claimed": false,
+  "original": {
+    "commit": "0ff0315021c416995e169334b25eb84f818caaeb",
+    "clean": true,
+    "native_library_sha256": "1be976a3ebda552e0afdf56a2e632f75303bc0ca430ba0dd1cf1e49f062a2044",
+    "existing_source_lock_hashes": 39,
+    "native_source_fingerprints": 17,
+    "source_inventory_entries": 21
+  },
+  "native_observations": {
+    "scenarios": 662,
+    "operations_per_run": 8270,
+    "identical_native_runs_per_scenario": 10,
+    "categories": {
+      "address": 49,
+      "comment": 10,
+      "context": 1,
+      "copy": 1,
+      "empty": 1,
+      "error": 1,
+      "kinds": 3,
+      "lifetime": 2,
+      "modes": 12,
+      "reference": 1,
+      "symbolic": 1,
+      "taken": 63,
+      "thread": 5,
+      "width": 512
+    },
+    "operations": {
+      "alive_context": 2,
+      "alive_node": 6,
+      "compare": 515,
+      "context": 663,
+      "drop_context": 1,
+      "drop_node": 5,
+      "drop_path_constraint": 2,
+      "expression": 4,
+      "expression_ast": 1,
+      "mode": 24,
+      "node": 2005,
+      "node_state": 2,
+      "path_add": 1591,
+      "path_assign": 92,
+      "path_branch_node": 2,
+      "path_comment": 23,
+      "path_constraint": 836,
+      "path_copy": 249,
+      "path_state": 1704,
+      "path_taken_node": 515,
+      "path_thread": 13,
+      "representation": 5,
+      "set_child": 1,
+      "variable": 4,
+      "variable_update": 2,
+      "watch_context": 1,
+      "watch_node": 2
+    },
+    "ast_types_retained": [
+      3,
+      5,
+      7,
+      13,
+      17,
+      19,
+      23,
+      29,
+      31,
+      37,
+      41,
+      43,
+      47,
+      53,
+      59,
+      61,
+      67,
+      71,
+      73,
+      79,
+      83,
+      89,
+      97,
+      101,
+      103,
+      107,
+      109,
+      113,
+      127,
+      131,
+      137,
+      139,
+      149,
+      151,
+      157,
+      163,
+      167,
+      173,
+      179,
+      181,
+      191,
+      193,
+      197,
+      199,
+      211,
+      223,
+      227,
+      229,
+      233,
+      239,
+      241,
+      251,
+      257,
+      263,
+      269
+    ],
+    "native_exact_errors": {
+      "PathConstraint::addBranchConstraint(): The PC node cannot be null.": 2,
+      "PathConstraint::getSourceAddress(): Something wrong, no branch.": 560,
+      "PathConstraint::getTakenAddress(): Something wrong, no branch taken.": 560,
+      "PathConstraint::getTakenPredicate(): Something wrong, no branch taken.": 561,
+      "PathConstraint::isMultipleBranches(): Path Constraint is empty.": 33
+    },
+    "retained_corpus": {
+      "ast-foundation": 879,
+      "ast-bitvector": 3227,
+      "ast-transform": 2081,
+      "ast-predicate": 1554,
+      "ast-statement": 994,
+      "ast-array": 166
+    },
+    "retained_cases_exact": 8901,
+    "original_test_methods": {
+      "source": "src/testers/unittests/test_path_constraint.py",
+      "source_sha256": "b9bbf1aac678c0f74961c1d48ba44b91f64b8c3a61f7fe5ec44410546272cf5a",
+      "unchanged_method_bodies": [
+        "test_isMultipleBranches",
+        "test_getTakenPredicate",
+        "test_getSourceAddress",
+        "test_getTakenAddress",
+        "test_getBranchConstraints"
+      ],
+      "runs_per_method": 2,
+      "native_query_calls": 10,
+      "fixture_substitution": "Original x86-processing setUp replaced by two native PathConstraint branches (true,17,108,true) and (false,17,23,false), using direct native getters. No x86 processing, path manager or solver result claimed."
+    },
+    "invalid_transport_requests": 16
+  },
+  "analyzer": {
+    "summary": {
+      "packages": 1,
+      "source_files": 15,
+      "test_files": 0,
+      "ui_files": 0,
+      "loc": 805,
+      "units": 15,
+      "ready": 15,
+      "caution": 0,
+      "blocked": 0,
+      "keep": 0,
+      "parse_errors": 0
+    },
+    "start_here": [
+      "numeric.py",
+      "concrete_cpu.py",
+      "ast_array.py",
+      "path_constraint.py",
+      "ast_predicate.py",
+      "ast_statement.py",
+      "ast_bitvector.py",
+      "ast_transform.py",
+      "ast_foundation.py",
+      "architecture_values.py"
+    ],
+    "dependencies": [
+      {
+        "name": "triton",
+        "used_by": 3,
+        "crates": null,
+        "fit": "unknown",
+        "note": ""
+      },
+      {
+        "name": "-architecture-values-oracle",
+        "used_by": 1,
+        "crates": null,
+        "fit": "unknown",
+        "note": ""
+      },
+      {
+        "name": "-arm-operand-oracle",
+        "used_by": 1,
+        "crates": null,
+        "fit": "unknown",
+        "note": ""
+      },
+      {
+        "name": "-ast-array-oracle",
+        "used_by": 1,
+        "crates": null,
+        "fit": "unknown",
+        "note": ""
+      },
+      {
+        "name": "-ast-bitvector-oracle",
+        "used_by": 1,
+        "crates": null,
+        "fit": "unknown",
+        "note": ""
+      },
+      {
+        "name": "-ast-foundation-oracle",
+        "used_by": 1,
+        "crates": null,
+        "fit": "unknown",
+        "note": ""
+      },
+      {
+        "name": "-ast-predicate-oracle",
+        "used_by": 1,
+        "crates": null,
+        "fit": "unknown",
+        "note": ""
+      },
+      {
+        "name": "-ast-statement-oracle",
+        "used_by": 1,
+        "crates": null,
+        "fit": "unknown",
+        "note": ""
+      },
+      {
+        "name": "-ast-transform-oracle",
+        "used_by": 1,
+        "crates": null,
+        "fit": "unknown",
+        "note": ""
+      },
+      {
+        "name": "-concrete-cpu-oracle",
+        "used_by": 1,
+        "crates": null,
+        "fit": "unknown",
+        "note": ""
+      },
+      {
+        "name": "-modes-oracle",
+        "used_by": 1,
+        "crates": null,
+        "fit": "unknown",
+        "note": ""
+      },
+      {
+        "name": "-path-constraint-oracle",
+        "used_by": 1,
+        "crates": null,
+        "fit": "unknown",
+        "note": ""
+      },
+      {
+        "name": "-symbolic-variable-oracle",
+        "used_by": 1,
+        "crates": null,
+        "fit": "unknown",
+        "note": ""
+      }
+    ]
+  },
+  "preservation": {
+    "baseline_artifacts": 793,
+    "unchanged_artifacts": 788,
+    "changed_paths": [
+      "rust/DECISIONS.md",
+      "rust/GLOSSARY.md",
+      "rust/HANDOFF.md",
+      "rust/MAP.md",
+      "rust/PORT_MAP.md"
+    ]
+  },
+  "oracle_extension_sha256": "dc19cd58870db487ee1196dc7a77b2e04c0f76d9ba5be72c9f34fb14df61e87b",
+  "artifacts_sha256": {
+    "rust/path-constraint-plan.md": "09cf287b583d926c67f83e4b5a8e4d3735eba6990e056a4e0df740097388cf22",
+    "rust/path-constraint-planning/.gitignore": "6005eb1b7061cec9c347133b4b836a8b685a89bc07dc39a417964b6c39aa6dba",
+    "rust/path-constraint-planning/analysis.json": "e6a8ea9386222e0a1c10526ddbe368554591311a0fc7ba6e6273cad5d0392fcc",
+    "rust/path-constraint-planning/baseline.json": "558711b70292ce84b99e7c227ed9f76afd8cc5486500bbf8c0b994940ce4e6f6",
+    "rust/path-constraint-planning/before/rust/DECISIONS.md": "962fc8368088d61fa0332ac9e09da47963434f1cb0ede79239da4d49e6f235e0",
+    "rust/path-constraint-planning/before/rust/GLOSSARY.md": "dde63e688bfab1a7af3bbe708511badd5766a8575da284fbe880816bfd39ed21",
+    "rust/path-constraint-planning/before/rust/HANDOFF.md": "42bffa4f7a0ddf61b917a36d68fa4c5739986f88c3ad71eed3e814c57562c8b3",
+    "rust/path-constraint-planning/corpus.py": "a7cfac5cfae17d70b8e221430886a3da7f85d9e05d5f56e04009b6fce439138e",
+    "rust/path-constraint-planning/coverage.json": "3a18d15c7f32a4128b7df99144acfb82ff685fdc42e468da323a6c6f731dbd66",
+    "rust/path-constraint-planning/generate_native.py": "cc7fc337305e4a39bfe9d82e2e6631db8a59899415f583a948bd72f14edfd895",
+    "rust/path-constraint-planning/inputs.jsonl": "b3c0a505096ed702773d3318095c0cec28b97e1533e2ce21c110dfcf849e4096",
+    "rust/path-constraint-planning/native/CMakeLists.txt": "67b3bcade7f8cb53a051c0894d51573312c919aec61ef619d0b0f2fb59c9bb64",
+    "rust/path-constraint-planning/observations.jsonl": "1f3b92aa8654bc6f04fe97e942a968b5223f5bd2a8afbc9ce416fdb67c603886",
+    "rust/path-constraint-planning/original-tests.json": "b346c2f0bc2d7f2a57589c4252d0c78f80b7950fbb635774f2035e03de6d317f",
+    "rust/path-constraint-planning/port-map.json": "ba98cad9b8bea6630d70a09c68b0c79fcaa719b55e26a8d530ad4c7690dfd432",
+    "rust/path-constraint-planning/preservation.json": "7d18581721a9c607982106dd4173aa556cfa2c9cdf28f67c97c4301f37669b30",
+    "rust/path-constraint-planning/prior-PORT_MAP.md": "9f1852b8a78aa1b044f2433509ca815ea92a4d12c56d75fa36b7eaa43be1a0f3",
+    "rust/path-constraint-planning/README.md": "a60282108aa6a4b5006f4ea45ed64bfc1ae796d6ac7093af479ccd7cecddb6c0",
+    "rust/path-constraint-planning/source-inventory.json": "076273876fe412d4dc76a138472b033acefa99eeef572607e92bd41f20984c98",
+    "rust/path-constraint-planning/verify.py": "281dcd15b0bc6bc1085a2746ddc07ca5a373b8603cbfa82783eb823c7a26bf2c",
+    "rust/reference/path_constraint.py": "6bf01c88b06bb3564fee175e202df4e4d48fa8c0f2284d170f48931fdad1d198",
+    "rust/research/path-constraint-contracts.md": "dfc77c9ec384681bf37d1a33d7914bd840dfe6d9d6726710f462fcd4f21c78ec"
+  }
+}

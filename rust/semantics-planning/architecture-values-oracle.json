@@ -1,0 +1,12 @@
+{
+  "original_commit": "0ff0315021c416995e169334b25eb84f818caaeb",
+  "source_hashes_matched": 39,
+  "files": {
+    "rust/oracle-native/triton.pyd": "1be976a3ebda552e0afdf56a2e632f75303bc0ca430ba0dd1cf1e49f062a2044",
+    "rust/oracle-native/cpu-probe-build/Release/triton.dll": "1be976a3ebda552e0afdf56a2e632f75303bc0ca430ba0dd1cf1e49f062a2044",
+    "rust/oracle-native/cpu-probe-build/Release/_architecture_values_oracle.pyd": "9a58e211aa8ee3e319b9ae89e1bb6a753250a0e2577ef8fca1f4c02af6534582",
+    "rust/oracle-native/cpu_probe/architecture_values.cpp": "4567908c817f4aa18bac43ceef79bdc956bc536228a9219e59eaefca1d54e9d8"
+  },
+  "native_source_fingerprints": 37,
+  "original_test_sources": 2
+}

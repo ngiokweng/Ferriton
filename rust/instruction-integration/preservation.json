@@ -1,0 +1,55 @@
+{
+  "baseline_artifacts": 915,
+  "unchanged_artifacts": 906,
+  "intentional_changes": {
+    "Cargo.lock": {
+      "before": "c90a16e7e70fd88f111ddd98917e763c9c97214307506fe767a5deefeb853b9e",
+      "after": "c8dc3778494e1df573724d6d5ced7ca787e1faa34b8d9bf8b21877afb29886e2",
+      "reason": "Add one local package; all existing lock packages remain exact."
+    },
+    "Cargo.toml": {
+      "before": "44a01555503fcccf5841db38d53ae7d06ab773b5b5650349653238ded00b7474",
+      "after": "6078bcdad1f41b5d2334580a533781d4599b64334a929576b65f5055078547f6",
+      "reason": "Add the single verification facade."
+    },
+    "rust/DECISIONS.md": {
+      "before": "b28e197d4fd0ca367f06f0723357d012277b143767da0ca1b2d4d23062468a46",
+      "after": "7f49ee97bf1d0d75612b77c4d5812c8fe0acb246cafc424cecc0b65b14cc4fe6",
+      "reason": "Record explicit user approval and implementation results."
+    },
+    "rust/GLOSSARY.md": {
+      "before": "bf8a9d6870eeaa9bf5e98dbd6780abff289b5cd23d2a7437a1f0211c8d7b1653",
+      "after": "f4937ea1bdf2311fedc94ded72a7c9b6f1c1b2c57c680098c8e52aef0ce758a4",
+      "reason": "Name the new public types."
+    },
+    "rust/HANDOFF.md": {
+      "before": "98b91c65901f69f93c455e48650abebdd9764f10b88af72b8c9e05a5a395b8cc",
+      "after": "d7ec5e5d05eb4022659abcdd330057ed9eb501bddfbb24d6f2a14d01881ed20a",
+      "reason": "Hand off the completed bounded unit."
+    },
+    "rust/MAP.md": {
+      "before": "8e2132448409233a0f958c4c0be3cdcf913a1e0f651b9cdee3b3b04b0d9ab096",
+      "after": "63bcf0a42319ef4d4bc9ad5d6a2659172ce646753807f283aaecee4bc0a1cbde",
+      "reason": "Claim and complete ADR-029."
+    },
+    "rust/PORT_MAP.md": {
+      "before": "6c5ee356507478a682a6297b4aaaf43f74668e77fe458d5bad51c70b5cd97c0d",
+      "after": "c3f5521d5b1bd82388ca5b0da0876521bbd6f9db22f7be2e7014f04ff11e1574",
+      "reason": "Refresh the measured sixteen-adapter map."
+    },
+    "rust/ast-foundation-unit/.rust-anything/diff-history.jsonl": {
+      "before": "de5f548521644a439123c1d83c3665dcc65a62d89428577517a4844487b39fef",
+      "after": "3c4742ed041d103141c3ca39e1439c5f72765d0709e0fd811482664e8d42a1dd",
+      "reason": "Tool-owned bounded replay history; pre-checkpoint bytes are archived."
+    },
+    "rust/ast-foundation-unit/src/port.rs": {
+      "before": "d3a53979f244dcb3affa93d239335e5d3a489c50ce0fd6569a780d64e46a3333",
+      "after": "0133f2068a29c4a810ef2601125cb0b23f6dbdbd4bae251446fac10d1b565d4b",
+      "reason": "Add the approved Instruction/OperandWrapper model and tests; complete native array expression formatting uncovered by its immutable recordings."
+    }
+  },
+  "archive_sha256": "963bcee259b407b9a9ad31c950ca952f71ba5ae1790fb431a9dc1fe7eaa73587",
+  "existing_lock_packages_unchanged": true,
+  "generated_bindings_unchanged": 3,
+  "initial_1245_recordings_unchanged": true
+}

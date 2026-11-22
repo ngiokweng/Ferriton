@@ -1,0 +1,915 @@
+{
+  "build-new": {
+    "command": [
+      "rust-anything",
+      "build",
+      "rust/symbolic-array-memory-unit"
+    ],
+    "exit_code": 0,
+    "seconds": 24.077
+  },
+  "first-diff": {
+    "command": [
+      "rust-anything",
+      "diff",
+      "rust/symbolic-array-memory-unit",
+      "--json"
+    ],
+    "exit_code": 1,
+    "seconds": 0.402
+  },
+  "build-fixed": {
+    "command": [
+      "rust-anything",
+      "build",
+      "rust/symbolic-array-memory-unit"
+    ],
+    "exit_code": 0,
+    "seconds": 6.081
+  },
+  "diff-fixed": {
+    "command": [
+      "rust-anything",
+      "diff",
+      "rust/symbolic-array-memory-unit",
+      "--json"
+    ],
+    "exit_code": 0,
+    "seconds": 0.405
+  },
+  "graph-tests": {
+    "command": [
+      "cargo",
+      "test",
+      "-p",
+      "ferriton-ast-foundation",
+      "--lib",
+      "--offline"
+    ],
+    "exit_code": 101,
+    "seconds": 1.692
+  },
+  "graph-tests-fixed": {
+    "command": [
+      "cargo",
+      "test",
+      "-p",
+      "ferriton-ast-foundation",
+      "--lib",
+      "--offline"
+    ],
+    "exit_code": 0,
+    "seconds": 4.324
+  },
+  "core-tests": {
+    "command": [
+      "cargo",
+      "test",
+      "-p",
+      "ferriton-ast-foundation-core",
+      "--locked",
+      "--offline",
+      "--test",
+      "symbolic_array_memory"
+    ],
+    "exit_code": 101,
+    "seconds": 1.457
+  },
+  "core-tests-fixed": {
+    "command": [
+      "cargo",
+      "test",
+      "-p",
+      "ferriton-ast-foundation-core",
+      "--locked",
+      "--offline",
+      "--test",
+      "symbolic_array_memory"
+    ],
+    "exit_code": 101,
+    "seconds": 0.218
+  },
+  "core-tests-passed": {
+    "command": [
+      "cargo",
+      "test",
+      "-p",
+      "ferriton-ast-foundation-core",
+      "--locked",
+      "--offline",
+      "--test",
+      "symbolic_array_memory"
+    ],
+    "exit_code": 0,
+    "seconds": 0.88
+  },
+  "consumer-test": {
+    "command": [
+      "cargo",
+      "test",
+      "--manifest-path",
+      "rust/symbolic-array-memory-integration/consumer/Cargo.toml",
+      "--offline",
+      "--release"
+    ],
+    "exit_code": 101,
+    "seconds": 23.001
+  },
+  "build-aarch64": {
+    "command": [
+      "rust-anything",
+      "build",
+      "rust/aarch64-unit"
+    ],
+    "exit_code": 0,
+    "seconds": 2.172
+  },
+  "diff-aarch64": {
+    "command": [
+      "rust-anything",
+      "diff",
+      "rust/aarch64-unit",
+      "--json"
+    ],
+    "exit_code": 0,
+    "seconds": 0.384
+  },
+  "build-architecture-values": {
+    "command": [
+      "rust-anything",
+      "build",
+      "rust/architecture-values-unit"
+    ],
+    "exit_code": 0,
+    "seconds": 2.954
+  },
+  "diff-architecture-values": {
+    "command": [
+      "rust-anything",
+      "diff",
+      "rust/architecture-values-unit",
+      "--json"
+    ],
+    "exit_code": 0,
+    "seconds": 0.629
+  },
+  "build-arm32": {
+    "command": [
+      "rust-anything",
+      "build",
+      "rust/arm32-unit"
+    ],
+    "exit_code": 0,
+    "seconds": 1.865
+  },
+  "diff-arm32": {
+    "command": [
+      "rust-anything",
+      "diff",
+      "rust/arm32-unit",
+      "--json"
+    ],
+    "exit_code": 0,
+    "seconds": 0.734
+  },
+  "build-arm-operands": {
+    "command": [
+      "rust-anything",
+      "build",
+      "rust/arm-operands-unit"
+    ],
+    "exit_code": 0,
+    "seconds": 1.275
+  },
+  "diff-arm-operands": {
+    "command": [
+      "rust-anything",
+      "diff",
+      "rust/arm-operands-unit",
+      "--json"
+    ],
+    "exit_code": 0,
+    "seconds": 0.285
+  },
+  "consumer-fmt": {
+    "command": [
+      "cargo",
+      "fmt",
+      "--manifest-path",
+      "rust/symbolic-array-memory-integration/consumer/Cargo.toml",
+      "--",
+      "--check"
+    ],
+    "exit_code": 0,
+    "seconds": 0.103
+  },
+  "build-ast-array": {
+    "command": [
+      "rust-anything",
+      "build",
+      "rust/ast-array-unit"
+    ],
+    "exit_code": 0,
+    "seconds": 21.214
+  },
+  "diff-ast-array": {
+    "command": [
+      "rust-anything",
+      "diff",
+      "rust/ast-array-unit",
+      "--json"
+    ],
+    "exit_code": 0,
+    "seconds": 0.239
+  },
+  "consumer-check": {
+    "command": [
+      "cargo",
+      "check",
+      "--manifest-path",
+      "rust/symbolic-array-memory-integration/consumer/Cargo.toml",
+      "--all-targets",
+      "--locked",
+      "--offline"
+    ],
+    "exit_code": 0,
+    "seconds": 10.332
+  },
+  "consumer-clippy": {
+    "command": [
+      "cargo",
+      "clippy",
+      "--manifest-path",
+      "rust/symbolic-array-memory-integration/consumer/Cargo.toml",
+      "--all-targets",
+      "--locked",
+      "--offline",
+      "--",
+      "-D",
+      "warnings"
+    ],
+    "exit_code": 0,
+    "seconds": 0.491
+  },
+  "consumer-tests": {
+    "command": [
+      "cargo",
+      "test",
+      "--manifest-path",
+      "rust/symbolic-array-memory-integration/consumer/Cargo.toml",
+      "--release",
+      "--locked",
+      "--offline"
+    ],
+    "exit_code": 0,
+    "seconds": 1.544
+  },
+  "consumer-release": {
+    "command": [
+      "cargo",
+      "build",
+      "--manifest-path",
+      "rust/symbolic-array-memory-integration/consumer/Cargo.toml",
+      "--release",
+      "--locked",
+      "--offline"
+    ],
+    "exit_code": 0,
+    "seconds": 0.78
+  },
+  "consumer-small-stack": {
+    "command": [
+      "C:\\Users\\jason\\Desktop\\A\\github\\Ferriton\\rust\\symbolic-array-memory-integration\\consumer\\target\\release\\ferriton-symbolic-array-memory-consumer.exe",
+      "--small-stack"
+    ],
+    "exit_code": 0,
+    "seconds": 0.582
+  },
+  "consumer-dependencies": {
+    "command": [
+      "cargo",
+      "tree",
+      "--manifest-path",
+      "rust/symbolic-array-memory-integration/consumer/Cargo.toml",
+      "--edges",
+      "normal",
+      "--locked",
+      "--offline"
+    ],
+    "exit_code": 0,
+    "seconds": 0.135
+  },
+  "core-dependencies": {
+    "command": [
+      "cargo",
+      "tree",
+      "-p",
+      "ferriton-ast-foundation-core",
+      "--edges",
+      "normal",
+      "--locked",
+      "--offline"
+    ],
+    "exit_code": 0,
+    "seconds": 0.18
+  },
+  "build-ast-bitvector": {
+    "command": [
+      "rust-anything",
+      "build",
+      "rust/ast-bitvector-unit"
+    ],
+    "exit_code": 0,
+    "seconds": 16.319
+  },
+  "diff-ast-bitvector": {
+    "command": [
+      "rust-anything",
+      "diff",
+      "rust/ast-bitvector-unit",
+      "--json"
+    ],
+    "exit_code": 0,
+    "seconds": 1.695
+  },
+  "build-ast-foundation": {
+    "command": [
+      "rust-anything",
+      "build",
+      "rust/ast-foundation-unit"
+    ],
+    "exit_code": 0,
+    "seconds": 15.029
+  },
+  "diff-ast-foundation": {
+    "command": [
+      "rust-anything",
+      "diff",
+      "rust/ast-foundation-unit",
+      "--json"
+    ],
+    "exit_code": 0,
+    "seconds": 0.302
+  },
+  "build-ast-predicate": {
+    "command": [
+      "rust-anything",
+      "build",
+      "rust/ast-predicate-unit"
+    ],
+    "exit_code": 0,
+    "seconds": 15.039
+  },
+  "diff-ast-predicate": {
+    "command": [
+      "rust-anything",
+      "diff",
+      "rust/ast-predicate-unit",
+      "--json"
+    ],
+    "exit_code": 0,
+    "seconds": 2.984
+  },
+  "build-ast-statement": {
+    "command": [
+      "rust-anything",
+      "build",
+      "rust/ast-statement-unit"
+    ],
+    "exit_code": 0,
+    "seconds": 14.56
+  },
+  "diff-ast-statement": {
+    "command": [
+      "rust-anything",
+      "diff",
+      "rust/ast-statement-unit",
+      "--json"
+    ],
+    "exit_code": 0,
+    "seconds": 2.522
+  },
+  "build-ast-transform": {
+    "command": [
+      "rust-anything",
+      "build",
+      "rust/ast-transform-unit"
+    ],
+    "exit_code": 0,
+    "seconds": 15.298
+  },
+  "diff-ast-transform": {
+    "command": [
+      "rust-anything",
+      "diff",
+      "rust/ast-transform-unit",
+      "--json"
+    ],
+    "exit_code": 0,
+    "seconds": 1.128
+  },
+  "build-concrete-cpu": {
+    "command": [
+      "rust-anything",
+      "build",
+      "rust/concrete-cpu-unit"
+    ],
+    "exit_code": 0,
+    "seconds": 2.798
+  },
+  "diff-concrete-cpu": {
+    "command": [
+      "rust-anything",
+      "diff",
+      "rust/concrete-cpu-unit",
+      "--json"
+    ],
+    "exit_code": 0,
+    "seconds": 3.775
+  },
+  "build-instruction": {
+    "command": [
+      "rust-anything",
+      "build",
+      "rust/instruction-unit"
+    ],
+    "exit_code": 0,
+    "seconds": 16.005
+  },
+  "diff-instruction": {
+    "command": [
+      "rust-anything",
+      "diff",
+      "rust/instruction-unit",
+      "--json"
+    ],
+    "exit_code": 0,
+    "seconds": 0.506
+  },
+  "build-modes": {
+    "command": [
+      "rust-anything",
+      "build",
+      "rust/modes-unit"
+    ],
+    "exit_code": 0,
+    "seconds": 1.477
+  },
+  "diff-modes": {
+    "command": [
+      "rust-anything",
+      "diff",
+      "rust/modes-unit",
+      "--json"
+    ],
+    "exit_code": 0,
+    "seconds": 0.397
+  },
+  "build-numeric": {
+    "command": [
+      "rust-anything",
+      "build",
+      "rust/numeric-unit"
+    ],
+    "exit_code": 0,
+    "seconds": 1.859
+  },
+  "diff-numeric": {
+    "command": [
+      "rust-anything",
+      "diff",
+      "rust/numeric-unit",
+      "--json"
+    ],
+    "exit_code": 0,
+    "seconds": 0.573
+  },
+  "native-audit": {
+    "command": [
+      "python",
+      "rust/symbolic-array-memory-integration/verify.py",
+      "--native"
+    ],
+    "exit_code": 0,
+    "seconds": 21.296
+  },
+  "build-path-constraint": {
+    "command": [
+      "rust-anything",
+      "build",
+      "rust/path-constraint-unit"
+    ],
+    "exit_code": 0,
+    "seconds": 16.455
+  },
+  "diff-path-constraint": {
+    "command": [
+      "rust-anything",
+      "diff",
+      "rust/path-constraint-unit",
+      "--json"
+    ],
+    "exit_code": 0,
+    "seconds": 0.302
+  },
+  "build-path-manager": {
+    "command": [
+      "rust-anything",
+      "build",
+      "rust/path-manager-unit"
+    ],
+    "exit_code": 0,
+    "seconds": 15.503
+  },
+  "diff-path-manager": {
+    "command": [
+      "rust-anything",
+      "diff",
+      "rust/path-manager-unit",
+      "--json"
+    ],
+    "exit_code": 0,
+    "seconds": 0.221
+  },
+  "build-symbolic-memory": {
+    "command": [
+      "rust-anything",
+      "build",
+      "rust/symbolic-memory-unit"
+    ],
+    "exit_code": 0,
+    "seconds": 11.16
+  },
+  "diff-symbolic-memory": {
+    "command": [
+      "rust-anything",
+      "diff",
+      "rust/symbolic-memory-unit",
+      "--json"
+    ],
+    "exit_code": 0,
+    "seconds": 0.37
+  },
+  "native-verification": {
+    "command": [
+      "python",
+      "rust/symbolic-array-memory-integration/verify.py",
+      "--native"
+    ],
+    "exit_code": 0,
+    "seconds": 22.269
+  },
+  "build-symbolic-register": {
+    "command": [
+      "rust-anything",
+      "build",
+      "rust/symbolic-register-unit"
+    ],
+    "exit_code": 0,
+    "seconds": 23.652
+  },
+  "diff-symbolic-register": {
+    "command": [
+      "rust-anything",
+      "diff",
+      "rust/symbolic-register-unit",
+      "--json"
+    ],
+    "exit_code": 0,
+    "seconds": 0.305
+  },
+  "gate-symbolic-array-memory": {
+    "command": [
+      "C:\\Users\\jason\\Desktop\\A\\github\\rust-anything\\target\\debug\\rust-anything.exe",
+      "gate",
+      "rust/symbolic-array-memory-unit",
+      "--json"
+    ],
+    "exit_code": 0,
+    "seconds": 3.862
+  },
+  "gate-architecture-values": {
+    "command": [
+      "C:\\Users\\jason\\Desktop\\A\\github\\rust-anything\\target\\debug\\rust-anything.exe",
+      "gate",
+      "rust/architecture-values-unit",
+      "--json"
+    ],
+    "exit_code": 0,
+    "seconds": 7.797
+  },
+  "build-symbolic-registry": {
+    "command": [
+      "rust-anything",
+      "build",
+      "rust/symbolic-registry-unit"
+    ],
+    "exit_code": 0,
+    "seconds": 20.234
+  },
+  "diff-symbolic-registry": {
+    "command": [
+      "rust-anything",
+      "diff",
+      "rust/symbolic-registry-unit",
+      "--json"
+    ],
+    "exit_code": 0,
+    "seconds": 0.273
+  },
+  "build-symbolic-variable": {
+    "command": [
+      "rust-anything",
+      "build",
+      "rust/symbolic-variable-unit"
+    ],
+    "exit_code": 0,
+    "seconds": 1.387
+  },
+  "diff-symbolic-variable": {
+    "command": [
+      "rust-anything",
+      "diff",
+      "rust/symbolic-variable-unit",
+      "--json"
+    ],
+    "exit_code": 0,
+    "seconds": 0.354
+  },
+  "workspace-fmt": {
+    "command": [
+      "cargo",
+      "fmt",
+      "--all",
+      "--",
+      "--check"
+    ],
+    "exit_code": 0,
+    "seconds": 1.509
+  },
+  "workspace-check": {
+    "command": [
+      "cargo",
+      "check",
+      "--workspace",
+      "--all-targets",
+      "--locked",
+      "--offline"
+    ],
+    "exit_code": 0,
+    "seconds": 3.931
+  },
+  "workspace-clippy": {
+    "command": [
+      "cargo",
+      "clippy",
+      "--workspace",
+      "--all-targets",
+      "--locked",
+      "--offline",
+      "--",
+      "-D",
+      "warnings"
+    ],
+    "exit_code": 0,
+    "seconds": 6.544
+  },
+  "workspace-test": {
+    "command": [
+      "cargo",
+      "test",
+      "--workspace",
+      "--locked",
+      "--offline"
+    ],
+    "exit_code": 0,
+    "seconds": 99.306
+  },
+  "gate-aarch64": {
+    "command": [
+      "C:\\Users\\jason\\Desktop\\A\\github\\rust-anything\\target\\debug\\rust-anything.exe",
+      "gate",
+      "rust/aarch64-unit",
+      "--json"
+    ],
+    "exit_code": 0,
+    "seconds": 24.769
+  },
+  "gate-arm32": {
+    "command": [
+      "C:\\Users\\jason\\Desktop\\A\\github\\rust-anything\\target\\debug\\rust-anything.exe",
+      "gate",
+      "rust/arm32-unit",
+      "--json"
+    ],
+    "exit_code": 0,
+    "seconds": 35.31
+  },
+  "gate-concrete-cpu": {
+    "command": [
+      "C:\\Users\\jason\\Desktop\\A\\github\\rust-anything\\target\\debug\\rust-anything.exe",
+      "gate",
+      "rust/concrete-cpu-unit",
+      "--json"
+    ],
+    "exit_code": 0,
+    "seconds": 60.991
+  },
+  "workspace-release": {
+    "command": [
+      "cargo",
+      "build",
+      "--workspace",
+      "--release",
+      "--locked",
+      "--offline"
+    ],
+    "exit_code": 0,
+    "seconds": 143.985
+  },
+  "isolated-core-test": {
+    "command": [
+      "cargo",
+      "test",
+      "-p",
+      "ferriton-ast-foundation-core",
+      "--locked",
+      "--offline"
+    ],
+    "exit_code": 0,
+    "seconds": 1.93
+  },
+  "isolated-observer-check": {
+    "command": [
+      "cargo",
+      "check",
+      "-p",
+      "ferriton-ast-foundation-observer",
+      "--no-default-features",
+      "--features",
+      "verification",
+      "--locked",
+      "--offline"
+    ],
+    "exit_code": 0,
+    "seconds": 1.069
+  },
+  "gate-ast-foundation": {
+    "command": [
+      "C:\\Users\\jason\\Desktop\\A\\github\\rust-anything\\target\\debug\\rust-anything.exe",
+      "gate",
+      "rust/ast-foundation-unit",
+      "--json"
+    ],
+    "exit_code": 0,
+    "seconds": 45.334
+  },
+  "generate-shadow": {
+    "command": [
+      "rust-anything",
+      "shadow",
+      "rust/symbolic-array-memory-unit"
+    ],
+    "exit_code": 0,
+    "seconds": 0.012
+  },
+  "shadow-replay": {
+    "command": [
+      "python",
+      "rust/symbolic-array-memory-integration/check_shadow.py"
+    ],
+    "exit_code": 0,
+    "seconds": 0.936
+  },
+  "gate-ast-bitvector": {
+    "command": [
+      "C:\\Users\\jason\\Desktop\\A\\github\\rust-anything\\target\\debug\\rust-anything.exe",
+      "gate",
+      "rust/ast-bitvector-unit",
+      "--json"
+    ],
+    "exit_code": 0,
+    "seconds": 27.029
+  },
+  "gate-ast-transform": {
+    "command": [
+      "C:\\Users\\jason\\Desktop\\A\\github\\rust-anything\\target\\debug\\rust-anything.exe",
+      "gate",
+      "rust/ast-transform-unit",
+      "--json"
+    ],
+    "exit_code": 0,
+    "seconds": 25.597
+  },
+  "gate-ast-predicate": {
+    "command": [
+      "C:\\Users\\jason\\Desktop\\A\\github\\rust-anything\\target\\debug\\rust-anything.exe",
+      "gate",
+      "rust/ast-predicate-unit",
+      "--json"
+    ],
+    "exit_code": 0,
+    "seconds": 28.721
+  },
+  "gate-ast-statement": {
+    "command": [
+      "C:\\Users\\jason\\Desktop\\A\\github\\rust-anything\\target\\debug\\rust-anything.exe",
+      "gate",
+      "rust/ast-statement-unit",
+      "--json"
+    ],
+    "exit_code": 0,
+    "seconds": 24.29
+  },
+  "gate-ast-array": {
+    "command": [
+      "C:\\Users\\jason\\Desktop\\A\\github\\rust-anything\\target\\debug\\rust-anything.exe",
+      "gate",
+      "rust/ast-array-unit",
+      "--json"
+    ],
+    "exit_code": 0,
+    "seconds": 18.365
+  },
+  "gate-path-constraint": {
+    "command": [
+      "C:\\Users\\jason\\Desktop\\A\\github\\rust-anything\\target\\debug\\rust-anything.exe",
+      "gate",
+      "rust/path-constraint-unit",
+      "--json"
+    ],
+    "exit_code": 0,
+    "seconds": 15.897
+  },
+  "gate-instruction": {
+    "command": [
+      "C:\\Users\\jason\\Desktop\\A\\github\\rust-anything\\target\\debug\\rust-anything.exe",
+      "gate",
+      "rust/instruction-unit",
+      "--json"
+    ],
+    "exit_code": 0,
+    "seconds": 16.361
+  },
+  "gate-path-manager": {
+    "command": [
+      "C:\\Users\\jason\\Desktop\\A\\github\\rust-anything\\target\\debug\\rust-anything.exe",
+      "gate",
+      "rust/path-manager-unit",
+      "--json"
+    ],
+    "exit_code": 0,
+    "seconds": 15.901
+  },
+  "gate-symbolic-registry": {
+    "command": [
+      "C:\\Users\\jason\\Desktop\\A\\github\\rust-anything\\target\\debug\\rust-anything.exe",
+      "gate",
+      "rust/symbolic-registry-unit",
+      "--json"
+    ],
+    "exit_code": 0,
+    "seconds": 15.853
+  },
+  "gate-symbolic-register": {
+    "command": [
+      "C:\\Users\\jason\\Desktop\\A\\github\\rust-anything\\target\\debug\\rust-anything.exe",
+      "gate",
+      "rust/symbolic-register-unit",
+      "--json"
+    ],
+    "exit_code": 0,
+    "seconds": 7.345
+  },
+  "gate-symbolic-memory": {
+    "command": [
+      "C:\\Users\\jason\\Desktop\\A\\github\\rust-anything\\target\\debug\\rust-anything.exe",
+      "gate",
+      "rust/symbolic-memory-unit",
+      "--json"
+    ],
+    "exit_code": 0,
+    "seconds": 5.454
+  },
+  "benchmark": {
+    "command": [
+      "rust-anything",
+      "bench",
+      "rust/symbolic-array-memory-unit",
+      "--min-ms",
+      "1500",
+      "--json"
+    ],
+    "exit_code": 0,
+    "seconds": 3.638
+  },
+  "final-audit": {
+    "command": [
+      "python",
+      "rust/symbolic-array-memory-integration/verify.py",
+      "--final"
+    ],
+    "exit_code": 0,
+    "seconds": 1.505
+  }
+}

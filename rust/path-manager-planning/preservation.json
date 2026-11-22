@@ -1,0 +1,32 @@
+{
+  "baseline_artifacts": 3909,
+  "unchanged_artifacts": 3904,
+  "changed_checkpoint_docs": {
+    "rust/DECISIONS.md": {
+      "before": "7f49ee97bf1d0d75612b77c4d5812c8fe0acb246cafc424cecc0b65b14cc4fe6",
+      "after": "203890dd0f0c51c7dcc772bc925dad99d0de6badccfdaf953f23d3c2b181ad49",
+      "reason": "Advance the PathManager native planning checkpoint and measured map."
+    },
+    "rust/GLOSSARY.md": {
+      "before": "f4937ea1bdf2311fedc94ded72a7c9b6f1c1b2c57c680098c8e52aef0ce758a4",
+      "after": "5f93424942c710a666763855659dc47c002921d8a1e93d4ce0ea03c98c370743",
+      "reason": "Advance the PathManager native planning checkpoint and measured map."
+    },
+    "rust/HANDOFF.md": {
+      "before": "d7ec5e5d05eb4022659abcdd330057ed9eb501bddfbb24d6f2a14d01881ed20a",
+      "after": "a5e9c48575a40d1484c63aab9f5a74b37ecc484747f7fd2a34066cf357448008",
+      "reason": "Advance the PathManager native planning checkpoint and measured map."
+    },
+    "rust/MAP.md": {
+      "before": "63bcf0a42319ef4d4bc9ad5d6a2659172ce646753807f283aaecee4bc0a1cbde",
+      "after": "9f143acccd0d0c0d16fae9a2585a95b0388cc9a835ac64490e52b5dbf049dbf5",
+      "reason": "Advance the PathManager native planning checkpoint and measured map."
+    },
+    "rust/PORT_MAP.md": {
+      "before": "c3f5521d5b1bd82388ca5b0da0876521bbd6f9db22f7be2e7014f04ff11e1574",
+      "after": "955cc7ec11eed9a8b12a8d0c963274d1a82f6af864d71297b98316c23d5eb06a",
+      "reason": "Advance the PathManager native planning checkpoint and measured map."
+    }
+  },
+  "production_rust_manifests_lockfiles_recordings_and_bindings_unchanged": true
+}

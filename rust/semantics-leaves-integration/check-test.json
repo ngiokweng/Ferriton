@@ -1,0 +1,12 @@
+{
+  "name": "test",
+  "command": [
+    "cargo",
+    "test",
+    "--workspace",
+    "--locked"
+  ],
+  "passed": true,
+  "log": "workspace-test.log",
+  "passed_tests": 68
+}

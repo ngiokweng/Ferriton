@@ -1,0 +1,6 @@
+{
+  "tests_run": 30,
+  "captured_calls": 39,
+  "scope": "Unchanged Immediate test bodies with AArch64 context fixture; unchanged BitsVector accessor test bodies with explicit native ranges matching their fixtures.",
+  "native_immediate_results_checked_against_adapter": true
+}

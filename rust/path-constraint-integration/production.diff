@@ -1,0 +1,473 @@
+--- before/shared-port.rs
++++ after/shared-port.rs
+@@ -657,6 +657,143 @@
+             }
+             drop(node_rc);
+         }
++    }
++}
++
++/// An immutable branch record retaining the original shared predicate identity.
++#[derive(Clone)]
++pub struct BranchConstraint {
++    taken: bool,
++    source: u64,
++    destination: u64,
++    predicate: NodeHandle,
++}
++
++impl BranchConstraint {
++    pub fn is_taken(&self) -> bool {
++        self.taken
++    }
++
++    pub fn source_address(&self) -> u64 {
++        self.source
++    }
++
++    pub fn destination_address(&self) -> u64 {
++        self.destination
++    }
++
++    pub fn predicate(&self) -> &NodeHandle {
++        &self.predicate
++    }
++}
++
++/// Native PathConstraint value semantics over the existing shared AST graph.
++///
++/// Copies own separate branch containers and metadata, while predicates remain
++/// shared, mutable AST handles. Retaining a predicate does not add an AST parent.
++#[derive(Clone)]
++pub struct PathConstraint {
++    branches: Vec<BranchConstraint>,
++    thread_id: u32,
++    comment: String,
++}
++
++impl Default for PathConstraint {
++    fn default() -> Self {
++        Self {
++            branches: Vec::new(),
++            thread_id: u32::MAX,
++            comment: String::new(),
++        }
++    }
++}
++
++impl PathConstraint {
++    pub fn new() -> Self {
++        Self::default()
++    }
++
++    pub fn assign_from(&mut self, source: &Self) {
++        *self = source.clone();
++    }
++
++    /// Append verbatim metadata; only a null predicate is rejected.
++    pub fn add_branch_constraint(
++        &mut self,
++        taken: bool,
++        source: u64,
++        destination: u64,
++        predicate: Option<&NodeHandle>,
++    ) -> Result<(), String> {
++        let predicate = predicate.ok_or_else(|| {
++            "PathConstraint::addBranchConstraint(): The PC node cannot be null.".to_string()
++        })?;
++        self.branches.push(BranchConstraint {
++            taken,
++            source,
++            destination,
++            predicate: predicate.clone(),
++        });
++        Ok(())
++    }
++
++    pub fn branch_constraints(&self) -> &[BranchConstraint] {
++        &self.branches
++    }
++
++    pub fn source_address(&self) -> Result<u64, String> {
++        self.branches
++            .iter()
++            .find(|branch| branch.taken)
++            .map(|branch| branch.source)
++            .ok_or_else(|| {
++                "PathConstraint::getSourceAddress(): Something wrong, no branch.".to_string()
++            })
++    }
++
++    pub fn taken_address(&self) -> Result<u64, String> {
++        self.branches
++            .iter()
++            .find(|branch| branch.taken)
++            .map(|branch| branch.destination)
++            .ok_or_else(|| {
++                "PathConstraint::getTakenAddress(): Something wrong, no branch taken.".to_string()
++            })
++    }
++
++    pub fn taken_predicate(&self) -> Result<NodeHandle, String> {
++        self.branches
++            .iter()
++            .find(|branch| branch.taken)
++            .map(|branch| branch.predicate.clone())
++            .ok_or_else(|| {
++                "PathConstraint::getTakenPredicate(): Something wrong, no branch taken.".to_string()
++            })
++    }
++
++    pub fn is_multiple_branches(&self) -> Result<bool, String> {
++        if self.branches.is_empty() {
++            Err("PathConstraint::isMultipleBranches(): Path Constraint is empty.".into())
++        } else {
++            Ok(self.branches.len() > 1)
++        }
++    }
++
++    pub fn thread_id(&self) -> u32 {
++        self.thread_id
++    }
++
++    pub fn set_thread_id(&mut self, thread_id: u32) {
++        self.thread_id = thread_id;
++    }
++
++    pub fn comment(&self) -> &str {
++        &self.comment
++    }
++
++    /// Preserve the native length-aware UTF-8 string, including embedded NUL.
++    pub fn set_comment(&mut self, comment: String) {
++        self.comment = comment;
+     }
+ }
+ 
+@@ -4308,6 +4445,7 @@
+     variables: BTreeMap<String, Rc<RefCell<SymbolicVariable>>>,
+     expressions: BTreeMap<String, ExpressionHandle>,
+     memories: BTreeMap<String, MemoryAccess>,
++    paths: BTreeMap<String, PathConstraint>,
+     weak_nodes: BTreeMap<String, Weak<RefCell<AstNode>>>,
+     weak_contexts: BTreeMap<String, Weak<RefCell<AstContext>>>,
+ }
+@@ -4322,6 +4460,7 @@
+             variables: BTreeMap::new(),
+             expressions: BTreeMap::new(),
+             memories: BTreeMap::new(),
++            paths: BTreeMap::new(),
+             weak_nodes: BTreeMap::new(),
+             weak_contexts: BTreeMap::new(),
+         }
+@@ -4417,6 +4556,41 @@
+     ) -> Result<(), ExecuteError> {
+         self.nodes.insert(text(value, name)?, node);
+         Ok(())
++    }
++
++    fn path(&self, op: &Value, name: &str) -> Result<&PathConstraint, ExecuteError> {
++        self.paths
++            .get(&text(op, name)?)
++            .ok_or_else(|| ExecuteError::Transport(format!("unknown handle: {name}")))
++    }
++
++    fn path_mut(&mut self, op: &Value) -> Result<&mut PathConstraint, ExecuteError> {
++        self.paths
++            .get_mut(&text(op, "path")?)
++            .ok_or_else(|| ExecuteError::Transport("unknown handle: path".into()))
++    }
++
++    fn path_state(&self, path: &PathConstraint, render: bool) -> Result<Value, ExecuteError> {
++        let mut branches = Vec::with_capacity(path.branch_constraints().len());
++        for branch in path.branch_constraints() {
++            let predicate = branch.predicate();
++            branches.push(json!({
++                "taken": branch.is_taken(),
++                "source": format!("{:#x}", branch.source_address()),
++                "destination": format!("{:#x}", branch.destination_address()),
++                "predicate_labels": label(predicate, &self.nodes),
++                "predicate": node_state(predicate, render, &self.nodes, &self.contexts)?,
++            }));
++        }
++        Ok(json!({
++            "thread_id": path.thread_id(),
++            "comment": path.comment(),
++            "branches": branches,
++            "source": path.source_address().map(|value| json!(format!("{value:#x}"))).unwrap_or_else(error_value),
++            "taken_address": path.taken_address().map(|value| json!(format!("{value:#x}"))).unwrap_or_else(error_value),
++            "taken_predicate": path.taken_predicate().map(|node| label(&node, &self.nodes)).unwrap_or_else(error_value),
++            "multiple": path.is_multiple_branches().map(|value| json!(value)).unwrap_or_else(error_value),
++        }))
+     }
+ 
+     fn execute(&mut self, op: &Value) -> Result<Value, ExecuteError> {
+@@ -4938,6 +5112,72 @@
+                     .integer_value()
+                     .map_err(ExecuteError::Native)?)))
+             }
++            "path_constraint" => {
++                self.paths.insert(text(op, "key")?, PathConstraint::new());
++                Ok(Value::Null)
++            }
++            "path_copy" => {
++                let copy = self.path(op, "path")?.clone();
++                self.paths.insert(text(op, "key")?, copy);
++                Ok(Value::Null)
++            }
++            "path_assign" => {
++                let source = self.path(op, "source")?.clone();
++                self.path_mut(op)?.assign_from(&source);
++                Ok(Value::Null)
++            }
++            "path_add" => {
++                let predicate = self.optional_node(op, "node")?;
++                let taken = flag(op, "taken")?;
++                let source = number(op, "source")?;
++                let destination = number(op, "destination")?;
++                self.path_mut(op)?
++                    .add_branch_constraint(taken, source, destination, predicate.as_ref())
++                    .map_err(ExecuteError::Native)?;
++                Ok(Value::Null)
++            }
++            "path_thread" => {
++                let value = small(op, "value")?;
++                self.path_mut(op)?.set_thread_id(value);
++                Ok(Value::Null)
++            }
++            "path_comment" => {
++                let value = text(op, "value")?;
++                self.path_mut(op)?.set_comment(value);
++                Ok(Value::Null)
++            }
++            "path_state" => {
++                let render = op
++                    .get("render")
++                    .map(|_| flag(op, "render"))
++                    .transpose()?
++                    .unwrap_or(false);
++                self.path_state(self.path(op, "path")?, render)
++            }
++            "path_taken_node" => {
++                let node = self
++                    .path(op, "path")?
++                    .taken_predicate()
++                    .map_err(ExecuteError::Native)?;
++                self.put_node(op, "key", node)?;
++                Ok(Value::Null)
++            }
++            "path_branch_node" => {
++                let index = small(op, "index")? as usize;
++                let node = self
++                    .path(op, "path")?
++                    .branch_constraints()
++                    .get(index)
++                    .ok_or_else(|| ExecuteError::Transport("invalid branch lookup".into()))?
++                    .predicate()
++                    .clone();
++                self.put_node(op, "key", node)?;
++                Ok(Value::Null)
++            }
++            "drop_path_constraint" => {
++                self.paths.remove(&text(op, "key")?);
++                Ok(Value::Null)
++            }
+             "node_index_size" => {
+                 let node = Self::get(&self.nodes, op, "node")?;
+                 Ok(match node.index_size() {
+@@ -5542,6 +5782,195 @@
+             )),
+         )
+         .unwrap()
++    }
++
++    #[test]
++    fn path_defaults_and_all_five_errors_preserve_state() {
++        let ctx = context();
++        let node = bv(0, 8, &ctx);
++        let mut path = PathConstraint::new();
++        assert_eq!(path.thread_id(), u32::MAX);
++        assert_eq!(path.comment(), "");
++        assert!(path.branch_constraints().is_empty());
++        for populated in [false, true] {
++            if populated {
++                path.add_branch_constraint(false, 1, 2, Some(&node))
++                    .unwrap();
++            }
++            assert_eq!(
++                path.source_address().unwrap_err(),
++                "PathConstraint::getSourceAddress(): Something wrong, no branch."
++            );
++            assert_eq!(
++                path.taken_address().unwrap_err(),
++                "PathConstraint::getTakenAddress(): Something wrong, no branch taken."
++            );
++            assert_eq!(
++                path.taken_predicate().err().unwrap(),
++                "PathConstraint::getTakenPredicate(): Something wrong, no branch taken."
++            );
++            if populated {
++                assert!(!path.is_multiple_branches().unwrap());
++            } else {
++                assert_eq!(
++                    path.is_multiple_branches().unwrap_err(),
++                    "PathConstraint::isMultipleBranches(): Path Constraint is empty."
++                );
++            }
++            let count = path.branch_constraints().len();
++            path.set_thread_id(27);
++            path.set_comment("before\0error".into());
++            assert_eq!(
++                path.add_branch_constraint(true, 3, 4, None).unwrap_err(),
++                "PathConstraint::addBranchConstraint(): The PC node cannot be null."
++            );
++            assert_eq!(path.branch_constraints().len(), count);
++            assert_eq!(path.thread_id(), 27);
++            assert_eq!(path.comment(), "before\0error");
++        }
++    }
++
++    #[test]
++    fn path_first_taken_order_boundaries_and_unfiltered_nodes() {
++        let ctx = context();
++        let zero = bv(0, 8, &ctx);
++        let mut path = PathConstraint::new();
++        let nodes = [
++            zero.clone(),
++            AstContext::integer(&ctx, 7u32.into()),
++            AstContext::string(&ctx, "metadata\0\u{1f642}".into()),
++            AstContext::array(&ctx, u32::MAX),
++        ];
++        for (index, node) in nodes.iter().enumerate() {
++            let hash = node.get_hash();
++            let parents = node.live_parents().len();
++            path.add_branch_constraint(
++                index > 0,
++                u64::MAX - index as u64,
++                index as u64,
++                Some(node),
++            )
++            .unwrap();
++            assert_eq!(node.get_hash(), hash);
++            assert_eq!(node.live_parents().len(), parents);
++            assert!(path.branch_constraints()[index].predicate().ptr_eq(node));
++            assert_eq!(path.branch_constraints()[index].is_taken(), index > 0);
++        }
++        assert!(path.is_multiple_branches().unwrap());
++        assert_eq!(path.source_address().unwrap(), u64::MAX - 1);
++        assert_eq!(path.taken_address().unwrap(), 1);
++        assert!(path.taken_predicate().unwrap().ptr_eq(&nodes[1]));
++        assert_eq!(path.branch_constraints()[0].source_address(), u64::MAX);
++        assert_eq!(path.branch_constraints()[0].destination_address(), 0);
++        // Metadata can mark a concretely false, nonlogical predicate as taken.
++        let mut false_taken = PathConstraint::new();
++        false_taken
++            .add_branch_constraint(true, 0, u64::MAX, Some(&zero))
++            .unwrap();
++        assert!(false_taken.taken_predicate().unwrap().evaluate().is_zero());
++        assert_eq!(false_taken.taken_address().unwrap(), u64::MAX);
++    }
++
++    #[test]
++    fn path_copies_own_metadata_but_share_mutable_predicates() {
++        let ctx = context();
++        let left = bv(1, 8, &ctx);
++        let right = bv(2, 8, &ctx);
++        let root = AstContext::binary(&ctx, BinaryOp::Add, &left, &right).unwrap();
++        let mut path = PathConstraint::new();
++        path.add_branch_constraint(true, 17, 108, Some(&root))
++            .unwrap();
++        let mut copy = path.clone();
++        copy.set_comment("copy\0\u{1f642}\n".into());
++        copy.set_thread_id(0);
++        copy.add_branch_constraint(true, 7, 8, Some(&left)).unwrap();
++        assert_eq!(path.comment(), "");
++        assert_eq!(path.thread_id(), u32::MAX);
++        assert_eq!(path.branch_constraints().len(), 1);
++        assert_eq!(copy.branch_constraints().len(), 2);
++        let hash = root.get_hash();
++        assert!(root.live_parents().is_empty());
++        root.set_child(0, Some(&right)).unwrap();
++        assert_eq!(
++            path.taken_predicate().unwrap().evaluate(),
++            BigUint::from(4u32)
++        );
++        assert!(
++            path.taken_predicate()
++                .unwrap()
++                .ptr_eq(copy.branch_constraints()[0].predicate())
++        );
++        assert_ne!(root.get_hash(), hash);
++        assert!(root.live_parents().is_empty());
++        assert_eq!(copy.comment(), "copy\0\u{1f642}\n");
++        for thread_id in [0, 1, 0x7fff_ffff, 0x8000_0000, u32::MAX] {
++            copy.set_thread_id(thread_id);
++            assert_eq!(copy.thread_id(), thread_id);
++        }
++    }
++
++    #[test]
++    fn path_assignment_releases_replaced_roots_and_getter_retains_ownership() {
++        let ctx = context();
++        let old = bv(1, 8, &ctx);
++        let new = bv(2, 8, &ctx);
++        let old_weak = Rc::downgrade(old.rc());
++        let new_weak = Rc::downgrade(new.rc());
++        let context_weak = Rc::downgrade(&ctx);
++        let mut target = PathConstraint::new();
++        target
++            .add_branch_constraint(true, 1, 2, Some(&old))
++            .unwrap();
++        let mut source = PathConstraint::new();
++        source.set_comment("source".into());
++        source.set_thread_id(4);
++        source
++            .add_branch_constraint(true, 3, 4, Some(&new))
++            .unwrap();
++        drop(old);
++        assert!(old_weak.upgrade().is_some());
++        target.assign_from(&source);
++        assert!(old_weak.upgrade().is_none());
++        assert_eq!(target.comment(), "source");
++        assert_eq!(target.thread_id(), 4);
++        let held = target.taken_predicate().unwrap();
++        drop(new);
++        drop(ctx);
++        drop(source);
++        target.assign_from(&PathConstraint::default());
++        assert_eq!(target.thread_id(), u32::MAX);
++        assert!(target.branch_constraints().is_empty());
++        assert!(new_weak.upgrade().is_some());
++        assert!(context_weak.upgrade().is_some());
++        drop(held);
++        assert!(new_weak.upgrade().is_none());
++        assert!(context_weak.upgrade().is_none());
++    }
++
++    #[test]
++    fn path_reference_and_variable_updates_do_not_rewrite_taken_metadata() {
++        let ctx = context();
++        let variable = variable(&ctx, 0, 8);
++        let one = bv(1, 8, &ctx);
++        let predicate = AstContext::equal(&ctx, &variable, &one).unwrap();
++        let expression = SymbolicExpression::new(Some(predicate), 9, 2, String::new());
++        let reference = AstContext::reference(&ctx, expression.clone()).unwrap();
++        let mut path = PathConstraint::new();
++        path.add_branch_constraint(true, 17, 108, Some(&reference))
++            .unwrap();
++        let copy = path.clone();
++        assert!(copy.taken_predicate().unwrap().evaluate().is_zero());
++        AstContext::update_variable(&ctx, "SymVar_0", 1u32.into()).unwrap();
++        assert_eq!(copy.taken_predicate().unwrap().evaluate(), BigUint::one());
++        expression.set_root(&bv(42, 8, &ctx)).unwrap();
++        assert_eq!(
++            copy.taken_predicate().unwrap().evaluate(),
++            BigUint::from(42u32)
++        );
++        assert!(copy.taken_predicate().unwrap().ptr_eq(&reference));
++        assert!(copy.branch_constraints()[0].is_taken());
++        assert_eq!(copy.source_address().unwrap(), 17);
++        assert_eq!(copy.taken_address().unwrap(), 108);
+     }
+ 
+     #[test]

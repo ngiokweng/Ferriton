@@ -1,0 +1,29 @@
+{
+  "passed": true,
+  "checks": [
+    {
+      "mode": "old",
+      "cases": 2131,
+      "shadow_comparisons": 0,
+      "mismatches": 0
+    },
+    {
+      "mode": "shadow",
+      "cases": 2131,
+      "shadow_comparisons": 2131,
+      "mismatches": 0
+    },
+    {
+      "mode": "new",
+      "cases": 2131,
+      "shadow_comparisons": 0,
+      "mismatches": 0
+    },
+    {
+      "mode": "kill-switch",
+      "cases": 2131,
+      "shadow_comparisons": 0,
+      "mismatches": 0
+    }
+  ]
+}

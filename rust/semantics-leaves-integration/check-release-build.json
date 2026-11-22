@@ -1,0 +1,12 @@
+{
+  "name": "release-build",
+  "command": [
+    "cargo",
+    "build",
+    "--workspace",
+    "--release",
+    "--locked"
+  ],
+  "passed": true,
+  "log": "workspace-release-build.log"
+}

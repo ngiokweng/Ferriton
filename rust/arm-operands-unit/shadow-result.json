@@ -1,0 +1,23 @@
+{
+  "modes": [
+    {
+      "mode": "old",
+      "cases": 1815,
+      "calls": 0,
+      "mismatches": 0
+    },
+    {
+      "mode": "shadow",
+      "cases": 1815,
+      "calls": 1815,
+      "mismatches": 0
+    },
+    {
+      "mode": "new",
+      "cases": 1815,
+      "calls": 0,
+      "mismatches": 0
+    }
+  ],
+  "kill_switch": "passed"
+}

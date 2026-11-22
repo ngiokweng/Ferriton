@@ -1,0 +1,1272 @@
+--- before/port.rs
++++ after/port.rs
+@@ -10,9 +10,7 @@
+ use num_bigint::BigUint;
+ use num_traits::{One, Zero};
+ use std::cell::RefCell;
+-#[cfg(feature = "verification")]
+-use std::collections::BTreeMap;
+-use std::collections::{HashMap, HashSet, VecDeque};
++use std::collections::{BTreeMap, HashMap, HashSet, VecDeque};
+ use std::fmt;
+ use std::rc::{Rc, Weak};
+ 
+@@ -1073,6 +1071,595 @@
+     }
+ }
+ 
++/// Native OperandWrapper tag. Invalid tags cannot be publicly constructed.
++#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
++#[repr(u32)]
++pub enum OperandType {
++    Immediate = 1,
++    Memory = 2,
++    Register = 3,
++}
++
++/// A tag and three independent payloads, including inactive payload ownership.
++#[derive(Clone)]
++pub struct OperandWrapper {
++    kind: OperandType,
++    immediate: Immediate,
++    memory: MemoryAccess,
++    register: Register,
++}
++
++impl OperandWrapper {
++    pub fn from_immediate(value: &Immediate) -> Self {
++        Self {
++            kind: OperandType::Immediate,
++            immediate: value.clone(),
++            memory: MemoryAccess::default(),
++            register: Register::default(),
++        }
++    }
++
++    pub fn from_memory(value: &MemoryAccess) -> Self {
++        Self {
++            kind: OperandType::Memory,
++            immediate: Immediate::default(),
++            memory: value.clone(),
++            register: Register::default(),
++        }
++    }
++
++    pub fn from_register(value: &Register) -> Self {
++        Self {
++            kind: OperandType::Register,
++            immediate: Immediate::default(),
++            memory: MemoryAccess::default(),
++            register: value.clone(),
++        }
++    }
++
++    pub fn kind(&self) -> OperandType {
++        self.kind
++    }
++    pub fn immediate(&self) -> &Immediate {
++        &self.immediate
++    }
++    pub fn memory(&self) -> &MemoryAccess {
++        &self.memory
++    }
++    pub fn register(&self) -> &Register {
++        &self.register
++    }
++    pub fn immediate_mut(&mut self) -> &mut Immediate {
++        &mut self.immediate
++    }
++    pub fn memory_mut(&mut self) -> &mut MemoryAccess {
++        &mut self.memory
++    }
++    pub fn register_mut(&mut self) -> &mut Register {
++        &mut self.register
++    }
++    pub fn set_immediate(&mut self, value: &Immediate) {
++        self.immediate = value.clone();
++    }
++    pub fn set_memory(&mut self, value: &MemoryAccess) {
++        self.memory = value.clone();
++    }
++    pub fn set_register(&mut self, value: &Register) {
++        self.register = value.clone();
++    }
++
++    fn range(&self) -> &BitsVector {
++        match self.kind {
++            OperandType::Immediate => &self.immediate,
++            OperandType::Memory => self.memory.range(),
++            OperandType::Register => &self.register,
++        }
++    }
++
++    pub fn size(&self) -> u32 {
++        self.bit_size() / 8
++    }
++    pub fn bit_size(&self) -> u32 {
++        self.range().get_vector_size()
++    }
++    pub fn high(&self) -> u32 {
++        self.range().get_high()
++    }
++    pub fn low(&self) -> u32 {
++        self.range().get_low()
++    }
++
++    pub fn is_less_than(&self, other: &Self) -> bool {
++        if self.kind != other.kind {
++            return self.kind < other.kind;
++        }
++        match self.kind {
++            OperandType::Immediate => self.immediate.is_less_than(&other.immediate),
++            OperandType::Memory => self.memory.is_less_than(&other.memory),
++            OperandType::Register => self.register.is_less_than(&other.register),
++        }
++    }
++}
++
++impl PartialEq for OperandWrapper {
++    fn eq(&self, other: &Self) -> bool {
++        self.kind == other.kind
++            && match self.kind {
++                OperandType::Immediate => self.immediate == other.immediate,
++                OperandType::Memory => self.memory == other.memory,
++                OperandType::Register => self.register == other.register,
++            }
++    }
++}
++impl Eq for OperandWrapper {}
++
++impl fmt::Display for OperandWrapper {
++    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
++        match self.kind {
++            OperandType::Immediate => self.immediate.fmt(f),
++            OperandType::Memory => self.memory.fmt(f),
++            OperandType::Register => self.register.fmt(f),
++        }
++    }
++}
++
++/// Native first-key equivalence and coarse removal for an instruction effect.
++pub trait EffectValue: Clone {
++    fn effect_ordering_key(&self) -> u64;
++    fn matches_removal(&self, other: &Self) -> bool;
++}
++
++impl EffectValue for MemoryAccess {
++    fn effect_ordering_key(&self) -> u64 {
++        self.ordering_key()
++    }
++    fn matches_removal(&self, other: &Self) -> bool {
++        self.address == other.address
++    }
++}
++impl EffectValue for Register {
++    fn effect_ordering_key(&self) -> u64 {
++        u64::from(self.get_id().0)
++    }
++    fn matches_removal(&self, other: &Self) -> bool {
++        self.get_id() == other.get_id()
++    }
++}
++impl EffectValue for Immediate {
++    fn effect_ordering_key(&self) -> u64 {
++        // Same wrapping hash as Immediate::<; equality is deliberately finer.
++        let mut seed = 0u64;
++        for value in [self.get_value(), u64::from(self.get_size())] {
++            seed ^= value
++                .wrapping_add(0x9e37_79b9_7f4a_7c13)
++                .wrapping_add(seed << 6)
++                .wrapping_add(seed >> 2);
++        }
++        seed
++    }
++    fn matches_removal(&self, other: &Self) -> bool {
++        self.get_value() == other.get_value()
++    }
++}
++
++/// Copied architecture value and a nullable strong shared AST owner.
++#[derive(Clone)]
++pub struct EffectEntry<T> {
++    value: T,
++    node: Option<NodeHandle>,
++}
++impl<T> EffectEntry<T> {
++    pub fn value(&self) -> &T {
++        &self.value
++    }
++    pub fn node(&self) -> Option<&NodeHandle> {
++        self.node.as_ref()
++    }
++}
++
++/// Members with an equivalent native first key. Member iteration is unordered.
++/// ADR-029 excludes native raw-pointer tie order from equivalence.
++#[derive(Clone)]
++pub struct EffectGroup<T> {
++    members: HashMap<Option<usize>, EffectEntry<T>>,
++}
++impl<T> EffectGroup<T> {
++    pub fn members(&self) -> impl Iterator<Item = &EffectEntry<T>> {
++        self.members.values()
++    }
++    pub fn len(&self) -> usize {
++        self.members.len()
++    }
++    pub fn is_empty(&self) -> bool {
++        self.members.is_empty()
++    }
++}
++
++/// First-key ordered groups, deduplicated by first key and AST identity.
++#[derive(Clone)]
++pub struct EffectSet<T> {
++    groups: BTreeMap<u64, EffectGroup<T>>,
++}
++impl<T> Default for EffectSet<T> {
++    fn default() -> Self {
++        Self {
++            groups: BTreeMap::new(),
++        }
++    }
++}
++impl<T: EffectValue> EffectSet<T> {
++    pub fn groups(&self) -> impl Iterator<Item = &EffectGroup<T>> {
++        self.groups.values()
++    }
++    pub fn len(&self) -> usize {
++        self.groups.values().map(EffectGroup::len).sum()
++    }
++    pub fn is_empty(&self) -> bool {
++        self.groups.is_empty()
++    }
++    pub fn clear(&mut self) {
++        self.groups.clear();
++    }
++
++    pub fn insert(&mut self, value: &T, node: Option<&NodeHandle>) {
++        let group = self
++            .groups
++            .entry(value.effect_ordering_key())
++            .or_insert_with(|| EffectGroup {
++                members: HashMap::new(),
++            });
++        group
++            .members
++            .entry(node.map(NodeHandle::identity))
++            .or_insert_with(|| EffectEntry {
++                value: value.clone(),
++                node: node.cloned(),
++            });
++    }
++
++    /// Remove every matching address, register ID or immediate numeric value.
++    pub fn remove(&mut self, value: &T) {
++        self.groups.retain(|_, group| {
++            group
++                .members
++                .retain(|_, entry| !entry.value.matches_removal(value));
++            !group.is_empty()
++        });
++    }
++
++    fn any(&self, predicate: impl Fn(&T) -> bool) -> bool {
++        self.groups()
++            .flat_map(EffectGroup::members)
++            .any(|entry| predicate(entry.value()))
++    }
++}
++
++/// Native instruction data/effects; no decoding or execution engine.
++#[derive(Default)]
++pub struct Instruction {
++    address: u64,
++    architecture: u32,
++    thread_id: u32,
++    instruction_type: u32,
++    prefix: u32,
++    condition: u32,
++    size: u32,
++    opcode: [u8; 16],
++    disassembly: String,
++    branch: bool,
++    control_flow: bool,
++    condition_taken: bool,
++    tainted: bool,
++    thumb: bool,
++    write_back: bool,
++    update_flag: bool,
++    loads: EffectSet<MemoryAccess>,
++    stores: EffectSet<MemoryAccess>,
++    reads: EffectSet<Register>,
++    writes: EffectSet<Register>,
++    immediates: EffectSet<Immediate>,
++    undefined: BTreeMap<RegisterId, Register>,
++    operands: Vec<OperandWrapper>,
++    expressions: Vec<ExpressionHandle>,
++}
++
++impl Clone for Instruction {
++    /// Native copy leaves Thumb indeterminate. Safe copies initialize it false;
++    /// native equivalence applies only after explicit initialization (ADR-029).
++    fn clone(&self) -> Self {
++        Self {
++            address: self.address,
++            architecture: self.architecture,
++            thread_id: self.thread_id,
++            instruction_type: self.instruction_type,
++            prefix: self.prefix,
++            condition: self.condition,
++            size: self.size,
++            opcode: self.opcode,
++            disassembly: self.disassembly.clone(),
++            branch: self.branch,
++            control_flow: self.control_flow,
++            condition_taken: self.condition_taken,
++            tainted: self.tainted,
++            thumb: false,
++            write_back: self.write_back,
++            update_flag: self.update_flag,
++            loads: self.loads.clone(),
++            stores: self.stores.clone(),
++            reads: self.reads.clone(),
++            writes: self.writes.clone(),
++            immediates: self.immediates.clone(),
++            undefined: self.undefined.clone(),
++            operands: self.operands.clone(),
++            expressions: self.expressions.clone(),
++        }
++    }
++
++    fn clone_from(&mut self, source: &Self) {
++        self.assign_from(source);
++    }
++}
++
++impl Instruction {
++    pub fn new(opcode: &[u8]) -> Result<Self, String> {
++        Self::at(0, opcode)
++    }
++    pub fn at(address: u64, opcode: &[u8]) -> Result<Self, String> {
++        let mut value = Self {
++            address,
++            ..Self::default()
++        };
++        value.set_opcode(opcode)?;
++        Ok(value)
++    }
++    pub fn address(&self) -> u64 {
++        self.address
++    }
++    pub fn set_address(&mut self, value: u64) {
++        self.address = value;
++    }
++    pub fn next_address(&self) -> u64 {
++        self.address.wrapping_add(u64::from(self.size))
++    }
++    pub fn architecture(&self) -> u32 {
++        self.architecture
++    }
++    /// Native architecture enum value, within 0..=6 in the defined contract.
++    pub fn set_architecture(&mut self, value: u32) {
++        self.architecture = value;
++    }
++    pub fn thread_id(&self) -> u32 {
++        self.thread_id
++    }
++    pub fn set_thread_id(&mut self, value: u32) {
++        self.thread_id = value;
++    }
++    pub fn instruction_type(&self) -> u32 {
++        self.instruction_type
++    }
++    pub fn set_instruction_type(&mut self, value: u32) {
++        self.instruction_type = value;
++    }
++    pub fn prefix(&self) -> u32 {
++        self.prefix
++    }
++    /// Native prefix enum metadata (0..=4), independent of architecture.
++    pub fn set_prefix(&mut self, value: u32) {
++        self.prefix = value;
++    }
++    pub fn condition(&self) -> u32 {
++        self.condition
++    }
++    /// Native ARM condition enum metadata (0..=15).
++    pub fn set_condition(&mut self, value: u32) {
++        self.condition = value;
++    }
++    pub fn size(&self) -> u32 {
++        self.size
++    }
++    pub fn set_size(&mut self, value: u32) {
++        self.size = value;
++    }
++    /// Bounded physical storage, independent of full-u32 size metadata.
++    pub fn opcode_buffer(&self) -> &[u8; 16] {
++        &self.opcode
++    }
++    pub fn set_opcode(&mut self, value: &[u8]) -> Result<(), String> {
++        if value.len() > self.opcode.len() {
++            return Err("Instruction::setOpcode(): Invalid size (too big).".into());
++        }
++        self.opcode[..value.len()].copy_from_slice(value);
++        self.size = value.len() as u32;
++        Ok(())
++    }
++    pub fn disassembly(&self) -> &str {
++        &self.disassembly
++    }
++    pub fn set_disassembly(&mut self, value: String) {
++        self.disassembly = value;
++    }
++    pub fn is_branch(&self) -> bool {
++        self.branch
++    }
++    pub fn set_branch(&mut self, value: bool) {
++        self.branch = value;
++    }
++    pub fn is_control_flow(&self) -> bool {
++        self.control_flow
++    }
++    pub fn set_control_flow(&mut self, value: bool) {
++        self.control_flow = value;
++    }
++    pub fn is_condition_taken(&self) -> bool {
++        self.condition_taken
++    }
++    pub fn set_condition_taken(&mut self, value: bool) {
++        self.condition_taken = value;
++    }
++    pub fn is_tainted(&self) -> bool {
++        self.tainted
++    }
++    pub fn set_taint(&mut self, value: bool) {
++        self.tainted = value;
++    }
++    pub fn is_thumb(&self) -> bool {
++        self.thumb
++    }
++    pub fn set_thumb(&mut self, value: bool) {
++        self.thumb = value;
++    }
++    pub fn is_write_back(&self) -> bool {
++        self.write_back
++    }
++    pub fn set_write_back(&mut self, value: bool) {
++        self.write_back = value;
++    }
++    pub fn is_update_flag(&self) -> bool {
++        self.update_flag
++    }
++    pub fn set_update_flag(&mut self, value: bool) {
++        self.update_flag = value;
++    }
++    pub fn is_prefixed(&self) -> bool {
++        self.prefix != 0
++    }
++    pub fn is_memory_read(&self) -> bool {
++        !self.loads.is_empty()
++    }
++    pub fn is_memory_write(&self) -> bool {
++        !self.stores.is_empty()
++    }
++    pub fn loads(&self) -> &EffectSet<MemoryAccess> {
++        &self.loads
++    }
++    pub fn loads_mut(&mut self) -> &mut EffectSet<MemoryAccess> {
++        &mut self.loads
++    }
++    pub fn stores(&self) -> &EffectSet<MemoryAccess> {
++        &self.stores
++    }
++    pub fn stores_mut(&mut self) -> &mut EffectSet<MemoryAccess> {
++        &mut self.stores
++    }
++    pub fn reads(&self) -> &EffectSet<Register> {
++        &self.reads
++    }
++    pub fn reads_mut(&mut self) -> &mut EffectSet<Register> {
++        &mut self.reads
++    }
++    pub fn writes(&self) -> &EffectSet<Register> {
++        &self.writes
++    }
++    pub fn writes_mut(&mut self) -> &mut EffectSet<Register> {
++        &mut self.writes
++    }
++    pub fn immediates(&self) -> &EffectSet<Immediate> {
++        &self.immediates
++    }
++    pub fn immediates_mut(&mut self) -> &mut EffectSet<Immediate> {
++        &mut self.immediates
++    }
++    pub fn undefined_registers(&self) -> impl Iterator<Item = &Register> {
++        self.undefined.values()
++    }
++    pub fn set_undefined_register(&mut self, value: &Register) {
++        self.undefined
++            .entry(value.get_id())
++            .or_insert_with(|| value.clone());
++    }
++    pub fn remove_undefined_register(&mut self, value: &Register) {
++        self.undefined.remove(&value.get_id());
++    }
++    pub fn clear_undefined_registers(&mut self) {
++        self.undefined.clear();
++    }
++    pub fn operands(&self) -> &[OperandWrapper] {
++        &self.operands
++    }
++    pub fn operands_mut(&mut self) -> &mut Vec<OperandWrapper> {
++        &mut self.operands
++    }
++    pub fn expressions(&self) -> &[ExpressionHandle] {
++        &self.expressions
++    }
++    /// Direct vector edits, like native public vector edits, do not write back metadata.
++    pub fn expressions_mut(&mut self) -> &mut Vec<ExpressionHandle> {
++        &mut self.expressions
++    }
++
++    pub fn add_symbolic_expression(
++        &mut self,
++        expression: Option<&ExpressionHandle>,
++    ) -> Result<(), String> {
++        let expression = expression.ok_or_else(|| {
++            "Instruction::addSymbolicExpression(): Cannot add a null expression.".to_owned()
++        })?;
++        expression.set_disassembly(self.to_string());
++        expression.set_address(self.address);
++        self.expressions.push(expression.clone());
++        Ok(())
++    }
++    pub fn recompute_taint(&mut self) {
++        self.tainted |= self.expressions.iter().any(ExpressionHandle::is_tainted);
++    }
++    pub fn is_symbolized(&self) -> bool {
++        self.expressions.iter().any(ExpressionHandle::is_symbolized)
++    }
++    pub fn is_read_from(&self, operand: &OperandWrapper) -> bool {
++        match operand.kind {
++            OperandType::Immediate => self.immediates.any(|value| value == operand.immediate()),
++            OperandType::Memory => self
++                .loads
++                .any(|value| value.is_overlap_with(operand.memory())),
++            OperandType::Register => self
++                .reads
++                .any(|value| value.is_overlap_with(operand.register())),
++        }
++    }
++    pub fn is_write_to(&self, operand: &OperandWrapper) -> bool {
++        match operand.kind {
++            OperandType::Immediate => false,
++            OperandType::Memory => self
++                .stores
++                .any(|value| value.is_overlap_with(operand.memory())),
++            OperandType::Register => self
++                .writes
++                .any(|value| value.is_overlap_with(operand.register())),
++        }
++    }
++    /// Assignment preserves the destination's Thumb flag, as native copy does.
++    pub fn assign_from(&mut self, source: &Self) {
++        let thumb = self.thumb;
++        *self = source.clone();
++        self.thumb = thumb;
++    }
++    /// Retains architecture, Thumb and undefined registers.
++    pub fn clear(&mut self) {
++        let undefined = std::mem::take(&mut self.undefined);
++        *self = Self {
++            architecture: self.architecture,
++            thumb: self.thumb,
++            undefined,
++            ..Self::default()
++        };
++    }
++}
++
++impl fmt::Display for Instruction {
++    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
++        write!(
++            f,
++            "0x{:x}: {}",
++            self.address,
++            if self.disassembly.is_empty() {
++                "<not disassembled>"
++            } else {
++                &self.disassembly
++            }
++        )
++    }
++}
++
+ /// Materialize the complete register snapshot used by MemoryAccess origins.
+ pub fn register_value(
+     id: u32,
+@@ -1297,6 +1884,18 @@
+         })?;
+         let representation = root.context().borrow().representation();
+         let text = match representation {
++            0 if root.is_array() => {
++                let id = self.formatted_id()?;
++                let size = root.index_size()?;
++                if root.node_type() == NodeType::Array {
++                    format!("(declare-fun {id} () (Array (_ BitVec {size}) (_ BitVec 8)))")
++                } else {
++                    format!(
++                        "(define-fun {id} () (Array (_ BitVec {size}) (_ BitVec 8)) {})",
++                        print_node(&root)?
++                    )
++                }
++            }
+             0 => format!(
+                 "(define-fun {} () (_ BitVec {}) {})",
+                 self.formatted_id()?,
+@@ -4446,6 +5045,8 @@
+     expressions: BTreeMap<String, ExpressionHandle>,
+     memories: BTreeMap<String, MemoryAccess>,
+     paths: BTreeMap<String, PathConstraint>,
++    instructions: BTreeMap<String, Instruction>,
++    operands: BTreeMap<String, OperandWrapper>,
+     weak_nodes: BTreeMap<String, Weak<RefCell<AstNode>>>,
+     weak_contexts: BTreeMap<String, Weak<RefCell<AstContext>>>,
+ }
+@@ -4461,6 +5062,8 @@
+             expressions: BTreeMap::new(),
+             memories: BTreeMap::new(),
+             paths: BTreeMap::new(),
++            instructions: BTreeMap::new(),
++            operands: BTreeMap::new(),
+             weak_nodes: BTreeMap::new(),
+             weak_contexts: BTreeMap::new(),
+         }
+@@ -4593,9 +5196,393 @@
+         }))
+     }
+ 
++    fn instruction(&self, op: &Value) -> Result<&Instruction, ExecuteError> {
++        self.instructions
++            .get(&text(op, "instruction")?)
++            .ok_or_else(|| ExecuteError::Transport("unknown instruction".into()))
++    }
++
++    fn instruction_mut(&mut self, op: &Value) -> Result<&mut Instruction, ExecuteError> {
++        self.instructions
++            .get_mut(&text(op, "instruction")?)
++            .ok_or_else(|| ExecuteError::Transport("unknown instruction".into()))
++    }
++
++    fn make_operand(&self, op: &Value) -> Result<OperandWrapper, ExecuteError> {
++        Ok(match text(op, "kind")?.as_str() {
++            "immediate" => OperandWrapper::from_immediate(&make_immediate(field(op, "value")?)?),
++            "memory" => OperandWrapper::from_memory(&self.memory(op, "memory")?),
++            "register" => OperandWrapper::from_register(&make_register(field(op, "value")?)?),
++            _ => return Err(ExecuteError::Transport("invalid operand kind".into())),
++        })
++    }
++
++    fn operand_state(&self, operand: &OperandWrapper) -> Value {
++        json!({"type": operand.kind() as u32, "size": operand.size(), "bits": operand.bit_size(),
++            "high": operand.high(), "low": operand.low(), "text": operand.to_string(),
++            "immediate": immediate_state(operand.immediate()), "memory": memory_state(operand.memory(), &self.nodes),
++            "register": register_state(operand.register())})
++    }
++
++    fn effect_state<T: EffectValue>(
++        &self,
++        effects: &EffectSet<T>,
++        observe: impl Fn(&T) -> Value,
++    ) -> Result<Value, ExecuteError> {
++        let mut rows = Vec::with_capacity(effects.len());
++        for group in effects.groups() {
++            let mut members = BTreeMap::new();
++            for entry in group.members() {
++                let labels = optional_label(entry.node(), &self.nodes);
++                // Verification-only labelled membership projection, never a production tie order.
++                // Use the seam's stdlib repr only for tied groups, including arbitrary Unicode labels.
++                let key = if group.len() == 1 {
++                    String::new()
++                } else if labels.is_null() {
++                    "None".to_owned()
++                } else {
++                    use pyo3::prelude::*;
++                    let names = labels
++                        .as_array()
++                        .into_iter()
++                        .flatten()
++                        .filter_map(Value::as_str);
++                    Python::initialize();
++                    Python::attach(|py| -> PyResult<String> {
++                        pyo3::types::PyList::new(py, names.collect::<Vec<_>>())?
++                            .repr()?
++                            .extract()
++                    })
++                    .map_err(|error| ExecuteError::Transport(error.to_string()))?
++                };
++                let node = entry
++                    .node()
++                    .map(|node| node_state(node, false, &self.nodes, &self.contexts))
++                    .transpose()
++                    .map_err(ExecuteError::Transport)?;
++                let row = json!({"value": observe(entry.value()), "node": node, "labels": labels});
++                if members.insert(key, row).is_some() {
++                    return Err(ExecuteError::Transport(
++                        "unlabelled tied nodes outside observation domain".into(),
++                    ));
++                }
++            }
++            rows.extend(members.into_values());
++        }
++        Ok(Value::Array(rows))
++    }
++
++    fn instruction_state(&self, value: &Instruction) -> Result<Value, ExecuteError> {
++        let expressions = value
++            .expressions()
++            .iter()
++            .map(|expression| {
++                let labels = self
++                    .expressions
++                    .iter()
++                    .filter_map(|(name, candidate)| {
++                        Rc::ptr_eq(expression.rc(), candidate.rc()).then_some(name)
++                    })
++                    .collect::<Vec<_>>();
++                json!({"labels": labels, "value": expression_state(expression, &self.nodes)})
++            })
++            .collect::<Vec<_>>();
++        Ok(json!({
++            "address": format!("{:#x}", value.address()), "next_address": format!("{:#x}", value.next_address()),
++            "thread_id": value.thread_id(), "architecture": value.architecture(), "type": value.instruction_type(),
++            "prefix": value.prefix(), "condition": value.condition(), "size": value.size(),
++            "opcode_buffer": value.opcode_buffer(), "disassembly": value.disassembly(), "text": value.to_string(),
++            "branch": value.is_branch(), "control_flow": value.is_control_flow(), "condition_taken": value.is_condition_taken(),
++            "tainted": value.is_tainted(), "symbolized": value.is_symbolized(), "memory_read": value.is_memory_read(),
++            "memory_write": value.is_memory_write(), "prefixed": value.is_prefixed(), "write_back": value.is_write_back(),
++            "update_flag": value.is_update_flag(), "thumb": value.is_thumb(),
++            "operands": value.operands().iter().map(|op| self.operand_state(op)).collect::<Vec<_>>(),
++            "expressions": expressions, "undefined": value.undefined_registers().map(register_state).collect::<Vec<_>>(),
++            "loads": self.effect_state(value.loads(), |memory| memory_state(memory, &self.nodes))?,
++            "stores": self.effect_state(value.stores(), |memory| memory_state(memory, &self.nodes))?,
++            "reads": self.effect_state(value.reads(), register_state)?, "writes": self.effect_state(value.writes(), register_state)?,
++            "immediates": self.effect_state(value.immediates(), immediate_state)?,
++        }))
++    }
++
++    fn opcode_bytes(op: &Value) -> Result<Vec<u8>, ExecuteError> {
++        let bytes = field(op, "value")?
++            .as_array()
++            .ok_or_else(|| ExecuteError::Transport("invalid opcode transport".into()))?;
++        if bytes.len() > 17 {
++            return Err(ExecuteError::Transport("invalid opcode transport".into()));
++        }
++        bytes
++            .iter()
++            .map(|value| {
++                value
++                    .as_u64()
++                    .and_then(|n| u8::try_from(n).ok())
++                    .ok_or_else(|| ExecuteError::Transport("invalid byte".into()))
++            })
++            .collect()
++    }
++
+     fn execute(&mut self, op: &Value) -> Result<Value, ExecuteError> {
+         let action = text(op, "op")?;
+         match action.as_str() {
++            "instruction" => {
++                let mut value = if op.get("value").is_some() {
++                    Instruction::new(&Self::opcode_bytes(op)?).map_err(ExecuteError::Native)?
++                } else {
++                    Instruction::default()
++                };
++                if op.get("address").is_some() {
++                    value.set_address(number(op, "address")?);
++                }
++                self.instructions.insert(text(op, "key")?, value);
++                Ok(Value::Null)
++            }
++            "instruction_state" => self.instruction_state(self.instruction(op)?),
++            "instruction_copy" => {
++                let mut value = self.instruction(op)?.clone();
++                value.set_thumb(flag(op, "thumb")?);
++                self.instructions.insert(text(op, "key")?, value);
++                Ok(Value::Null)
++            }
++            "instruction_assign" => {
++                let source = Self::get(&self.instructions, op, "source")?;
++                self.instruction_mut(op)?.assign_from(&source);
++                Ok(Value::Null)
++            }
++            "instruction_clear" => {
++                self.instruction_mut(op)?.clear();
++                Ok(Value::Null)
++            }
++            "instruction_opcode" => {
++                let bytes = Self::opcode_bytes(op)?;
++                self.instruction_mut(op)?
++                    .set_opcode(&bytes)
++                    .map_err(ExecuteError::Native)?;
++                Ok(Value::Null)
++            }
++            "instruction_number" => {
++                let slot = text(op, "slot")?;
++                if slot == "address" {
++                    let n = number(op, "value")?;
++                    self.instruction_mut(op)?.set_address(n);
++                } else {
++                    let n = small(op, "value")?;
++                    let value = self.instruction_mut(op)?;
++                    match slot.as_str() {
++                        "thread" => value.set_thread_id(n),
++                        "size" => value.set_size(n),
++                        "type" => value.set_instruction_type(n),
++                        "architecture" if n <= 6 => value.set_architecture(n),
++                        "prefix" if n <= 4 => value.set_prefix(n),
++                        "condition" if n <= 15 => value.set_condition(n),
++                        _ => {
++                            return Err(ExecuteError::Transport(
++                                "invalid instruction number slot or enum".into(),
++                            ));
++                        }
++                    }
++                }
++                Ok(Value::Null)
++            }
++            "instruction_flag" => {
++                let slot = text(op, "slot")?;
++                let n = flag(op, "value")?;
++                let value = self.instruction_mut(op)?;
++                match slot.as_str() {
++                    "thumb" => value.set_thumb(n),
++                    "branch" => value.set_branch(n),
++                    "control_flow" => value.set_control_flow(n),
++                    "condition_taken" => value.set_condition_taken(n),
++                    "tainted" => value.set_taint(n),
++                    "write_back" => value.set_write_back(n),
++                    "update_flag" => value.set_update_flag(n),
++                    _ => {
++                        return Err(ExecuteError::Transport(
++                            "invalid instruction flag slot".into(),
++                        ));
++                    }
++                }
++                Ok(Value::Null)
++            }
++            "instruction_disassembly" => {
++                let text = text(op, "value")?;
++                self.instruction_mut(op)?.set_disassembly(text);
++                Ok(Value::Null)
++            }
++            "instruction_taint" => {
++                self.instruction_mut(op)?.recompute_taint();
++                Ok(Value::Null)
++            }
++            "instruction_expression" => {
++                let expression = if field(op, "expr")?.is_null() {
++                    None
++                } else {
++                    Some(self.expression(op, "expr")?)
++                };
++                self.instruction_mut(op)?
++                    .add_symbolic_expression(expression.as_ref())
++                    .map_err(ExecuteError::Native)?;
++                Ok(Value::Null)
++            }
++            "instruction_get_expression" => {
++                let index = small(op, "index")? as usize;
++                let expression = self
++                    .instruction(op)?
++                    .expressions()
++                    .get(index)
++                    .cloned()
++                    .ok_or_else(|| ExecuteError::Transport("invalid expression index".into()))?;
++                self.expressions.insert(text(op, "key")?, expression);
++                Ok(Value::Null)
++            }
++            "instruction_operand" => {
++                let operand = Self::get(&self.operands, op, "operand")?;
++                self.instruction_mut(op)?.operands_mut().push(operand);
++                Ok(Value::Null)
++            }
++            "instruction_get_operand" => {
++                let index = small(op, "index")? as usize;
++                let operand = self
++                    .instruction(op)?
++                    .operands()
++                    .get(index)
++                    .cloned()
++                    .ok_or_else(|| ExecuteError::Transport("invalid operand index".into()))?;
++                self.operands.insert(text(op, "key")?, operand);
++                Ok(Value::Null)
++            }
++            "instruction_clear_expressions" => {
++                self.instruction_mut(op)?.expressions_mut().clear();
++                Ok(Value::Null)
++            }
++            "instruction_clear_operands" => {
++                self.instruction_mut(op)?.operands_mut().clear();
++                Ok(Value::Null)
++            }
++            "instruction_effect" => {
++                let slot = text(op, "slot")?;
++                let node = self.optional_node(op, "node")?;
++                match slot.as_str() {
++                    "load" | "store" => {
++                        let memory = self.memory(op, "memory")?;
++                        let value = self.instruction_mut(op)?;
++                        if slot == "load" {
++                            value.loads_mut().insert(&memory, node.as_ref());
++                        } else {
++                            value.stores_mut().insert(&memory, node.as_ref());
++                        }
++                    }
++                    "read" | "write" => {
++                        let register = make_register(field(op, "value")?)?;
++                        let value = self.instruction_mut(op)?;
++                        if slot == "read" {
++                            value.reads_mut().insert(&register, node.as_ref());
++                        } else {
++                            value.writes_mut().insert(&register, node.as_ref());
++                        }
++                    }
++                    "immediate" => {
++                        let immediate = make_immediate(field(op, "value")?)?;
++                        self.instruction_mut(op)?
++                            .immediates_mut()
++                            .insert(&immediate, node.as_ref());
++                    }
++                    _ => return Err(ExecuteError::Transport("invalid effect slot".into())),
++                }
++                Ok(Value::Null)
++            }
++            "instruction_remove" => {
++                let slot = text(op, "slot")?;
++                match slot.as_str() {
++                    "load" | "store" => {
++                        let memory = self.memory(op, "memory")?;
++                        let value = self.instruction_mut(op)?;
++                        if slot == "load" {
++                            value.loads_mut().remove(&memory);
++                        } else {
++                            value.stores_mut().remove(&memory);
++                        }
++                    }
++                    "read" | "write" | "undefined" => {
++                        let register = make_register(field(op, "value")?)?;
++                        let value = self.instruction_mut(op)?;
++                        match slot.as_str() {
++                            "read" => value.reads_mut().remove(&register),
++                            "write" => value.writes_mut().remove(&register),
++                            _ => value.remove_undefined_register(&register),
++                        }
++                    }
++                    "immediate" => {
++                        let immediate = make_immediate(field(op, "value")?)?;
++                        self.instruction_mut(op)?
++                            .immediates_mut()
++                            .remove(&immediate);
++                    }
++                    _ => return Err(ExecuteError::Transport("invalid removal slot".into())),
++                }
++                Ok(Value::Null)
++            }
++            "instruction_undefined" => {
++                let register = make_register(field(op, "value")?)?;
++                self.instruction_mut(op)?.set_undefined_register(&register);
++                Ok(Value::Null)
++            }
++            "instruction_query" => {
++                let value = self.instruction(op)?;
++                let operand = Self::get(&self.operands, op, "operand")?;
++                Ok(
++                    json!({"read": value.is_read_from(&operand), "write": value.is_write_to(&operand)}),
++                )
++            }
++            "drop_instruction" => {
++                self.instructions.remove(&text(op, "key")?);
++                Ok(Value::Null)
++            }
++            "operand" => {
++                let value = self.make_operand(op)?;
++                self.operands.insert(text(op, "key")?, value);
++                Ok(Value::Null)
++            }
++            "operand_copy" => {
++                let value = Self::get(&self.operands, op, "operand")?;
++                self.operands.insert(text(op, "key")?, value);
++                Ok(Value::Null)
++            }
++            "operand_assign" => {
++                let value = Self::get(&self.operands, op, "source")?;
++                let target = self
++                    .operands
++                    .get_mut(&text(op, "operand")?)
++                    .ok_or_else(|| ExecuteError::Transport("unknown operand".into()))?;
++                *target = value;
++                Ok(Value::Null)
++            }
++            "operand_set" => {
++                let source = self.make_operand(op)?;
++                let target = self
++                    .operands
++                    .get_mut(&text(op, "operand")?)
++                    .ok_or_else(|| ExecuteError::Transport("unknown operand".into()))?;
++                match source.kind() {
++                    OperandType::Immediate => target.set_immediate(source.immediate()),
++                    OperandType::Memory => target.set_memory(source.memory()),
++                    OperandType::Register => target.set_register(source.register()),
++                }
++                Ok(Value::Null)
++            }
++            "operand_state" => Ok(self.operand_state(&Self::get(&self.operands, op, "operand")?)),
++            "operand_compare" => {
++                let a = Self::get(&self.operands, op, "left")?;
++                let b = Self::get(&self.operands, op, "right")?;
++                Ok(
++                    json!({"equal": a == b, "less": a.is_less_than(&b), "reverse_less": b.is_less_than(&a)}),
++                )
++            }
++            "drop_operand" => {
++                self.operands.remove(&text(op, "key")?);
++                Ok(Value::Null)
++            }
+             "context" => {
+                 let key = text(op, "key")?;
+                 let modes = if let Some(name) = op.get("share_modes").and_then(Value::as_str) {
+@@ -5785,6 +6772,231 @@
+     }
+ 
+     #[test]
++    fn instruction_buffer_errors_assignment_and_clear_omissions() {
++        let mut value = Instruction::at(u64::MAX, &[9; 16]).unwrap();
++        value.set_opcode(&[1, 2]).unwrap();
++        assert_eq!(value.next_address(), 1);
++        assert_eq!(&value.opcode_buffer()[2..], &[9; 14]);
++        assert_eq!(
++            value.set_opcode(&[0; 17]).unwrap_err(),
++            "Instruction::setOpcode(): Invalid size (too big)."
++        );
++        assert_eq!(value.size(), 2);
++        value.set_opcode(&[]).unwrap();
++        assert_eq!(&value.opcode_buffer()[..2], &[1, 2]);
++        value.set_size(u32::MAX);
++        assert_eq!(value.next_address(), u64::from(u32::MAX) - 1);
++        value.set_architecture(2);
++        value.set_thumb(true);
++        value.set_undefined_register(&Register::default());
++        value.set_disassembly("x\0中🙂".into());
++        let mut target = Instruction::default();
++        target.assign_from(&value);
++        assert!(!target.is_thumb());
++        assert_eq!(target.disassembly(), value.disassembly());
++        value.clear();
++        assert_eq!(
++            (
++                value.architecture(),
++                value.is_thumb(),
++                value.undefined_registers().count()
++            ),
++            (2, true, 1)
++        );
++        assert_eq!(value.opcode_buffer(), &[0; 16]);
++        assert_eq!(value.to_string(), "0x0: <not disassembled>");
++        assert_eq!(target.size(), u32::MAX);
++    }
++
++    #[test]
++    fn instruction_collision_groups_preserve_first_snapshot_and_remove_coarsely() {
++        let ctx = context();
++        let x = bv(1, 8, &ctx);
++        let y = bv(1, 8, &ctx);
++        let a = MemoryAccess::new(1, 64).unwrap();
++        let b = MemoryAccess::new(2, 1).unwrap();
++        assert_eq!(a.effect_ordering_key(), b.effect_ordering_key());
++        let mut value = Instruction::default();
++        value.loads_mut().insert(&a, Some(&x));
++        value.loads_mut().insert(&b, Some(&x));
++        value.loads_mut().insert(&b, Some(&y));
++        value.loads_mut().insert(&a, None);
++        let mut copy = value.clone();
++        let group = value.loads().groups().next().unwrap();
++        assert_eq!(group.len(), 3);
++        let retained = group
++            .members()
++            .find(|entry| entry.node().is_some_and(|node| node.ptr_eq(&x)))
++            .unwrap();
++        assert_eq!(
++            (retained.value().address(), retained.value().size()),
++            (1, 64)
++        );
++        value.loads_mut().remove(&MemoryAccess::new(1, 1).unwrap());
++        assert_eq!(value.loads().len(), 1);
++        assert_eq!(
++            value
++                .loads()
++                .groups()
++                .next()
++                .unwrap()
++                .members()
++                .next()
++                .unwrap()
++                .value()
++                .address(),
++            2
++        );
++        assert_eq!(copy.loads().len(), 3);
++        copy.loads_mut().clear();
++        assert!(!copy.is_memory_read());
++        assert_eq!((x.parent_count(), y.parent_count()), (0, 0));
++        let a = Immediate::new(1, 64).unwrap();
++        let b = Immediate::new(2, 1).unwrap();
++        value.immediates_mut().insert(&a, Some(&x));
++        value.immediates_mut().insert(&b, Some(&x));
++        value.immediates_mut().insert(&b, Some(&y));
++        assert_eq!(value.immediates().len(), 2);
++        value
++            .immediates_mut()
++            .remove(&Immediate::new(1, 1).unwrap());
++        assert_eq!(value.immediates().len(), 1);
++    }
++
++    #[test]
++    fn operand_inactive_payload_retains_lea_and_selected_comparisons() {
++        let ctx = context();
++        let node = bv(3, 8, &ctx);
++        let weak = Rc::downgrade(node.rc());
++        let mut memory = MemoryAccess::new(0, 8).unwrap();
++        memory.set_lea(Some(&node));
++        let mut operand = OperandWrapper::from_immediate(&Immediate::new(7, 1).unwrap());
++        let original = operand.clone();
++        operand.set_memory(&memory);
++        assert!(operand == original);
++        assert!(!operand.is_less_than(&original));
++        assert_eq!(operand.kind(), OperandType::Immediate);
++        assert_eq!(operand.size(), 1);
++        assert_eq!(operand.to_string(), original.to_string());
++        let mut instruction = Instruction::default();
++        instruction.operands_mut().push(operand.clone());
++        drop(operand);
++        drop(memory);
++        drop(node);
++        assert!(weak.upgrade().is_some());
++        let held = instruction.operands()[0].clone();
++        instruction.clear();
++        assert!(weak.upgrade().is_some());
++        drop(held);
++        assert!(weak.upgrade().is_none());
++    }
++
++    #[test]
++    fn instruction_live_expressions_writeback_and_sticky_taint() {
++        let ctx = context();
++        let expression = SymbolicExpression::new(None, 1, 2, String::new());
++        let mut first = Instruction::at(17, &[1]).unwrap();
++        first.set_disassembly("first".into());
++        first.add_symbolic_expression(Some(&expression)).unwrap();
++        first.add_symbolic_expression(Some(&expression)).unwrap();
++        assert_eq!(first.expressions().len(), 2);
++        assert!(!first.is_symbolized());
++        let mut second = Instruction::at(108, &[2]).unwrap();
++        second.add_symbolic_expression(Some(&expression)).unwrap();
++        assert_eq!(first.expressions()[0].address(), 108);
++        assert_eq!(
++            first.expressions()[1].disassembly(),
++            "0x6c: <not disassembled>"
++        );
++        assert_eq!(
++            first.add_symbolic_expression(None).unwrap_err(),
++            "Instruction::addSymbolicExpression(): Cannot add a null expression."
++        );
++        assert_eq!(first.expressions().len(), 2);
++        expression.set_root(&variable(&ctx, 0, 8)).unwrap();
++        assert!(first.is_symbolized());
++        expression.set_root(&bv(1, 8, &ctx)).unwrap();
++        assert!(!first.is_symbolized());
++        expression.set_tainted(true);
++        assert!(!first.is_tainted());
++        first.recompute_taint();
++        expression.set_tainted(false);
++        first.recompute_taint();
++        assert!(first.is_tainted());
++        first.set_taint(false);
++        assert!(!first.is_tainted());
++        let copy = first.clone();
++        first.expressions_mut().clear();
++        assert_eq!(copy.expressions().len(), 2);
++    }
++
++    #[test]
++    fn instruction_queries_use_overlap_and_immediate_equality() {
++        let mut instruction = Instruction::default();
++        let r = register_value(288, 288, "r".into(), 63, 0, true).unwrap();
++        let alias = register_value(289, 288, "alias".into(), 31, 0, true).unwrap();
++        instruction.reads_mut().insert(&r, None);
++        instruction.writes_mut().insert(&r, None);
++        assert!(instruction.is_read_from(&OperandWrapper::from_register(&alias)));
++        assert!(instruction.is_write_to(&OperandWrapper::from_register(&alias)));
++        instruction
++            .immediates_mut()
++            .insert(&Immediate::new(7, 1).unwrap(), None);
++        assert!(instruction.is_read_from(&OperandWrapper::from_immediate(
++            &Immediate::new(7, 1).unwrap()
++        )));
++        assert!(!instruction.is_read_from(&OperandWrapper::from_immediate(
++            &Immediate::new(7, 2).unwrap()
++        )));
++        assert!(!instruction.is_write_to(&OperandWrapper::from_immediate(
++            &Immediate::new(7, 1).unwrap()
++        )));
++        instruction
++            .loads_mut()
++            .insert(&MemoryAccess::new(u64::MAX - 3, 8).unwrap(), None);
++        assert!(instruction.is_memory_read());
++        assert!(!instruction.is_read_from(&OperandWrapper::from_memory(
++            &MemoryAccess::new(u64::MAX - 1, 1).unwrap()
++        )));
++    }
++
++    #[test]
++    fn instruction_assignment_and_collision_removal_release_all_replaced_owners() {
++        let ctx = context();
++        let x = bv(1, 8, &ctx);
++        let weak = Rc::downgrade(x.rc());
++        let mut memory = MemoryAccess::new(1, 64).unwrap();
++        memory.set_lea(Some(&x));
++        let other = MemoryAccess::new(2, 1).unwrap();
++        let mut instruction = Instruction::default();
++        instruction.loads_mut().insert(&memory, None);
++        instruction
++            .loads_mut()
++            .insert(&other, Some(&bv(2, 8, &ctx)));
++        drop(memory);
++        drop(x);
++        assert!(weak.upgrade().is_some());
++        instruction
++            .loads_mut()
++            .remove(&MemoryAccess::new(1, 1).unwrap());
++        assert!(weak.upgrade().is_none());
++        assert_eq!(instruction.loads().len(), 1);
++        let root = bv(3, 8, &ctx);
++        let weak = Rc::downgrade(root.rc());
++        let expression = SymbolicExpression::new(Some(root.clone()), 7, 2, String::new());
++        instruction
++            .add_symbolic_expression(Some(&expression))
++            .unwrap();
++        drop(root);
++        drop(expression);
++        let held = instruction.expressions()[0].clone();
++        instruction.assign_from(&Instruction::default());
++        assert!(weak.upgrade().is_some());
++        drop(held);
++        assert!(weak.upgrade().is_none());
++    }
++
++    #[test]
+     fn path_defaults_and_all_five_errors_preserve_state() {
+         let ctx = context();
+         let node = bv(0, 8, &ctx);

@@ -1,0 +1,89 @@
+{
+  "passed": true,
+  "checks": [
+    {
+      "unit": "numeric",
+      "mode": "old",
+      "cases": 3409,
+      "calls": 0,
+      "mismatches": 0
+    },
+    {
+      "unit": "numeric",
+      "mode": "shadow",
+      "cases": 3409,
+      "calls": 3409,
+      "mismatches": 0
+    },
+    {
+      "unit": "numeric",
+      "mode": "new",
+      "cases": 3409,
+      "calls": 0,
+      "mismatches": 0
+    },
+    {
+      "unit": "numeric",
+      "mode": "kill-switch",
+      "cases": 3409,
+      "calls": 0,
+      "mismatches": 0
+    },
+    {
+      "unit": "modes",
+      "mode": "old",
+      "cases": 4707,
+      "calls": 0,
+      "mismatches": 0
+    },
+    {
+      "unit": "modes",
+      "mode": "shadow",
+      "cases": 4707,
+      "calls": 4707,
+      "mismatches": 0
+    },
+    {
+      "unit": "modes",
+      "mode": "new",
+      "cases": 4707,
+      "calls": 0,
+      "mismatches": 0
+    },
+    {
+      "unit": "modes",
+      "mode": "kill-switch",
+      "cases": 4707,
+      "calls": 0,
+      "mismatches": 0
+    },
+    {
+      "unit": "symbolic-variable",
+      "mode": "old",
+      "cases": 2392,
+      "calls": 0,
+      "mismatches": 0
+    },
+    {
+      "unit": "symbolic-variable",
+      "mode": "shadow",
+      "cases": 2392,
+      "calls": 2392,
+      "mismatches": 0
+    },
+    {
+      "unit": "symbolic-variable",
+      "mode": "new",
+      "cases": 2392,
+      "calls": 0,
+      "mismatches": 0
+    },
+    {
+      "unit": "symbolic-variable",
+      "mode": "kill-switch",
+      "cases": 2392,
+      "calls": 0,
+      "mismatches": 0
+    }
+  ]
+}

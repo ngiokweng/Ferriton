@@ -1,0 +1,2 @@
+﻿Recorded 3227 cases (0 threw) in C:\Users\jason\Desktop\A\github\Ferriton\rust\ast-bitvector-unit\cases.jsonl
+  scenario: 3227

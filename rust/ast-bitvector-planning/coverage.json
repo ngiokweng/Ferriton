@@ -1,0 +1,502 @@
+{
+  "scenarios": 2137,
+  "runs_per_scenario": 2,
+  "identical": true,
+  "operations_per_run": 125431,
+  "areas": {
+    "all-widths-and-printers": 512,
+    "modes-and-identity": 1120,
+    "signed-zero-and-overflow": 240,
+    "shift-narrowing-and-modes": 96,
+    "mutation-errors-extra-children-and-recovery": 17,
+    "references-parents-and-copies": 17,
+    "mixed-context-ownership": 68,
+    "unmasked-or-descendants": 4,
+    "hash-level-boundaries": 51,
+    "original-tests": 12
+  },
+  "actions": {
+    "add_child": 51,
+    "alive_context": 136,
+    "compare": 2240,
+    "context": 2205,
+    "drop_context": 68,
+    "drop_node": 136,
+    "duplicate": 85,
+    "expression": 17,
+    "expression_ast": 17,
+    "init": 85,
+    "mode": 2480,
+    "node": 68987,
+    "node_state": 43725,
+    "representation": 1616,
+    "resize_children": 17,
+    "set_child": 98,
+    "unroll": 17,
+    "variable": 2837,
+    "variable_update": 546,
+    "watch_context": 68
+  },
+  "operator_constructions": {
+    "and": 2798,
+    "ashr": 3163,
+    "lshr": 3143,
+    "mul": 2798,
+    "nand": 2798,
+    "neg": 2616,
+    "nor": 2798,
+    "not": 2616,
+    "or": 2802,
+    "sdiv": 2783,
+    "shl": 3140,
+    "smod": 2783,
+    "srem": 2783,
+    "sub": 2798,
+    "udiv": 2783,
+    "urem": 2783,
+    "xnor": 2798
+  },
+  "new_node_kinds": 17,
+  "widths_per_kind": 512,
+  "representations_per_width": 3,
+  "distinct_native_errors": 33,
+  "native_error_observations": 379,
+  "errors": {
+    "AbstractNode::setChild(): Invalid index.": 17,
+    "AbstractNode::setChild(): child cannot be null.": 17,
+    "BvandNode::init(): Must take at least two children.": 1,
+    "BvandNode::init(): Must take two nodes of same size.": 20,
+    "BvashrNode::init(): Must take at least two children.": 1,
+    "BvashrNode::init(): Must take two nodes of same size.": 22,
+    "BvlshrNode::init(): Must take at least two children.": 1,
+    "BvlshrNode::init(): Must take two nodes of same size.": 20,
+    "BvmulNode::init(): Must take at least two children.": 1,
+    "BvmulNode::init(): Must take two nodes of same size.": 20,
+    "BvnandNode::init(): Must take at least two children.": 1,
+    "BvnandNode::init(): Must take two nodes of same size.": 26,
+    "BvnegNode::init(): Must take at least one child.": 1,
+    "BvnorNode::init(): Must take at least two children.": 1,
+    "BvnorNode::init(): Must take two nodes of same size.": 26,
+    "BvnotNode::init(): Must take at least one child.": 1,
+    "BvorNode::init(): Must take at least two children.": 1,
+    "BvsdivNode::init(): Must take at least two children.": 1,
+    "BvsdivNode::init(): Must take two nodes of same size.": 24,
+    "BvshlNode::init(): Must take at least two children.": 1,
+    "BvshlNode::init(): Must take two nodes of same size.": 20,
+    "BvsmodNode::init(): Must take at least two children.": 1,
+    "BvsmodNode::init(): Must take two nodes of same size.": 26,
+    "BvsremNode::init(): Must take at least two children.": 1,
+    "BvsremNode::init(): Must take two nodes of same size.": 26,
+    "BvsubNode::init(): Must take at least two children.": 1,
+    "BvsubNode::init(): Must take two nodes of same size.": 22,
+    "BvudivNode::init(): Must take at least two children.": 1,
+    "BvudivNode::init(): Must take two nodes of same size.": 24,
+    "BvuremNode::init(): Must take at least two children.": 1,
+    "BvuremNode::init(): Must take two nodes of same size.": 26,
+    "BvxnorNode::init(): Must take at least two children.": 1,
+    "BvxnorNode::init(): Must take two nodes of same size.": 26
+  },
+  "source_error_inventory": [
+    {
+      "source": "src/libtriton/ast/ast.cpp:546",
+      "message": "BvandNode::init(): Must take at least two children.",
+      "disposition": "observed",
+      "observations": 1
+    },
+    {
+      "source": "src/libtriton/ast/ast.cpp:549",
+      "message": "BvandNode::init(): Must take two nodes of same size.",
+      "disposition": "observed",
+      "observations": 20
+    },
+    {
+      "source": "src/libtriton/ast/ast.cpp:552",
+      "message": "BvandNode::init(): Cannot take an array as argument.",
+      "disposition": "requires arrays, outside this bounded node family",
+      "observations": 0
+    },
+    {
+      "source": "src/libtriton/ast/ast.cpp:604",
+      "message": "BvashrNode::init(): Must take at least two children.",
+      "disposition": "observed",
+      "observations": 1
+    },
+    {
+      "source": "src/libtriton/ast/ast.cpp:607",
+      "message": "BvashrNode::init(): Must take two nodes of same size.",
+      "disposition": "observed",
+      "observations": 22
+    },
+    {
+      "source": "src/libtriton/ast/ast.cpp:610",
+      "message": "BvashrNode::init(): Cannot take an array as argument.",
+      "disposition": "requires arrays, outside this bounded node family",
+      "observations": 0
+    },
+    {
+      "source": "src/libtriton/ast/ast.cpp:686",
+      "message": "BvlshrNode::init(): Must take at least two children.",
+      "disposition": "observed",
+      "observations": 1
+    },
+    {
+      "source": "src/libtriton/ast/ast.cpp:689",
+      "message": "BvlshrNode::init(): Must take two nodes of same size.",
+      "disposition": "observed",
+      "observations": 20
+    },
+    {
+      "source": "src/libtriton/ast/ast.cpp:692",
+      "message": "BvlshrNode::init(): Cannot take an array as argument.",
+      "disposition": "requires arrays, outside this bounded node family",
+      "observations": 0
+    },
+    {
+      "source": "src/libtriton/ast/ast.cpp:740",
+      "message": "BvmulNode::init(): Must take at least two children.",
+      "disposition": "observed",
+      "observations": 1
+    },
+    {
+      "source": "src/libtriton/ast/ast.cpp:743",
+      "message": "BvmulNode::init(): Must take two nodes of same size.",
+      "disposition": "observed",
+      "observations": 20
+    },
+    {
+      "source": "src/libtriton/ast/ast.cpp:746",
+      "message": "BvmulNode::init(): Cannot take an array as argument.",
+      "disposition": "requires arrays, outside this bounded node family",
+      "observations": 0
+    },
+    {
+      "source": "src/libtriton/ast/ast.cpp:794",
+      "message": "BvnandNode::init(): Must take at least two children.",
+      "disposition": "observed",
+      "observations": 1
+    },
+    {
+      "source": "src/libtriton/ast/ast.cpp:797",
+      "message": "BvnandNode::init(): Must take two nodes of same size.",
+      "disposition": "observed",
+      "observations": 26
+    },
+    {
+      "source": "src/libtriton/ast/ast.cpp:800",
+      "message": "BvnandNode::init(): Cannot take an array as argument.",
+      "disposition": "requires arrays, outside this bounded node family",
+      "observations": 0
+    },
+    {
+      "source": "src/libtriton/ast/ast.cpp:847",
+      "message": "BvnegNode::init(): Must take at least one child.",
+      "disposition": "observed",
+      "observations": 1
+    },
+    {
+      "source": "src/libtriton/ast/ast.cpp:850",
+      "message": "BvnegNode::init(): Cannot take an array as argument.",
+      "disposition": "requires arrays, outside this bounded node family",
+      "observations": 0
+    },
+    {
+      "source": "src/libtriton/ast/ast.cpp:898",
+      "message": "BvnorNode::init(): Must take at least two children.",
+      "disposition": "observed",
+      "observations": 1
+    },
+    {
+      "source": "src/libtriton/ast/ast.cpp:901",
+      "message": "BvnorNode::init(): Must take two nodes of same size.",
+      "disposition": "observed",
+      "observations": 26
+    },
+    {
+      "source": "src/libtriton/ast/ast.cpp:904",
+      "message": "BvnorNode::init(): Cannot take an array as argument.",
+      "disposition": "requires arrays, outside this bounded node family",
+      "observations": 0
+    },
+    {
+      "source": "src/libtriton/ast/ast.cpp:951",
+      "message": "BvnotNode::init(): Must take at least one child.",
+      "disposition": "observed",
+      "observations": 1
+    },
+    {
+      "source": "src/libtriton/ast/ast.cpp:954",
+      "message": "BvnotNode::init(): Cannot take an array as argument.",
+      "disposition": "requires arrays, outside this bounded node family",
+      "observations": 0
+    },
+    {
+      "source": "src/libtriton/ast/ast.cpp:1002",
+      "message": "BvorNode::init(): Must take at least two children.",
+      "disposition": "observed",
+      "observations": 1
+    },
+    {
+      "source": "src/libtriton/ast/ast.cpp:1005",
+      "message": "BvorNode::init(): Must take two nodes of same size.",
+      "disposition": "unreachable self-comparison in pinned source; mixed widths observed",
+      "observations": 0
+    },
+    {
+      "source": "src/libtriton/ast/ast.cpp:1008",
+      "message": "BvorNode::init(): Cannot take an array as argument.",
+      "disposition": "requires arrays, outside this bounded node family",
+      "observations": 0
+    },
+    {
+      "source": "src/libtriton/ast/ast.cpp:1183",
+      "message": "BvsdivNode::init(): Must take at least two children.",
+      "disposition": "observed",
+      "observations": 1
+    },
+    {
+      "source": "src/libtriton/ast/ast.cpp:1186",
+      "message": "BvsdivNode::init(): Must take two nodes of same size.",
+      "disposition": "observed",
+      "observations": 24
+    },
+    {
+      "source": "src/libtriton/ast/ast.cpp:1189",
+      "message": "BvsdivNode::init(): Cannot take an array as argument.",
+      "disposition": "requires arrays, outside this bounded node family",
+      "observations": 0
+    },
+    {
+      "source": "src/libtriton/ast/ast.cpp:1369",
+      "message": "BvshlNode::init(): Must take at least two children.",
+      "disposition": "observed",
+      "observations": 1
+    },
+    {
+      "source": "src/libtriton/ast/ast.cpp:1372",
+      "message": "BvshlNode::init(): Must take two nodes of same size.",
+      "disposition": "observed",
+      "observations": 20
+    },
+    {
+      "source": "src/libtriton/ast/ast.cpp:1375",
+      "message": "BvshlNode::init(): Cannot take an array as argument.",
+      "disposition": "requires arrays, outside this bounded node family",
+      "observations": 0
+    },
+    {
+      "source": "src/libtriton/ast/ast.cpp:1548",
+      "message": "BvsmodNode::init(): Must take at least two children.",
+      "disposition": "observed",
+      "observations": 1
+    },
+    {
+      "source": "src/libtriton/ast/ast.cpp:1551",
+      "message": "BvsmodNode::init(): Must take two nodes of same size.",
+      "disposition": "observed",
+      "observations": 26
+    },
+    {
+      "source": "src/libtriton/ast/ast.cpp:1554",
+      "message": "BvsmodNode::init(): Cannot take an array as argument.",
+      "disposition": "requires arrays, outside this bounded node family",
+      "observations": 0
+    },
+    {
+      "source": "src/libtriton/ast/ast.cpp:1613",
+      "message": "BvsremNode::init(): Must take at least two children.",
+      "disposition": "observed",
+      "observations": 1
+    },
+    {
+      "source": "src/libtriton/ast/ast.cpp:1616",
+      "message": "BvsremNode::init(): Must take two nodes of same size.",
+      "disposition": "observed",
+      "observations": 26
+    },
+    {
+      "source": "src/libtriton/ast/ast.cpp:1619",
+      "message": "BvsremNode::init(): Cannot take an array as argument.",
+      "disposition": "requires arrays, outside this bounded node family",
+      "observations": 0
+    },
+    {
+      "source": "src/libtriton/ast/ast.cpp:1675",
+      "message": "BvsubNode::init(): Must take at least two children.",
+      "disposition": "observed",
+      "observations": 1
+    },
+    {
+      "source": "src/libtriton/ast/ast.cpp:1678",
+      "message": "BvsubNode::init(): Must take two nodes of same size.",
+      "disposition": "observed",
+      "observations": 22
+    },
+    {
+      "source": "src/libtriton/ast/ast.cpp:1681",
+      "message": "BvsubNode::init(): Cannot take an array as argument.",
+      "disposition": "requires arrays, outside this bounded node family",
+      "observations": 0
+    },
+    {
+      "source": "src/libtriton/ast/ast.cpp:1729",
+      "message": "BvudivNode::init(): Must take at least two children.",
+      "disposition": "observed",
+      "observations": 1
+    },
+    {
+      "source": "src/libtriton/ast/ast.cpp:1732",
+      "message": "BvudivNode::init(): Must take two nodes of same size.",
+      "disposition": "observed",
+      "observations": 24
+    },
+    {
+      "source": "src/libtriton/ast/ast.cpp:1735",
+      "message": "BvudivNode::init(): Cannot take an array as argument.",
+      "disposition": "requires arrays, outside this bounded node family",
+      "observations": 0
+    },
+    {
+      "source": "src/libtriton/ast/ast.cpp:2003",
+      "message": "BvuremNode::init(): Must take at least two children.",
+      "disposition": "observed",
+      "observations": 1
+    },
+    {
+      "source": "src/libtriton/ast/ast.cpp:2006",
+      "message": "BvuremNode::init(): Must take two nodes of same size.",
+      "disposition": "observed",
+      "observations": 26
+    },
+    {
+      "source": "src/libtriton/ast/ast.cpp:2009",
+      "message": "BvuremNode::init(): Cannot take an array as argument.",
+      "disposition": "requires arrays, outside this bounded node family",
+      "observations": 0
+    },
+    {
+      "source": "src/libtriton/ast/ast.cpp:2061",
+      "message": "BvxnorNode::init(): Must take at least two children.",
+      "disposition": "observed",
+      "observations": 1
+    },
+    {
+      "source": "src/libtriton/ast/ast.cpp:2064",
+      "message": "BvxnorNode::init(): Must take two nodes of same size.",
+      "disposition": "observed",
+      "observations": 26
+    },
+    {
+      "source": "src/libtriton/ast/ast.cpp:2067",
+      "message": "BvxnorNode::init(): Cannot take an array as argument.",
+      "disposition": "requires arrays, outside this bounded node family",
+      "observations": 0
+    },
+    {
+      "source": "src/libtriton/ast/astContext.cpp:161",
+      "message": "AstContext::bvand(): Not enough memory.",
+      "disposition": "allocation failure excluded by normal-allocation domain",
+      "observations": 0
+    },
+    {
+      "source": "src/libtriton/ast/astContext.cpp:187",
+      "message": "AstContext::bvashr(): Not enough memory.",
+      "disposition": "allocation failure excluded by normal-allocation domain",
+      "observations": 0
+    },
+    {
+      "source": "src/libtriton/ast/astContext.cpp:226",
+      "message": "AstContext::bvlshr(): Not enough memory.",
+      "disposition": "allocation failure excluded by normal-allocation domain",
+      "observations": 0
+    },
+    {
+      "source": "src/libtriton/ast/astContext.cpp:260",
+      "message": "AstContext::bvmul(): Not enough memory.",
+      "disposition": "allocation failure excluded by normal-allocation domain",
+      "observations": 0
+    },
+    {
+      "source": "src/libtriton/ast/astContext.cpp:276",
+      "message": "AstContext::bvnand(): Not enough memory.",
+      "disposition": "allocation failure excluded by normal-allocation domain",
+      "observations": 0
+    },
+    {
+      "source": "src/libtriton/ast/astContext.cpp:292",
+      "message": "AstContext::bvneg(): Not enough memory.",
+      "disposition": "allocation failure excluded by normal-allocation domain",
+      "observations": 0
+    },
+    {
+      "source": "src/libtriton/ast/astContext.cpp:308",
+      "message": "AstContext::bvnor(): Not enough memory.",
+      "disposition": "allocation failure excluded by normal-allocation domain",
+      "observations": 0
+    },
+    {
+      "source": "src/libtriton/ast/astContext.cpp:324",
+      "message": "AstContext::bvnot(): Not enough memory.",
+      "disposition": "allocation failure excluded by normal-allocation domain",
+      "observations": 0
+    },
+    {
+      "source": "src/libtriton/ast/astContext.cpp:364",
+      "message": "AstContext::bvor(): Not enough memory.",
+      "disposition": "allocation failure excluded by normal-allocation domain",
+      "observations": 0
+    },
+    {
+      "source": "src/libtriton/ast/astContext.cpp:486",
+      "message": "AstContext::bvsdiv(): Not enough memory.",
+      "disposition": "allocation failure excluded by normal-allocation domain",
+      "observations": 0
+    },
+    {
+      "source": "src/libtriton/ast/astContext.cpp:534",
+      "message": "AstContext::bvshl(): Not enough memory.",
+      "disposition": "allocation failure excluded by normal-allocation domain",
+      "observations": 0
+    },
+    {
+      "source": "src/libtriton/ast/astContext.cpp:568",
+      "message": "AstContext::bvsmod(): Not enough memory.",
+      "disposition": "allocation failure excluded by normal-allocation domain",
+      "observations": 0
+    },
+    {
+      "source": "src/libtriton/ast/astContext.cpp:584",
+      "message": "AstContext::bvsrem(): Not enough memory.",
+      "disposition": "allocation failure excluded by normal-allocation domain",
+      "observations": 0
+    },
+    {
+      "source": "src/libtriton/ast/astContext.cpp:616",
+      "message": "AstContext::bvsub(): Not enough memory.",
+      "disposition": "allocation failure excluded by normal-allocation domain",
+      "observations": 0
+    },
+    {
+      "source": "src/libtriton/ast/astContext.cpp:647",
+      "message": "AstContext::bvudiv(): Not enough memory.",
+      "disposition": "allocation failure excluded by normal-allocation domain",
+      "observations": 0
+    },
+    {
+      "source": "src/libtriton/ast/astContext.cpp:699",
+      "message": "AstContext::bvurem(): Not enough memory.",
+      "disposition": "allocation failure excluded by normal-allocation domain",
+      "observations": 0
+    },
+    {
+      "source": "src/libtriton/ast/astContext.cpp:715",
+      "message": "AstContext::bvxnor(): Not enough memory.",
+      "disposition": "allocation failure excluded by normal-allocation domain",
+      "observations": 0
+    }
+  ],
+  "invalid_transport_examples": 7,
+  "noise_normalization": "none",
+  "known_differences": "none",
+  "float_tolerance": "none",
+  "recording_status": "original-only observations and rust-anything-compatible inputs; no new Rust diff/gate"
+}

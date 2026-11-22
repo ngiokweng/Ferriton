@@ -1,0 +1,33 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "C:\\Users\\jason\\Desktop\\A\\github\\Ferriton\\rust\\reference",
+  "unit": "arm_operands.py",
+  "language": "python",
+  "kind": "pyo3",
+  "crate_name": "ferriton-arm-operands",
+  "exports": [
+    {
+      "name": "scenario",
+      "file": "arm_operands.py",
+      "line": 18,
+      "params": [
+        {
+          "name": "request",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    }
+  ],
+  "classes": [],
+  "js_only": [],
+  "size_sources": [
+    "../../../Triton/src/libtriton/arch/arm/armOperandProperties.cpp"
+  ]
+}

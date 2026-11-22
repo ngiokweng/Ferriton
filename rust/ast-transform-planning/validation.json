@@ -1,0 +1,48 @@
+{
+  "passed": true,
+  "checkpoint": "ADR-019",
+  "kind": "bitvector transforms native planning; implementation pending approval",
+  "audit": {
+    "commit": "0ff0315021c416995e169334b25eb84f818caaeb",
+    "original_clean": true,
+    "prior_source_hashes": 39,
+    "retained_artifacts": 180,
+    "native_source_hashes": 15,
+    "dll_sha256": "1be976a3ebda552e0afdf56a2e632f75303bc0ca430ba0dd1cf1e49f062a2044",
+    "oracle_module_sha256": "0dbb738aa83d35c7f2aba65f28c1ecb6bddabe9def16f6d77ad6fee0d23bca0a",
+    "transport_sha256": "912538ee9de9928cb9b2ec4112b900e75ffe7347b685309bf168814dacaecde3"
+  },
+  "scenarios": 1870,
+  "operations_per_run": 75817,
+  "distinct_native_errors": 17,
+  "reachable_selected_errors": 13,
+  "prior_native_cases_revalidated": {
+    "ast-foundation-unit": 879,
+    "ast-bitvector-unit": 3227
+  },
+  "existing_ports": 10,
+  "changed_upstream": 0,
+  "next_adapter_without_port": "ast_transform.py",
+  "tool_sha256": "934eafa3443a274187ccf04fd79e638d041fb1891de60bbc5474bc3bbe2de878",
+  "rust_gate_diff_bench": "not run: no Rust implementation/configuration change in this planning checkpoint",
+  "artifacts_sha256": {
+    "rust/ast-transform-planning/.gitignore": "6005eb1b7061cec9c347133b4b836a8b685a89bc07dc39a417964b6c39aa6dba",
+    "rust/ast-transform-planning/analysis.json": "d77ed996d0106c546892606c29dca9379a09125228f12076b777c45c1270161b",
+    "rust/ast-transform-planning/baseline.json": "648c4feaebc7bedb24d09733fa0a37de3c2067fcf18db15db98691624d6bb49f",
+    "rust/ast-transform-planning/corpus.py": "9458ce1402eaa9ddf95b6631ab3808a1e0defd2db7a24899fd2a612440b7cafd",
+    "rust/ast-transform-planning/coverage.json": "dcd4552f54a2563677c02f2711728d29bcc0fd1b3dcb95921b3ad3ecf14f80f1",
+    "rust/ast-transform-planning/generate_native.py": "981837b05f1ca837ffc6b3e7dec5232543546cccd10c69bb655bbbffbcee2105",
+    "rust/ast-transform-planning/inputs.jsonl": "c6b2150442cdb273271b269c8996cf6400c8a1893eb3c964bd7e2d01677e336f",
+    "rust/ast-transform-planning/native/CMakeLists.txt": "3014d8ed115b90b470b641b949a91c232016dc09687ea1fe4c4c1490a4fd0e98",
+    "rust/ast-transform-planning/observations.jsonl": "f5d2c62606169856387b1d820a3d1922c578a1b9129cef7fd6137c0b036b7f57",
+    "rust/ast-transform-planning/original-tests.json": "e726960283fdf814f07cbf90f7b74dfbba8f196fc06567139aa1e1086442411b",
+    "rust/ast-transform-planning/original_tests.py": "5c3eef270bc7385367555a2866c6d90809bb463849d68025ea0f03d54adf8614",
+    "rust/ast-transform-planning/port-map.json": "c95781b6d45cd9389a8ec788a2e29932b6475f1c5b5b8e6a23fe9e630c5b78cd",
+    "rust/ast-transform-planning/README.md": "a9a1ffd0619edc06df22372de3ed891f41a25884cc77dc89407470ce7feffb92",
+    "rust/ast-transform-planning/source-inventory.json": "a85a69927b2b2a61f98d41ed960d90267b441ebb5dd612047cf904826cad9eac",
+    "rust/ast-transform-planning/verify.py": "5acb5c65582dbb9ba8273b2cee10d4c8428488616bf4565cbeb7e82a0efdcb68",
+    "rust/reference/ast_transform.py": "881df0c1b8d8dfbd87eb05d40acdc9c66692ed0ddd7369259e1ed5d8aeaf67a0",
+    "rust/ast-transform-plan.md": "0147f695412206ed21ed1fa4416632c23b1a8b88ad23f3a3246a59d31014ed2c",
+    "rust/research/ast-transform-operators.md": "6223b300f3f630625f25950b9ab34c3dcde1797c290571e1dfe7ba2f4714bea1"
+  }
+}

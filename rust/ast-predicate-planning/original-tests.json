@@ -1,0 +1,57 @@
+{
+  "sources": [
+    {
+      "source": "src/testers/unittests/test_ast_eval.py",
+      "source_sha256": "8d0ddfdc58332c53afe3fff87a42abe2147df919f72aa5e1492cbe828bcc1d2d",
+      "fixture_replacements": 1,
+      "fixture_transformation": "ARCH.X86_64/ARCH.X86 -> ARCH.AARCH64",
+      "unchanged_method_source_sha256": {
+        "test_iff": "07b338b92e52b0f5ec43ed2db2c80c00eb23619d2cf13d5a4b82bfe998c6affe",
+        "test_logical": "0a794dda254aa70070f214bb8bee5b580de0f4dcffff2db5e5519ec16d9bee9e",
+        "check_ast": "68d25196b78bdc6268b17252130d24a114ab3c1c8d679b3483e78050715496b4"
+      }
+    },
+    {
+      "source": "src/testers/unittests/test_ast_simplification.py",
+      "source_sha256": "828d98280994a61198279f067d44d8c5975ecd93130c3b74fb5e98405efc0348",
+      "fixture_replacements": 6,
+      "fixture_transformation": "ARCH.X86_64/ARCH.X86 -> ARCH.AARCH64",
+      "unchanged_method_source_sha256": {
+        "test_ite": "3dae4ea503cb03e89205fb48d8e54de4d902a2c032e0c7362010cb7d6f843a2c"
+      }
+    }
+  ],
+  "methods": [
+    {
+      "name": "original-TestAstEval-test_iff",
+      "runs": 2,
+      "operations": 61,
+      "native_query_checks_per_run": 32
+    },
+    {
+      "name": "original-TestAstEval-test_logical",
+      "runs": 2,
+      "operations": 89,
+      "native_query_checks_per_run": 50
+    },
+    {
+      "name": "original-TestAstSimplification5-test_ite",
+      "runs": 2,
+      "operations": 18,
+      "native_query_checks_per_run": 8
+    }
+  ],
+  "captured_test_methods": 3,
+  "captured_test_runs": 6,
+  "captured_operations_per_run": 168,
+  "independent_native_query_checks": 180,
+  "operation_counts": {
+    "context": 3,
+    "mode": 1,
+    "node": 72,
+    "node_state": 90,
+    "variable": 2
+  },
+  "solver_limitation": "Pinned build has no Z3/Bitwuzla; solver assertions do not run.",
+  "excluded_original_tests": "Whole representation fixtures include deferred kinds; instruction execution/callback/solver tests are outside this checkpoint."
+}

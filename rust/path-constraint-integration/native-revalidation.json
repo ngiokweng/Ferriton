@@ -1,0 +1,17 @@
+{
+  "scenarios": 662,
+  "operations_per_run": 8270,
+  "identical_runs_each": 10,
+  "ast_kinds": 55,
+  "exact_native_errors": {
+    "PathConstraint::isMultipleBranches(): Path Constraint is empty.": 33,
+    "PathConstraint::getSourceAddress(): Something wrong, no branch.": 560,
+    "PathConstraint::getTakenAddress(): Something wrong, no branch taken.": 560,
+    "PathConstraint::getTakenPredicate(): Something wrong, no branch taken.": 561,
+    "PathConstraint::addBranchConstraint(): The PC node cannot be null.": 2
+  },
+  "source_lock_hashes": 39,
+  "inventory_hashes": 21,
+  "original_clean": true,
+  "transport_rejections": 16
+}

@@ -1,0 +1,7 @@
+[workspace]
+members = ["rust/aarch64-unit", "rust/arm32-unit", "rust/arm-operands-unit", "rust/arm-operands-core", "rust/symbolic-variable-unit", "rust/modes-unit", "rust/numeric-unit", "rust/aarch64-core", "rust/arm32-core", "rust/architecture-values-unit"]
+resolver = "2"
+
+[patch.crates-io]
+capstone = { path = "rust/vendor/capstone" }
+

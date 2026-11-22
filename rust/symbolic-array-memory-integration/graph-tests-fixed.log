@@ -1,0 +1,117 @@
+
+running 46 tests
+test port::tests::deep_reference_graph_on_small_stack_child ... ok
+test port::tests::failed_mutation_keeps_the_installed_child_and_old_cache ... ok
+test port::tests::array_index_size_keeps_full_u32_and_numeric_factory_validates_bitvector_width ... ok
+test port::tests::factories_compare_full_shift_counts_before_narrowing_or_width_checks ... ok
+test port::tests::copied_logical_references_keep_native_snapshot_until_initialized ... ok
+test port::tests::instruction_assignment_and_collision_removal_release_all_replaced_owners ... ok
+test port::tests::array_memory_is_sparse_hash_independent_and_store_is_a_snapshot ... ok
+test port::tests::instruction_buffer_errors_assignment_and_clear_omissions ... ok
+test port::tests::concat_array_failure_retains_evaluation_and_only_preceding_parent_links ... ok
+test port::tests::instruction_queries_use_overlap_and_immediate_equality ... ok
+test port::tests::instruction_collision_groups_preserve_first_snapshot_and_remove_coarsely ... ok
+test port::tests::integer_payload_is_not_evaluation_and_hash_is_unsigned_512 ... ok
+test port::tests::ite_symbolization_uses_selected_branch_but_keeps_all_graph_edges ... ok
+test port::tests::instruction_live_expressions_writeback_and_sticky_taint ... ok
+test port::tests::memory_access_equality_ignores_lea_and_origin_value_is_independent ... ok
+test port::tests::logical_printers_keep_native_parentheses_and_chained_xor ... ok
+test port::tests::logical_reference_transitions_trigger_updates_after_concrete_suppression ... ok
+test port::tests::mixed_context_printers_dispatch_each_child_and_extra_children_remain_dependencies ... ok
+test port::tests::logical_late_errors_leave_partial_caches_parents_and_old_hash ... ok
+test port::tests::operand_inactive_payload_retains_lea_and_selected_comparisons ... ok
+test port::tests::path_assignment_releases_replaced_roots_and_getter_retains_ownership ... ok
+test port::tests::path_copies_own_metadata_but_share_mutable_predicates ... ok
+test port::tests::path_defaults_and_all_five_errors_preserve_state ... ok
+test port::tests::path_first_taken_order_boundaries_and_unfiltered_nodes ... ok
+test port::tests::path_manager_ranges_copies_and_shared_modes_match_native_storage ... ok
+test port::tests::path_manager_push_expression_and_reachability_keep_native_order ... ok
+test port::tests::pcode_array_reference_uses_memory_instead_of_origin_id ... ok
+test port::tests::path_reference_and_variable_updates_do_not_rewrite_taken_metadata ... ok
+test port::tests::predicate_hashes_preserve_order_and_extra_child_printing_contract ... ok
+test port::tests::predicate_modes_preserve_types_and_ite_bypasses_validation_in_receiver ... ok
+test port::tests::raw_or_cache_reaches_division_shifts_and_constant_folding ... ok
+test port::tests::stale_reference_cache_tracks_the_real_expression_root ... ok
+test port::tests::reference_aware_transform_simplification_preserves_source_identity ... ok
+test port::tests::statement_alias_printers_use_live_metadata_and_quantifier_categories ... ok
+test port::tests::predicates_compare_raw_u512_caches_with_native_signed_extension ... ok
+test port::tests::statement_let_copies_raw_body_without_alias_resolution ... ok
+test port::tests::statement_string_hashes_match_signed_native_bytes_and_preserve_nul ... ok
+test port::tests::statement_failed_mutations_commit_edges_and_preserve_old_caches ... ok
+test port::tests::statement_parent_multiplicity_and_extra_children_survive_reinitialization ... ok
+test port::tests::transform_factories_preserve_context_identity_and_folding_order ... ok
+test port::tests::statement_categories_contexts_and_identity_ignore_factory_modes ... ok
+test port::tests::transform_mutation_keeps_native_partial_caches_and_stale_hash ... ok
+test port::tests::statement_string_init_ignores_children_but_copy_and_set_child_register_them ... ok
+test port::tests::transforms_preserve_raw_caches_and_wrapped_positive_widths ... ok
+test port::tests::deep_owned_graph_release_and_render_are_iterative ... ok
+test port::tests::deep_reference_graph_small_stack_subprocess ... ok
+
+test result: ok. 46 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.51s
+
+warning: profiles for the non root package will be ignored, specify profiles at the workspace root:
+package:   C:\Users\jason\Desktop\A\github\Ferriton\rust\aarch64-unit\Cargo.toml
+workspace: C:\Users\jason\Desktop\A\github\Ferriton\Cargo.toml
+warning: profiles for the non root package will be ignored, specify profiles at the workspace root:
+package:   C:\Users\jason\Desktop\A\github\Ferriton\rust\arm32-unit\Cargo.toml
+workspace: C:\Users\jason\Desktop\A\github\Ferriton\Cargo.toml
+warning: profiles for the non root package will be ignored, specify profiles at the workspace root:
+package:   C:\Users\jason\Desktop\A\github\Ferriton\rust\arm-operands-unit\Cargo.toml
+workspace: C:\Users\jason\Desktop\A\github\Ferriton\Cargo.toml
+warning: profiles for the non root package will be ignored, specify profiles at the workspace root:
+package:   C:\Users\jason\Desktop\A\github\Ferriton\rust\symbolic-variable-unit\Cargo.toml
+workspace: C:\Users\jason\Desktop\A\github\Ferriton\Cargo.toml
+warning: profiles for the non root package will be ignored, specify profiles at the workspace root:
+package:   C:\Users\jason\Desktop\A\github\Ferriton\rust\modes-unit\Cargo.toml
+workspace: C:\Users\jason\Desktop\A\github\Ferriton\Cargo.toml
+warning: profiles for the non root package will be ignored, specify profiles at the workspace root:
+package:   C:\Users\jason\Desktop\A\github\Ferriton\rust\numeric-unit\Cargo.toml
+workspace: C:\Users\jason\Desktop\A\github\Ferriton\Cargo.toml
+warning: profiles for the non root package will be ignored, specify profiles at the workspace root:
+package:   C:\Users\jason\Desktop\A\github\Ferriton\rust\architecture-values-unit\Cargo.toml
+workspace: C:\Users\jason\Desktop\A\github\Ferriton\Cargo.toml
+warning: profiles for the non root package will be ignored, specify profiles at the workspace root:
+package:   C:\Users\jason\Desktop\A\github\Ferriton\rust\concrete-cpu-unit\Cargo.toml
+workspace: C:\Users\jason\Desktop\A\github\Ferriton\Cargo.toml
+warning: profiles for the non root package will be ignored, specify profiles at the workspace root:
+package:   C:\Users\jason\Desktop\A\github\Ferriton\rust\ast-foundation-unit\Cargo.toml
+workspace: C:\Users\jason\Desktop\A\github\Ferriton\Cargo.toml
+warning: profiles for the non root package will be ignored, specify profiles at the workspace root:
+package:   C:\Users\jason\Desktop\A\github\Ferriton\rust\ast-bitvector-unit\Cargo.toml
+workspace: C:\Users\jason\Desktop\A\github\Ferriton\Cargo.toml
+warning: profiles for the non root package will be ignored, specify profiles at the workspace root:
+package:   C:\Users\jason\Desktop\A\github\Ferriton\rust\ast-transform-unit\Cargo.toml
+workspace: C:\Users\jason\Desktop\A\github\Ferriton\Cargo.toml
+warning: profiles for the non root package will be ignored, specify profiles at the workspace root:
+package:   C:\Users\jason\Desktop\A\github\Ferriton\rust\ast-predicate-unit\Cargo.toml
+workspace: C:\Users\jason\Desktop\A\github\Ferriton\Cargo.toml
+warning: profiles for the non root package will be ignored, specify profiles at the workspace root:
+package:   C:\Users\jason\Desktop\A\github\Ferriton\rust\ast-statement-unit\Cargo.toml
+workspace: C:\Users\jason\Desktop\A\github\Ferriton\Cargo.toml
+warning: profiles for the non root package will be ignored, specify profiles at the workspace root:
+package:   C:\Users\jason\Desktop\A\github\Ferriton\rust\ast-array-unit\Cargo.toml
+workspace: C:\Users\jason\Desktop\A\github\Ferriton\Cargo.toml
+warning: profiles for the non root package will be ignored, specify profiles at the workspace root:
+package:   C:\Users\jason\Desktop\A\github\Ferriton\rust\path-constraint-unit\Cargo.toml
+workspace: C:\Users\jason\Desktop\A\github\Ferriton\Cargo.toml
+warning: profiles for the non root package will be ignored, specify profiles at the workspace root:
+package:   C:\Users\jason\Desktop\A\github\Ferriton\rust\instruction-unit\Cargo.toml
+workspace: C:\Users\jason\Desktop\A\github\Ferriton\Cargo.toml
+warning: profiles for the non root package will be ignored, specify profiles at the workspace root:
+package:   C:\Users\jason\Desktop\A\github\Ferriton\rust\path-manager-unit\Cargo.toml
+workspace: C:\Users\jason\Desktop\A\github\Ferriton\Cargo.toml
+warning: profiles for the non root package will be ignored, specify profiles at the workspace root:
+package:   C:\Users\jason\Desktop\A\github\Ferriton\rust\symbolic-registry-unit\Cargo.toml
+workspace: C:\Users\jason\Desktop\A\github\Ferriton\Cargo.toml
+warning: profiles for the non root package will be ignored, specify profiles at the workspace root:
+package:   C:\Users\jason\Desktop\A\github\Ferriton\rust\symbolic-register-unit\Cargo.toml
+workspace: C:\Users\jason\Desktop\A\github\Ferriton\Cargo.toml
+warning: profiles for the non root package will be ignored, specify profiles at the workspace root:
+package:   C:\Users\jason\Desktop\A\github\Ferriton\rust\symbolic-memory-unit\Cargo.toml
+workspace: C:\Users\jason\Desktop\A\github\Ferriton\Cargo.toml
+warning: profiles for the non root package will be ignored, specify profiles at the workspace root:
+package:   C:\Users\jason\Desktop\A\github\Ferriton\rust\symbolic-array-memory-unit\Cargo.toml
+workspace: C:\Users\jason\Desktop\A\github\Ferriton\Cargo.toml
+   Compiling ferriton-ast-foundation v0.1.0 (C:\Users\jason\Desktop\A\github\Ferriton\rust\ast-foundation-unit)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.43s
+     Running unittests src\lib.rs (target\debug\build\ferriton-ast-foundation/49332c1b9422991a\out\ferriton_ast_foundation-49332c1b9422991a.exe)

@@ -1,0 +1,75 @@
+[
+  {
+    "name": "fmt",
+    "passed": true,
+    "command": [
+      "cargo",
+      "fmt",
+      "--all",
+      "--",
+      "--check"
+    ],
+    "log": "workspace-fmt.log"
+  },
+  {
+    "name": "clippy",
+    "passed": true,
+    "command": [
+      "cargo",
+      "clippy",
+      "--workspace",
+      "--all-targets",
+      "--locked",
+      "--",
+      "-D",
+      "warnings"
+    ],
+    "log": "workspace-clippy.log"
+  },
+  {
+    "name": "test",
+    "passed": true,
+    "command": [
+      "cargo",
+      "test",
+      "--workspace",
+      "--locked"
+    ],
+    "log": "workspace-test.log",
+    "passed_tests": 48
+  },
+  {
+    "name": "release-build",
+    "passed": true,
+    "command": [
+      "cargo",
+      "build",
+      "--release",
+      "--workspace",
+      "--locked"
+    ],
+    "log": "workspace-release-build.log"
+  },
+  {
+    "name": "consumer-build",
+    "passed": true,
+    "command": [
+      "cargo",
+      "build",
+      "-p",
+      "ferriton-aarch64-core",
+      "--example",
+      "both_cpus",
+      "--release",
+      "--locked"
+    ],
+    "log": "workspace-consumer-build.log"
+  },
+  {
+    "name": "consumer-run",
+    "passed": true,
+    "working_directory": "empty temporary directory",
+    "stdout": "AArch64 x0=64: nop; ARM32 r0=32: nop; Thumb: nop",
+    "executable_sha256": "171f3adb40545625feabf886b9b2fbdaad902a7fc4cc01ef002f9c3b33827434"
+  }
+]

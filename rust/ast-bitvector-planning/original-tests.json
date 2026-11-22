@@ -1,0 +1,175 @@
+{
+  "native_python_module": "C:\\Users\\jason\\Desktop\\A\\github\\Ferriton\\rust\\oracle-native\\triton.pyd",
+  "native_python_sha256": "1be976a3ebda552e0afdf56a2e632f75303bc0ca430ba0dd1cf1e49f062a2044",
+  "retained_capture_sha256": "ad698c7ee9111ebc3a07ad7f857ec493427433b51d5ae1ea106d97974462de17",
+  "sources": [
+    {
+      "source": "src/testers/unittests/test_ast_eval.py",
+      "source_sha256": "8d0ddfdc58332c53afe3fff87a42abe2147df919f72aa5e1492cbe828bcc1d2d",
+      "transformed_source_sha256": "37cd396adebc2b25c5e230a8df62aedb58c7b3da7f20c02678679a8020094575",
+      "fixture_transformation": "ARCH.X86_64 -> ARCH.AARCH64",
+      "fixture_replacements": 1,
+      "unchanged_method_source_sha256": {
+        "test_sub": "db12dedbf9ad2149aa0d923277b86d6fd46dbde43a37175d92a13139fc6ffe87",
+        "test_or": "3406ce116a63861c78c75b584063950ac8bd8cfa3c3bb4f8bc9b608b57b88838",
+        "test_and": "2a7e852fb5f455773efb262751b077f0469036347b8d3e370885176a68634665",
+        "test_nand": "4be293a4efae3aeeecb391fcf23d390d0dbcdb616de500c4250c23d4c9dc3f99",
+        "test_nor": "0a04277d9be98acaa034386d3531185d54119c454ee9965389da2b3e9a4d3aff",
+        "test_xnor": "da629259ea77324c24e073aec2c241076dcebf93791acdb0e9e7a75e5bf93daf",
+        "test_mul": "7710854980605c2f7392f9ddaa909199b30220071c1a55cc45dfffa73bfc384b",
+        "test_neg": "4ab1f59d8d1ea995c28a601aff5e04cf0927c23ac6bd2dd02f07f48d00f97c2b",
+        "test_not": "80d1e4ce257471152775e1cbc2a88ef69c1b3bfd17cec2f188db868982748f8b",
+        "test_ashr": "68b3a9d7c3e774eaab6d01c469af122be6aaee92ec9ba931c64cfdc14f0f37bc",
+        "test_lshr": "b752fa1cbd0686bb64081c4995ba09d5628811531f91f38838d018699ad99f20",
+        "test_shl": "71b38190d9842321216a3c7109a01352e2304c01cb464d5eec741058a6b7f064",
+        "test_sdiv": "848bd21e906d34320486444a0458c13c72f979a8f55e78888de6e096eb94d862",
+        "test_udiv": "2608890988fa496795080e17ffa6c066796d2359a196913a5ce37a6633347249",
+        "test_smod": "2d65fcb6a1b949d48403fec5e6537cacdc94b8b43b159330809abeee74e23511",
+        "test_srem": "9f16584772c1374f0635a918aeaded4d6b8fc0e47e3b9c87df48fcea07e7a6af",
+        "check_ast": "1a51f2565af3c1992b460738e0c5c6b8b82714a4a2db67d14948141c907a0352"
+      },
+      "methods": [
+        "test_sub",
+        "test_or",
+        "test_and",
+        "test_nand",
+        "test_nor",
+        "test_xnor",
+        "test_mul",
+        "test_neg",
+        "test_not",
+        "test_ashr",
+        "test_lshr",
+        "test_shl",
+        "test_sdiv",
+        "test_udiv",
+        "test_smod",
+        "test_srem"
+      ],
+      "helpers": [
+        "check_ast"
+      ]
+    }
+  ],
+  "captured_test_methods": 12,
+  "captured_native_test_runs": 24,
+  "captured_scenarios": 12,
+  "captured_operations": 1996,
+  "captured_operation_counts": {
+    "context": 12,
+    "node": 842,
+    "node_state": 1142
+  },
+  "independent_native_query_checks": 2284,
+  "methods": [
+    {
+      "name": "original-TestAstEval-test_sub",
+      "native_test_runs": 2,
+      "operations": 106,
+      "independent_native_query_checks_per_run": 60,
+      "request_sha256": "2a532080574910027549bae318c12b2a134ee578cdafae9174d71ccda2674d4c",
+      "query_projection_sha256": "a8d1d04598bf7695f67bebdfec4ff9ffec6269be502865fbd014d101b3958fc5"
+    },
+    {
+      "name": "original-TestAstEval-test_or",
+      "native_test_runs": 2,
+      "operations": 106,
+      "independent_native_query_checks_per_run": 60,
+      "request_sha256": "886d3511f502c11459060c174bd1618daa8cfda1d1b04afa36d8b460ec6e0496",
+      "query_projection_sha256": "d5e74f0a4ab9d5ac0cd817a4dd30ce184b182630f46da05e5637da65e72031ac"
+    },
+    {
+      "name": "original-TestAstEval-test_and",
+      "native_test_runs": 2,
+      "operations": 106,
+      "independent_native_query_checks_per_run": 60,
+      "request_sha256": "40d2d48c6f73cd68b7760a3c34b0ada87c10787ee69fc78d66605a8b6aab03f6",
+      "query_projection_sha256": "8926786abcb25fe53c7f9d4e5900ebaf24167854c50d4b3de4af0f734cbc5b79"
+    },
+    {
+      "name": "original-TestAstEval-test_nand",
+      "native_test_runs": 2,
+      "operations": 106,
+      "independent_native_query_checks_per_run": 60,
+      "request_sha256": "8076f9537970533e9bb01e3f175099530fb572c52c25ea47a834e90a7c77b40d",
+      "query_projection_sha256": "5a6e4c146fe0b1723fc822074d9af7575b65b477378984eb29929ed16beb0abc"
+    },
+    {
+      "name": "original-TestAstEval-test_nor",
+      "native_test_runs": 2,
+      "operations": 106,
+      "independent_native_query_checks_per_run": 60,
+      "request_sha256": "b93de6eaf81460422624bc4e3257f360ee093ddb90eb91fb46e7e0dc4f1b5fb4",
+      "query_projection_sha256": "a7593349be243a98bf4d46678382330269ee743cf3c224e252687af786ae8bd9"
+    },
+    {
+      "name": "original-TestAstEval-test_xnor",
+      "native_test_runs": 2,
+      "operations": 106,
+      "independent_native_query_checks_per_run": 60,
+      "request_sha256": "61bb26b08d57ca5c2302ab3df85b8c9845fcd1233f1457206e8d07d8c257406e",
+      "query_projection_sha256": "cf568157dfee81ef78779c42e7ab3e8a497f11198d5811d3101170f35fff68ba"
+    },
+    {
+      "name": "original-TestAstEval-test_mul",
+      "native_test_runs": 2,
+      "operations": 106,
+      "independent_native_query_checks_per_run": 60,
+      "request_sha256": "6bff5c7dd4a6b37b05579b51b6c33fa218c3d0c32e3d49d8c3c69062ed8944a9",
+      "query_projection_sha256": "fa539a32f2e1889fe900f7f0d066f50d2f10c2e7d3ce3e41d5284da7dcee1b2b"
+    },
+    {
+      "name": "original-TestAstEval-test_neg",
+      "native_test_runs": 2,
+      "operations": 146,
+      "independent_native_query_checks_per_run": 87,
+      "request_sha256": "7133377a6da289bd1f07a420607180e75f27e06ad975a331ea7beb5eea8639dc",
+      "query_projection_sha256": "9262c04118cfebf58b164cd751c0157659c8973f9273b17ca044a1725842c935"
+    },
+    {
+      "name": "original-TestAstEval-test_not",
+      "native_test_runs": 2,
+      "operations": 146,
+      "independent_native_query_checks_per_run": 87,
+      "request_sha256": "12341bcb5915d6f646cadae5611ba1a0cca272df0f5ddf52511eed4bd815a96b",
+      "query_projection_sha256": "94f2060802ad2379b1ac848ac068555c08ff5b168d98702259f6446d116296e8"
+    },
+    {
+      "name": "original-TestAstEval-test_ashr",
+      "native_test_runs": 2,
+      "operations": 421,
+      "independent_native_query_checks_per_run": 240,
+      "request_sha256": "e0e235f73a85d6d5176e97d60d112e5f3563c4fb7ac969a74db57b5e0604deac",
+      "query_projection_sha256": "48a1d176c30a0e51ff9d273cd8c68b71cca02415f4dffd80dc0e1d81c99883be"
+    },
+    {
+      "name": "original-TestAstEval-test_lshr",
+      "native_test_runs": 2,
+      "operations": 281,
+      "independent_native_query_checks_per_run": 160,
+      "request_sha256": "a3c29805a8bb615650ad9b3399268e5306a08e7d87cdc98b3739b05721b3b9a9",
+      "query_projection_sha256": "51ab20cfef89d976b4ef181476c385a3f6176b38bcbeef38e26aefa52f9e1189"
+    },
+    {
+      "name": "original-TestAstEval-test_shl",
+      "native_test_runs": 2,
+      "operations": 260,
+      "independent_native_query_checks_per_run": 148,
+      "request_sha256": "e7fac0587935c39fdaeb4fb59661ae45f3e6075a3a87f2fe39d69915fbd83c45",
+      "query_projection_sha256": "c1cb483a35f0ab868cf98fa9082fe366e23bad18da51bb71d1b0783f0f1d850d"
+    }
+  ],
+  "native_only_methods": [
+    "test_sdiv",
+    "test_udiv",
+    "test_smod",
+    "test_srem"
+  ],
+  "native_only_test_runs": 8,
+  "native_only_reason": "These four unchanged methods create SX/ZX nodes, outside the scalar width-preserving operator unit. They run through the real native Python API without capture; their calls are not Rust differential cases. No method body is filtered or edited.",
+  "missing_original_test_methods": [
+    "test_urem"
+  ],
+  "scope": "Twelve unchanged original test methods and check_ast are captured twice. Only ARCH.X86_64 fixture text becomes ARCH.AARCH64. Proxies invoke native Python APIs and retain handles; scalar properties, hashes, complete rendering and parent counts are checked against the independent C++ adapter. Raw parent order is not compared.",
+  "solver_limitation": "The pinned oracle disables Z3 and Bitwuzla, so check_ast executes evaluate() but its solver assertion branches do not run. Original test success is native characterization, not solver-verified arithmetic. This report does not claim a Rust gate or diff."
+}

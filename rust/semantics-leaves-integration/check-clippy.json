@@ -1,0 +1,15 @@
+{
+  "name": "clippy",
+  "command": [
+    "cargo",
+    "clippy",
+    "--workspace",
+    "--all-targets",
+    "--locked",
+    "--",
+    "-D",
+    "warnings"
+  ],
+  "passed": true,
+  "evidence": "Executed successfully earlier in this session after final Rust edits; not repeated by runner."
+}

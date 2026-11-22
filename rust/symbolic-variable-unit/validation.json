@@ -1,0 +1,106 @@
+{
+  "date": "2026-11-21",
+  "checkpoint": "SymbolicVariable metadata",
+  "decision": "ADR-006",
+  "oracle_commit": "0ff0315021c416995e169334b25eb84f818caaeb",
+  "original_worktree_clean": true,
+  "source_fingerprints_matched": 18,
+  "prior_implementation_hashes_matched": 6,
+  "prior_corpus_hashes_matched": 3,
+  "gate": {
+    "passed": true,
+    "checks_passed": 12,
+    "report": "gate-result.json"
+  },
+  "diff": {
+    "passed": 2392,
+    "total": 2392,
+    "report": "last-diff.json"
+  },
+  "explicit_workload_scenarios": 2181,
+  "oracle_runs_per_explicit_scenario": 2,
+  "native_operations_recorded": 10660,
+  "native_error_observations": {
+    "SymbolicVariable::SymbolicVariable(): Size cannot be zero.": 153,
+    "SymbolicVariable::SymbolicVariable(): Size cannot be greater than triton::bitsize::max_supported.": 431
+  },
+  "error_scanner_limit": "Gate scans a catching Python adapter; native errors are characterized as JSON state/error rows.",
+  "tests": {
+    "unit": 5,
+    "workspace": 34
+  },
+  "workspace_checks": {
+    "fmt": "passed",
+    "clippy": "all targets --locked -D warnings passed",
+    "tests": "--workspace --locked passed",
+    "release_build": "--workspace --locked passed"
+  },
+  "lockfile": "workspace-root Cargo.lock; gate's crate-local warning is not authoritative",
+  "shadow": {
+    "passed": true,
+    "checks": [
+      {
+        "mode": "old",
+        "cases": 2392,
+        "calls": 0,
+        "mismatches": 0
+      },
+      {
+        "mode": "shadow",
+        "cases": 2392,
+        "calls": 2392,
+        "mismatches": 0
+      },
+      {
+        "mode": "new",
+        "cases": 2392,
+        "calls": 0,
+        "mismatches": 0
+      },
+      {
+        "mode": "kill-switch",
+        "cases": 2392,
+        "calls": 0,
+        "mismatches": 0
+      }
+    ]
+  },
+  "benchmark": [
+    {
+      "fn": "scenario",
+      "cases": 2392,
+      "original_ns": 45130.56022227963,
+      "rust_ns": 26517.54808070973,
+      "speedup": 1.7019130156724405
+    }
+  ],
+  "benchmark_scope": "Complete verification scenarios including Python JSON parsing, native bridge and marshalling; not raw C++/Rust metadata operation timing.",
+  "additional_review_probes": {
+    "protocol": 15,
+    "random_native_text_copy": 400,
+    "passed": true,
+    "kind": "exploratory independent review, not extra recorded cases"
+  },
+  "production_metadata_calls_original": false,
+  "generated_bindings_modified": false,
+  "rust_unsafe_uses": 0,
+  "known_differences": [],
+  "tolerance_changes": false,
+  "limits": [
+    "Metadata string domain is valid UTF-8 including NUL, not arbitrary invalid-UTF8 std::string bytes.",
+    "The temporary scenario parser uses Python stdlib json via existing PyO3; metadata methods are std-only.",
+    "Literal unpaired surrogates in the Python request fail at the generated PyO3 String boundary.",
+    "Pathological JSON recursion exceptions are mapped to invalid request by the temporary parser.",
+    "Engine factory IDs/ownership, modes, AST, symbolic/taint/path engines and instruction execution are not implemented by this unit."
+  ],
+  "artifact_sha256": {
+    "src/port.rs": "67a973b6ad8615fee4b38bff239170b9288a0663a9d1e08e01a4176acdbc28ca",
+    "src/lib.rs": "58e5ab6b97a6d96ec8a0f1608fad586eb68d986b768749ea386081bc41935282",
+    "Cargo.toml": "de09b0ca3eff76cedfb0786e82eb2120036ca752a9b9459b90c54d0bc604b35f",
+    "rust-anything.json": "d71b023b54cd678f48c2d4fad23d5488307f536cfd33508c05ea0c7f5c510f38",
+    "cases.jsonl": "c1e414882098e6a3d788699d7191bad83ec8d2b5126a3b3b43ad4184b4e57d28",
+    "inputs.jsonl": "e9df92ce9da3a63c92c213294be9d00bdce464756178c9a461ced5397e78fea0",
+    "../reference/symbolic_variable.py": "bf1daf1afdb0aa246816b03e8b31d6ffe8e60587b38ba222d55ee77b03fcc9e5",
+    "../oracle-native/cpu_probe/symbolic_variable.cpp": "e53cb001c7734970cfb7a8f90bc51cae49f8aaf7a917790963644cfe1563401d"
+  }
+}
