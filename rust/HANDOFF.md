@@ -1,5 +1,256 @@
 # Handoff
 
+ADR-053 implements the approved Context unit for ARM32 and AArch64.
+`ArmContext` owns the actual CPU, AST, symbolic registry, taint, shared modes
+and four typed callback lists. Callbacks can reenter through a scoped view.
+An error leaves only the active callback kind suppressed. Keep physical
+writes and symbolic sync as separate passes, since their failure points
+leave different state behind.
+[Implementation](context-callback-unit/README.md) |
+[Validation](context-callback-unit/validation.json)
+
+The unit matches all 453 cases, including 242 frozen cases. The pinned gate
+passes 12 checks, and four shadow modes match 453 cases each. All 28 retained
+adapters replay 33,124/33,124 cases in native and rebuilt Rust. Use
+`python rust/context-callback-unit/verify.py` to reproduce the checkpoint.
+
+ADR-052 completes native planning for ARM32/AArch64 Context lifecycle and
+direct concrete callbacks. The proposed `ArmContext` owns the existing CPU,
+AST, registry, modes and taint state. The concrete boundary includes
+callback ordering, removal, reentry and errors. Array concretization can
+dispatch a read callback after a write with `callbacks=false`. Preserve the
+distinct physical and symbolic effects of errors in the write and sync passes.
+[Plan](context-callback-plan.md) |
+[Native validation](context-callback-planning/validation.json)
+
+The observer covers 210 native scenarios and 32 malformed inputs, each
+reproduced ten times, with 2,082 ordered observation rows checked per pass.
+All 28 retained adapters replay 33,124 exact cases in native and Rust.
+ADR-053 implements the approved unit. ARM instruction execution, symbolic
+simplification and LEA refresh remain separate contracts.
+
+ADR-051 implements the approved ARM32/AArch64 TaintEngine copy/assignment
+unit (2026-11-22), claim `codex-taint-engine-copy-2026-11-22`. The user's
+"是" approved ADR-050 and this single implementation unit.
+[Implementation](taint-engine-copy-unit/README.md) |
+[Validation](taint-engine-copy-unit/validation.json) |
+[Preservation audit](taint-engine-copy-integration/README.md)
+
+The existing binding-free `TaintEngine` implements `Clone` and `assign_from`.
+Both copy independent sets and share source modes. The caller supplies the
+source symbolic registry after either operation, the source CPU after
+construction and the receiving CPU after assignment. Cross-architecture
+enumeration preserves the receiving CPU's native error; both physical CPU
+states remain unchanged. Propagation follows current source byte owners
+without updating old replaced handles or the destination registry.
+
+The bridge matches 416/416 cases recorded before implementation, including
+all 205 ADR-050 inputs. All 27 retained adapters freshly match 32,708/32,708
+cases in native and Rust replay. Twenty-one affected gates pass 12/12, and
+four shadow modes match 416 calls each with zero mismatches. Six new typed
+tests use both actual CPUs; two adapter tests cover the transport and cross
+assignment. All 1,747 baseline files outside eight approved paths, their
+before-images, frozen plans, recordings and 39 source-lock entries are intact.
+
+Locked offline workspace fmt/check/Clippy, all 597 tests and release build
+pass. The bridge/JSON/fixture benchmark measures 268.81 us native versus
+68.45 us Rust per scenario, 3.93x. It does not establish typed-core copying
+or ARM instruction execution performance.
+
+Use `python rust/taint-engine-copy-unit/verify.py` for this checkpoint.
+ADR-050's original planner checks its frozen preimplementation baseline
+and rejects the authorized delta. Stop here before starting another unit.
+Context callback reentry/lifecycle and ARM instruction execution remain
+separate contracts; no new Context ownership model is introduced here.
+
+Historical ADR-050 completes native planning for the next single unit: ARM32/AArch64
+TaintEngine copy construction and dependency assignment, claim
+`codex-taint-engine-copy-plan-2026-11-22`.
+[Proposed implementation](taint-engine-copy-plan.md) |
+[Native checkpoint](taint-engine-copy-planning/README.md) |
+[Validation](taint-engine-copy-planning/validation.json)
+
+The 180 scenarios each run ten times identically, with 1,500 observation rows
+and 13,564 independent assertions per pass; 25 invalid requests are stable.
+All 27 retained adapters freshly match 32,708 native and Rust cases. Preserve
+the critical distinction: construction uses the source CPU, while assignment
+retains the destination CPU but adopts the source symbolic registry and modes.
+Cross-architecture enumeration therefore preserves the destination CPU error.
+The existing core's explicit CPU/registry arguments can represent that policy
+without raw pointers or a new Context. No production Rust or bridge changed.
+
+The historical planning verifier is
+`python rust/taint-engine-copy-planning/verify.py`. The user subsequently
+approved this unit, implemented under ADR-051 above. Context callback reentry
+and ARM instruction execution remain subsequent contracts. The historical
+ADR-049 result follows.
+
+ADR-049 implements the approved direct TaintEngine unit for ARM32 and
+AArch64, claim `codex-taint-engine-2026-11-22`. The binding-free API shares
+the symbolic registry's modes and updates the current byte expression
+handles. Preserve the distinct effects on byte membership, expression
+flags and operation return values.
+[Implementation](taint-engine-unit/README.md) ·
+[Validation](taint-engine-unit/validation.json)
+
+The bridge matches 674/674 cases, including the 463 native inputs from
+ADR-048. All 32,034 retained cases match in both languages. Twenty gates
+pass and four shadow modes report zero mismatches. Locked workspace
+checks, 589 tests and release build pass. The bridge benchmark measures
+2.60×.
+
+Use `python rust/taint-engine-unit/verify.py` for this checkpoint. The
+ADR-048 verifier checks the historical planning baseline. TaintEngine copy
+and dependency ownership, Context callbacks and ARM instruction execution
+remain separate units.
+
+Historical ADR-048 completes native planning for the first direct ARM32/AArch64 taint
+unit, claim `codex-taint-engine-plan-2026-11-22`.
+[Proposed implementation](taint-engine-plan.md) ·
+[Native observer and reproduction](taint-engine-planning/README.md) ·
+[Validation](taint-engine-planning/validation.json)
+
+442 native scenarios run ten times with identical output, and 21 malformed
+requests have stable responses. All 26 retained adapters match 32,034 cases
+in both native and Rust replay. The proposed engine shares modes with
+`SymbolicRegistry` and operates on existing byte expression handles.
+Preserve the source/destination width distinction, live reads across overlap,
+and separate semantics for raw byte flags and expression flags.
+
+ADR-049 implements the approved proposal. The original planning artifact
+and its 463 frozen inputs remain available for reproduction.
+
+Historical ADR-047 completes the approved ARM32/AArch64 SymbolicEngine memory-area unit
+(2026-11-22), claim `codex-symbolic-memory-area-2026-11-22`. The user's "開始"
+approved ADR-046 and this single implementation unit.
+[Implementation](symbolic-memory-area-unit/README.md) |
+[Validation](symbolic-memory-area-unit/validation.json) |
+[Preservation audit](symbolic-memory-area-integration/README.md)
+
+The existing binding-free `SymbolicRegistry` now provides
+`symbolize_memory_area`, `symbolic_memory_area_value`,
+`is_memory_range_symbolized`, `concretize_memory_byte_with_array` and
+`concretize_memory_with_array`. Area lengths are native usize, range queries
+use u32, and byte addresses wrap over u64. Each symbolized byte receives a
+fresh independent variable. Empty operations allocate no root or IDs. The
+explicit false flag erases byte owners without CPU reads or array-root stores;
+existing concretization methods delegate with true. Preserve native aligned
+cache behavior, array STORE histories, mode transitions and first-error order.
+Production shares the existing graph, modes and explicit CPU ownership.
+
+The adapter matches 493/493 cases. The initial 483 cases remain byte-identical;
+ten additional native cases were recorded before fixing the verification
+adapter's JSON integer `-0` handling. Floating zero remains invalid for unsigned
+fields. All 25 retained adapters freshly replay 31,541/31,541 native and Rust
+cases, nineteen affected gates pass 12/12, and four shadow modes pass 493 calls
+each with zero mismatches. Seven typed-core tests exercise both real CPUs,
+257-byte ranges, deep array histories and instrumented MemoryState failures.
+Locked workspace fmt/check/clippy/tests/release all pass with 585 tests.
+The latest adapter benchmark is 835.11 us native versus 703.33 us Rust, 1.19x;
+the initial 483-case run was 0.98x. These bridge/serialization-inclusive
+measurements do not establish a stable typed-core or ARM execution speedup.
+All 1,604 baseline files outside eight approved paths and 39 source-lock
+entries retain their hashes; native source, binaries and frozen plans remain
+unchanged.
+
+Stop at this implementation checkpoint. Taint, callbacks/reentry and ARM
+instruction execution remain separate units; solver and LLVM capabilities
+still need their own decisions. Do not start another unit without the user's
+go-ahead. Use `python rust/symbolic-memory-area-unit/verify.py` for this
+checkpoint. ADR-046's frozen planner checks its preimplementation baseline and
+will reject the authorized production delta. The older checkpoints below
+describe their state at the time; their pending-approval statements have been
+superseded where a later ADR implements them.
+
+Historical ADR-046 planning checkpoint (2026-11-22), claim
+`codex-symbolic-memory-area-plan-2026-11-22`.
+[Proposed unit](symbolic-memory-area-plan.md) |
+[Native evidence](symbolic-memory-area-planning/README.md) |
+[Validation](symbolic-memory-area-planning/validation.json)
+
+The proposal adds native area symbolization, symbolic area reads and arbitrary
+u32-length range queries to the existing registry, and exposes the native
+array-store flag for byte/access concretization. The 250 native scenarios
+each run ten times identically: 1,210 observation rows and 11,810 independent
+assertions per pass, plus 22 invalid requests. Both ARM CPUs, five mode
+settings, empty/non-access lengths and wrapped u64 origins are covered.
+All 25 retained adapters freshly replay 31,541/31,541 native and Rust cases;
+1,590 preexisting artifacts and all 39 source-lock entries remain unchanged.
+
+No Rust implementation or bridge has started for ADR-046. Obtain approval of
+the concrete plan and first implementation unit before bridge/record or
+production edits, as required by rust-anything. Preserve ascending per-byte
+allocation, one variable per byte, aligned one-byte owners, full u64 origins,
+GPR-width array indexes, retained old reads and the distinction between byte
+map symbolization and array history. Empty operations allocate nothing;
+`array=false` clears byte owners without importing concrete bytes into the
+array. The adapter's 129-byte limit is a fixture limit only. Taint, callbacks
+and instruction execution remain later units.
+
+ADR-045 completes the approved ARM32/AArch64 SymbolicEngine copy/assignment
+unit (2026-11-22), claim `codex-symbolic-engine-copy-2026-11-22`.
+[Implementation](symbolic-engine-copy-unit/README.md) |
+[Validation](symbolic-engine-copy-unit/validation.json) |
+[Preservation audit](symbolic-engine-copy-integration/README.md)
+
+`SymbolicRegistry::clone()` copies the current array root; `assign_from()`
+retains the receiving root while adopting source counters, registries,
+register/byte/aligned owners, paths, modes and context. The dispatcher uses
+explicit assignment and aliases the source CPU owner. The typed core keeps
+ADR-034's explicit CPU arguments. Pass the source CPU after assignment.
+The shared global register capacity is corrected from 1,349 to the native
+1,436; this adds no non-ARM register access or execution.
+
+The new adapter matches 254/254 cases recorded before implementation. All
+24 retained adapters freshly match 31,287/31,287 native and Rust cases;
+all 25 reference-adapter gates pass 12/12. Four shadow modes pass with zero
+mismatches. Locked workspace fmt/check/clippy/tests/release pass with 575
+tests. Eight typed-core tests cover both CPUs and over-20,000-level histories
+on a 256 KiB stack; the register-observer dispatcher alias test also passes.
+The bridge-inclusive benchmark is 34.74 us native versus 17.35 us Rust, 2.00x.
+All 1,563 baseline files outside the ten approved paths remain unchanged,
+as do prior recordings, generated wrappers and 39 source-lock entries.
+
+Stop at this implementation checkpoint. Remaining memory-area overloads,
+taint, callbacks and instruction execution require separate characterization
+and approval. Cross-architecture assignment with a populated old array stays
+outside this bounded unit. Load rust-anything before the next unit.
+
+ADR-044's frozen [native evidence](symbolic-engine-copy-planning/README.md)
+and [plan](symbolic-engine-copy-plan.md) remain historical. Its verifier checks
+the preimplementation baseline and will reject the authorized delta. Use
+`python rust/symbolic-engine-copy-unit/verify.py` for the current checkpoint.
+
+ADR-043 completes the approved ARM32/AArch64 register expression removal
+(2026-11-22), claim `codex-symbolic-register-removal-2026-11-22`. The new
+adapter matches 224/224 cases; 23 retained adapters match 31,063/31,063 cases;
+16 affected gates and all four shadow modes pass. Locked workspace
+fmt/check/clippy/tests/release pass with 555 tests. The benchmark measures
+6.14x including observation transport.
+[Implementation](symbolic-register-removal-unit/README.md) ·
+[Validation](symbolic-register-removal-unit/validation.json) ·
+[Native plan](symbolic-register-removal-plan.md)
+
+ADR-041's memory-removal unit is complete: 246/246 new cases and 30,817/30,817
+retained cases, with the typed API on the shared `SymbolicRegistry`.
+[Implementation](symbolic-memory-removal-unit/README.md) 路
+[Validation](symbolic-memory-removal-unit/validation.json)
+
+Engine copy and assignment, remaining native memory-area overloads, taint and
+callbacks remain separate units. Load rust-anything when resuming the port.
+
+ADR-041 completes memory expression removal on ARM32 and AArch64
+(2026-11-22), claim `codex-symbolic-memory-removal-2026-11-22`.
+The new adapter matches 246/246 cases and the 22 retained adapters match
+30,817/30,817 cases. The typed API is available on the shared
+`SymbolicRegistry`.
+[Implementation](symbolic-memory-removal-unit/README.md) ·
+[Validation](symbolic-memory-removal-unit/validation.json) ·
+[ADR-040 native evidence](symbolic-memory-removal-planning/README.md)
+
+Engine copy and assignment, and native memory-area overloads remain separate
+units. Load rust-anything before starting the next unit.
+
 ADR-039 is complete (2026-11-22), claim
 `codex-symbolic-address-2026-11-22`. The implementation checkpoint is
 [symbolic-address-integration/README.md](symbolic-address-integration/README.md),
@@ -28,9 +279,7 @@ ADR-038 completed the user-approved fixed-address `MEMORY_ARRAY` unit
 (2026-11-22), claim `codex-symbolic-array-memory-2026-11-22`.
 [Implementation checkpoint](symbolic-array-memory-integration/README.md)
 and [validation](symbolic-array-memory-integration/validation.json) are the
-current result. Stop here and wait before the next unit; reload the
-rust-anything skill before a later unit; ADR-039 is the current implementation
-checkpoint and no following unit has started.
+historical result.
 
 The ADR-038 facade matches 377/377 recorded cases. Its twenty retained Rust
 adapters were rebuilt and match 30,221/30,221 cases. Seventeen directly affected

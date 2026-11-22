@@ -1,0 +1,34 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "C:\\Users\\jason\\Desktop\\A\\github\\Ferriton\\rust\\reference",
+  "unit": "symbolic_engine_copy.py",
+  "language": "python",
+  "kind": "pyo3",
+  "crate_name": "ferriton-symbolic-engine-copy",
+  "exports": [
+    {
+      "name": "scenario",
+      "file": "symbolic_engine_copy.py",
+      "line": 43,
+      "params": [
+        {
+          "name": "request",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    }
+  ],
+  "classes": [],
+  "js_only": [],
+  "size_sources": [
+    "../reference/symbolic_engine_copy.py",
+    "../symbolic-engine-copy-planning/native/observe.cpp"
+  ]
+}

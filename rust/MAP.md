@@ -1,5 +1,72 @@
 # Triton Rust port map
 
+Claim `codex-context-callback-2026-11-22` implements ARM32/AArch64 Context
+lifecycle and direct concrete callbacks under ADR-053.
+[Implementation](context-callback-unit/README.md) |
+[Validation](context-callback-unit/validation.json)
+
+Claim `codex-context-callback-plan-2026-11-22` completes the native
+planning checkpoint under ADR-052. [ARM Context proposal](context-callback-plan.md) |
+[Validation](context-callback-planning/validation.json)
+
+Claim `codex-taint-engine-copy-2026-11-22` implements the approved single
+ARM32/AArch64 TaintEngine copy/assignment unit under ADR-051.
+The existing binding-free engine now provides `Clone` and `assign_from`;
+membership containers are independent and modes share the source handle.
+CPU and registry dependencies stay explicit: construction uses the source
+CPU, assignment retains the receiving CPU, and both use the source registry.
+[Implementation](taint-engine-copy-unit/README.md) |
+[Validation](taint-engine-copy-unit/validation.json)
+
+The new adapter matches 416/416 cases and the 27 retained adapters match
+32,708 native/Rust cases. All 21 affected gates pass 12/12, four shadow modes
+have zero mismatches and locked workspace checks pass with 597 tests.
+The bridge/JSON/fixture benchmark is 3.93x; it does not measure typed-core
+copying or ARM instruction execution.
+
+Historical claim `codex-taint-engine-copy-plan-2026-11-22` completes the native planning
+checkpoint under ADR-050. The [single proposed unit](taint-engine-copy-plan.md)
+preserves independent taint sets, shared source modes, source symbolic-registry
+adoption and the native distinction between copied and assigned CPU references.
+[Validation](taint-engine-copy-planning/validation.json): 180 scenarios ten
+times each, 13,564 assertions per pass, 25 invalid requests and all 32,708
+retained cases exact in native code and Rust. The user approved implementation
+under ADR-051; the original plan and native evidence remain frozen.
+
+Claim `codex-taint-engine-2026-11-22` implements the approved direct ARM
+TaintEngine unit under ADR-049. [Implementation](taint-engine-unit/README.md) ·
+[Validation](taint-engine-unit/validation.json)
+
+Claim `codex-taint-engine-plan-2026-11-22` completes the native planning
+checkpoint under ADR-048. The [TaintEngine proposal](taint-engine-plan.md)
+covers direct ARM32/AArch64 operations on the shared symbolic graph.
+[Validation](taint-engine-planning/validation.json)
+
+Claim `codex-symbolic-memory-area-2026-11-22` completes the user-approved
+memory-area implementation under ADR-047.
+[Implementation](symbolic-memory-area-unit/README.md) and
+[validation](symbolic-memory-area-unit/validation.json) record 493/493 new
+cases, 31,541 retained cases exact in native code and Rust, nineteen affected
+gates 12/12 and four shadow modes with zero mismatches. The existing registry
+now exposes arbitrary-length area symbolization/reads, u32 range queries and
+explicit byte/access concretization array flags on both ARM CPUs.
+All 585 workspace tests and locked fmt/check/clippy/release checks pass.
+The final adapter benchmark is 1.19x; an earlier 483-case run was 0.98x, so
+these bridge-inclusive observations do not establish stable core acceleration.
+[ADR-046's native plan](symbolic-memory-area-plan.md) and its
+[validation](symbolic-memory-area-planning/validation.json) remain historical:
+250 scenarios ten times each, 1,210 rows and 11,810 independent assertions per
+pass, plus 22 invalid requests. Their preimplementation baseline is frozen.
+
+Claim `codex-symbolic-engine-copy-2026-11-22` is complete under ADR-045.
+[Implementation](symbolic-engine-copy-unit/README.md) and
+[validation](symbolic-engine-copy-unit/validation.json) record 254/254 new
+cases, 31,287 retained cases exact in native code and Rust, all 25 gates 12/12,
+four shadow modes, 575 workspace tests and a 2.00x bridge-inclusive benchmark.
+Copy construction shares the current array; explicit assignment retains the
+destination root while adopting the source's other state. The approved
+[ADR-044 native plan](symbolic-engine-copy-plan.md) is preserved.
+
 Claim `codex-symbolic-register-2026-11-22` is complete (2026-11-22), ADR-034.
 The shared Rust graph now implements the approved SymbolicEngine registry and
 bounded ARM32/AArch64 register state.
@@ -15,6 +82,10 @@ Claim `codex-symbolic-address-2026-11-22` is complete under ADR-039.
 [Implementation and validation](symbolic-address-integration/README.md)
 record 219/219 new cases, 30,221 retained exact cases, eighteen gates 12/12,
 551 workspace tests and a 2.26x bridge-inclusive benchmark.
+Claim `codex-symbolic-register-removal-2026-11-22` is complete under ADR-043.
+[Implementation and validation](symbolic-register-removal-unit/README.md)
+record 224/224 new cases, 31,063 retained exact cases, sixteen affected gates,
+four passing shadow modes, 555 workspace tests and a 6.14x bridge-inclusive benchmark.
 
 The target is a Rust library for Triton's ARM architecture implementation: ARM32 and AArch64. x86 and RISC-V execution is excluded. [ADR-005](DECISIONS.md) expands the target to include the dependencies needed for faithful ARM instruction execution. The user approved [semantics-plan.md](semantics-plan.md) and its first unit in ADR-006. Numeric values, CPU integration, shared architecture values and the concrete CPU facade reached ADR-008 through ADR-012. ADR-013 completed AST/expression design; leaf integration completed under ADR-014. ADR-015 completed the concrete AST/reference adapter and coverage plan. [ADR-016](DECISIONS.md) completes the bounded six-kind AST/reference foundation. ADR-017 completed the [scalar bitvector adapter and implementation plan](ast-bitvector-plan.md); ADR-018 and claim codex-ast-bitvector-2026-11-21 complete the 17-kind Rust extension.
 
@@ -65,7 +136,18 @@ the user's rust-anything continuation approves the [sixteen-kind plan](ast-predi
 | Fixed-address SymbolicEngine array memory native planning | Historical checkpoint complete (2026-11-22), ADR-037 | [Plan](symbolic-array-memory-plan.md), [validation](symbolic-array-memory-planning/validation.json): 158 scenarios ten times each, 2,932 operations/run, 1,212 independent assertions, nine exact errors, 30,221 retained native cases exact and 834 prior artifacts preserved | Approved and implemented under ADR-038; historical evidence unchanged |
 | Fixed-address SymbolicEngine array memory implementation | Done (2026-11-22), ADR-038 | [Checkpoint](symbolic-array-memory-integration/README.md), [validation](symbolic-array-memory-integration/validation.json): 377/377 new cases, all 20 retained adapters rebuilt and 30,221/30,221 exact, seventeen gates 12/12, four shadow modes, 549 workspace tests, pure memory consumer and over 20,000-level histories on 256 KiB; bridge benchmark 1.31x | Stop at this implementation checkpoint |
 | ARM memory LEA and symbolic array reads | Done (2026-11-22), ADR-039; claim `codex-symbolic-address-2026-11-22` completed | [Checkpoint](symbolic-address-integration/README.md), [validation](symbolic-address-integration/validation.json): 219/219 new exact cases, 20 retained adapters rebuilt with 30,221/30,221 exact cases, eighteen gates 12/12, four shadow modes with zero mismatches, 551 workspace tests, typed ARM32/AArch64 LEA/array tests; bridge benchmark 2.26x | Stop at this implementation checkpoint |
-| Memory copy/removal, remaining area overloads, taint and callbacks | Open | [Waves 3a/3b](semantics-plan.md) | Characterize each boundary separately |
+| Symbolic memory expression removal | Native planning complete (2026-11-22), ADR-040. Claim `codex-symbolic-memory-removal-plan-2026-11-22` completed | [Plan](symbolic-memory-removal-plan.md), [validation](symbolic-memory-removal-planning/validation.json). 24 native scenarios ten times each, 80 observation rows per pass, 30,817 retained cases exact | Implemented under ADR-041 |
+| Symbolic memory expression removal implementation | Done (2026-11-22), ADR-041. Claim `codex-symbolic-memory-removal-2026-11-22` completed | [Checkpoint](symbolic-memory-removal-unit/README.md), [validation](symbolic-memory-removal-unit/validation.json). 246/246 exact new cases, 30,817/30,817 retained, fifteen gates 12/12, four shadow modes, 553 workspace tests and 2.60× on the 24 native fixtures through the adapters | Stop at this implementation checkpoint |
+| Symbolic register expression removal native planning | Complete (2026-11-22), ADR-042; claim `codex-symbolic-register-removal-plan-2026-11-22` | [Plan](symbolic-register-removal-plan.md), [validation](symbolic-register-removal-planning/validation.json): 13 ARM32/AArch64 scenarios, ten identical runs each, 36 observation rows and eight invalid requests | Historical planning evidence retained |
+| Symbolic register expression removal implementation | Done (2026-11-22), ADR-043; claim `codex-symbolic-register-removal-2026-11-22` | [Checkpoint](symbolic-register-removal-unit/README.md), [validation](symbolic-register-removal-unit/validation.json): 224/224 new cases, 31,063 retained exact cases, sixteen gates, four shadow modes, 555 workspace tests; bridge bench 6.14x | Stop at this implementation checkpoint |
+| Engine copy and assignment native planning | Historical checkpoint complete (2026-11-22), ADR-044 | [Plan](symbolic-engine-copy-plan.md), [validation](symbolic-engine-copy-planning/validation.json): 31 scenarios ten times each, 251 observation rows and 973 independent assertions | Approved and implemented under ADR-045; frozen evidence preserved |
+| Engine copy and assignment implementation | Done (2026-11-22), ADR-045; claim `codex-symbolic-engine-copy-2026-11-22` | [Checkpoint](symbolic-engine-copy-unit/README.md), [validation](symbolic-engine-copy-unit/validation.json): 254/254 new cases, 31,287 retained native/Rust cases exact, 25 gates 12/12, four shadow modes, 575 workspace tests, eight typed tests and 256 KiB deep histories; bridge bench 2.00x | Stop at this implementation checkpoint |
+| Memory-area native overloads and explicit concretization array flag | Historical native planning complete (2026-11-22), ADR-046 | [Plan](symbolic-memory-area-plan.md), [validation](symbolic-memory-area-planning/validation.json): 250 scenarios ten times each, 11,810 assertions/pass, 31,541 retained exact native/Rust cases | Approved and implemented under ADR-047; frozen evidence preserved |
+| Memory-area API implementation | Done (2026-11-22), ADR-047; claim `codex-symbolic-memory-area-2026-11-22` | [Checkpoint](symbolic-memory-area-unit/README.md), [validation](symbolic-memory-area-unit/validation.json): 493/493 new cases, 31,541 retained native/Rust cases exact, nineteen gates 12/12 and four shadow modes | Binding-free area/range/array-flag methods on both ARM CPUs; stop at this checkpoint |
+| Direct ARM32/AArch64 TaintEngine | Implemented (2026-11-22), ADR-049 | [Implementation](taint-engine-unit/README.md) and [validation](taint-engine-unit/validation.json) | Parent registers, memory bytes, pointer mode and expression flags |
+| TaintEngine copy and dependency assignment planning | Historical native checkpoint (2026-11-22), ADR-050 | [Plan](taint-engine-copy-plan.md), [validation](taint-engine-copy-planning/validation.json): 180 scenarios ten times each, 13,564 assertions/pass, 32,708 retained exact native/Rust cases | Approved and implemented under ADR-051; frozen evidence preserved |
+| TaintEngine copy and dependency assignment implementation | Implemented (2026-11-22), ADR-051; claim `codex-taint-engine-copy-2026-11-22` | [Implementation](taint-engine-copy-unit/README.md), [validation](taint-engine-copy-unit/validation.json): 416/416 exact cases, 32,708 retained native/Rust cases, 21 gates 12/12, four shadow modes and 597 workspace tests; bridge bench 3.93x | Explicit source registry; source CPU for construction, receiving CPU for assignment; stop at this checkpoint |
+| Context ownership and direct concrete callbacks | Implemented (2026-11-22), ADR-053, claim `codex-context-callback-2026-11-22` | [Plan](context-callback-plan.md), [implementation](context-callback-unit/README.md), [validation](context-callback-unit/validation.json) | 453/453 exact cases, 12 gate checks and four shadow modes. All 28 retained adapters pass 33,124 native and Rust replay cases. |
 | Instruction / OperandWrapper native contract and coverage plan | Native planning complete (2026-11-21), ADR-028; claim `codex-instruction-plan-2026-11-21` completed | [Proposal](instruction-plan.md), [validation](instruction-planning/validation.json): 1,003 scenarios ten times each, 22,568 operations/run, 55 kinds/three printers, all 512 widths, two reachable Instruction errors, nine original methods twice, 9,792 prior cases retained | Historical native evidence; user approved implementation and its boundaries under ADR-029 |
 | Instruction / OperandWrapper implementation | Done (2026-11-22), ADR-029; claim `codex-instruction-2026-11-21` completed | [Checkpoint](instruction-integration/README.md), [validation](instruction-integration/validation.json): 1,245 new exact cases, nine gates 12/12, 13,201 retained exact cases, 45 shadow mode runs with zero mismatches, 414 workspace tests plus four pure-consumer tests, six 20,000-deep releases on 256 KiB; bridge benchmark 1.04x | Stop at this implementation checkpoint |
 | ARM instruction semantics / IR integration | Open; blocked on engines | AArch64 175 dispatch labels, ARM32 92; not coverage counts | Per-family characterization and gates |
@@ -73,17 +155,13 @@ the user's rust-anything continuation approves the [sixteen-kind plan](ast-predi
 
 Symbolic/taint/AST/path behavior needed by ARM execution is now in scope under ADR-005. Solver-enabled queries and LLVM services need separate capability decisions and oracle support before implementation. Overall equivalence remains a goal; finite corpus tests are regression evidence, not a proof for every possible input.
 
-All twenty-two Python characterization adapters have exact recorded Rust
-ports, including fixed-address array memory. This is an adapter inventory,
-not a claim of complete C++ engine or ARM instruction execution coverage.
+All 29 Python characterization adapters have exact recorded Rust ports,
+with 33,577 recorded cases in total.
 [Measured adapter map](PORT_MAP.md)
 
 ## Next continuation
 
-ADR-039 completes [ARM memory LEA and symbolic array reads](symbolic-address-plan.md).
-The implementation covers direct base/index/scale/displacement `initLeaAst`,
-symbolic register references and fixed-address `SYMBOLIZE_LOAD` array reads,
-using the eight frozen bridge cases. It excludes decoder-specific decorators,
-symbolic stores, writeback, implicit instruction effects and the instruction
-dispatcher. Taint, callbacks, instruction execution, solver/LLVM services and
-whole-library cutover remain in the [semantics plan](semantics-plan.md).
+ADR-053 completes the first Context unit and is the current checkpoint.
+Separate future contracts cover LEA refresh, symbolic simplification and ARM
+instruction execution. The verifier and native evidence are linked in the
+[handoff](HANDOFF.md).

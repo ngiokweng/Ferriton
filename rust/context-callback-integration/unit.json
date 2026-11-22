@@ -1,0 +1,43 @@
+{
+  "new_diff": {
+    "passed": 453,
+    "total": 453
+  },
+  "frozen_cases": 242,
+  "shadows": {
+    "old": {
+      "passed": 453,
+      "calls": 0,
+      "mismatches": 0
+    },
+    "shadow": {
+      "passed": 453,
+      "calls": 453,
+      "mismatches": 0
+    },
+    "new": {
+      "passed": 453,
+      "calls": 0,
+      "mismatches": 0
+    },
+    "original-override": {
+      "passed": 453,
+      "calls": 0,
+      "mismatches": 0
+    }
+  },
+  "gate": {
+    "fmt": "formatted",
+    "clippy": "no warnings",
+    "cargo test": "passed",
+    "unsafe": "0 unsafe uses, each with a `// SAFETY:` comment",
+    "lockfile": "warning: no Cargo.lock yet; keep the one the build writes, so builds are reproducible",
+    "ported": "nothing in port.rs is `unimplemented!`, `todo!` or only a `panic!`",
+    "size": "494 lines of Rust for 344 lines across 2 configured source files (1.4x)",
+    "error cases": "the original fails on purpose nowhere",
+    "panics": "no unwrap, expect or panic where the original returns an error",
+    "build": "built C:\\Users\\jason\\Desktop\\A\\github\\Ferriton\\rust\\context-callback-unit\\python\\ferriton_context_callback",
+    "api": "exports scenario",
+    "behavior": "453/453 recorded cases match"
+  }
+}

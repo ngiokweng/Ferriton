@@ -82,7 +82,7 @@ impl RegisterId {
 }
 
 /// Number of entries in Triton's global `register_e` table at the pinned source revision.
-pub const REGISTER_ID_COUNT: usize = 1349;
+pub const REGISTER_ID_COUNT: usize = 1436;
 
 /// The native CpuInterface constructor requests metadata through this interface.
 pub trait RegisterSource {

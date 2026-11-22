@@ -1,0 +1,40 @@
+{
+    "schema":  "rust-anything/bridge@1",
+    "root":  "C:\\Users\\jason\\Desktop\\A\\github\\Ferriton\\rust\\reference",
+    "unit":  "context_callback.py",
+    "language":  "python",
+    "kind":  "pyo3",
+    "crate_name":  "ferriton-context-callback",
+    "exports":  [
+                    {
+                        "name":  "scenario",
+                        "file":  "context_callback.py",
+                        "line":  45,
+                        "params":  [
+                                       {
+                                           "name":  "request",
+                                           "ts_type":  "string",
+                                           "optional":  false,
+                                           "rest":  false
+                                       }
+                                   ],
+                        "returns":  "string",
+                        "is_async":  false,
+                        "is_generator":  false,
+                        "type_params":  [
+
+                                        ],
+                        "uses_instanceof":  false
+                    }
+                ],
+    "classes":  [
+
+                ],
+    "js_only":  [
+
+                ],
+    "size_sources":  [
+                         "../reference/context_callback.py",
+                         "../context-callback-planning/native/observe.cpp"
+                     ]
+}

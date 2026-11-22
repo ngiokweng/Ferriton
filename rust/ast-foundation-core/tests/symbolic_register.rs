@@ -127,7 +127,7 @@ fn arm32_registers_and_rejected_assignments_preserve_validation_order() {
     let context = AstContext::shared(modes.clone());
     let mut registry = SymbolicRegistry::new(modes, context.clone());
     let mut cpu = Arm32Cpu::new();
-    assert_eq!(cpu.register_count(), 1349);
+    assert_eq!(cpu.register_count(), 1436);
     let r0 = arm32_register(&cpu, "r0");
     let value = BigUint::from(0x1234_5678u32);
     cpu.write_concrete_register_value(r0.get_id(), &value)

@@ -1,0 +1,20 @@
+{
+  "commit": "0ff0315021c416995e169334b25eb84f818caaeb",
+  "native_dll_sha256": "1be976a3ebda552e0afdf56a2e632f75303bc0ca430ba0dd1cf1e49f062a2044",
+  "sources": {
+    "src/libtriton/callbacks/callbacks.cpp": "0f0b1dc25c12b4b669431de4e988da951bd85b67c21d49e26b7d9df47e7d14d8",
+    "src/libtriton/includes/triton/callbacks.hpp": "6d12735898b58b2db0116e983e9eb4aca75d2a2e5c7d199f71e32bc93692cf7b",
+    "src/libtriton/includes/triton/callbacksEnums.hpp": "5f3522313520da264fd694c272dfb7f5685d792e6f576a1094997466c2cfb72a",
+    "src/libtriton/includes/triton/comparableFunctor.hpp": "a55746efea0af9b21615290f0faab1329ff5423a796c16fd56daedbdf1719743",
+    "src/libtriton/context/context.cpp": "be54fe36ef109005a64f0c4e46b571cb1c137cd22428877676afcfd1201e2f8f",
+    "src/libtriton/includes/triton/context.hpp": "32394b81fc7353d1c7f2279cd6dbebf08f0b23035e93f9b0a9c165c4436665d6",
+    "src/libtriton/arch/architecture.cpp": "ada494384e3499c0155c5a465b8e049770220eabdd6be948050282ce45d3ac53",
+    "src/libtriton/arch/arm/arm32/arm32Cpu.cpp": "d058f98226135e81b226497f7767bb4e4136b505a1f21a884fb5db9e4cb2893f",
+    "src/libtriton/arch/arm/aarch64/aarch64Cpu.cpp": "d164db94a0f54f8eccedfdea61b2cea4c6bb3950fb31505e99f2096fe33ecfc9",
+    "src/libtriton/arch/memoryAccess.cpp": "7d53f5e8d50772846fa139d10c98170aac3c2e4a9cc6d5368700fef20b062317",
+    "src/libtriton/engines/symbolic/symbolicEngine.cpp": "8f99a1f616880a51c68105b81e56d36acc0100748d96145a29f47171a224db62",
+    "src/libtriton/bindings/python/objects/pyTritonContext.cpp": "0d5cd08f293aeb60f5a471a037d6990076effabd0cb18a564876b2684091b3c7",
+    "src/testers/unittests/test_execCallbacks.py": "8057106e0e0f7eba79e58bfe6cae9b0873f6918e3119c2313edc2bb0a5e29f73",
+    "src/testers/unittests/test_im_callback.py": "ee670d6204c69ad82327e14b883754b7d143c1d143332a5a49af1baecce9b2e8"
+  }
+}

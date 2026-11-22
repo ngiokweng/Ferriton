@@ -403,9 +403,7 @@ impl ferriton_architecture_values_core::RegisterState for Aarch64Cpu {
             .find(|row| row.0 == id.0)
             .and_then(|row| register_named(row.1))
             .ok_or("AArch64Cpu::getRegister(): Invalid register for this architecture.")?;
-        if value.bits() > register.bits as u64 {
-            return Err("Register:AArch64Cpu::setConcreteRegisterValue(): You cannot set this concrete value (too big) to this register.".into());
-        }
+        Self::validate_concrete_register_write(register.bits, value)?;
         let value = value
             .to_u128()
             .ok_or_else(|| "ValueError: invalid register value".to_string())?;
@@ -415,6 +413,19 @@ impl ferriton_architecture_values_core::RegisterState for Aarch64Cpu {
 }
 
 impl Aarch64Cpu {
+    /// Check the operand width before a concrete register write.
+    pub fn validate_concrete_register_write(bits: u32, value: &BigUint) -> Result<(), String> {
+        if value.bits() > u64::from(bits) {
+            return Err("Register:AArch64Cpu::setConcreteRegisterValue(): You cannot set this concrete value (too big) to this register.".into());
+        }
+        Ok(())
+    }
+
+    /// Check a scalar access before dispatching a concrete memory write.
+    pub fn validate_concrete_memory_write(size: usize, value: &BigUint) -> Result<(), String> {
+        Cpu::validate_write_value(size, value)
+    }
+
     pub fn new() -> Self {
         Self::default()
     }
@@ -469,9 +480,7 @@ impl Aarch64Cpu {
         register: Register,
         value: &BigUint,
     ) -> Result<(), String> {
-        if value.bits() > register.0.bits as u64 {
-            return Err("Register:AArch64Cpu::setConcreteRegisterValue(): You cannot set this concrete value (too big) to this register.".into());
-        }
+        Self::validate_concrete_register_write(register.0.bits, value)?;
         let value = value
             .to_u128()
             .ok_or_else(|| "ValueError: invalid register value".to_string())?;

@@ -1,0 +1,114 @@
+{
+  "aarch64.py": {
+    "native": 201,
+    "rust": 201
+  },
+  "architecture_values.py": {
+    "native": 2049,
+    "rust": 2049
+  },
+  "arm32.py": {
+    "native": 802,
+    "rust": 802
+  },
+  "arm_operands.py": {
+    "native": 1815,
+    "rust": 1815
+  },
+  "ast_array.py": {
+    "native": 166,
+    "rust": 166
+  },
+  "ast_bitvector.py": {
+    "native": 3227,
+    "rust": 3227
+  },
+  "ast_foundation.py": {
+    "native": 879,
+    "rust": 879
+  },
+  "ast_predicate.py": {
+    "native": 1554,
+    "rust": 1554
+  },
+  "ast_statement.py": {
+    "native": 994,
+    "rust": 994
+  },
+  "ast_transform.py": {
+    "native": 2081,
+    "rust": 2081
+  },
+  "concrete_cpu.py": {
+    "native": 2131,
+    "rust": 2131
+  },
+  "instruction.py": {
+    "native": 1245,
+    "rust": 1245
+  },
+  "modes.py": {
+    "native": 4707,
+    "rust": 4707
+  },
+  "numeric.py": {
+    "native": 3409,
+    "rust": 3409
+  },
+  "path_constraint.py": {
+    "native": 891,
+    "rust": 891
+  },
+  "path_manager.py": {
+    "native": 278,
+    "rust": 278
+  },
+  "symbolic_address.py": {
+    "native": 219,
+    "rust": 219
+  },
+  "symbolic_array_memory.py": {
+    "native": 377,
+    "rust": 377
+  },
+  "symbolic_engine_copy.py": {
+    "native": 254,
+    "rust": 254
+  },
+  "symbolic_memory.py": {
+    "native": 444,
+    "rust": 444
+  },
+  "symbolic_memory_area.py": {
+    "native": 493,
+    "rust": 493
+  },
+  "symbolic_memory_removal.py": {
+    "native": 246,
+    "rust": 246
+  },
+  "symbolic_register.py": {
+    "native": 217,
+    "rust": 217
+  },
+  "symbolic_register_removal.py": {
+    "native": 224,
+    "rust": 224
+  },
+  "symbolic_registry.py": {
+    "native": 739,
+    "rust": 739
+  },
+  "symbolic_variable.py": {
+    "native": 2392,
+    "rust": 2392
+  },
+  "taint_engine.py": {
+    "native": 674,
+    "rust": 674
+  },
+  "taint_engine_copy.py": {
+    "native": 416,
+    "rust": 416
+  }
+}

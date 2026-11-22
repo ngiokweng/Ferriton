@@ -1,10 +1,8 @@
 //! Bounded Triton AST/reference foundation and its characterization transport.
 #![forbid(unsafe_code)]
 
-#[cfg(feature = "register_observer")]
-use ferriton_architecture_values_core::RegisterSource;
 use ferriton_architecture_values_core::{
-    BitsVector, Immediate, MemoryState, Register, RegisterId, RegisterState,
+    BitsVector, Immediate, MemoryState, Register, RegisterId, RegisterSource, RegisterState,
 };
 use ferriton_modes_core::{Mode, Modes};
 use ferriton_numeric_core::{BinaryOp, BitVector, UnaryOp};
@@ -1050,6 +1048,248 @@ pub struct SymbolicRegistry {
     memory_array: Option<ExpressionHandle>,
 }
 
+/// Direct ARM taint state sharing the symbolic registry's mode settings.
+///
+/// The owning context supplies the same registry for memory propagation and the
+/// CPU for parent register enumeration.
+/// Cloning copies the sets and shares modes; the caller retains the source CPU
+/// and registry. Native assignment instead retains the receiving CPU; see
+/// [`Self::assign_from`] for the explicit dependency policy.
+#[derive(Clone)]
+pub struct TaintEngine {
+    modes: Rc<RefCell<Modes>>,
+    memory: HashSet<u64>,
+    registers: HashSet<u32>,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum TaintPropagation {
+    Assignment,
+    Union,
+}
+
+impl TaintEngine {
+    pub fn new(symbolic: &SymbolicRegistry) -> Self {
+        Self {
+            modes: symbolic.paths.modes.clone(),
+            memory: HashSet::new(),
+            registers: HashSet::new(),
+        }
+    }
+
+    /// Copy native taint membership and adopt the source's shared modes.
+    ///
+    /// Dependencies remain explicit: subsequent memory propagation must receive
+    /// the source symbolic registry, while register enumeration must receive the
+    /// receiving engine's original CPU. Unlike copy construction, native
+    /// assignment does not rebind that CPU reference or copy physical CPU state.
+    /// A separate snapshot is sufficient when assigning self state in safe Rust.
+    pub fn assign_from(&mut self, source: &Self) {
+        self.modes = source.modes.clone();
+        self.memory.clone_from(&source.memory);
+        self.registers.clone_from(&source.registers);
+    }
+
+    pub fn tainted_memory(&self) -> &HashSet<u64> {
+        &self.memory
+    }
+
+    pub fn tainted_registers(&self, cpu: &impl RegisterSource) -> Result<Vec<Register>, String> {
+        self.registers
+            .iter()
+            .map(|&id| cpu.get_register(RegisterId(id)))
+            .collect()
+    }
+
+    fn byte_addresses(address: u64, size: u32) -> impl Iterator<Item = u64> {
+        (0..size).map(move |offset| address.wrapping_add(u64::from(offset)))
+    }
+
+    pub fn is_memory_range_tainted(&self, address: u64, size: u32) -> bool {
+        Self::byte_addresses(address, size).any(|byte| self.memory.contains(&byte))
+    }
+
+    pub fn is_memory_tainted(&self, memory: &MemoryAccess) -> bool {
+        self.is_memory_tainted_with_pointers(memory, true)
+    }
+
+    pub fn is_memory_tainted_with_pointers(&self, memory: &MemoryAccess, pointers: bool) -> bool {
+        self.is_memory_range_tainted(memory.address(), memory.size())
+            || (pointers
+                && self.pointer_mode()
+                && [memory.base(), memory.index(), memory.segment()]
+                    .into_iter()
+                    .any(|register| self.is_register_tainted(register)))
+    }
+
+    fn pointer_mode(&self) -> bool {
+        self.modes
+            .borrow()
+            .is_mode_enabled(Mode::TaintThroughPointers)
+    }
+
+    pub fn is_register_tainted(&self, register: &Register) -> bool {
+        self.registers.contains(&register.get_parent().0)
+    }
+
+    pub fn is_tainted(&self, operand: &OperandWrapper) -> bool {
+        match operand.kind() {
+            OperandType::Immediate => false,
+            OperandType::Memory => self.is_memory_tainted(operand.memory()),
+            OperandType::Register => self.is_register_tainted(operand.register()),
+        }
+    }
+
+    fn set_member<T: std::hash::Hash + Eq>(set: &mut HashSet<T>, value: T, flag: bool) -> bool {
+        if flag {
+            set.insert(value);
+        } else {
+            set.remove(&value);
+        }
+        flag
+    }
+
+    pub fn set_address_taint(&mut self, address: u64, flag: bool) -> bool {
+        Self::set_member(&mut self.memory, address, flag)
+    }
+
+    pub fn set_memory_taint(&mut self, memory: &MemoryAccess, flag: bool) -> bool {
+        for byte in Self::byte_addresses(memory.address(), memory.size()) {
+            self.set_address_taint(byte, flag);
+        }
+        flag
+    }
+
+    pub fn set_register_taint(&mut self, register: &Register, flag: bool) -> bool {
+        Self::set_member(&mut self.registers, register.get_parent().0, flag)
+    }
+
+    pub fn set_taint(&mut self, operand: &OperandWrapper, flag: bool) -> bool {
+        match operand.kind() {
+            OperandType::Immediate => false,
+            OperandType::Memory => self.set_memory_taint(operand.memory(), flag),
+            OperandType::Register => self.set_register_taint(operand.register(), flag),
+        }
+    }
+
+    pub fn taint_assignment(
+        &mut self,
+        symbolic: &SymbolicRegistry,
+        destination: &OperandWrapper,
+        source: &OperandWrapper,
+    ) -> Result<bool, String> {
+        self.propagate(symbolic, destination, source, TaintPropagation::Assignment)
+    }
+
+    pub fn taint_union(
+        &mut self,
+        symbolic: &SymbolicRegistry,
+        destination: &OperandWrapper,
+        source: &OperandWrapper,
+    ) -> Result<bool, String> {
+        self.propagate(symbolic, destination, source, TaintPropagation::Union)
+    }
+
+    fn propagate(
+        &mut self,
+        symbolic: &SymbolicRegistry,
+        destination: &OperandWrapper,
+        source: &OperandWrapper,
+        operation: TaintPropagation,
+    ) -> Result<bool, String> {
+        let union = operation == TaintPropagation::Union;
+        match destination.kind() {
+            OperandType::Immediate => Err(match operation {
+                TaintPropagation::Assignment => "TaintEngine::taintAssignment(): Invalid operands.",
+                TaintPropagation::Union => "TaintEngine::taintUnion(): Invalid operands.",
+            }
+            .into()),
+            OperandType::Register => {
+                let register = destination.register();
+                let flag = self.is_tainted(source) || (union && self.is_register_tainted(register));
+                Ok(self.set_register_taint(register, flag))
+            }
+            OperandType::Memory => {
+                let destination = destination.memory();
+                if source.kind() == OperandType::Memory {
+                    return Ok(self.propagate_memory(
+                        symbolic,
+                        destination,
+                        source.memory(),
+                        union,
+                    ));
+                }
+                let flag = self.is_tainted(source);
+                if !union || flag {
+                    self.set_memory_taint(destination, flag);
+                }
+                // The native union helpers return false for an immediate or clear
+                // register even when the memory set already contains tainted bytes.
+                for address in Self::byte_addresses(destination.address(), destination.size()) {
+                    if let Some(expression) = symbolic.symbolic_memory_byte(address) {
+                        expression.set_tainted(flag);
+                    }
+                }
+                Ok(flag)
+            }
+        }
+    }
+
+    fn propagate_memory(
+        &mut self,
+        symbolic: &SymbolicRegistry,
+        destination: &MemoryAccess,
+        source: &MemoryAccess,
+        union: bool,
+    ) -> bool {
+        // Overlaps read the live source set. Assignment walks the source width,
+        // union the destination width, even for differently sized operands.
+        let size = if union {
+            destination.size()
+        } else {
+            source.size()
+        };
+        let mut flag = false;
+        for (dst, src) in Self::byte_addresses(destination.address(), size)
+            .zip(Self::byte_addresses(source.address(), size))
+        {
+            let tainted = self.memory.contains(&src);
+            if tainted || !union {
+                self.set_address_taint(dst, tainted);
+            }
+            flag |= tainted;
+        }
+        if self.pointer_mode() && self.is_memory_tainted(source) {
+            flag = self.set_memory_taint(destination, true);
+        }
+        // Existing expression flags use final byte membership and can differ
+        // from the memory set when the pointer spreads taint.
+        let size = destination.size();
+        for (dst, src) in Self::byte_addresses(destination.address(), size)
+            .zip(Self::byte_addresses(source.address(), size))
+        {
+            if let Some(expression) = symbolic.symbolic_memory_byte(dst) {
+                expression.set_tainted(
+                    self.memory.contains(&src) || (union && self.memory.contains(&dst)),
+                );
+            }
+        }
+        flag || (union && self.is_memory_range_tainted(destination.address(), destination.size()))
+    }
+}
+
+/// Verification-only, non-owning view: observing a copy cannot keep its owners alive.
+#[cfg(feature = "verification")]
+pub struct RegistryCopyObservation {
+    pub next: (u64, usize),
+    pub expressions: BTreeMap<u64, Weak<RefCell<SymbolicExpression>>>,
+    pub variables: BTreeMap<usize, Weak<RefCell<SymbolicVariable>>>,
+    pub registers: Vec<(usize, u64)>,
+    pub bytes: BTreeMap<u64, Weak<RefCell<SymbolicExpression>>>,
+    pub aligned: BTreeMap<u64, (u32, Weak<RefCell<SymbolicExpression>>)>,
+    pub array: Option<Weak<RefCell<SymbolicExpression>>>,
+}
+
 impl SymbolicRegistry {
     pub fn new(modes: Rc<RefCell<Modes>>, ast_context: ContextHandle) -> Self {
         Self {
@@ -1062,6 +1302,62 @@ impl SymbolicRegistry {
             symbolic_bytes: HashMap::new(),
             aligned_memory: BTreeMap::new(),
             memory_array: None,
+        }
+    }
+
+    /// Match native SymbolicEngine assignment, which retains the receiving array root.
+    ///
+    /// Unlike `clone()` (copy construction), this adopts the source paths, modes,
+    /// context, counters and tables while leaving `memory_array` untouched, even
+    /// when its ID collides with an entry in the newly copied weak registry.
+    /// CPU owners remain explicit arguments, as with all other registry operations;
+    /// callers must use the source CPU after assignment. Safe Rust requires a
+    /// separate source borrow; assigning from a snapshot also preserves self state.
+    pub fn assign_from(&mut self, source: &Self) {
+        self.next_expression_id = source.next_expression_id;
+        self.next_variable_id = source.next_variable_id;
+        self.variables = source.variables.clone();
+        self.expressions = source.expressions.clone();
+        self.symbolic_registers = source.symbolic_registers.clone();
+        self.symbolic_bytes = source.symbolic_bytes.clone();
+        self.aligned_memory = source.aligned_memory.clone();
+        self.paths.assign_from(&source.paths);
+    }
+
+    #[cfg(feature = "verification")]
+    pub fn observe_copy(&self) -> RegistryCopyObservation {
+        RegistryCopyObservation {
+            next: (self.next_expression_id, self.next_variable_id),
+            expressions: self
+                .expressions
+                .iter()
+                .map(|(&id, weak)| (id, weak.clone()))
+                .collect(),
+            variables: self
+                .variables
+                .iter()
+                .map(|(&id, weak)| (id, weak.clone()))
+                .collect(),
+            registers: self
+                .symbolic_registers
+                .iter()
+                .enumerate()
+                .filter_map(|(id, expr)| expr.as_ref().map(|expr| (id, expr.id())))
+                .collect(),
+            bytes: self
+                .symbolic_bytes
+                .iter()
+                .map(|(&addr, expr)| (addr, Rc::downgrade(expr.rc())))
+                .collect(),
+            aligned: self
+                .aligned_memory
+                .iter()
+                .map(|(&addr, (size, expr))| (addr, (*size, Rc::downgrade(expr.rc()))))
+                .collect(),
+            array: self
+                .memory_array
+                .as_ref()
+                .map(|expr| Rc::downgrade(expr.rc())),
         }
     }
 
@@ -1079,9 +1375,15 @@ impl SymbolicRegistry {
     }
 
     pub fn is_memory_symbolized(&self, memory: &MemoryAccess) -> bool {
-        (0..u64::from(memory.size())).any(|offset| {
+        self.is_memory_range_symbolized(memory.address(), memory.size())
+    }
+
+    /// Whether any byte expression in the wrapped range contains symbolic variables.
+    /// Array STORE history may keep this true even when the selected bytes are concrete.
+    pub fn is_memory_range_symbolized(&self, address: u64, size: u32) -> bool {
+        (0..size).any(|offset| {
             self.symbolic_bytes
-                .get(&memory.address().wrapping_add(offset))
+                .get(&address.wrapping_add(u64::from(offset)))
                 .is_some_and(ExpressionHandle::is_symbolized)
         })
     }
@@ -1185,14 +1487,44 @@ impl SymbolicRegistry {
         cpu: &impl MemoryState,
         address: u64,
     ) -> Result<(), String> {
-        if self.array_mode() {
+        self.concretize_memory_byte_with_array(cpu, address, true)
+    }
+
+    /// Erase a byte owner, optionally importing its concrete byte into the current array.
+    /// Disabling the store does not require a CPU read or allocate an array root.
+    pub fn concretize_memory_byte_with_array(
+        &mut self,
+        cpu: &impl MemoryState,
+        address: u64,
+        array: bool,
+    ) -> Result<(), String> {
+        if self.array_mode() && array {
             let concrete = cpu.read_concrete_memory_value(address, 1)?;
-            let value = AstContext::bitvector(&self.paths.ast_context, concrete, 8)?;
-            self.store_memory_array(cpu, address, &value, "Concretization")?;
+            return self.concretize_memory_byte_from_value(cpu, address, concrete);
         }
+        self.erase_memory_byte(address);
+        Ok(())
+    }
+
+    /// Complete array concretization after the caller has read the concrete byte.
+    ///
+    /// Context uses this split to dispatch the read without holding a registry
+    /// borrow. The caller selects array mode before the read.
+    pub fn concretize_memory_byte_from_value(
+        &mut self,
+        cpu: &impl MemoryState,
+        address: u64,
+        concrete: BigUint,
+    ) -> Result<(), String> {
+        let value = AstContext::bitvector(&self.paths.ast_context, concrete, 8)?;
+        self.store_memory_array(cpu, address, &value, "Concretization")?;
+        self.erase_memory_byte(address);
+        Ok(())
+    }
+
+    fn erase_memory_byte(&mut self, address: u64) {
         self.symbolic_bytes.remove(&address);
         self.remove_aligned_memory(address, 1);
-        Ok(())
     }
 
     pub fn concretize_memory(
@@ -1200,7 +1532,24 @@ impl SymbolicRegistry {
         cpu: &impl MemoryState,
         memory: &MemoryAccess,
     ) -> Result<(), String> {
-        self.concretize_memory_range(cpu, memory.address(), memory.size() as usize)
+        self.concretize_memory_with_array(cpu, memory, true)
+    }
+
+    /// Concretize an access in ascending byte order, preserving the native array-store flag.
+    pub fn concretize_memory_with_array(
+        &mut self,
+        cpu: &impl MemoryState,
+        memory: &MemoryAccess,
+        array: bool,
+    ) -> Result<(), String> {
+        for offset in 0..memory.size() {
+            self.concretize_memory_byte_with_array(
+                cpu,
+                memory.address().wrapping_add(u64::from(offset)),
+                array,
+            )?;
+        }
+        Ok(())
     }
 
     pub fn concretize_all_memory(&mut self) {
@@ -1350,6 +1699,20 @@ impl SymbolicRegistry {
         Ok(low_u32(&value) as u8)
     }
 
+    /// Read consecutive symbolic byte values; arbitrary lengths are independent of scalar widths.
+    pub fn symbolic_memory_area_value(
+        &mut self,
+        cpu: &impl MemoryState,
+        address: u64,
+        size: usize,
+    ) -> Result<Vec<u8>, String> {
+        let mut bytes = Vec::with_capacity(size);
+        for offset in 0..size {
+            bytes.push(self.symbolic_memory_byte_value(cpu, address.wrapping_add(offset as u64))?);
+        }
+        Ok(bytes)
+    }
+
     fn split_memory_expression(
         &mut self,
         cpu: &impl MemoryState,
@@ -1369,6 +1732,21 @@ impl SymbolicRegistry {
                 expression
             };
             self.symbolic_bytes.insert(address, expression);
+        }
+        Ok(())
+    }
+
+    /// Symbolize consecutive bytes as independent 8-bit memory variables with empty aliases.
+    /// A failure keeps preceding byte mutations; a zero-length area allocates nothing.
+    pub fn symbolize_memory_area(
+        &mut self,
+        cpu: &mut impl MemoryState,
+        address: u64,
+        size: usize,
+    ) -> Result<(), String> {
+        for offset in 0..size {
+            let memory = MemoryAccess::new(address.wrapping_add(offset as u64), 1)?;
+            self.symbolize_memory(cpu, &memory, String::new())?;
         }
         Ok(())
     }
@@ -1817,6 +2195,37 @@ impl SymbolicRegistry {
         }
         self.expressions.remove(&expression.id());
         Ok(())
+    }
+
+    /// Remove a memory expression issued by this engine and erase its current origin range.
+    /// An absent ID or a different expression kind has no effect. Retained ASTs and the
+    /// array root keep their owners, and the concrete memory remains untouched.
+    pub fn remove_memory_expression(&mut self, expression: &ExpressionHandle) {
+        let id = expression.id();
+        if !self.expressions.contains_key(&id) || !expression.is_memory() {
+            return;
+        }
+        let origin = expression.origin_memory();
+        for offset in 0..u64::from(origin.size()) {
+            self.erase_memory_byte(origin.address().wrapping_add(offset));
+        }
+        self.expressions.remove(&id);
+    }
+
+    /// Remove a register expression issued by this engine and clear its current parent cell.
+    /// An absent ID or a different expression kind has no effect. Retained ASTs and concrete
+    /// register values remain untouched.
+    pub fn remove_register_expression(
+        &mut self,
+        cpu: &impl RegisterState,
+        expression: &ExpressionHandle,
+    ) {
+        let id = expression.id();
+        if !self.expressions.contains_key(&id) || !expression.is_register() {
+            return;
+        }
+        self.concretize_register(cpu, &expression.origin_register());
+        self.expressions.remove(&id);
     }
 
     fn visit_live_expressions(&mut self, mut visit: impl FnMut(u64, ExpressionHandle)) {
@@ -6679,7 +7088,10 @@ impl Session {
                     .get(&source_key)
                     .cloned()
                     .ok_or_else(|| ExecuteError::Transport("unknown handle: source".into()))?;
-                self.engines.insert(key.clone(), copy);
+                self.engines
+                    .get_mut(&key)
+                    .ok_or_else(|| ExecuteError::Transport("unknown handle: engine".into()))?
+                    .assign_from(&copy);
                 #[cfg(feature = "register_observer")]
                 self.register_cpus.insert(key, cpu);
             }
@@ -8528,6 +8940,62 @@ pub fn scenario(request: String) -> Result<String, String> {
 mod tests {
     use super::*;
     use ferriton_symbolic_variable_core::VariableKind;
+
+    #[cfg(feature = "verification")]
+    #[test]
+    fn assignment_dispatch_retains_destination_array_and_adopts_source_owners() {
+        let mut session = Session::new();
+        for (context, engine, architecture) in [("s", "source", "arm32"), ("d", "dest", "aarch64")]
+        {
+            session
+                .execute(&json!({"op":"context", "key":context}))
+                .unwrap();
+            session
+                .execute(&json!({"op":"engine", "key":engine, "ctx":context, "arch":architecture}))
+                .unwrap();
+            let context = session.contexts[context].clone();
+            let root = AstContext::array(&context, 32);
+            let registry = session.engines.get_mut(engine).unwrap();
+            registry.memory_array = Some(
+                registry
+                    .new_expression(Some(&root), 2, String::new())
+                    .unwrap(),
+            );
+        }
+        let old = session.engines["dest"].memory_array.clone().unwrap();
+        let source = session.engines["source"].memory_array.clone().unwrap();
+        assert_eq!(old.id(), source.id());
+        assert!(!Rc::ptr_eq(old.rc(), source.rc()));
+        session
+            .execute(&json!({"op":"engine_assign", "engine":"dest", "source":"source"}))
+            .unwrap();
+        assert!(Rc::ptr_eq(
+            session.engines["dest"].memory_array.as_ref().unwrap().rc(),
+            old.rc()
+        ));
+        assert!(Rc::ptr_eq(
+            session
+                .engines
+                .get_mut("dest")
+                .unwrap()
+                .expression(source.id())
+                .unwrap()
+                .rc(),
+            source.rc()
+        ));
+        #[cfg(feature = "register_observer")]
+        assert!(Rc::ptr_eq(
+            &session.register_cpus["source"],
+            &session.register_cpus["dest"]
+        ));
+        session
+            .execute(&json!({"op":"engine_assign", "engine":"dest", "source":"dest"}))
+            .unwrap();
+        assert!(Rc::ptr_eq(
+            session.engines["dest"].memory_array.as_ref().unwrap().rc(),
+            old.rc()
+        ));
+    }
 
     fn context() -> ContextHandle {
         AstContext::shared(AstContext::default_modes())

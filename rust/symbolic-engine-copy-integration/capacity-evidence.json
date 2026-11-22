@@ -1,0 +1,16 @@
+{
+  "native_commit": "0ff0315021c416995e169334b25eb84f818caaeb",
+  "previous_rust_capacity": 1349,
+  "native_observed_capacity": 1436,
+  "corrected_rust_capacity": 1436,
+  "observed_rows": 151,
+  "reason": "Both native ARM CPUs return ID_REG_LAST_ITEM, the complete global register_e enum including unused non-ARM entries. This corrects storage capacity without adding instruction execution or register support.",
+  "native_sources_sha256": {
+    "src/libtriton/includes/triton/archEnums.hpp": "e7d821df55246f8c4c804daeb59439e05839709fc7882c3f93fd512a60f5a69c",
+    "src/libtriton/includes/triton/x86.spec": "ec801ba4f828315528efe22d1c763c026138e9c92cf70921cf48062904bedb29",
+    "src/libtriton/includes/triton/aarch64.spec": "ec5256d6c87dae9c48fcdb3a09fa49abecfa56a3125783b8416c3d10cfcd7bcd",
+    "src/libtriton/includes/triton/arm32.spec": "861f915c138639bc5c146cececfecc91032b631569018c9e35eaff2f144a38f8",
+    "src/libtriton/includes/triton/riscv64.spec": "0060d78bc58ad29ef89afe774a9284ced5cc96ebe6d902655a4d1d19515e28f7",
+    "src/libtriton/includes/triton/riscv32.spec": "77d5236008820d7a997af92b757f286c328426848d8730d4e874c4f599bfd0e8"
+  }
+}

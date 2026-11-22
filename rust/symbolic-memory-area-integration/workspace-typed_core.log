@@ -1,0 +1,12 @@
+
+running 7 tests
+test errors_stop_at_the_failing_byte_and_array_false_performs_no_cpu_read ... ok
+test explicit_flags_preserve_or_import_array_bytes_without_changing_old_reads ... ok
+test mode_switches_keep_stale_aligned_owners_and_array_history_queries ... ok
+test old_variables_update_retained_reads_and_physical_bytes_after_resymbolization ... ok
+test arm32_arbitrary_lengths_allocate_separate_byte_variables_and_wrap ... ok
+test aarch64_arbitrary_lengths_allocate_separate_byte_variables_and_wrap ... ok
+test deep_area_histories_update_and_release_on_a_256_kib_stack ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 10.40s
+

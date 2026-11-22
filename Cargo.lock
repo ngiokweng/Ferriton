@@ -84,6 +84,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "ferriton-arm-context-core"
+version = "0.1.0"
+dependencies = [
+ "ferriton-aarch64-core",
+ "ferriton-architecture-values-core",
+ "ferriton-arm32-core",
+ "ferriton-ast-foundation-core",
+ "ferriton-modes-core",
+ "num-bigint",
+]
+
+[[package]]
 name = "ferriton-arm-operands"
 version = "0.1.0"
 dependencies = [
@@ -283,6 +295,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "ferriton-context-callback"
+version = "0.1.0"
+dependencies = [
+ "ferriton-architecture-values-core",
+ "ferriton-arm-context-core",
+ "ferriton-ast-foundation-core",
+ "ferriton-modes-core",
+ "num-bigint",
+ "pyo3",
+ "serde_json",
+]
+
+[[package]]
 name = "ferriton-instruction"
 version = "0.1.0"
 dependencies = [
@@ -393,6 +418,23 @@ dependencies = [
 ]
 
 [[package]]
+name = "ferriton-symbolic-engine-copy"
+version = "0.1.0"
+dependencies = [
+ "ferriton-aarch64-core",
+ "ferriton-architecture-values-core",
+ "ferriton-arm32-core",
+ "ferriton-ast-foundation-observer",
+ "ferriton-modes-core",
+ "ferriton-symbolic-variable-core",
+ "num-bigint",
+ "num-traits",
+ "pyo3",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "ferriton-symbolic-memory"
 version = "0.1.0"
 dependencies = [
@@ -407,11 +449,57 @@ dependencies = [
 ]
 
 [[package]]
+name = "ferriton-symbolic-memory-area"
+version = "0.1.0"
+dependencies = [
+ "ferriton-aarch64-core",
+ "ferriton-architecture-values-core",
+ "ferriton-arm32-core",
+ "ferriton-ast-foundation-observer",
+ "ferriton-modes-core",
+ "num-bigint",
+ "pyo3",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "ferriton-symbolic-memory-removal"
+version = "0.1.0"
+dependencies = [
+ "ferriton-aarch64-core",
+ "ferriton-architecture-values-core",
+ "ferriton-arm32-core",
+ "ferriton-ast-foundation-core",
+ "ferriton-modes-core",
+ "num-bigint",
+ "num-traits",
+ "pyo3",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "ferriton-symbolic-register"
 version = "0.1.0"
 dependencies = [
  "ferriton-ast-foundation-observer",
  "pyo3",
+]
+
+[[package]]
+name = "ferriton-symbolic-register-removal"
+version = "0.1.0"
+dependencies = [
+ "ferriton-aarch64-core",
+ "ferriton-architecture-values-core",
+ "ferriton-arm32-core",
+ "ferriton-ast-foundation-core",
+ "num-bigint",
+ "num-traits",
+ "pyo3",
+ "serde",
+ "serde_json",
 ]
 
 [[package]]
@@ -440,6 +528,34 @@ dependencies = [
 [[package]]
 name = "ferriton-symbolic-variable-core"
 version = "0.1.0"
+
+[[package]]
+name = "ferriton-taint-engine"
+version = "0.1.0"
+dependencies = [
+ "ferriton-aarch64-core",
+ "ferriton-architecture-values-core",
+ "ferriton-arm32-core",
+ "ferriton-ast-foundation-observer",
+ "ferriton-modes-core",
+ "pyo3",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "ferriton-taint-engine-copy"
+version = "0.1.0"
+dependencies = [
+ "ferriton-aarch64-core",
+ "ferriton-architecture-values-core",
+ "ferriton-arm32-core",
+ "ferriton-ast-foundation-observer",
+ "ferriton-modes-core",
+ "pyo3",
+ "serde",
+ "serde_json",
+]
 
 [[package]]
 name = "find-msvc-tools"

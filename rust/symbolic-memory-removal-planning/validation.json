@@ -1,0 +1,92 @@
+{
+  "checkpoint": "ADR-040 native planning",
+  "native_scenarios": 24,
+  "observations_per_run": 80,
+  "identical_native_runs_per_scenario": 10,
+  "architectures": [
+    "arm32",
+    "aarch64"
+  ],
+  "exact_lookup_error": "SymbolicEngine::getSymbolicExpression(): symbolic expression id not found",
+  "invalid_requests": 11,
+  "prior_native_replays": {
+    "aarch64": 201,
+    "architecture-values": 2049,
+    "arm32": 802,
+    "arm-operands": 1815,
+    "ast-array": 166,
+    "ast-bitvector": 3227,
+    "ast-foundation": 879,
+    "ast-predicate": 1554,
+    "ast-statement": 994,
+    "ast-transform": 2081,
+    "concrete-cpu": 2131,
+    "instruction": 1245,
+    "modes": 4707,
+    "numeric": 3409,
+    "path-constraint": 891,
+    "path-manager": 278,
+    "symbolic-address": 219,
+    "symbolic-array-memory": 377,
+    "symbolic-memory": 444,
+    "symbolic-register": 217,
+    "symbolic-registry": 739,
+    "symbolic-variable": 2392
+  },
+  "prior_native_replay_total": 30817,
+  "analyzer_unit": {
+    "id": "symbolic_memory_removal.py",
+    "package": "reference",
+    "files": [
+      "symbolic_memory_removal.py"
+    ],
+    "loc": 42,
+    "wave": 0,
+    "readiness": 92,
+    "status": "ready",
+    "bridge": "pyo3",
+    "platforms": [],
+    "risks": [
+      {
+        "risk": "dynamic-typing",
+        "severity": "medium",
+        "count": 2,
+        "samples": [
+          "symbolic_memory_removal.py:37",
+          "symbolic_memory_removal.py:44"
+        ]
+      },
+      {
+        "risk": "integer-semantics",
+        "severity": "medium",
+        "count": 2,
+        "samples": [
+          "symbolic_memory_removal.py:43",
+          "symbolic_memory_removal.py:43"
+        ]
+      },
+      {
+        "risk": "exceptions",
+        "severity": "low",
+        "count": 1,
+        "samples": [
+          "symbolic_memory_removal.py:35"
+        ]
+      }
+    ],
+    "internal_deps": [],
+    "workspace_deps": [],
+    "external_deps": [],
+    "direct_tests": 0,
+    "fan_in": 0,
+    "density": 0.0,
+    "priority": 51,
+    "exports": 1,
+    "bridgeable": 1,
+    "notes": [
+      "Leaf: imports no other unit.",
+      "No tests found: write characterization tests against the original code first."
+    ]
+  },
+  "rust_implementation_started": false
+}

@@ -1,0 +1,160 @@
+{
+  "passed": true,
+  "checkpoint": "ADR-046 SymbolicEngine memory-area native planning",
+  "rust_implementation_started": false,
+  "native_scenarios": 250,
+  "identical_native_runs_per_scenario": 10,
+  "observation_rows_per_run": 1210,
+  "independent_assertions_per_run": 11810,
+  "invalid_requests": 22,
+  "fixtures": {
+    "concretize-access-flags": 10,
+    "concretize-byte-flags": 10,
+    "empty": 10,
+    "mode-transition": 10,
+    "read": 70,
+    "resymbolize": 30,
+    "sparse": 10,
+    "symbolize": 100
+  },
+  "prior_native_and_rust_replays": {
+    "aarch64.py": {
+      "native": 201,
+      "rust": 201
+    },
+    "architecture_values.py": {
+      "native": 2049,
+      "rust": 2049
+    },
+    "arm32.py": {
+      "native": 802,
+      "rust": 802
+    },
+    "arm_operands.py": {
+      "native": 1815,
+      "rust": 1815
+    },
+    "ast_array.py": {
+      "native": 166,
+      "rust": 166
+    },
+    "ast_bitvector.py": {
+      "native": 3227,
+      "rust": 3227
+    },
+    "ast_foundation.py": {
+      "native": 879,
+      "rust": 879
+    },
+    "ast_predicate.py": {
+      "native": 1554,
+      "rust": 1554
+    },
+    "ast_statement.py": {
+      "native": 994,
+      "rust": 994
+    },
+    "ast_transform.py": {
+      "native": 2081,
+      "rust": 2081
+    },
+    "concrete_cpu.py": {
+      "native": 2131,
+      "rust": 2131
+    },
+    "instruction.py": {
+      "native": 1245,
+      "rust": 1245
+    },
+    "modes.py": {
+      "native": 4707,
+      "rust": 4707
+    },
+    "numeric.py": {
+      "native": 3409,
+      "rust": 3409
+    },
+    "path_constraint.py": {
+      "native": 891,
+      "rust": 891
+    },
+    "path_manager.py": {
+      "native": 278,
+      "rust": 278
+    },
+    "symbolic_address.py": {
+      "native": 219,
+      "rust": 219
+    },
+    "symbolic_array_memory.py": {
+      "native": 377,
+      "rust": 377
+    },
+    "symbolic_engine_copy.py": {
+      "native": 254,
+      "rust": 254
+    },
+    "symbolic_memory.py": {
+      "native": 444,
+      "rust": 444
+    },
+    "symbolic_memory_removal.py": {
+      "native": 246,
+      "rust": 246
+    },
+    "symbolic_register.py": {
+      "native": 217,
+      "rust": 217
+    },
+    "symbolic_register_removal.py": {
+      "native": 224,
+      "rust": 224
+    },
+    "symbolic_registry.py": {
+      "native": 739,
+      "rust": 739
+    },
+    "symbolic_variable.py": {
+      "native": 2392,
+      "rust": 2392
+    }
+  },
+  "prior_native_replay_total": 31541,
+  "prior_rust_replay_total": 31541,
+  "prior_artifacts_preserved": 1590,
+  "prior_source_lock_count": 39,
+  "source_inventory": {
+    "commit": "0ff0315021c416995e169334b25eb84f818caaeb",
+    "native_dll_sha256": "1be976a3ebda552e0afdf56a2e632f75303bc0ca430ba0dd1cf1e49f062a2044",
+    "sources": {
+      "src/libtriton/engines/symbolic/symbolicEngine.cpp": "8f99a1f616880a51c68105b81e56d36acc0100748d96145a29f47171a224db62",
+      "src/libtriton/includes/triton/symbolicEngine.hpp": "25daad79f0a6fa45f819fe6b04fdcf045763dcace678c12218466f00795eb992",
+      "src/libtriton/engines/symbolic/symbolicExpression.cpp": "b8bb156fdf0c0ea81256aa94ca7c43ec1ac561e856cefdd637901758c78c106e",
+      "src/libtriton/includes/triton/symbolicExpression.hpp": "00f1b7e87e7f83f91a31812f645226f80b77e4447a73593c980ce7ca253ad85d",
+      "src/libtriton/engines/symbolic/symbolicVariable.cpp": "fb66505c6963540a5f999d61c4c0f918a1702a0e1182c866d9aa0d143a35dd19",
+      "src/libtriton/ast/ast.cpp": "96bd69f506470ed66bf55009a71c2c8f5a60f22089fa5bbfb0bb6e0ea782f881",
+      "src/libtriton/ast/astContext.cpp": "52061f2cdf688c9458a30a6e9fd43a54dad72b4514a73efd2b21fcea231c27c8",
+      "src/libtriton/arch/memoryAccess.cpp": "7d53f5e8d50772846fa139d10c98170aac3c2e4a9cc6d5368700fef20b062317",
+      "src/libtriton/arch/arm/arm32/arm32Cpu.cpp": "d058f98226135e81b226497f7767bb4e4136b505a1f21a884fb5db9e4cb2893f",
+      "src/libtriton/arch/arm/aarch64/aarch64Cpu.cpp": "d164db94a0f54f8eccedfdea61b2cea4c6bb3950fb31505e99f2096fe33ecfc9",
+      "src/libtriton/context/context.cpp": "be54fe36ef109005a64f0c4e46b571cb1c137cd22428877676afcfd1201e2f8f",
+      "src/libtriton/bindings/python/objects/pyTritonContext.cpp": "0d5cd08f293aeb60f5a471a037d6990076effabd0cb18a564876b2684091b3c7",
+      "src/libtriton/includes/triton/modesEnums.hpp": "10e2eec02dd6c9ad512e927b042515036cf6f1c94850160fde949cb31fc1f007",
+      "src/testers/unittests/test_symbolic.py": "54dd83ce984b0db86303f2adc5e0ecfd4b330aa7072425e37e081c044d88a3e0",
+      "src/testers/unittests/test_symbolic_array.py": "c2f572c19fbf4d8749d7dcf058cfc3d9eaedeff75c99f5a82a3ca0d8d7cc9ece"
+    },
+    "observer_sha256": "1ccd65a492df5e476326765cfe988006f946e599d7fc733340ababd881999a60",
+    "cmake_sha256": "7638de145dca4b234c0f9fe7354ee5079e96fbcc20a7d9aa0e38c9ec2250f2bf",
+    "adapter_sha256": "0a98ea098c8fbf3f4a184376a9d066e3514611e96c54aa2d8dbe3d8350981c7e"
+  },
+  "artifacts_sha256": {
+    "baseline.json": "afde3aad6d51c6b43f3f164b72fe0ea49e9b34286034ff027f1c9a3f61430840",
+    "inputs.jsonl": "2c9872a4fa3a6fe6716414d56759575b5f5d5807d5f584c041ab97d9acfb64ba",
+    "observations.jsonl": "f71fc154d1b4cb4d09be5aa9cd5474c0198364541dacf8df6f529ee641142a51",
+    "analysis.json": "4d0267bb364a5e59d78f668ae0d11303504a7268397a0208f50a718225345873",
+    "corpus.py": "3e5280687792d88e27f5f015a2edc13666e5b905836f6582cc86faa9b0a4d546",
+    "port-map.json": "7059c8ee4f6047cd95d3c40a5370b502bb2bce106f13914de3d2c061b788f353",
+    "source-inventory.json": "1b846082746400a8a782466367feaee0435fe9422e63ce258386dd40f3950526",
+    "verify.py": "7cbdc3c1f72e84d8504fe694bc78d50556d13de60d26a2f0fcf64d8f10551b89"
+  }
+}

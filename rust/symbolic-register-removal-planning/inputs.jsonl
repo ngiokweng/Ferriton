@@ -1,0 +1,13 @@
+{"args":["{\"arch\":\"arm32\",\"fixture\":\"single-register\"}"],"fn":"scenario"}
+{"args":["{\"arch\":\"arm32\",\"fixture\":\"replacement-owner\"}"],"fn":"scenario"}
+{"args":["{\"arch\":\"arm32\",\"fixture\":\"changed-origin\"}"],"fn":"scenario"}
+{"args":["{\"arch\":\"arm32\",\"fixture\":\"unassigned-volatile\"}"],"fn":"scenario"}
+{"args":["{\"arch\":\"arm32\",\"fixture\":\"repeat-removal\"}"],"fn":"scenario"}
+{"args":["{\"arch\":\"aarch64\",\"fixture\":\"single-register\"}"],"fn":"scenario"}
+{"args":["{\"arch\":\"aarch64\",\"fixture\":\"replacement-owner\"}"],"fn":"scenario"}
+{"args":["{\"arch\":\"aarch64\",\"fixture\":\"changed-origin\"}"],"fn":"scenario"}
+{"args":["{\"arch\":\"aarch64\",\"fixture\":\"unassigned-volatile\"}"],"fn":"scenario"}
+{"args":["{\"arch\":\"aarch64\",\"fixture\":\"repeat-removal\"}"],"fn":"scenario"}
+{"args":["{\"arch\":\"aarch64\",\"fixture\":\"subregister-view\"}"],"fn":"scenario"}
+{"args":["{\"arch\":\"arm32\",\"fixture\":\"foreign-engine-owner\"}"],"fn":"scenario"}
+{"args":["{\"arch\":\"aarch64\",\"fixture\":\"foreign-engine-owner\"}"],"fn":"scenario"}
