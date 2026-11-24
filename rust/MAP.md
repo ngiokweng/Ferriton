@@ -1,5 +1,61 @@
 # Triton Rust port map
 
+ADR-091 implements the approved ADR-090 scoped physical-clear unit (done,
+2026-11-24), claim `codex-callback-architecture-clear-2026-11-24`.
+[Checkpoint](callback-architecture-clear-unit/CHECKPOINT.md) |
+[Validation](callback-architecture-clear-integration/validation.json) |
+[Audit](callback-architecture-clear-integration/AUDIT.md) |
+[Measured map](callback-architecture-clear-integration/PORT_MAP.md).
+
+The scoped clear_architecture delegate reuses the existing owning method.
+CPU clear, engines, callbacks, cursor/storage and suppression retain their
+algorithms and dependencies. All 809 new cases match, including 598 frozen
+inputs with only the approved native-only exclusive-field projection.
+Gate passes 12/12; four shadow modes have zero mismatches. Eight binding-free
+tests and three verification tests pass. The 480 native scenarios repeat
+ten times, checking 11,346 complete unprojected rows and 92,184 fields/pass.
+Twenty-four additional JSON traps match. Exclusive tags use separate native
+and real CPU-core evidence; scoped Thumb trace values cache actual owning
+observations, with direct tests checking real post-dispatch state.
+
+All 47 retained adapters freshly match 83,945 native/Rust cases. The map
+contains 48 adapters and 84,754 cases with unchanged source pins. Workspace
+fmt/check/Clippy, 791 tests and debug/release builds pass. The scenario
+benchmark measures 170.595 us native versus 44.234 us Rust, 3.86x, including
+JSON/projection/setup/observation and bridge costs; no direct-method, ARM
+execution or application speed claim. The 5,671-file initial boundary is
+preserved through 5,665 unchanged files and six exact before-images. Cargo
+adds only the verification package. Frozen plans/recordings/generated files
+and historical evidence retain their bytes; old verifiers are not resealed.
+
+Use callback-architecture-clear-unit/verify.py with isolated Python 3.14.6 as
+in CHECKPOINT.md. Phases: workspace, retained, unit, bench, report. Keep builds
+and DLL-loaded phases separate. Stop after this completed unit. No source
+activation or next-unit work. Reset/reselection, donor CPU-state replacement,
+BasicBlock simplification, segment arithmetic, ARM execution/IR, solver and
+LLVM remain separate. Load rust-anything next.
+
+The following notes describe the frozen ADR-090 planning checkpoint.
+
+ADR-090 scoped physical-architecture-clear planning is complete (2026-11-24),
+claim `codex-callback-architecture-clear-plan-2026-11-24`.
+[Concrete plan](callback-architecture-clear-plan.md) |
+[Source contracts](research/callback-architecture-clear-contracts.md) |
+[Validation](callback-architecture-clear-planning/validation.json) |
+[Measured map](callback-architecture-clear-planning/PORT_MAP.md).
+
+Propose one scoped clear_architecture delegate to the existing owning method,
+preserving CPU/engine owners and callback anchors. The 480 native scenarios
+repeat ten times; 598 future bridge inputs are frozen. All 47 retained
+adapters freshly match 83,945 native/Rust cases; workspace checks and 780
+tests pass. The 5,591-file initial boundary is retained through 5,588 unchanged
+files and three exact documentation before-images. Production Rust, Cargo,
+recordings and historical evidence retain their bytes. No new bridge or
+Rust gate/benchmark/activation. Await approval of this concrete unit; reset,
+reselection and CPU-state replacement remain separate. Load rust-anything.
+
+The following notes describe the completed ADR-089 implementation checkpoint.
+
 ADR-089 scoped-clear implementation is done (2026-11-24), claim
 `codex-callback-clear-2026-11-24`.
 [Checkpoint](callback-clear-unit/CHECKPOINT.md) |
@@ -1030,6 +1086,8 @@ the user's rust-anything continuation approves the [sixteen-kind plan](ast-predi
 
 | Unit | State | Evidence | Next step |
 | --- | --- | --- | --- |
+| Callback-scoped physical architecture clear implementation | Done (2026-11-24), ADR-091; claim `codex-callback-architecture-clear-2026-11-24` | [Checkpoint](callback-architecture-clear-unit/CHECKPOINT.md), [validation](callback-architecture-clear-integration/validation.json): 809 exact cases, gate 12/12, four clean shadows, 84,754 total cases and 791 workspace tests | Stop after this completed approved unit |
+| Callback-scoped physical architecture clear native plan | Planning done (2026-11-24), ADR-090; claim `codex-callback-architecture-clear-plan-2026-11-24` | [Concrete plan](callback-architecture-clear-plan.md), [validation](callback-architecture-clear-planning/validation.json): 480 native scenarios, 598 frozen inputs, 83,945 retained exact cases and 780 workspace tests | Approved and implemented under ADR-091; frozen planning preserved |
 | Callback-scoped clear implementation | Done (2026-11-24), ADR-089; claim `codex-callback-clear-2026-11-24` | [Checkpoint](callback-clear-unit/CHECKPOINT.md), [validation](callback-clear-integration/validation.json): 3,500 exact idle cases, gate 12/12, four clean shadows, nine Rust-only policy tests; 83,945 total cases, 780 workspace tests | Stop after this unit; active clear has no native parity claim |
 | Callback clearing native plan and scoped Rust policy | Planning done (2026-11-24), ADR-088; claim `codex-callback-clear-plan-2026-11-24` | [Concrete plan](callback-clear-plan.md), [validation](callback-clear-planning/validation.json): 3,200 idle native scenarios, 3,289 frozen inputs, 80,445 retained exact cases | Approved and implemented under ADR-089; frozen planning preserved |
 | Callback-scoped removal implementation | Done (2026-11-24), ADR-087 | [Checkpoint](callback-removal-unit/CHECKPOINT.md): 4,685 exact cases, gate 12/12, four shadow modes; map 46 adapters/80,445 cases | Retained; active erasure extension has no native parity claim |

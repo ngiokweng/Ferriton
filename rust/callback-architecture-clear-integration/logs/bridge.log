@@ -1,0 +1,10 @@
+Created C:\Users\Administrator\Desktop\A\github\Ferriton\rust\callback-architecture-clear-unit (Pyo3) for scenario
+  Cargo.toml
+  src/lib.rs
+  src/port.rs
+  python/ferriton_callback_architecture_clear/__init__.py
+  .gitignore
+  README.md
+  rust-anything.json
+  build.rs
+- Port each function in src/port.rs, then: rust-anything record C:\Users\Administrator\Desktop\A\github\Ferriton\rust\callback-architecture-clear-unit && rust-anything build C:\Users\Administrator\Desktop\A\github\Ferriton\rust\callback-architecture-clear-unit && rust-anything diff C:\Users\Administrator\Desktop\A\github\Ferriton\rust\callback-architecture-clear-unit

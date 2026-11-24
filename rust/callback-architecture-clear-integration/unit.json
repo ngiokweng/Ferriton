@@ -1,0 +1,37 @@
+{
+  "cases": 809,
+  "frozen_inputs": 598,
+  "gate_checks": 12,
+  "native": {
+    "scenarios": 480,
+    "deterministic_comparisons": 4800,
+    "independently_derived_unprojected_rows_per_pass": 11346,
+    "independently_checked_unprojected_fields_per_pass": 92184,
+    "all_projected_native_cases": 809,
+    "native_only_field": "exclusive",
+    "scoped_thumb": "Last real owning observation; direct tests verify actual state after dispatch."
+  },
+  "shadows": {
+    "old": {
+      "cases": 809,
+      "calls": 0,
+      "mismatches": 0
+    },
+    "shadow": {
+      "cases": 809,
+      "calls": 809,
+      "mismatches": 0
+    },
+    "new": {
+      "cases": 809,
+      "calls": 0,
+      "mismatches": 0
+    },
+    "original-override": {
+      "cases": 809,
+      "calls": 0,
+      "mismatches": 0
+    }
+  },
+  "additional_native_rust_transport_cases": 24
+}

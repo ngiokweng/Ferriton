@@ -1,0 +1,12 @@
+{
+  "cases": 809,
+  "frozen_inputs": 598,
+  "sha256": {
+    "rust/callback-architecture-clear-unit/cases.jsonl": "568648f0f2998cb5329506ed16fbd9c3923b6ed13e90da93f92faa71ac56c075",
+    "rust/callback-architecture-clear-unit/recorded-from.json": "b62df369059534a11186ed2d64a925837bf70032a76b169bf91edb52e058729d",
+    "rust/callback-architecture-clear-unit/rust-anything.json": "91b4e2e36bbcc405a382095e6773762c990c6bfc20fc7f3b6c4caccb7b6fac81",
+    "rust/callback-architecture-clear-unit/src/lib.rs": "4a9fcf8d819a0e07cad19d0bbc000a8f3c50b4b2581e425acaaf105938294fa4",
+    "rust/callback-architecture-clear-unit/python/ferriton_callback_architecture_clear/__init__.py": "3aa09dc9f5f8c6b25dc5e2bda60e3d073becd54d4a83a706d2d5e9c9c9cbd1c4"
+  },
+  "reference_sha256": "d905dc7191edf43a1e5363cb43e5946ca537172c86fa3d1ba615a2827e0b1d0c"
+}

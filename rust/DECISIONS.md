@@ -3771,3 +3771,135 @@ disabled/array/aligned reads, Context lifecycle, CPU-state replacement,
 BasicBlock simplification, segment arithmetic, ARM execution/IR, solver
 and LLVM remain separate. Existing invalid-metadata, allocation/ID-overflow,
 borrow-conflict, cyclic-graph and unbounded-recursion boundaries remain.
+
+## ADR-090: Plan callback-scoped physical architecture clearing
+
+Status: planning completed (2026-11-24); implementation awaits approval.
+Claim `codex-callback-architecture-clear-plan-2026-11-24`.
+
+Context: The user requested continuing rust-anything after completed ADR-089.
+Owning architecture clear already exists; the scoped callback view lacks its
+delegate. The pinned native method clears physical CPU storage without
+replacing the CPU/engines or erasing callback anchors. Its active-callback
+contract can therefore be characterized separately from reset/reselection
+and donor CPU-state replacement.
+
+Decision: Prepare [one concrete plan](callback-architecture-clear-plan.md)
+adding CallbackContext::clear_architecture and owning/scoped documentation.
+Reuse existing clear algorithms, owners, stores, cursors and suppression.
+Preserve symbolic seed owners/values, modes, counters, taint, AST, callbacks,
+Thumb and exclusive tags. Pending reads see cleared values; successful writes
+follow the clear and use existing concretization. Callback/refresh failures
+retain committed clear and sticky concrete suppression. Memory LEA refresh
+uses the header's force=true default, updating both AST and numeric address.
+No new production dependency, unsafe code, callback policy or activation.
+[Primary-source contracts](research/callback-architecture-clear-contracts.md).
+
+Evidence: The new native observer and independent source-derived model check
+every 11,346 complete row and 92,184 field/pass across 480 scenarios, repeated
+ten times (4,800 deterministic comparisons). The matrix includes both ARM
+targets, all five kinds, duplicate IDs, both callback positions, repeated
+clear, same/cross-kind nesting, pending reads/writes, callback throw/null,
+retry suppression, actual LEA refresh/errors, retained state/capture probes,
+Thumb/exclusive tags and propagated unconfigured symbolic errors. Six JSON
+variants and 112 malformed inputs yield 598 frozen future bridge inputs.
+IT survival is source-derived without a new decoder witness; caught
+unconfigured errors, area clears, symbolic LEA bases, clear from a refresh
+callback, full owner lifetimes and ARRAY/ALIGNED branches are not newly
+measured. Native fixture injections and boundaries are explicit in the plan.
+The future unit reference will project only the native-only exclusive-tag
+snapshot field out before recording, checked against the same projection of
+these frozen observations. All unprojected native evidence remains unchanged.
+The Context bridge must not synthesize tag constants or claim an unavailable
+Context query; tag survival receives separate real CPU-core tests.
+
+All 47 retained adapters rebuild and freshly match 83,945 native/Rust cases.
+The isolated measured map preserves all recording source pins. Workspace
+fmt, locked offline all-target checks, warnings-denied Clippy, 780 tests and
+release build pass. The initial 5,591-file workspace boundary is preserved
+through 5,588 unchanged files and three exact documentation before-images.
+Production Rust, Cargo, prior plans/recordings/generated files and historical
+proofs retain their bytes. Source locks, researched native sources, pinned
+checkout, retained observer/dependency DLLs and source-aware gate tool are
+checked. Historical verifiers retain their original boundaries.
+[Validation](callback-architecture-clear-planning/validation.json).
+
+Consequences: Wait for approval of this concrete plan and one scoped delegate
+before bridge generation or production changes. No new Rust diff/gate/bench,
+shadow or source activation is claimed. Native active physical clear must
+not be conflated with ADR-089's Rust-only registration-clear policy.
+Context reset/reselection, concrete CPU-state replacement, BasicBlock
+simplification, segment arithmetic, ARM execution/IR, solver and LLVM remain
+separate. Existing invalid-metadata, allocation/ID-overflow, borrow-conflict,
+cyclic-graph, unbounded-recursion and destructor-reentry boundaries remain.
+
+## ADR-091: Implement callback-scoped physical architecture clearing
+
+Status: completed (2026-11-24), claim
+`codex-callback-architecture-clear-2026-11-24`. The user approved ADR-090 with
+"是", including its explicit native-only exclusive-field output projection.
+
+Context: Owning architecture clear already preserves CPU/engine ownership
+and callback anchors while zeroing physical values. Scoped callbacks lacked
+its delegate. The approved plan characterized active physical clearing
+separately from registration clearing, Context reset/reselection and donor
+CPU replacement. Frozen planning and the initial dirty workspace must remain
+reproducible while implementing this one unit.
+
+Decision: Add CallbackContext::clear_architecture and concise owning/scoped
+docstrings. Delegate to the existing owner and retain CPU clear algorithms,
+engine/mode/AST owners, symbolic seeds/values, taint, IDs, callback storage,
+cursors and suppression. Pending reads/writes and callback/LEA failures
+follow existing order. No unsafe code, traversal cap, production dependency
+or new active-anchor policy. [Checkpoint](callback-architecture-clear-unit/CHECKPOINT.md).
+
+Evidence: All 809 recorded original/Rust cases match, including all 598
+frozen inputs. Recording preceded implementation; only native-only exclusive
+snapshots were projected out in the new reference before recording. Every
+remaining frozen row/key stays in the unit diff. Unprojected native/model
+evidence retains its bytes. Source-aware gate passes 12/12 and four shadow
+modes have zero mismatches. Eight binding-free tests and three verification
+tests pass. The unchanged native matrix repeats 480 scenarios ten times,
+checking all 11,346 complete unprojected rows and 92,184 fields/pass.
+Twenty-four separate JSON traps match with 240 repeated original comparisons.
+Parsing uses Python stdlib JSON through existing verification PyO3 only;
+production imports no model, Python adapter or native observer.
+
+The scoped trace has no Thumb query: it carries the last actual owning
+observation, and actual owning observations/direct tests check post-dispatch
+Thumb. Real standalone CPU-core tests separately seed/query exclusive tags,
+including wrapped addresses. They do not claim private tagged Context access.
+IT decoder survival remains source-derived without a new decoder witness.
+Direct tests also cover all five kinds plus both memory facades, both slots,
+repeated clear, committed errors/sticky retry, symbolic null, caught/propagated
+unconfigured errors, nested concrete visibility/suppression, retained seeds/
+AST/taint/captures and actual LEA refresh success/failure. Finite capture
+checks do not establish full graph/registry/path or destructor lifetimes.
+
+All 47 retained adapters rebuild and freshly match 83,945 native/Rust cases.
+The map has 48 adapters/84,754 cases with unchanged recording source pins.
+Workspace fmt, locked offline all-target checks, warnings-denied Clippy,
+791 tests and debug/release builds pass. Scenario timing averages
+170.595 us native versus 44.234 us Rust, 3.86x, with a ship verdict. It
+includes fixture setup, JSON/projection/serialization, malformed requests,
+observations and bridge costs; it establishes no direct clear-method, ARM
+execution or application speed. [Validation](callback-architecture-clear-integration/validation.json).
+
+Preservation: The initial 5,671-file workspace boundary is retained through
+5,665 unchanged files and six exact approved before-images. Cargo adds only
+this verification package; all existing dependency entries and production
+manifests retain their bytes. Frozen plans, recordings, generated wrappers/
+shadows and historical evidence are unchanged. Source locks, researched
+native sources, pinned checkout, selected retained observer/dependency DLLs
+and source-aware gate tool are checked. Older verifiers are not resealed.
+[Audit](callback-architecture-clear-integration/AUDIT.md).
+
+Consequences: Stop after this completed approved unit. No original binding
+activation or next unit. The whole-library migration remains incomplete.
+Arbitrary symbolic replacements, full owner/destructor lifetimes, area/
+disabled/ARRAY/ALIGNED branches, symbolic LEA bases and clear from a LEA
+register callback are not newly measured. Context reset/reselection, donor
+CPU-state replacement, BasicBlock simplification, segment arithmetic, ARM
+execution/IR, solver and LLVM remain separate. Existing borrow conflicts,
+invalid metadata, allocation/ID overflow, cyclic graphs and unbounded
+recursion retain their boundaries.

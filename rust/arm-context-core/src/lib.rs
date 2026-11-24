@@ -149,6 +149,8 @@ impl ArmContext {
         Ok(())
     }
 
+    /// Zero physical registers and memory while retaining engines, callbacks and suppression.
+    /// Return unit on success, or the architecture error when this Context is unconfigured.
     pub fn clear_architecture(&mut self) -> Result<(), String> {
         self.state_mut()?.cpu.clear();
         Ok(())
@@ -1322,6 +1324,12 @@ pub struct CallbackContext<'a> {
 }
 
 impl CallbackContext<'_> {
+    /// Clear the owner's physical CPU state, returning unit or its unconfigured error.
+    /// Retain engines and callbacks; pending access and LEA work follow their existing order.
+    pub fn clear_architecture(&mut self) -> Result<(), String> {
+        self.owner.clear_architecture()
+    }
+
     /// Clear all registrations through the owning Context, without resetting suppression.
     /// Each erased traversal ends after its current callback and any LEA refresh succeed.
     /// Existing errors still propagate. Later registrations remain available to fresh dispatch.

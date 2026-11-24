@@ -1,5 +1,70 @@
 # Handoff
 
+Current checkpoint: ADR-091 implements the approved ADR-090 scoped physical
+architecture-clear unit; claim `codex-callback-architecture-clear-2026-11-24`
+is done. [Behavior and reproduction](callback-architecture-clear-unit/CHECKPOINT.md) |
+[Validation](callback-architecture-clear-integration/validation.json) |
+[Preservation](callback-architecture-clear-integration/AUDIT.md) |
+[Measured map](callback-architecture-clear-integration/PORT_MAP.md).
+
+CallbackContext::clear_architecture delegates to its owner and preserves
+engines/callback anchors/suppression. Existing access/LEA/error order remains.
+All 809 new cases match, including the 598 projected frozen inputs; gate
+12/12, four clean shadows, eight binding-free tests and three bridge tests
+pass. The unchanged native matrix repeats 480 scenarios ten times and checks
+11,346 complete unprojected rows and 92,184 fields/pass. Twenty-four separate
+JSON traps match. Native-only exclusive probes remain unprojected in frozen
+evidence; actual standalone CPU tests check tag survival. Scoped Thumb trace
+fields cache the last actual owning observation; direct tests check actual
+post-dispatch Thumb. No hidden Context tag query is claimed.
+
+All 47 retained adapters freshly match 83,945 native/Rust cases; the map has
+48 adapters/84,754 cases with unchanged source pins. Workspace checks, 791
+tests and debug/release builds pass. Scenario timing is 170.595 us native
+versus 44.234 us Rust (3.86x), including JSON/projection/setup/bridge costs.
+It measures neither the direct clear method, ARM execution nor application
+speed. The initial 5,671 files are preserved through 5,665 unchanged files
+and six exact before-images. Cargo adds only the verification package;
+production dependencies and historical evidence retain their bytes.
+
+Use callback-architecture-clear-unit/verify.py with isolated Python 3.14.6
+as in CHECKPOINT.md. Phases: workspace, retained, unit, bench, report. Keep
+builds and DLL-loaded phases separate. Historical verifiers retain their
+original boundaries; do not reseal them. Stop at this completed unit. No
+source activation or next unit has started. Reset/reselection, donor CPU
+replacement, BasicBlock simplification, segment arithmetic, ARM execution/IR,
+solver and LLVM remain separate. Load rust-anything on continuation.
+
+The following notes describe the frozen ADR-090 planning checkpoint.
+
+Current checkpoint: ADR-090 native planning is complete, claim
+`codex-callback-architecture-clear-plan-2026-11-24`.
+Read [the concrete plan](callback-architecture-clear-plan.md), then
+[the source contracts](research/callback-architecture-clear-contracts.md).
+
+The proposed next unit adds only scoped clear_architecture and owning/scoped
+documentation. Physical clear preserves CPU/engine owners, callback anchors,
+symbolic seeds, modes, taint and suppression. Callback LEA refresh uses the
+header default force=true and updates the numeric address as well as its AST.
+Reset/reselection and donor CPU-state routing remain separate contracts.
+
+The 480 native scenarios repeat ten times and freeze 598 future bridge
+inputs. All 47 retained adapters freshly replay 83,945 native/Rust cases;
+workspace checks, 780 tests and release build pass.
+[Validation](callback-architecture-clear-planning/validation.json) |
+[Measured map](callback-architecture-clear-planning/PORT_MAP.md).
+The initial 5,591 files are preserved through 5,588 unchanged files and three
+documentation before-images. No new Rust bridge/gate/diff/benchmark or
+activation is claimed. Await approval of this one concrete unit.
+
+Use callback-architecture-clear-planning/build.py, then verify.py with
+isolated Python 3.14.6 as in the plan. Phases: native, workspace, retained,
+map, report. Keep native builds and DLL-loaded checks separate. Existing
+recordings, generated files, Cargo and historical evidence retain their bytes;
+do not reseal historical verifiers. Load rust-anything on continuation.
+
+The following notes describe the completed ADR-089 implementation checkpoint.
+
 Current checkpoint: ADR-089 is complete for the one approved scoped-clear
 unit, claim `codex-callback-clear-2026-11-24`.
 [Behavior, proof domains and reproduction](callback-clear-unit/CHECKPOINT.md) |

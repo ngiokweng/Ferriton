@@ -1,0 +1,2 @@
+Wrote C:\Users\Administrator\Desktop\A\github\Ferriton\rust\callback-architecture-clear-unit\shadow\ferriton_callback_architecture_clear_shadow.py (scenario)
+Import it in place of the original. RUST_ANYTHING_MODE=old|shadow|new switches at runtime.
