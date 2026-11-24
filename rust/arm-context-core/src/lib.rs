@@ -173,6 +173,11 @@ impl ArmContext {
         self.modes.borrow_mut().set_mode(mode, enabled);
     }
 
+    /// Clear all shared mode flags, including the constructor's PC tracking default.
+    pub fn clear_modes(&mut self) {
+        self.modes.borrow_mut().clear_modes();
+    }
+
     pub fn is_mode_enabled(&self, mode: Mode) -> bool {
         self.modes.borrow().is_mode_enabled(mode)
     }
@@ -1309,6 +1314,16 @@ impl CallbackContext<'_> {
     /// Read the owner's current `mode` flag without dispatching callbacks.
     pub fn is_mode_enabled(&self, mode: Mode) -> bool {
         self.owner.is_mode_enabled(mode)
+    }
+
+    /// Set the owner's shared `mode` to `enabled`, immediately affecting later operations.
+    pub fn set_mode(&mut self, mode: Mode, enabled: bool) {
+        self.owner.set_mode(mode, enabled);
+    }
+
+    /// Clear the owner's shared flags without resetting engines or callback suppression.
+    pub fn clear_modes(&mut self) {
+        self.owner.clear_modes();
     }
 
     /// Simplify `root` through the owning Context, allowing bounded nested symbolic callbacks.

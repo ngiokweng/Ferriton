@@ -1,5 +1,95 @@
 # Handoff
 
+ADR-083 implements the user-approved ADR-082 Context/scoped mode-controls
+plan, claim `codex-callback-mode-2026-11-24` (done).
+[Checkpoint](callback-mode-unit/CHECKPOINT.md) |
+[Validation](callback-mode-integration/validation.json) |
+[Preservation audit](callback-mode-integration/AUDIT.md) |
+[Measured map](callback-mode-integration/PORT_MAP.md).
+
+Owning clear_modes and scoped set_mode/clear_modes now delegate to the
+existing shared Modes state. Clear removes the PC tracking default too.
+Retained AST contexts see new flags immediately; preserve old nodes, selected
+owners, IDs, physical/taint state, callback order and committed failures.
+No engine, suppression, storage algorithm or production dependency changes.
+
+All 2,783 recorded cases match, including 2,572 frozen inputs. Gate passes
+12/12 and four shadow modes have no mismatches. Five new binding-free tests
+and two verification tests pass. The native matrix repeats 2,500 scenarios
+ten times and checks all 26,700 complete model rows and 227,000 fields/pass.
+Twelve additive JSON cases also match; their parser uses Python stdlib only
+inside the verification bridge. Original recordings and plan stay unchanged.
+
+All 43 retained adapters freshly match 69,562 native/Rust cases. The map
+contains 44 adapters and 72,345 recorded cases with unchanged source pins.
+Workspace fmt, locked offline all-target checks, warnings-denied Clippy,
+747 tests, debug and release builds pass. Bridge-inclusive fixture timing:
+213.302 us native, 71.440 us Rust, 2.99x. No direct mode-method, ARM execution
+or application-speed claim follows from this scenario measurement.
+
+The initial 4,933-file dirty boundary is preserved through 4,927 unchanged
+files and six exact before-images. Cargo adds only the verification package;
+production manifests, frozen planning, recordings, generated wrappers and
+historical evidence retain their bytes. All source locks, 51 researched
+native sources, pinned checkout, DLLs and the retained gate tool are checked.
+
+Use callback-mode-unit/verify.py with isolated Python 3.14.6 as in CHECKPOINT.md.
+Phases: workspace, retained, unit, bench, report. Historical verifiers keep
+their original preservation boundaries; use this checkpoint's verifier and
+do not reseal earlier reports. Native compilation and DLL loads stay separate.
+
+Stop after this completed unit; no original binding is activated or next
+unit started. Nested/null dispatch, array/aligned reads and full registry/
+path/owner lifetime are not newly measured. Callback-list/Context lifecycle,
+CPU-state replacement, BasicBlock simplification, segment arithmetic, ARM
+execution/IR, solver and LLVM remain separate. Load rust-anything next.
+
+The following notes describe the preceding frozen ADR-082 planning checkpoint.
+
+ADR-082 completes the next native plan after ADR-081, claim
+`codex-callback-mode-plan-2026-11-24` (planning done).
+[Concrete plan](callback-mode-plan.md) |
+[Research](research/callback-mode-contracts.md) |
+[Validation](callback-mode-planning/validation.json) |
+[Measured map](callback-mode-planning/PORT_MAP.md).
+
+Propose owning clear_modes and scoped set_mode/clear_modes, delegating to
+the existing shared Modes object. No architecture guard or new production
+dependency. Clear removes every flag, including PC_TRACKING_SYMBOLIC;
+retained AST contexts immediately see new modes, while old nodes stay intact.
+Preserve ID/selected owner/taint/physical state, callback order, committed
+mode edits after failures and sticky concrete retry suppression.
+
+The observer freezes 2,500 native scenarios with ten comparisons each,
+checking 26,700 complete source-derived rows and 227,000 object fields per
+pass. Four valid JSON variants and 68 malformed requests yield 2,572 future
+bridge inputs. The enclosing MEMORY_ARRAY write's extra ARRAY/STORE IDs
+are modeled separately from the mode controls. Nested/null callbacks,
+array/aligned read branches and full registry/path/owner lifetime remain
+unmeasured here; finite traces do not establish whole API equivalence.
+
+All 43 retained adapters freshly match 69,562 native/Rust cases. Workspace
+fmt, locked offline all-target check, warnings-denied Clippy, 740 tests and
+release build pass. The initial 4,855-file dirty boundary is preserved
+through 4,852 unchanged files and three documentation before-images;
+production Rust, Cargo, recordings, source pins, generated wrappers and
+historical evidence are unchanged. Historical verifiers keep their old
+preservation boundaries; use the new verifier without resealing old reports.
+
+CPU-state replacement remains separate: native assignment copies donor
+callback routing, and ARM32 preserves destination Thumb/IT state. The
+[research](research/concrete-state-contracts.md) records the required safe
+callback-owner/lifetime design before that unit can be proposed.
+
+Use callback-mode-planning/build.py then verify.py with isolated Python
+3.14.6 as in the plan, keeping native builds and DLL loads in separate
+processes. Phases: native, workspace, retained, map, report. Stop for approval
+before bridge generation or production implementation. No new Rust diff/
+gate, benchmark, shadow or source activation is claimed. Load rust-anything
+next; approval permits implementation of this one concrete unit only.
+
+The following notes describe the completed ADR-081 implementation checkpoint.
+
 ADR-081 implements the user-approved ADR-080 Context concretization controls,
 claim `codex-concretization-controls-2026-11-24`.
 [Checkpoint](concretization-controls-unit/CHECKPOINT.md) |

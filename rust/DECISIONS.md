@@ -3227,3 +3227,135 @@ invalidated-reference, cyclic-graph and unbounded-recursion exclusions remain.
 Callback-list/mode/Context lifecycle mutation, CPU-state replacement,
 BasicBlock simplification, segment arithmetic, ARM execution/IR, solver and
 LLVM remain separate.
+
+## ADR-082: Plan Context and callback-scoped mode controls
+
+Status: native planning complete (2026-11-24), claim
+`codex-callback-mode-plan-2026-11-24`. Production implementation awaits
+approval of this concrete unit.
+
+Context: The user requested rust-anything continuation after ADR-081.
+The owning Context exposes set_mode, but lacks clear_modes, and the scoped
+callback view exposes only mode queries. Native mode controls share the
+existing Modes owner and require neither architecture nor symbolic engine.
+Research of a potential CPU-state unit also found donor callback-pointer
+copying and ARM32 destination Thumb/IT preservation; that larger routing/
+lifetime contract remains a separate plan.
+
+Decision: Propose owning clear_modes and scoped set_mode/clear_modes as
+direct delegates over the existing core. Clear removes all flags without
+restoring the constructor default. Preserve shared Context/AST/engine mode
+identity, immediate flag visibility, unchanged old nodes, selected symbolic
+owners, physical state, taint, counters, callback order, committed mutations
+after errors and concrete-kind sticky suppression. Add no production
+dependency, storage algorithm, callback-list mutation or engine reset.
+[Plan](callback-mode-plan.md) |
+[Primary-source contracts](research/callback-mode-contracts.md) |
+[Deferred CPU-state constraints](research/concrete-state-contracts.md).
+
+Evidence: The source-pinned native matrix freezes 2,500 scenarios with a
+baseline and ten deterministic comparisons each. An independent finite
+model checks all 26,700 complete rows and 227,000 object fields per pass.
+Four valid JSON variants and 68 malformed requests yield 2,572 future bridge
+inputs. Coverage includes all twelve modes, both ARM targets, direct and
+five callback-kind entry, ordered callbacks, failure/retry, unconfigured
+direct/symbolic dispatch, retained AstContext BVOR shortcut/constant-folding
+identity and old-node preservation. Selected seed owner IDs, physical/taint
+state and both symbolic counters are observed. Temporary engine snapshots
+are released before control/callback boundaries. Enclosing MEMORY_ARRAY
+write allocation is separately modeled; mode mutation itself allocates no
+symbolic IDs. No behavior waiver or float tolerance is introduced.
+
+All 43 retained adapters rebuild and freshly match 69,562 native/Rust cases.
+The measured map retains every recording source pin. Workspace fmt, locked
+offline all-target check, warnings-denied Clippy, 740 tests and release build
+pass. Native source/DLL identities, all source-lock entries and the retained
+source-aware gate executable are checked.
+[Validation](callback-mode-planning/validation.json) |
+[Measured map](callback-mode-planning/PORT_MAP.md).
+
+Preservation: The initial 4,855-file dirty boundary remains intact through
+4,852 unchanged files and three exact documentation before-images.
+Production Rust, Cargo files, prior plans, generated bindings, recordings,
+source locks and historical proofs remain unchanged. The new verifier
+reuses retained replay mechanics only in memory with its own output root
+and preservation boundary; historical verifiers/reports are not resealed.
+
+Consequences: Stop for approval before generating a bridge or implementing
+production changes. No new Rust diff/gate, benchmark, shadow, source
+activation or library lift is claimed. Nested dispatch, symbolic null-return
+failure, array/aligned read branches and full registry/path/owner lifetime
+are not newly measured. Finite rows do not establish complete API/application
+equivalence. Existing Rust borrow-conflict boundaries and prior native
+allocation, ID-wraparound, invalid-metadata/private-state, invalidated-reference,
+cyclic-graph and unbounded-recursion exclusions remain. Callback-list and
+Context lifecycle mutation, CPU-state replacement, BasicBlock simplification,
+segment arithmetic, ARM execution/IR, solver and LLVM remain separate.
+
+## ADR-083: Implement Context and callback-scoped mode controls
+
+Status: completed (2026-11-24), claim `codex-callback-mode-2026-11-24`.
+The user approved the ADR-082 plan with "是".
+
+Context: The approved unit completes Context mode facades over the existing
+shared Modes object. Native mode controls require no architecture/engine,
+clear every flag including PC_TRACKING_SYMBOLIC, and retain committed changes
+if a later callback fails. Preserve the frozen native observer/model and all
+earlier dirty work while implementing exactly these three delegates.
+
+Decision: Add owning clear_modes and scoped set_mode/clear_modes. Keep the
+same shared mode owner, existing AST contexts/nodes, symbolic/taint engines,
+physical state, owner containers, counters and callback suppression. Do not
+replace clear with a default Modes object or reset callback flags. Add no
+production dependency, mode consumer, storage or lifecycle algorithm. The
+new PyO3 package is a verification adapter over binding-free production cores.
+[Checkpoint](callback-mode-unit/CHECKPOINT.md).
+
+Evidence: All 2,783 recorded cases match exactly, including 2,572 frozen
+planning inputs. Source-aware gate passes 12/12; four generated shadow modes
+replay the entire corpus with no mismatches, including a checked original
+override. The unchanged native matrix repeats 2,500 scenarios ten times,
+checking all 26,700 complete model rows and 227,000 object fields per pass.
+Five new binding-free integration tests and two bridge tests pass. Snapshots
+query actual flags, retained-AST BVOR factory identity, old-node kind/value,
+selected seed owner/physical/taint state and both ID counters. Temporary
+registry copies die before controls/callbacks. Enclosing memory-write ARRAY/
+STORE allocations are separate from allocation-free mode controls.
+
+Twelve additive native/Rust JSON traps cover overwritten NaN/Infinity,
+escaped duplicate keys, an oversized ignored integer and a deeply nested
+ignored value, with 120 deterministic native comparisons. Keep the initial
+recording and frozen plan unchanged. The verification adapter uses Python's
+stdlib JSON parser through existing PyO3 to preserve these exact rules;
+Rust does not import the original adapter/observer. Production dependency
+trees remain binding-free. No known-difference waiver or float tolerance
+change is introduced.
+
+All 43 retained adapters rebuild and freshly match 69,562 native/Rust cases.
+The map contains 44 adapters and 72,345 recorded cases with unchanged source
+pins; the twelve additive JSON cases are separate. Workspace fmt, locked
+offline all-target checks, warnings-denied Clippy, 747 tests, debug and
+release builds pass. Fixture timing including bridge/serialization is
+213.302 us native versus 71.440 us Rust, 2.99x, with a ship verdict. This
+does not measure direct mode methods, ARM execution or application speed.
+[Validation](callback-mode-integration/validation.json) |
+[Audit](callback-mode-integration/AUDIT.md).
+
+Preservation: The initial 4,933-file dirty boundary is preserved through
+4,927 unchanged files and six exact approved before-images. Frozen planning,
+prior recordings, generated wrappers, source locks and historical evidence
+retain their bytes. Cargo adds only this verification package; all prior
+dependency entries and production manifests are unchanged. All 39 source-lock
+entries, 51 researched native sources, pinned checkout, observer/dependency
+DLLs and retained source-aware gate executable are checked. Historical
+verifiers/reports retain their original preservation boundaries.
+
+Consequences: Stop at this completed unit; no original binding activation
+or subsequent unit is started. Nested callback dispatch, symbolic null-return
+failure, array/aligned read branches and full registry/path/owner lifetime
+are not newly measured. Finite rows do not establish full API/application
+equivalence. Existing Rust borrow conflicts and prior allocation, ID-wraparound,
+invalid-metadata/private-state, invalidated-reference, cyclic-graph and
+unbounded-recursion exclusions remain. Callback-list/Context lifecycle
+mutation, CPU-state replacement, BasicBlock simplification, segment arithmetic,
+ARM execution/IR, solver and LLVM remain separate.
