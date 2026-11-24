@@ -1,0 +1,30 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "C:\\Users\\Administrator\\Desktop\\A\\github\\Ferriton\\rust\\reference",
+  "unit": "memory_allocation.py",
+  "language": "python",
+  "kind": "pyo3",
+  "crate_name": "ferriton-memory-allocation",
+  "exports": [
+    {
+      "name": "scenario",
+      "file": "memory_allocation.py",
+      "line": 32,
+      "params": [
+        {
+          "name": "request",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    }
+  ],
+  "classes": [],
+  "js_only": []
+}

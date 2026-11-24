@@ -378,6 +378,21 @@ dependencies = [
 ]
 
 [[package]]
+name = "ferriton-memory-allocation"
+version = "0.1.0"
+dependencies = [
+ "ferriton-aarch64-core",
+ "ferriton-architecture-values-core",
+ "ferriton-arm-context-core",
+ "ferriton-ast-foundation-core",
+ "ferriton-modes-core",
+ "ferriton-symbolic-variable-core",
+ "num-bigint",
+ "pyo3",
+ "serde_json",
+]
+
+[[package]]
 name = "ferriton-memory-area-symbolization"
 version = "0.1.0"
 dependencies = [

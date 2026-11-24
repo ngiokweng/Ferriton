@@ -1,5 +1,110 @@
 # Handoff
 
+ADR-077 completes the approved ADR-076 instruction memory allocation unit,
+claim `codex-memory-allocation-2026-11-24` (done).
+[Checkpoint](memory-allocation-unit/CHECKPOINT.md) |
+[Validation](memory-allocation-integration/validation.json) |
+[Preservation audit](memory-allocation-integration/AUDIT.md) |
+[Measured map](memory-allocation-integration/PORT_MAP.md).
+
+Context's direct/scoped memory creation and wrapper route now stage every
+allocation through existing callbacks. Preserve aligned attachment-start
+reset, descending byte installation, lazy arrays, LEA optimization order,
+implicit reads, captured raw SET, final-original allocation, live-ID sweep,
+actual-tail returns, nested duplicates, successful prefixes and weak local
+lifetimes. Callback-free registry/seeding APIs and production dependencies
+are unchanged.
+
+All 5,443 new cases match, gate passes 12/12 and four shadow modes are clean.
+The native 5,120-scenario matrix repeats ten times, checking 129,168 explicit
+assertions over 375,744 rows per pass. The additive lifetime matrix has 16
+scenarios, 160 native comparisons and 244 independently derived full-row
+assertions; Rust matches every row, including detached extracted-node and
+array-cell lifetime. Seven binding-free integration tests and three bridge-crate
+tests pass. Only explicit assertions are independent derivations; finite
+witnesses do not establish complete API/application equivalence.
+
+All 40 retained adapters rebuild and match 54,210 native/Rust cases. The
+measured map has 41 adapters and 59,653 cases with unchanged source pins.
+Workspace fmt, locked offline all-target check, warnings-denied Clippy,
+722 tests, debug and release builds pass. Fixture benchmark: 487.22 us native versus 280.70 us Rust, 1.74x including the bridge.
+
+The 64 array write-failure retry tails explicitly reproduce out-of-scope
+automatic concretization using existing fixture primitives. Production
+automatic concretization remains callback-free and has not been migrated.
+The 4,393-file boundary is preserved through 4,386 unchanged files and seven
+exact before-images. Frozen planning, recordings, generated wrappers and
+previous evidence remain unchanged. All source/native/tool identities are
+checked. Historical validation documents keep their original hashes.
+
+Use memory-allocation-unit/verify.py with the isolated Python 3.14.6 PATH
+in CHECKPOINT.md. Phases: workspace, retained, unit, bench, report. Native
+build and loaded-DLL phases require separate processes. Use this checkpoint's
+preservation boundary; do not reseal old reports.
+
+Stop at this completed unit. No original binding activation or next unit
+has occurred. Other concretization allocations, callback-list/mode/Context
+lifecycle mutation, BasicBlock simplification, segment arithmetic, ARM
+execution/IR, solver and LLVM remain separate. Load rust-anything next time.
+
+The following ADR-076 notes describe the preceding frozen planning checkpoint.
+
+ADR-076 completes the next bounded native plan after ADR-075, claim
+`codex-memory-allocation-plan-2026-11-24`.
+[Concrete plan](memory-allocation-plan.md) |
+[Research](research/memory-allocation-contracts.md) |
+[Validation](memory-allocation-planning/validation.json) |
+[Measured map](memory-allocation-planning/PORT_MAP.md).
+
+The proposed single unit is callback-aware instruction memory allocation:
+existing `ArmContext::create_memory_expression`, its scoped counterpart and
+the memory arm of `create_expression`. Reuse current production crates,
+Context's staged allocator and short registry install operations. Preserve
+aligned attachment-start reset (including excluded nested IDs), descending
+byte callbacks, lazy array initialization and effective-index behavior,
+implicit register reads, store effects, captured raw SET, final-original
+allocation and live-ID sweeping. Return the actual instruction vector tail;
+preserve duplicate attachments, consumed IDs, weak local ownership, nested
+state and partial failures. Callback-free registry/seeding stays separate.
+
+The new observer freezes 5,232 future bridge inputs: 5,120 scenarios,
+four valid JSON variants and 108 malformed requests. Each scenario has a
+baseline and ten deterministic comparisons, and all 2,560 direct/wrapper
+pairs agree. The finite model checks 129,168 explicit assertions across
+375,744 rows per pass, including aligned nested-ID exclusion, prefix errors,
+raw-write capture and previous-byte expression lifetime. Only explicit
+assertions are independently derived; other complete rows are regression
+evidence. Extracted-node and array-cell lifetime requirements still need
+focused native/Rust implementation witnesses. Preserve the native zero-LEA
+optimization-before-width-check behavior described in the research.
+
+The measured map contains 40 retained adapters and 54,210 cases, retaining
+all recording source pins. All 40 adapters are rebuilt and freshly match
+54,210 cases in native code and Rust. Workspace fmt, locked offline
+all-target check, warnings-denied Clippy, 712 tests and release build pass.
+All 39 source-lock entries and 51 researched native sources remain checked.
+The 4,320-file baseline permits only MAP,
+HANDOFF and DECISIONS changes with exact before-images; 4,317 prior files,
+production Rust, Cargo files and historical evidence retain their bytes.
+All source-lock entries, researched source fingerprints, pinned checkout
+and native dependency binary identities are checked. Historical verifiers
+retain their original preservation boundaries; use the new checkpoint's
+verify.py rather than resealing old reports.
+
+Reproduce with memory-allocation-planning/build.py, then verify.py using
+the isolated Python 3.14.6 PATH shown in the plan. Phases are native,
+workspace, retained, map and report. Keep native build and DLL-loaded
+phases in separate processes; evidence is immutable on subsequent runs.
+
+Stop for approval of this concrete unit before bridge generation or
+production implementation. No new Rust bridge, diff, gate, benchmark,
+shadow or source activation is claimed. Other concretization allocations,
+callback-list/mode/Context lifecycle mutation, BasicBlock simplification,
+segment arithmetic, ARM execution/IR, solver and LLVM remain separate.
+Load rust-anything on continuation; after approval implement this unit only.
+
+The following ADR-075 notes describe the preceding implementation checkpoint.
+
 ADR-075 completes the approved ADR-074 memory-area symbolization unit,
 claim `codex-memory-area-symbolization-2026-11-24`.
 [Implementation](memory-area-symbolization-unit/CHECKPOINT.md) |

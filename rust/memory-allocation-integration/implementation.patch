@@ -1,0 +1,195 @@
+--- before/Cargo.toml
++++ Cargo.toml
+@@ -1,5 +1,5 @@
+ [workspace]
+-members = ["rust/memory-area-symbolization-unit", "rust/aarch64-unit", "rust/arm32-unit", "rust/arm-operands-unit", "rust/arm-operands-core", "rust/symbolic-variable-unit", "rust/modes-unit", "rust/numeric-unit", "rust/aarch64-core", "rust/arm32-core", "rust/architecture-values-unit", "rust/architecture-values-core", "rust/concrete-cpu-unit", "rust/concrete-cpu-core", "rust/numeric-core", "rust/modes-core", "rust/symbolic-variable-core", "rust/ast-foundation-unit", "rust/ast-foundation-core", "rust/ast-foundation-observer", "rust/ast-bitvector-unit", "rust/ast-transform-unit", "rust/ast-predicate-unit", "rust/ast-statement-unit", "rust/ast-array-unit", "rust/path-constraint-unit", "rust/instruction-unit", "rust/path-manager-unit", "rust/symbolic-registry-unit", "rust/symbolic-register-unit", "rust/symbolic-memory-unit", "rust/symbolic-array-memory-unit", "rust/symbolic-address-unit", "rust/symbolic-memory-removal-unit", "rust/symbolic-register-removal-unit", "rust/symbolic-engine-copy-unit", "rust/symbolic-memory-area-unit", "rust/taint-engine-unit", "rust/taint-engine-copy-unit", "rust/arm-context-core", "rust/context-callback-unit", "rust/context-lea-unit", "rust/operand-ast-unit", "rust/instruction-read-unit", "rust/instruction-expression-unit", "rust/instruction-memory-write-unit", "rust/symbolic-simplification-unit", "rust/symbolic-allocation-unit", "rust/register-allocation-unit", "rust/register-symbolization-unit", "rust/memory-symbolization-unit", "rust/ast-bitvector-integration/consumer"]
++members = ["rust/memory-allocation-unit", "rust/memory-area-symbolization-unit", "rust/aarch64-unit", "rust/arm32-unit", "rust/arm-operands-unit", "rust/arm-operands-core", "rust/symbolic-variable-unit", "rust/modes-unit", "rust/numeric-unit", "rust/aarch64-core", "rust/arm32-core", "rust/architecture-values-unit", "rust/architecture-values-core", "rust/concrete-cpu-unit", "rust/concrete-cpu-core", "rust/numeric-core", "rust/modes-core", "rust/symbolic-variable-core", "rust/ast-foundation-unit", "rust/ast-foundation-core", "rust/ast-foundation-observer", "rust/ast-bitvector-unit", "rust/ast-transform-unit", "rust/ast-predicate-unit", "rust/ast-statement-unit", "rust/ast-array-unit", "rust/path-constraint-unit", "rust/instruction-unit", "rust/path-manager-unit", "rust/symbolic-registry-unit", "rust/symbolic-register-unit", "rust/symbolic-memory-unit", "rust/symbolic-array-memory-unit", "rust/symbolic-address-unit", "rust/symbolic-memory-removal-unit", "rust/symbolic-register-removal-unit", "rust/symbolic-engine-copy-unit", "rust/symbolic-memory-area-unit", "rust/taint-engine-unit", "rust/taint-engine-copy-unit", "rust/arm-context-core", "rust/context-callback-unit", "rust/context-lea-unit", "rust/operand-ast-unit", "rust/instruction-read-unit", "rust/instruction-expression-unit", "rust/instruction-memory-write-unit", "rust/symbolic-simplification-unit", "rust/symbolic-allocation-unit", "rust/register-allocation-unit", "rust/register-symbolization-unit", "rust/memory-symbolization-unit", "rust/ast-bitvector-integration/consumer"]
+ resolver = "2"
+ 
+ [patch.crates-io]
+--- before/Cargo.lock
++++ Cargo.lock
+@@ -372,6 +372,21 @@
+  "ferriton-arm-context-core",
+  "ferriton-ast-foundation-core",
+  "ferriton-modes-core",
++ "num-bigint",
++ "pyo3",
++ "serde_json",
++]
++
++[[package]]
++name = "ferriton-memory-allocation"
++version = "0.1.0"
++dependencies = [
++ "ferriton-aarch64-core",
++ "ferriton-architecture-values-core",
++ "ferriton-arm-context-core",
++ "ferriton-ast-foundation-core",
++ "ferriton-modes-core",
++ "ferriton-symbolic-variable-core",
+  "num-bigint",
+  "pyo3",
+  "serde_json",
+--- before/rust/arm-context-core/src/lib.rs
++++ rust/arm-context-core/src/lib.rs
+@@ -570,7 +570,7 @@
+             .attach_instruction_expressions(&mut instruction, first)
+     }
+ 
+-    /// Create a symbolic store, publishing completed effects before raw write callbacks.
++    /// Simplify descending memory owners, synchronize the store, then attach live expressions.
+     /// No CPU, registry, AST or instruction borrow spans callback dispatch.
+     pub fn create_memory_expression(
+         &mut self,
+@@ -579,10 +579,72 @@
+         memory: &MemoryAccess,
+         comment: String,
+     ) -> Result<ExpressionHandle, String> {
+-        let state = self.state.as_mut().ok_or(NO_SYMBOLIC)?;
+-        let first = state
+-            .symbolic
+-            .prepare_memory_expression(&state.cpu, node, memory, &comment)?;
++        self.state.as_ref().ok_or(NO_SYMBOLIC)?;
++        let (address, size) = (memory.address(), memory.size());
++        let mut first = self.state()?.symbolic.next_expression_id();
++        if self.is_mode_enabled(Mode::AlignedMemory) && !self.is_mode_enabled(Mode::MemoryArray) {
++            let aligned = self.new_expression_with_callbacks(
++                Some(node),
++                0,
++                format!("Aligned optimization - {comment}"),
++            )?;
++            aligned.set_origin_memory(memory);
++            self.state_mut()?
++                .symbolic
++                .add_aligned_memory(memory, &aligned);
++            // This entire phase, including nested allocations, precedes the outer sweep.
++            first = self.state()?.symbolic.next_expression_id();
++        }
++        let (mut last_byte, mut last_expression) = (None, None);
++        for offset in (0..size).rev() {
++            let low = offset * 8;
++            let byte = AstContext::extract(&self.ast, low + 7, low, node)?;
++            // Native keeps its extracted temporary through the final allocation's callbacks.
++            drop(last_byte.replace(byte.clone()));
++            let at = address.wrapping_add(u64::from(offset));
++            let expression = if self.is_mode_enabled(Mode::MemoryArray) {
++                let cell = {
++                    let width = self.state()?.cpu.gpr_bit_size();
++                    let index = SymbolicRegistry::instruction_store_index(
++                        &self.ast,
++                        memory,
++                        address,
++                        offset,
++                        width,
++                        self.is_mode_enabled(Mode::SymbolizeStore),
++                    )?;
++                    let array = match self.state()?.symbolic.current_memory_array() {
++                        Some(array) => array,
++                        None => {
++                            let root = AstContext::array(&self.ast, width);
++                            let array =
++                                self.new_expression_with_callbacks(Some(&root), 2, String::new())?;
++                            self.state_mut()?.symbolic.install_memory_array(&array);
++                            array
++                        }
++                    };
++                    let reference = AstContext::reference(&self.ast, array)?;
++                    AstContext::store_node(&self.ast, &reference, &index, &byte)?
++                };
++                self.new_expression_with_callbacks(
++                    Some(&cell),
++                    0,
++                    format!("Byte reference - {comment}"),
++                )?
++            } else {
++                let expression = self.new_expression_with_callbacks(
++                    Some(&byte),
++                    0,
++                    format!("Byte reference - {comment}"),
++                )?;
++                // Replacing native's `se` releases the previous byte only after callbacks return.
++                drop(last_expression.replace(expression.clone()));
++                expression
++            };
++            self.state_mut()?
++                .symbolic
++                .install_memory_byte(at, expression)?;
++        }
+         for register in [memory.segment(), memory.base(), memory.index()] {
+             if self.state()?.cpu.get_register(register.get_id()).is_ok() {
+                 let input = self.register_ast(register)?;
+@@ -600,16 +662,23 @@
+             .insert(memory, Some(node));
+         // The raw setter captures this value; callbacks may mutate its live source or owners.
+         self.write_physical(memory, &node.evaluate(), true)?;
++        let expression = self.new_expression_with_callbacks(
++            Some(node),
++            0,
++            format!("Original memory access - {comment}"),
++        )?;
++        drop(last_expression.replace(expression.clone()));
++        expression.set_origin_memory(memory);
+         let mut instruction = instruction
+             .try_borrow_mut()
+             .map_err(|_| "Instruction is already borrowed during expression creation.")?;
+-        self.state_mut()?.symbolic.finish_memory_expression(
+-            &mut instruction,
+-            node,
+-            memory,
+-            comment,
+-            first,
+-        )
++        let result = self
++            .state_mut()?
++            .symbolic
++            .attach_instruction_expressions(&mut instruction, first);
++        drop(last_expression);
++        drop(last_byte);
++        result
+     }
+ 
+     /// Dispatch memory/register creation, checking configuration before inspecting `destination`.
+--- before/rust/ast-foundation-unit/src/port.rs
++++ rust/ast-foundation-unit/src/port.rs
+@@ -1473,7 +1473,9 @@
+         }
+     }
+ 
+-    fn add_aligned_memory(&mut self, memory: &MemoryAccess, expression: &ExpressionHandle) {
++    /// Cache `expression` for the supplied operand, applying overlap and symbolized-only rules.
++    /// Retain zero-sized operands here so instruction writes defer their error until the raw SET.
++    pub fn add_aligned_memory(&mut self, memory: &MemoryAccess, expression: &ExpressionHandle) {
+         self.remove_aligned_memory(memory.address(), u64::from(memory.size()));
+         let only_symbolized = self
+             .paths
+@@ -2372,6 +2374,29 @@
+         }
+         instruction.writes_mut().insert(register, Some(node));
+         self.attach_instruction_expressions(instruction, first)
++    }
++
++    /// Build this instruction byte's index before array allocation or callback dispatch.
++    /// Preserve explicit LEAs and optimization-before-validation when concretizing indices.
++    pub fn instruction_store_index(
++        context: &ContextHandle,
++        memory: &MemoryAccess,
++        address: u64,
++        offset: u32,
++        width: u32,
++        symbolize: bool,
++    ) -> Result<NodeHandle, String> {
++        let base = match memory.lea() {
++            Some(lea) => lea,
++            None => AstContext::bitvector(context, address.into(), width)?,
++        };
++        let displacement = AstContext::bitvector(context, offset.into(), width)?;
++        let index = AstContext::binary(context, BinaryOp::Add, &base, &displacement)?;
++        if symbolize {
++            Ok(index)
++        } else {
++            AstContext::bitvector(context, index.evaluate(), width)
++        }
+     }
+ 
+     /// Install `node`'s descending byte/array owners and return the first attachable ID.

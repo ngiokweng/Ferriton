@@ -1473,7 +1473,9 @@ impl SymbolicRegistry {
         }
     }
 
-    fn add_aligned_memory(&mut self, memory: &MemoryAccess, expression: &ExpressionHandle) {
+    /// Cache `expression` for the supplied operand, applying overlap and symbolized-only rules.
+    /// Retain zero-sized operands here so instruction writes defer their error until the raw SET.
+    pub fn add_aligned_memory(&mut self, memory: &MemoryAccess, expression: &ExpressionHandle) {
         self.remove_aligned_memory(memory.address(), u64::from(memory.size()));
         let only_symbolized = self
             .paths
@@ -2372,6 +2374,29 @@ impl SymbolicRegistry {
         }
         instruction.writes_mut().insert(register, Some(node));
         self.attach_instruction_expressions(instruction, first)
+    }
+
+    /// Build this instruction byte's index before array allocation or callback dispatch.
+    /// Preserve explicit LEAs and optimization-before-validation when concretizing indices.
+    pub fn instruction_store_index(
+        context: &ContextHandle,
+        memory: &MemoryAccess,
+        address: u64,
+        offset: u32,
+        width: u32,
+        symbolize: bool,
+    ) -> Result<NodeHandle, String> {
+        let base = match memory.lea() {
+            Some(lea) => lea,
+            None => AstContext::bitvector(context, address.into(), width)?,
+        };
+        let displacement = AstContext::bitvector(context, offset.into(), width)?;
+        let index = AstContext::binary(context, BinaryOp::Add, &base, &displacement)?;
+        if symbolize {
+            Ok(index)
+        } else {
+            AstContext::bitvector(context, index.evaluate(), width)
+        }
     }
 
     /// Install `node`'s descending byte/array owners and return the first attachable ID.

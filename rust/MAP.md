@@ -1,5 +1,63 @@
 # Triton Rust port map
 
+ADR-077 completes the user-approved ADR-076 instruction memory allocation
+unit, claim `codex-memory-allocation-2026-11-24` (done).
+[Checkpoint](memory-allocation-unit/CHECKPOINT.md) |
+[Validation](memory-allocation-integration/validation.json) |
+[Preservation audit](memory-allocation-integration/AUDIT.md) |
+[Measured map](memory-allocation-integration/PORT_MAP.md).
+
+Context, its scoped callback API and the memory wrapper route now stage
+aligned, descending byte, lazy ARRAY/STORE and final-original allocations
+through callbacks. Preserve aligned nested-ID exclusion, consumed IDs,
+weak local lifetimes, captured raw SET, failure prefixes and actual-tail
+attachment. Production dependencies are unchanged.
+
+All 5,443 new cases match; gate passes 12/12 and four shadow modes have
+zero mismatches. Seven binding-free core tests and three verification tests
+pass; 16 focused lifetime scenarios match all 244 frozen native rows.
+All 40 retained adapters freshly match 54,210 native/Rust cases. The map
+has 41 adapters and 59,653 cases; workspace validation, 722 tests, debug
+and release builds pass. Fixture benchmark: 487.22 us native versus 280.70 us Rust, 1.74x including the bridge.
+
+The 4,393-file initial boundary is preserved through 4,386 unchanged files
+and seven exact before-images. The 64 array write-failure retry tails are
+fixture-only reproductions; production automatic concretization remains
+a separate callback-free path. Stop at this implementation checkpoint;
+no original binding is activated and no next unit is started.
+
+The following ADR-076 notes describe the preceding frozen planning checkpoint.
+
+ADR-076 prepares the next bounded unit after ADR-075, claim
+`codex-memory-allocation-plan-2026-11-24`: callback-aware instruction memory
+allocation on Context, its scoped callback view and the memory wrapper route.
+[Plan](memory-allocation-plan.md) |
+[Research](research/memory-allocation-contracts.md) |
+[Validation](memory-allocation-planning/validation.json) |
+[Measured map](memory-allocation-planning/PORT_MAP.md).
+
+The native observer freezes 5,232 inputs from 5,120 scenarios, four valid
+transport variants and 108 malformed requests. Every scenario has ten fresh
+deterministic comparisons; all 2,560 direct/wrapper pairs agree. The finite
+model checks 129,168 explicit assertions over 375,744 rows per pass. Preserve
+aligned attachment-start reset, descending byte callbacks, lazy array/index
+behavior, implicit reads, captured raw SET, final-original allocation,
+weak local ownership and first-error prefix state. Native zero-LEA AST
+optimization can precede width validation; retain that conditional behavior.
+
+The current measured map contains 40 retained adapters and 54,210 cases
+with unchanged recording source pins. All 54,210 cases freshly match native
+and Rust after rebuild. Workspace fmt, locked offline all-target check,
+warnings-denied Clippy, 712 tests and release compilation pass.
+Production Rust, Cargo files and
+historical evidence remain unchanged. The initial 4,320-file boundary is
+preserved through 4,317 unchanged files and three exact documentation
+before-images. Stop for approval of the concrete plan before bridge
+generation or production implementation. No new Rust diff, gate, benchmark,
+shadow or source activation is claimed.
+
+The following ADR-075 notes describe the preceding implementation checkpoint.
+
 ADR-075 completes the user-approved ADR-074 callback-aware memory-area
 symbolization unit, claim `codex-memory-area-symbolization-2026-11-24`.
 [Implementation](memory-area-symbolization-unit/CHECKPOINT.md) |
@@ -535,26 +593,25 @@ the user's rust-anything continuation approves the [sixteen-kind plan](ast-predi
 | Callback-aware register symbolization implementation | Done (2026-11-23), ADR-071; claim `codex-register-symbolization-2026-11-23` completed | [Checkpoint](register-symbolization-unit/CHECKPOINT.md), [validation](register-symbolization-integration/validation.json): 1,659 exact cases, gate 12/12, four shadow modes, 45,792 retained cases and 690 workspace tests; fixture bench 6.53x | Stop at this implementation checkpoint |
 | Callback-aware direct memory symbolization planning | Done (2026-11-24), ADR-072; claim `codex-memory-symbolization-plan-2026-11-24` completed | [Plan](memory-symbolization-plan.md), [validation](memory-symbolization-planning/validation.json): 3,520 scenarios, 3,608 frozen inputs, 179,472 independent assertions/pass; 256 supplementary native scenarios; all 47,451 retained cases pass | Approved and implemented under ADR-073; frozen evidence preserved |
 | Callback-aware direct memory symbolization implementation | Done (2026-11-24), ADR-073; claim `codex-memory-symbolization-2026-11-24` completed | [Checkpoint](memory-symbolization-unit/CHECKPOINT.md), [validation](memory-symbolization-integration/validation.json): 3,819 exact cases, gate 12/12, four shadow modes, 47,451 retained cases and 703 workspace tests; fixture bench 1.89x | Stop at this implementation checkpoint |
+| Callback-aware memory-area symbolization implementation | Done (2026-11-24), ADR-075; claim `codex-memory-area-symbolization-2026-11-24` completed | [Checkpoint](memory-area-symbolization-unit/CHECKPOINT.md), [validation](memory-area-symbolization-integration/validation.json): 2,940 exact cases, gate 12/12, four shadow modes and 712 workspace tests at that checkpoint | Retained; original evidence unchanged |
+| Callback-aware instruction memory allocation planning | Done (2026-11-24), ADR-076; claim `codex-memory-allocation-plan-2026-11-24` completed | [Plan](memory-allocation-plan.md), [validation](memory-allocation-planning/validation.json): 5,120 native scenarios, 5,232 frozen inputs and 129,168 explicit assertions per pass | Approved and implemented under ADR-077; frozen evidence unchanged |
+| Callback-aware instruction memory allocation implementation | Done (2026-11-24), ADR-077; claim `codex-memory-allocation-2026-11-24` completed | [Checkpoint](memory-allocation-unit/CHECKPOINT.md), [validation](memory-allocation-integration/validation.json): 5,443 exact cases, gate 12/12, four shadow modes, 54,210 retained cases, 722 tests and 16 focused lifetime scenarios | Stop at this checkpoint; automatic concretization remains separate |
 | ARM instruction semantics / IR integration | Open; blocked on engines | AArch64 175 dispatch labels, ARM32 92; not coverage counts | Per-family characterization and gates |
 | Unified standalone Rust library | Open; blocked on required units | [Wave 6](semantics-plan.md) | Zero original fallback for accepted public API |
 
 Symbolic/taint/AST/path behavior needed by ARM execution is now in scope under ADR-005. Solver-enabled queries and LLVM services need separate capability decisions and oracle support before implementation. Overall equivalence remains a goal; finite corpus tests are regression evidence, not a proof for every possible input.
 
-The current measured map contains 39 adapters and 51,270 recorded cases.
-[Current measured adapter map](memory-symbolization-integration/PORT_MAP.md);
+The current measured map contains 41 adapters and 59,653 recorded cases.
+[Current measured adapter map](memory-allocation-integration/PORT_MAP.md);
 the root `PORT_MAP.md` retains historical absolute paths.
 
 ## Next continuation
 
-ADR-073 completes direct callback-aware memory symbolization. Preserve the
-frozen plan and recordings, early variable publication, pre-GET snapshot/live
-operand distinction, one captured raw SET, staged aligned/array/byte ownership,
-callback-selected array index width, consumed IDs, weak lifetimes and partial
-failures. The [implementation checkpoint](memory-symbolization-unit/CHECKPOINT.md)
-links the exact evidence and reproduction steps. Stop here. The memory-area
-overload and other implicit allocation paths need separate concrete plans and
-approval. No source activation or next unit was performed. Load rust-anything
-on continuation.
+ADR-077 completes callback-aware instruction memory allocation. Preserve
+its [checkpoint](memory-allocation-unit/CHECKPOINT.md), frozen ADR-076 plan,
+recording and additive lifetime witnesses. Stop here. Other concretization
+allocations need their own concrete plan and approval; no subsequent unit
+is claimed or started. Load rust-anything on continuation.
 
 The following notes describe preceding checkpoints.
 

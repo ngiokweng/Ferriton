@@ -570,7 +570,7 @@ impl ArmContext {
             .attach_instruction_expressions(&mut instruction, first)
     }
 
-    /// Create a symbolic store, publishing completed effects before raw write callbacks.
+    /// Simplify descending memory owners, synchronize the store, then attach live expressions.
     /// No CPU, registry, AST or instruction borrow spans callback dispatch.
     pub fn create_memory_expression(
         &mut self,
@@ -579,10 +579,72 @@ impl ArmContext {
         memory: &MemoryAccess,
         comment: String,
     ) -> Result<ExpressionHandle, String> {
-        let state = self.state.as_mut().ok_or(NO_SYMBOLIC)?;
-        let first = state
-            .symbolic
-            .prepare_memory_expression(&state.cpu, node, memory, &comment)?;
+        self.state.as_ref().ok_or(NO_SYMBOLIC)?;
+        let (address, size) = (memory.address(), memory.size());
+        let mut first = self.state()?.symbolic.next_expression_id();
+        if self.is_mode_enabled(Mode::AlignedMemory) && !self.is_mode_enabled(Mode::MemoryArray) {
+            let aligned = self.new_expression_with_callbacks(
+                Some(node),
+                0,
+                format!("Aligned optimization - {comment}"),
+            )?;
+            aligned.set_origin_memory(memory);
+            self.state_mut()?
+                .symbolic
+                .add_aligned_memory(memory, &aligned);
+            // This entire phase, including nested allocations, precedes the outer sweep.
+            first = self.state()?.symbolic.next_expression_id();
+        }
+        let (mut last_byte, mut last_expression) = (None, None);
+        for offset in (0..size).rev() {
+            let low = offset * 8;
+            let byte = AstContext::extract(&self.ast, low + 7, low, node)?;
+            // Native keeps its extracted temporary through the final allocation's callbacks.
+            drop(last_byte.replace(byte.clone()));
+            let at = address.wrapping_add(u64::from(offset));
+            let expression = if self.is_mode_enabled(Mode::MemoryArray) {
+                let cell = {
+                    let width = self.state()?.cpu.gpr_bit_size();
+                    let index = SymbolicRegistry::instruction_store_index(
+                        &self.ast,
+                        memory,
+                        address,
+                        offset,
+                        width,
+                        self.is_mode_enabled(Mode::SymbolizeStore),
+                    )?;
+                    let array = match self.state()?.symbolic.current_memory_array() {
+                        Some(array) => array,
+                        None => {
+                            let root = AstContext::array(&self.ast, width);
+                            let array =
+                                self.new_expression_with_callbacks(Some(&root), 2, String::new())?;
+                            self.state_mut()?.symbolic.install_memory_array(&array);
+                            array
+                        }
+                    };
+                    let reference = AstContext::reference(&self.ast, array)?;
+                    AstContext::store_node(&self.ast, &reference, &index, &byte)?
+                };
+                self.new_expression_with_callbacks(
+                    Some(&cell),
+                    0,
+                    format!("Byte reference - {comment}"),
+                )?
+            } else {
+                let expression = self.new_expression_with_callbacks(
+                    Some(&byte),
+                    0,
+                    format!("Byte reference - {comment}"),
+                )?;
+                // Replacing native's `se` releases the previous byte only after callbacks return.
+                drop(last_expression.replace(expression.clone()));
+                expression
+            };
+            self.state_mut()?
+                .symbolic
+                .install_memory_byte(at, expression)?;
+        }
         for register in [memory.segment(), memory.base(), memory.index()] {
             if self.state()?.cpu.get_register(register.get_id()).is_ok() {
                 let input = self.register_ast(register)?;
@@ -600,16 +662,23 @@ impl ArmContext {
             .insert(memory, Some(node));
         // The raw setter captures this value; callbacks may mutate its live source or owners.
         self.write_physical(memory, &node.evaluate(), true)?;
+        let expression = self.new_expression_with_callbacks(
+            Some(node),
+            0,
+            format!("Original memory access - {comment}"),
+        )?;
+        drop(last_expression.replace(expression.clone()));
+        expression.set_origin_memory(memory);
         let mut instruction = instruction
             .try_borrow_mut()
             .map_err(|_| "Instruction is already borrowed during expression creation.")?;
-        self.state_mut()?.symbolic.finish_memory_expression(
-            &mut instruction,
-            node,
-            memory,
-            comment,
-            first,
-        )
+        let result = self
+            .state_mut()?
+            .symbolic
+            .attach_instruction_expressions(&mut instruction, first);
+        drop(last_expression);
+        drop(last_byte);
+        result
     }
 
     /// Dispatch memory/register creation, checking configuration before inspecting `destination`.
