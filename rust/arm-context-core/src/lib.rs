@@ -853,7 +853,8 @@ impl ArmContext {
         self.init_lea_ast_engine(memory, true)
     }
 
-    /// Call the engine's explicit force overload with callback-enabled operand reads.
+    /// Rebuild base/index/segment LEA with CPU-valid segments and callback-enabled reads.
+    /// Preserve a nonzero address when `force` is false; return read/factory errors before publication.
     pub fn init_lea_ast_engine(
         &mut self,
         memory: &mut MemoryAccess,
@@ -861,10 +862,16 @@ impl ArmContext {
     ) -> Result<(), String> {
         let state = self.state.as_ref().ok_or(NO_SYMBOLIC)?;
         let width = state.cpu.gpr_bit_size();
+        let segment_valid = state.cpu.get_register(memory.segment().get_id()).is_ok();
         let context = self.ast.clone();
-        SymbolicRegistry::init_lea_ast_with_reader(&context, memory, width, force, |register| {
-            self.register_ast(register)
-        })
+        SymbolicRegistry::init_lea_ast_with_reader(
+            &context,
+            memory,
+            width,
+            force,
+            segment_valid,
+            |register| self.register_ast(register),
+        )
     }
 
     pub fn read_byte(&mut self, address: u64, callbacks: bool) -> Result<u8, String> {

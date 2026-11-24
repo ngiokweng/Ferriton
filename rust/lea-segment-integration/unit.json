@@ -1,0 +1,37 @@
+{
+  "cases": 2573,
+  "frozen_inputs": 2362,
+  "gate_checks": 12,
+  "native": {
+    "scenarios": 2232,
+    "deterministic_comparisons": 22320,
+    "complete_ordered_rows_per_pass": 23340,
+    "independently_checked_fields_per_pass": 183328,
+    "all_native_cases": 2573,
+    "output_projection": false,
+    "independent_model_boundary": "All events and 16/19 state fields; SMT/hash/depth remain exact native regression evidence."
+  },
+  "shadows": {
+    "old": {
+      "cases": 2573,
+      "calls": 0,
+      "mismatches": 0
+    },
+    "shadow": {
+      "cases": 2573,
+      "calls": 2573,
+      "mismatches": 0
+    },
+    "new": {
+      "cases": 2573,
+      "calls": 0,
+      "mismatches": 0
+    },
+    "original-override": {
+      "cases": 2573,
+      "calls": 0,
+      "mismatches": 0
+    }
+  },
+  "additional_native_rust_transport_cases": 24
+}

@@ -4034,3 +4034,109 @@ registry/path/destructor lifetimes, disabled/ARRAY/ALIGNED branches,
 BasicBlock simplification, segment arithmetic, ARM execution/IR, solver
 and LLVM are not newly measured. Existing invalid metadata, borrow conflict,
 allocation/ID-overflow, cyclic graph and unbounded-recursion boundaries remain.
+
+## ADR-094: Plan valid-segment arithmetic in the shared ARM LEA builder
+
+Status: native planning completed (2026-11-24), claim
+`codex-lea-segment-plan-2026-11-24`; implementation awaits plan approval.
+
+Context: The user requested continuing with rust-anything after completed
+ADR-093. The shared LEA builder already constructs base/index/displacement
+but omits the native optional segment stage. Donor CPU copying would also
+copy donor callback routing, and BasicBlock simplification depends on that
+copy plus ARM execution. Those contracts are not independent leaf changes.
+
+Decision: Prepare the [concrete single-unit plan](lea-segment-plan.md) using
+the pinned native observer and [primary-source research](research/lea-segment-contracts.md).
+Propose segment addition through the existing register reader and SX factory,
+with explicit current-CPU segment validity supplied by existing callers.
+Preserve INVALID/foreign skips, staged callback reads, unsigned width wrap,
+structure/hash, symbolic retained roots, force/publication and sticky retry.
+No production dependency, unsafe code, lifecycle policy or source activation.
+
+Evidence: 2,232 native scenarios repeat ten times, yielding 22,320 repeated
+comparisons. The source-derived numeric model checks 183,328 fields over
+23,340 ordered rows/pass: complete events and sixteen of nineteen fields in
+each state row. SMT text/hash/depth remain frozen native regression fields,
+without an independent model of those three algorithms. Six valid transport
+variants and 124 malformed requests produce 2,362 future bridge inputs.
+Every full output is retained without projection, tolerance or waiver.
+The fixture explicitly anchors its symbolic variable node across callback
+concretization; it does not prove arbitrary unanchored owner lifetimes.
+
+All 49 retained adapters freshly match 86,166 native/Rust cases. The isolated
+map preserves all recording source pins. Workspace fmt, locked offline
+all-target check, warnings-denied Clippy, 802 tests and release build pass.
+The initial 5,967 files are preserved through 5,964 unchanged files and three
+exact documentation before-images. Production Rust, Cargo, old recordings,
+generated bindings and historical evidence retain their bytes. Historical
+verifiers are not resealed. [Validation](lea-segment-planning/validation.json).
+
+Consequences: Wait for approval of this concrete one-unit plan before bridge
+generation, recording or production edits. No new Rust diff/gate/benchmark,
+shadow or activation is claimed. Broader base/index metadata validity,
+arbitrary decorations/modes, active lifecycle replacement, donor routing,
+BasicBlock simplification, ARM execution/IR, solver and LLVM remain separate.
+Existing allocation, invalid-metadata, borrow-conflict, cyclic-graph and
+unbounded-recursion boundaries remain; whole-library migration is incomplete.
+
+## ADR-095: Implement valid-segment arithmetic in the shared ARM LEA builder
+
+Status: completed (2026-11-24), claim `codex-lea-segment-2026-11-24`.
+The user explicitly approved the concrete ADR-094 plan.
+
+Context: The shared builder omitted the native optional segment stage.
+ADR-094 froze its unsigned SX wrap, decorated/current symbolic reads,
+force/publication, failure/retry and retained-root behavior without changing
+historical evidence. This approval covers that one unit only.
+
+Decision: Add the CPU-valid segment stage through the existing decorated
+reader and SX factory. Supply explicit `segment_valid` from both existing
+callers using metadata lookup without concrete reads. Skip INVALID/foreign
+segments; preserve the existing base/index validity boundary. Use wrapping
+unsigned width subtraction, retaining actual AST structure/hash/depth and
+numeric behavior. Keep callback traversal/storage/suppression, no-segment
+algorithms, lifecycle, production manifests and dependencies intact.
+[Checkpoint](lea-segment-unit/CHECKPOINT.md).
+
+Evidence: All 2,573 recorded cases match, including all 2,362 frozen inputs.
+Recording preceded production edits; no recording, projection, normalization,
+tolerance or waiver was changed. Source-aware gate passes 12/12; four shadow
+modes have zero mismatches. Ten binding-free tests cover direct registry,
+owning/scoped Context, both targets, unsigned wrap/signed widening, force,
+validity skips, decoration-width error, all subbyte no-ops, automatic refresh,
+committed errors/sticky retry and retained symbolic nodes. Three bridge
+tests and twenty-four additional native/Rust JSON traps pass.
+
+The unchanged native matrix repeats 2,232 scenarios ten times (22,320 repeated
+comparisons). It retains 23,340 complete ordered rows/pass. The independent
+numeric model checks 183,328 fields: all events and sixteen of nineteen state
+fields. SMT/hash/depth remain exact native regressions beyond that model;
+Rust diff compares every field. Both fixtures retain the same finite variable
+anchor. The existing concrete-register-variable setter updates physical and
+symbolic state together without discarding symbolic ownership. No unanchored
+variable/full-owner lifetime equivalence follows from this fixture.
+
+All 49 retained adapters rebuild and freshly match 86,166 native/Rust cases.
+The measured map has 50 adapters/88,739 cases with unchanged source pins.
+Workspace fmt, locked offline all-target check, warnings-denied Clippy,
+815 tests and debug/release builds pass. Scenario timing is 231.749 us native
+versus 39.671 us Rust (5.84x), including setup/JSON/observations/bridge costs,
+with a ship verdict. No direct LEA, ARM execution or application speed claim.
+[Validation](lea-segment-integration/validation.json).
+
+Preservation: The initial 6,049 files retain their boundary through 6,042
+unchanged files and seven exact before-images. Cargo adds only this verification
+package; existing lock entries, production manifests, frozen plans/recordings,
+generated files, source locks, pinned native source/binaries and historical
+evidence retain their bytes. Older verifiers are not resealed.
+[Audit](lea-segment-integration/AUDIT.md).
+
+Consequences: Stop after this completed approved unit. No original binding
+activation or next-unit work. The public low-level reader helper gains a
+validity argument; both workspace callers are adapted, and external direct
+callers must supply it. Broader metadata validity/decorations/modes, active
+lifecycle/donor routing, BasicBlock simplification, ARM execution/IR, solver
+and LLVM remain separate. Existing borrow-conflict, invalid-metadata,
+allocation/ID-overflow, cyclic-graph and unbounded-recursion boundaries remain.
+The whole-library migration is incomplete.

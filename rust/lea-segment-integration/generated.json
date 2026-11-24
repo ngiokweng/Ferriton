@@ -1,0 +1,5 @@
+{
+  "rust/lea-segment-unit/shadow/ferriton_lea_segment_shadow.py": "e1edd09fec6d81e859091b2405eb1556e54cbf559a14be3353827182078f69eb",
+  "rust/lea-segment-unit/python/ferriton_lea_segment/__init__.py": "42e417086f3fc487279eb2287f0e00b6cc26a3ae0b42bc3e9875a913bfb0bbe2",
+  "rust/lea-segment-unit/src/lib.rs": "df9bed1e7e82b82dbdca228792edb99d8ea52b1e3b1de43ad5cf3d7bec84b8a2"
+}

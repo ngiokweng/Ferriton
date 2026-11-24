@@ -1819,7 +1819,7 @@ impl SymbolicRegistry {
         }
     }
 
-    /// Construct and retain a direct base/index/scale/displacement LEA expression.
+    /// Construct a base/index/scale/displacement LEA with an optional valid CPU segment.
     ///
     /// Replaces the concrete address, matching the native engine's default force flag.
     pub fn init_lea_ast(
@@ -1839,12 +1839,14 @@ impl SymbolicRegistry {
     ) -> Result<(), String> {
         let context = self.paths.ast_context.clone();
         let width = cpu.gpr_bit_size();
-        Self::init_lea_ast_with_reader(&context, memory, width, force, |register| {
+        let segment_valid = cpu.get_register(memory.segment().get_id()).is_ok();
+        Self::init_lea_ast_with_reader(&context, memory, width, force, segment_valid, |register| {
             self.register_ast(cpu, register)
         })
     }
 
     /// Build an ARM LEA using sequential, caller-supplied decorated register reads.
+    /// `segment_valid` must reflect the current CPU's register-ID validity, without reads.
     /// `read` must construct each node immediately after its concrete callback.
     /// Publish the new node and address only after every read and factory succeeds.
     pub fn init_lea_ast_with_reader(
@@ -1852,6 +1854,7 @@ impl SymbolicRegistry {
         memory: &mut MemoryAccess,
         gpr_width: u32,
         force: bool,
+        segment_valid: bool,
         mut read: impl FnMut(&Register) -> Result<NodeHandle, String>,
     ) -> Result<(), String> {
         if memory.bit_size() < 8 {
@@ -1891,7 +1894,16 @@ impl SymbolicRegistry {
         };
         let base_and_index = AstContext::binary(context, operation, &base_node, &scaled_index)?;
         let displacement_node = AstContext::bitvector(context, BigUint::from(displacement), width)?;
-        let lea = AstContext::binary(context, BinaryOp::Add, &base_and_index, &displacement_node)?;
+        let mut lea =
+            AstContext::binary(context, BinaryOp::Add, &base_and_index, &displacement_node)?;
+        if segment_valid {
+            let segment = memory.segment();
+            let segment_node = read(segment)?;
+            // Native unsigned subtraction and SX width addition both wrap for narrower segments.
+            let extended =
+                AstContext::sx(context, segment.get_bit_size().wrapping_sub(width), &lea)?;
+            lea = AstContext::binary(context, BinaryOp::Add, &segment_node, &extended)?;
+        }
         memory.set_lea(Some(&lea));
         if memory.address() == 0 || force {
             memory.set_address(low_u64(&lea.evaluate()));

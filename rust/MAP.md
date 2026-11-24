@@ -1,5 +1,83 @@
 # Triton Rust port map
 
+ADR-095 implements the user-approved ADR-094 LEA segment unit (done,
+2026-11-24), claim `codex-lea-segment-2026-11-24`.
+[Checkpoint](lea-segment-unit/CHECKPOINT.md) |
+[Validation](lea-segment-integration/validation.json) |
+[Preservation](lea-segment-integration/AUDIT.md) |
+[Measured map](lea-segment-integration/PORT_MAP.md).
+
+The existing shared LEA builder adds a CPU-valid segment through its current
+decorated reader and SX factory. Its two callers supply CPU validity without
+concrete reads. Preserve unsigned extension wrap, AST structure, staged
+callbacks, force/publication, retained symbolic roots and sticky failures.
+No production dependency, unsafe code, lifecycle or source activation.
+
+All 2,573 recorded cases exactly match, including 2,362 frozen inputs. Gate
+passes 12/12; four shadow modes have zero mismatches. Ten binding-free tests,
+three bridge tests and twenty-four additional JSON traps pass. The unchanged
+native matrix repeats 2,232 scenarios ten times, with 23,340 ordered rows and
+183,328 independently checked fields/pass. SMT/hash/depth remain unprojected
+native regression fields beyond the independent numeric model.
+
+All 49 retained adapters freshly match 86,166 native/Rust cases. The measured
+map contains 50 adapters/88,739 cases with unchanged recording source pins.
+Workspace fmt, locked offline all-target check, warnings-denied Clippy,
+815 tests and debug/release builds pass. Scenario timing is 231.749 us native
+versus 39.671 us Rust (5.84x), including JSON/setup/observations/bridge costs;
+no direct LEA, ARM execution or application speed claim.
+
+The initial 6,049 files retain their boundary through 6,042 unchanged files
+and seven exact before-images. Cargo adds only the verification package;
+existing dependency entries and production manifests are unchanged. Frozen
+planning, all prior evidence and historical verifiers retain their bytes.
+
+| Current bounded unit | State | Next action |
+| --- | --- | --- |
+| LEA valid-segment arithmetic | Done, ADR-095 | Stop at the completed approved unit |
+
+Use lea-segment-unit/verify.py with isolated Python 3.14.6 as in CHECKPOINT.md.
+Keep builds and DLL-loaded phases separate. No next unit has started.
+Broader metadata/decorations/modes, lifecycle/donor routing, BasicBlock,
+ARM execution/IR, solver and LLVM remain separate. Load rust-anything next.
+
+The following notes describe the completed ADR-094 planning checkpoint.
+
+ADR-094 completes native LEA segment planning (2026-11-24), claim
+`codex-lea-segment-plan-2026-11-24` (planning done).
+[Concrete plan](lea-segment-plan.md) |
+[Primary-source contracts](research/lea-segment-contracts.md) |
+[Validation](lea-segment-planning/validation.json) |
+[Measured map](lea-segment-planning/PORT_MAP.md).
+
+Propose the optional valid-segment stage in the existing shared LEA builder
+and explicit current-CPU segment validity at its callers. Preserve unsigned
+SX extension wrap, node structure, staged reads, failure publication and
+sticky retry. No new dependency, lifecycle policy or source activation.
+The 2,232 native scenarios repeat ten times; the model checks 183,328 fields
+over 23,340 ordered rows/pass. SMT text/hash/depth remain complete native
+regression observations outside the independent numeric model. The frozen
+2,362 bridge inputs retain every output field without projection.
+
+All 49 retained adapters freshly match 86,166 native/Rust cases. Workspace
+fmt, locked offline all-target check, warnings-denied Clippy, 802 tests and
+release build pass. The initial 5,967 files retain their boundary through
+5,964 unchanged files and three exact documentation before-images. Production
+Rust, Cargo and all historical evidence retain their bytes. No new Rust
+bridge/diff/gate/benchmark/shadow or activation is claimed.
+
+| Current bounded unit | State | Next action |
+| --- | --- | --- |
+| LEA valid-segment arithmetic | Native planning done, ADR-094 | Await approval of the concrete implementation plan |
+
+Use lea-segment-planning/build.py, then verify.py with isolated Python 3.14.6
+as in the plan. Keep builds and DLL-loaded phases separate; do not reseal
+historical verifiers. Active lifecycle replacement, donor CPU routing,
+BasicBlock simplification, broader operand validity, ARM execution/IR, solver
+and LLVM remain separate. Load rust-anything on continuation.
+
+The following notes describe the completed ADR-093 checkpoint.
+
 ADR-093 implements the user-approved ADR-092 scoped Thumb unit (done,
 2026-11-24), claim `codex-callback-thumb-2026-11-24`.
 [Checkpoint](callback-thumb-unit/CHECKPOINT.md) |

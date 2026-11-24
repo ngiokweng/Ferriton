@@ -1,0 +1,12 @@
+{
+  "cases": 2573,
+  "frozen_inputs": 2362,
+  "sha256": {
+    "rust/lea-segment-unit/cases.jsonl": "1b31b68d33d7deff12d5fe56650602ff794079d5be67e3012b0cf50d6d0aae15",
+    "rust/lea-segment-unit/recorded-from.json": "f0be9d8d8a1c48f24414ef2372f38eabb1775f5020a0ccec27ba65256e051435",
+    "rust/lea-segment-unit/rust-anything.json": "8849c2f1fdb56e24687f45b21aaadd6760b4aab7559fe53fcc566c4dd0882fb6",
+    "rust/lea-segment-unit/src/lib.rs": "df9bed1e7e82b82dbdca228792edb99d8ea52b1e3b1de43ad5cf3d7bec84b8a2",
+    "rust/lea-segment-unit/python/ferriton_lea_segment/__init__.py": "42e417086f3fc487279eb2287f0e00b6cc26a3ae0b42bc3e9875a913bfb0bbe2"
+  },
+  "reference_sha256": "2d0e5381df33260e5d7f7df96bcb69c721a951558a0313d6012140b4927df732"
+}

@@ -1,5 +1,58 @@
 # Handoff
 
+Current checkpoint: ADR-095 implements the approved ADR-094 LEA segment
+unit; claim `codex-lea-segment-2026-11-24` is done.
+[Behavior/reproduction](lea-segment-unit/CHECKPOINT.md) |
+[Validation](lea-segment-integration/validation.json) |
+[Preservation](lea-segment-integration/AUDIT.md) |
+[Measured map](lea-segment-integration/PORT_MAP.md).
+
+The shared builder now adds a CPU-valid segment through the existing reader
+and SX factory. Preserve unsigned width wrap and actual node structure,
+staged callbacks, force/publication and sticky failure/retry. The explicit
+validity input changes the public reader-helper signature; both existing
+callers are adapted. Other metadata-validity boundaries remain unchanged.
+
+All 2,573 new cases match; gate 12/12 and four clean shadows pass. Ten
+binding-free and three bridge tests pass. All 49 retained adapters freshly
+match 86,166 native/Rust cases. Workspace checks, 815 tests and debug/release
+builds pass. Scenario timing is 231.749 us native versus 39.671 us Rust
+(5.84x), including JSON/setup/observations/bridge costs. No direct-method or
+application speed claim. The checkpoint explains the finite variable anchor
+and independent numeric-model versus frozen SMT/hash/depth proof boundaries.
+
+Use lea-segment-unit/verify.py with isolated Python 3.14.6 as in CHECKPOINT.md.
+Phases: workspace, retained, unit, bench, report. Keep builds and DLL-loaded
+phases separate. Initial files and historical verifiers retain their own
+boundaries; do not reseal older evidence. Stop after this completed unit.
+No source activation or next unit. Broader metadata/decorations/modes,
+active lifecycle replacement, donor callback routing, BasicBlock, ARM
+execution/IR, solver and LLVM remain separate. Load rust-anything next.
+
+The following notes describe the completed ADR-094 planning checkpoint.
+
+Current checkpoint: ADR-094 native LEA segment planning is complete, claim
+`codex-lea-segment-plan-2026-11-24` (planning done). Read
+[the concrete next-unit plan](lea-segment-plan.md), then
+[the source contracts](research/lea-segment-contracts.md).
+[Validation](lea-segment-planning/validation.json) |
+[Measured retained map](lea-segment-planning/PORT_MAP.md).
+
+Await approval of the single valid-segment implementation before bridge,
+recording or production edits. Preserve unsigned SX wrap and actual AST
+structure; the native fixture's variable anchor and independent numeric
+model boundaries are explicit in the plan. No new Rust gate or speed claim.
+
+Reproduce with lea-segment-planning/build.py then verify.py using isolated
+Python 3.14.6 as in the plan. Phases: native, workspace, retained, map,
+report. Keep builds separate from DLL-loaded phases. Initial files and
+historical verifiers retain their boundaries; do not reseal older evidence.
+Owning lifecycle stays; active scoped reset/reselection, donor callback
+routing, BasicBlock simplification and ARM execution remain separate.
+Load rust-anything next. The whole-library migration remains incomplete.
+
+The following notes describe the completed ADR-093 checkpoint.
+
 Current checkpoint: ADR-093 implements the approved ADR-092 scoped Thumb
 unit; claim `codex-callback-thumb-2026-11-24` is done.
 [Behavior/reproduction](callback-thumb-unit/CHECKPOINT.md) |
