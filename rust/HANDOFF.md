@@ -1,5 +1,77 @@
 # Handoff
 
+Current checkpoint: ADR-093 implements the approved ADR-092 scoped Thumb
+unit; claim `codex-callback-thumb-2026-11-24` is done.
+[Behavior/reproduction](callback-thumb-unit/CHECKPOINT.md) |
+[Validation](callback-thumb-integration/validation.json) |
+[Preservation](callback-thumb-integration/AUDIT.md) |
+[Measured map](callback-thumb-integration/PORT_MAP.md).
+
+CallbackContext::is_thumb and set_thumb delegate to the existing owner and
+query the actual flag inside callbacks. ARM32 mutates immediately;
+AArch64/unconfigured are false/no-op. Pending odd/even PC writes, sticky
+failure/retry and LEA work retain their existing algorithms. A callback can
+observe false before a successful odd PC commit makes Thumb true. Every new
+trace Thumb field is an actual query; no flag cache or output projection.
+ADR-091 and all historical evidence retain their recorded boundaries.
+
+All 1,412 new cases match, including 1,201 frozen inputs; gate 12/12, four
+clean shadows, eight binding-free tests and three bridge tests pass. The
+unchanged 1,056-scenario native matrix repeats ten times, checking 25,400
+complete rows and 212,984 fields/pass. Twenty-four additional JSON traps
+match. All 48 retained adapters freshly match 84,754 native/Rust cases; the
+map has 49 adapters/86,166 cases with unchanged recording source pins.
+Workspace checks, 802 tests and debug/release builds pass. Scenario timing:
+199.787 us native versus 56.832 us Rust (3.52x), including setup/JSON/observations/bridge;
+no direct Thumb-method, decoder, ARM execution or application speed claim.
+
+The initial 5,862-file boundary is preserved through 5,856 unchanged files
+and six exact before-images. Cargo adds only the verification package;
+production manifests/old dependencies and all prior evidence retain their
+bytes. Historical verifiers retain their own boundaries; do not reseal them.
+
+Use callback-thumb-unit/verify.py with isolated Python 3.14.6 as in its
+CHECKPOINT.md. Phases: workspace, retained, unit, bench, report. Keep builds
+and DLL-loaded phases separate. Stop after this completed approved unit.
+No source activation or next unit. Active lifecycle replacement, donor CPU
+routing, decoder/IT expansion, BasicBlock simplification, segment arithmetic,
+ARM execution/IR, solver and LLVM remain separate. Load rust-anything next.
+
+The following notes describe frozen ADR-092 planning and earlier checkpoints.
+
+Current checkpoint: ADR-092 native Thumb-state planning is complete, claim
+`codex-callback-thumb-plan-2026-11-24`. Read
+[the concrete plan](callback-thumb-plan.md), then
+[primary-source contracts](research/callback-thumb-contracts.md).
+[Validation](callback-thumb-planning/validation.json) |
+[Measured map](callback-thumb-planning/PORT_MAP.md).
+
+Propose only CallbackContext::is_thumb and set_thumb delegates plus concise
+owning/scoped docs. ARM32 queries/sets the actual flag; AArch64/unconfigured
+are false/no-op. Preserve pending odd/even PC writes, committed mutations on
+failure, sticky concrete suppression, nested visibility and LEA error order.
+Do not reuse ADR-091's cached callback Thumb trace or modify its evidence.
+The new matrix directly queries the native flag at callback visits/setters.
+
+The 1,056 scenarios repeat ten times, checking all 25,400 complete ordered
+rows and 212,984 row fields/pass. Six valid JSON variants and 139 malformed
+inputs freeze 1,201 future bridge cases without projection. All 48 retained
+adapters freshly match 84,754 native/Rust cases. Workspace checks, 791 tests
+and debug/release builds pass. The 5,781 initial files are preserved through
+5,778 unchanged files and three exact documentation before-images. No new
+Rust bridge/diff/gate/bench/shadow or activation is claimed.
+
+Use callback-thumb-planning/verify.py with isolated Python 3.14.6 as in the
+plan. Phases: native, workspace, retained, map, report. Keep builds separate
+from DLL-loaded phases. Historical verifiers retain their own boundaries;
+do not reseal them. Wait for approval of this concrete two-method unit before
+recording/production edits. Owning lifecycle is already present; active
+scoped reset/reselection, donor CPU routing, BasicBlock simplification,
+segment arithmetic, ARM execution/IR, solver and LLVM remain separate.
+Load rust-anything on continuation.
+
+The following notes describe completed ADR-091 and earlier checkpoints.
+
 Current checkpoint: ADR-091 implements the approved ADR-090 scoped physical
 architecture-clear unit; claim `codex-callback-architecture-clear-2026-11-24`
 is done. [Behavior and reproduction](callback-architecture-clear-unit/CHECKPOINT.md) |

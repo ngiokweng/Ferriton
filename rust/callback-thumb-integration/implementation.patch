@@ -1,0 +1,66 @@
+--- before/Cargo.toml
++++ Cargo.toml
+@@ -1,5 +1,5 @@
+ [workspace]
+-members = ["rust/callback-architecture-clear-unit", "rust/callback-clear-unit", "rust/callback-removal-unit", "rust/callback-registration-unit", "rust/callback-mode-unit", "rust/concretization-controls-unit", "rust/memory-concretization-unit", "rust/memory-allocation-unit", "rust/memory-area-symbolization-unit", "rust/aarch64-unit", "rust/arm32-unit", "rust/arm-operands-unit", "rust/arm-operands-core", "rust/symbolic-variable-unit", "rust/modes-unit", "rust/numeric-unit", "rust/aarch64-core", "rust/arm32-core", "rust/architecture-values-unit", "rust/architecture-values-core", "rust/concrete-cpu-unit", "rust/concrete-cpu-core", "rust/numeric-core", "rust/modes-core", "rust/symbolic-variable-core", "rust/ast-foundation-unit", "rust/ast-foundation-core", "rust/ast-foundation-observer", "rust/ast-bitvector-unit", "rust/ast-transform-unit", "rust/ast-predicate-unit", "rust/ast-statement-unit", "rust/ast-array-unit", "rust/path-constraint-unit", "rust/instruction-unit", "rust/path-manager-unit", "rust/symbolic-registry-unit", "rust/symbolic-register-unit", "rust/symbolic-memory-unit", "rust/symbolic-array-memory-unit", "rust/symbolic-address-unit", "rust/symbolic-memory-removal-unit", "rust/symbolic-register-removal-unit", "rust/symbolic-engine-copy-unit", "rust/symbolic-memory-area-unit", "rust/taint-engine-unit", "rust/taint-engine-copy-unit", "rust/arm-context-core", "rust/context-callback-unit", "rust/context-lea-unit", "rust/operand-ast-unit", "rust/instruction-read-unit", "rust/instruction-expression-unit", "rust/instruction-memory-write-unit", "rust/symbolic-simplification-unit", "rust/symbolic-allocation-unit", "rust/register-allocation-unit", "rust/register-symbolization-unit", "rust/memory-symbolization-unit", "rust/ast-bitvector-integration/consumer"]
++members = ["rust/callback-thumb-unit", "rust/callback-architecture-clear-unit", "rust/callback-clear-unit", "rust/callback-removal-unit", "rust/callback-registration-unit", "rust/callback-mode-unit", "rust/concretization-controls-unit", "rust/memory-concretization-unit", "rust/memory-allocation-unit", "rust/memory-area-symbolization-unit", "rust/aarch64-unit", "rust/arm32-unit", "rust/arm-operands-unit", "rust/arm-operands-core", "rust/symbolic-variable-unit", "rust/modes-unit", "rust/numeric-unit", "rust/aarch64-core", "rust/arm32-core", "rust/architecture-values-unit", "rust/architecture-values-core", "rust/concrete-cpu-unit", "rust/concrete-cpu-core", "rust/numeric-core", "rust/modes-core", "rust/symbolic-variable-core", "rust/ast-foundation-unit", "rust/ast-foundation-core", "rust/ast-foundation-observer", "rust/ast-bitvector-unit", "rust/ast-transform-unit", "rust/ast-predicate-unit", "rust/ast-statement-unit", "rust/ast-array-unit", "rust/path-constraint-unit", "rust/instruction-unit", "rust/path-manager-unit", "rust/symbolic-registry-unit", "rust/symbolic-register-unit", "rust/symbolic-memory-unit", "rust/symbolic-array-memory-unit", "rust/symbolic-address-unit", "rust/symbolic-memory-removal-unit", "rust/symbolic-register-removal-unit", "rust/symbolic-engine-copy-unit", "rust/symbolic-memory-area-unit", "rust/taint-engine-unit", "rust/taint-engine-copy-unit", "rust/arm-context-core", "rust/context-callback-unit", "rust/context-lea-unit", "rust/operand-ast-unit", "rust/instruction-read-unit", "rust/instruction-expression-unit", "rust/instruction-memory-write-unit", "rust/symbolic-simplification-unit", "rust/symbolic-allocation-unit", "rust/register-allocation-unit", "rust/register-symbolization-unit", "rust/memory-symbolization-unit", "rust/ast-bitvector-integration/consumer"]
+ resolver = "2"
+ 
+ [patch.crates-io]
+--- before/Cargo.lock
++++ Cargo.lock
+@@ -335,6 +335,19 @@
+  "ferriton-ast-foundation-core",
+  "ferriton-modes-core",
+  "ferriton-numeric-core",
++ "ferriton-symbolic-variable-core",
++ "pyo3",
++ "serde_json",
++]
++
++[[package]]
++name = "ferriton-callback-thumb"
++version = "0.1.0"
++dependencies = [
++ "ferriton-architecture-values-core",
++ "ferriton-arm-context-core",
++ "ferriton-ast-foundation-core",
++ "ferriton-modes-core",
+  "ferriton-symbolic-variable-core",
+  "pyo3",
+  "serde_json",
+--- before/rust/arm-context-core/src/lib.rs
++++ rust/arm-context-core/src/lib.rs
+@@ -201,12 +201,14 @@
+         self.modes.borrow().is_mode_enabled(mode)
+     }
+ 
++    /// Return the current ARM32 Thumb flag, or false for AArch64/unconfigured state.
+     pub fn is_thumb(&self) -> bool {
+         self.state
+             .as_ref()
+             .is_some_and(|state| state.cpu.is_thumb())
+     }
+ 
++    /// Set ARM32's Thumb flag without writing the PC; ignore other/unconfigured targets.
+     pub fn set_thumb(&mut self, thumb: bool) {
+         if let Some(state) = &mut self.state {
+             state.cpu.set_thumb(thumb);
+@@ -1324,6 +1326,17 @@
+ }
+ 
+ impl CallbackContext<'_> {
++    /// Return the owner's current ARM32 Thumb flag, or false for other/unconfigured targets.
++    pub fn is_thumb(&self) -> bool {
++        self.owner.is_thumb()
++    }
++
++    /// Set the owner's ARM32 Thumb flag immediately; ignore other/unconfigured targets.
++    /// A pending successful odd PC write can turn the flag on again after this callback.
++    pub fn set_thumb(&mut self, thumb: bool) {
++        self.owner.set_thumb(thumb);
++    }
++
+     /// Clear the owner's physical CPU state, returning unit or its unconfigured error.
+     /// Retain engines and callbacks; pending access and LEA work follow their existing order.
+     pub fn clear_architecture(&mut self) -> Result<(), String> {

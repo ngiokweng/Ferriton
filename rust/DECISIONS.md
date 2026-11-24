@@ -3903,3 +3903,134 @@ CPU-state replacement, BasicBlock simplification, segment arithmetic, ARM
 execution/IR, solver and LLVM remain separate. Existing borrow conflicts,
 invalid metadata, allocation/ID overflow, cyclic graphs and unbounded
 recursion retain their boundaries.
+
+## ADR-092: Plan callback-scoped Thumb queries and updates
+
+Status: native planning completed (2026-11-24); implementation awaits approval.
+Claim `codex-callback-thumb-plan-2026-11-24`.
+
+Context: The user requested continuing rust-anything after completed ADR-091.
+Owning lifecycle APIs already exist; exposing reset/reselection to suspended
+native CPU/engine/callback methods would require a separate owner/anchor
+policy. The smaller scoped Thumb gap has a defined native contract and also
+explains why ADR-091's callback-local Thumb trace cached an owning observation.
+
+Decision: Prepare [one concrete plan](callback-thumb-plan.md) adding only
+CallbackContext::is_thumb and set_thumb, delegating to the existing owner
+with concise owning/scoped docs. Actual scoped queries report ARM32's current
+flag; AArch64/unconfigured return false and ignore setters. Preserve CPU/
+engine owners, PC assignment, callback storage/traversal/suppression, modes,
+AST/symbolic/taint state and LEA order. No production dependency, unsafe code,
+new callback policy or source activation. Preserve ADR-091's cached trace and
+all historical evidence as recorded; do not strengthen its claim retroactively.
+[Primary-source contracts](research/callback-thumb-contracts.md).
+
+Evidence: The new pinned native observer and independent source-derived model
+match 1,056 scenarios, repeated ten times (10,560 deterministic comparisons).
+Every complete ordered row is checked: 25,400 rows and 212,984 fields/pass.
+The matrix covers ARM32/AArch64 and unconfigured explicit symbolic dispatch,
+all five kinds, initial true/false, either setter value, duplicate-ID slots,
+repeated setters, same/cross-kind nesting, callback throw/symbolic null,
+actual odd/even PC writes, committed failures/sticky retry, actual LEA
+success/failure, representative seeds/modes/taint/counters/AST/captures.
+Every Thumb field is an actual native query; there is no output projection.
+Six valid transport variants and 139 malformed inputs freeze 1,201 future
+bridge inputs. In particular, a callback can observe false before a pending
+successful odd ARM32 PC write turns Thumb back on; an exception skips that
+write but preserves the setter and concrete-kind suppression.
+
+Analyzer start_here is callback_thumb.py: one adapter package, wave 0,
+ready/readiness 84, PyO3, no keep/blocked units or external dependencies.
+The adapter's fixed-tuple indexing, schema membership and exact integer
+validation risks were inspected. This seam does not analyze the entire C++
+library. Verification may use stdlib JSON through existing PyO3 only;
+production remains binding-free and may not import the native/model adapter.
+
+All 48 retained adapters rebuild and freshly match 84,754 native/Rust cases.
+The isolated map preserves every recording source pin. Workspace fmt, locked
+offline all-target check, warnings-denied Clippy, 791 tests and debug/release
+builds pass. The initial 5,781-file dirty boundary is preserved through
+5,778 unchanged files and three exact documentation before-images.
+Production Rust, Cargo, recordings/generated files and historical proofs
+retain their bytes. Source locks, researched native sources, pinned checkout,
+selected observer/dependency DLLs and the source-aware gate tool are checked.
+Historical verifiers retain their own boundaries and are not resealed.
+[Validation](callback-thumb-planning/validation.json).
+
+Consequences: Wait for approval of the concrete plan and its two delegates
+before bridge generation, recording or production edits. No new Rust gate,
+diff, benchmark, shadow or activation is claimed. This is one prospective
+unit; the whole-library migration remains incomplete. Owning lifecycle is
+kept; active scoped reset/reselection and donor CPU callback routing require
+separate designs. Decoder/IT expansion, exclusive Context probes, full
+owner/destructor lifetimes, disabled/array/aligned branches, BasicBlock
+simplification, segment arithmetic, ARM execution/IR, solver and LLVM are
+not newly measured. Existing invalid metadata, borrow conflict, allocation/
+ID-overflow, cyclic graph and unbounded-recursion boundaries remain.
+
+## ADR-093: Implement callback-scoped Thumb queries and updates
+
+Status: completed (2026-11-24), claim `codex-callback-thumb-2026-11-24`.
+The user approved ADR-092 with an explicit instruction to start.
+
+Context: Owning Thumb access already existed, but callbacks lacked scoped
+query/setter delegates. ADR-092 froze a native/model matrix for this bounded
+contract, including PC/LEA ordering. The approved implementation must use
+actual callback-local observations while preserving all historical evidence
+and the dirty workspace. No active lifecycle exposure is part of this unit.
+
+Decision: Add CallbackContext::is_thumb and set_thumb delegates plus concise
+owning/scoped docs. ARM32 reads/writes its actual flag; AArch64/unconfigured
+are false/no-op. Retain CPU and engine owners, PC assignment, callback
+storage/traversal/suppression, LEA order and production dependencies. The
+setter writes no PC and dispatches no callback. A later successful odd PC
+write can make Thumb true after its callback observed false. Callback errors
+retain the mutation, skip the pending write and preserve sticky suppression.
+[Checkpoint](callback-thumb-unit/CHECKPOINT.md).
+
+Evidence: All 1,412 recorded native/Rust cases match, including all 1,201
+frozen planning inputs. Recording preceded production edits; the new reference
+differs only in relative DLL path from the frozen adapter. Every new Thumb
+trace field is an actual owning/scoped query, with no cache, output projection,
+normalization, tolerance or known-difference waiver. ADR-091's cached trace
+and all historical observations retain their boundaries and bytes.
+
+Source-aware gate passes 12/12; four shadow modes replay all cases without
+mismatches. Eight binding-free Rust tests cover all five kinds plus both
+memory facades, true/false setters, repeated sets, duplicate-ID positions,
+actual PC odd/even and two-callback ordering, committed errors/sticky retry,
+unconfigured/configured null, nested visibility, representative retained
+seed/AST/taint/mode/capture state and real LEA refresh success/failure.
+Three bridge tests cover strict JSON and ordering. Twenty-four additional
+JSON traps match, with 240 repeated original comparisons. Stdlib JSON uses
+existing verification-only PyO3; production imports no adapter/model/native
+observer and remains binding-free. No new unsafe code or callback policy.
+
+The unchanged native matrix repeats 1,056 scenarios ten times (10,560
+comparisons), checking all 25,400 complete ordered rows and 212,984 fields
+per pass against an independent source-derived model. All 48 retained
+adapters rebuild and freshly match 84,754 native/Rust cases. The measured
+map has 49 adapters/86,166 cases with unchanged recording source pins.
+Workspace fmt, locked offline all-target checks, warnings-denied Clippy,
+802 tests and debug/release builds pass. Scenario timing is 199.787 us native versus 56.832 us Rust (3.52x),
+with a ship verdict. This includes fixture setup, malformed requests,
+JSON parsing/serialization, observations and bridge cost; it establishes
+no direct Thumb-method, decoder, ARM execution or application speed.
+[Validation](callback-thumb-integration/validation.json).
+
+Preservation: All 5,862 initial files retain their boundary through 5,856
+unchanged files and six exact before-images. Cargo adds only this verification
+package; existing lock entries and production manifests are unchanged.
+Frozen planning, previous recordings/generated files, source locks, researched
+native sources, pinned checkout, selected observer/dependency DLLs and the
+source-aware gate tool are checked. Historical verifiers are not resealed.
+[Audit](callback-thumb-integration/AUDIT.md).
+
+Consequences: Stop after this completed approved unit. No original source
+activation or next-unit work. The whole-library migration remains incomplete.
+Active scoped reset/reselection, donor CPU routing, decoder/IT expansion,
+exclusive Context probes, arbitrary symbolic replacements, full graph/
+registry/path/destructor lifetimes, disabled/ARRAY/ALIGNED branches,
+BasicBlock simplification, segment arithmetic, ARM execution/IR, solver
+and LLVM are not newly measured. Existing invalid metadata, borrow conflict,
+allocation/ID-overflow, cyclic graph and unbounded-recursion boundaries remain.

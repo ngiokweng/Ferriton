@@ -201,12 +201,14 @@ impl ArmContext {
         self.modes.borrow().is_mode_enabled(mode)
     }
 
+    /// Return the current ARM32 Thumb flag, or false for AArch64/unconfigured state.
     pub fn is_thumb(&self) -> bool {
         self.state
             .as_ref()
             .is_some_and(|state| state.cpu.is_thumb())
     }
 
+    /// Set ARM32's Thumb flag without writing the PC; ignore other/unconfigured targets.
     pub fn set_thumb(&mut self, thumb: bool) {
         if let Some(state) = &mut self.state {
             state.cpu.set_thumb(thumb);
@@ -1324,6 +1326,17 @@ pub struct CallbackContext<'a> {
 }
 
 impl CallbackContext<'_> {
+    /// Return the owner's current ARM32 Thumb flag, or false for other/unconfigured targets.
+    pub fn is_thumb(&self) -> bool {
+        self.owner.is_thumb()
+    }
+
+    /// Set the owner's ARM32 Thumb flag immediately; ignore other/unconfigured targets.
+    /// A pending successful odd PC write can turn the flag on again after this callback.
+    pub fn set_thumb(&mut self, thumb: bool) {
+        self.owner.set_thumb(thumb);
+    }
+
     /// Clear the owner's physical CPU state, returning unit or its unconfigured error.
     /// Retain engines and callbacks; pending access and LEA work follow their existing order.
     pub fn clear_architecture(&mut self) -> Result<(), String> {
