@@ -1014,6 +1014,18 @@ impl ArmContext {
         Ok(&self.state()?.taint)
     }
 
+    /// Set `register`'s parent taint to `enabled`, returning its resulting taint state.
+    pub fn set_register_taint(
+        &mut self,
+        register: &Register,
+        enabled: bool,
+    ) -> Result<bool, String> {
+        Ok(self
+            .state_mut()?
+            .taint
+            .set_register_taint(register, enabled))
+    }
+
     pub fn set_memory_taint(
         &mut self,
         memory: &MemoryAccess,
@@ -1206,10 +1218,28 @@ impl ArmContext {
         state.symbolic.is_register_symbolized(&state.cpu, register)
     }
 
-    /// Remove the register's current symbolic owner while retained references stay live.
+    /// Clear `register`'s valid parent owner; fail if the symbolic engine is undefined.
+    /// Retained expression and AST references keep their existing ownership.
     pub fn concretize_register(&mut self, register: &Register) -> Result<(), String> {
-        let state = self.state_mut()?;
+        let state = self.state.as_mut().ok_or(NO_SYMBOLIC)?;
         state.symbolic.concretize_register(&state.cpu, register);
+        Ok(())
+    }
+
+    /// Clear every register owner, preserving physical state and IDs; require an engine.
+    pub fn concretize_all_registers(&mut self) -> Result<(), String> {
+        let state = self.state.as_mut().ok_or(NO_SYMBOLIC)?;
+        state.symbolic.concretize_all_registers(&state.cpu);
+        Ok(())
+    }
+
+    /// Clear array, byte and aligned owners without reads or allocation; require an engine.
+    pub fn concretize_all_memory(&mut self) -> Result<(), String> {
+        self.state
+            .as_mut()
+            .ok_or(NO_SYMBOLIC)?
+            .symbolic
+            .concretize_all_memory();
         Ok(())
     }
 
@@ -1274,6 +1304,11 @@ impl CallbackContext<'_> {
     /// Clone the owner's AST context for constructing callback replacement nodes.
     pub fn ast_context(&self) -> ContextHandle {
         self.owner.ast_context()
+    }
+
+    /// Read the owner's current `mode` flag without dispatching callbacks.
+    pub fn is_mode_enabled(&self, mode: Mode) -> bool {
+        self.owner.is_mode_enabled(mode)
     }
 
     /// Simplify `root` through the owning Context, allowing bounded nested symbolic callbacks.
@@ -1452,6 +1487,21 @@ impl CallbackContext<'_> {
     /// Remove current symbolic ownership through the callback's owning Context.
     pub fn concretize_register(&mut self, register: &Register) -> Result<(), String> {
         self.owner.concretize_register(register)
+    }
+
+    /// Clear the owner's register slots without dispatching callbacks; require an engine.
+    pub fn concretize_all_registers(&mut self) -> Result<(), String> {
+        self.owner.concretize_all_registers()
+    }
+
+    /// Clear the owner's memory containers without reads or allocation; require an engine.
+    pub fn concretize_all_memory(&mut self) -> Result<(), String> {
+        self.owner.concretize_all_memory()
+    }
+
+    /// Borrow the owner's current taint state without dispatching callbacks.
+    pub fn taint_engine(&self) -> Result<&TaintEngine, String> {
+        self.owner.taint_engine()
     }
 
     /// Update a retained register variable and its concrete state during a callback.

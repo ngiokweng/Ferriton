@@ -1,5 +1,99 @@
 # Triton Rust port map
 
+ADR-081 implements the user-approved ADR-080 Context concretization controls,
+claim `codex-concretization-controls-2026-11-24`.
+[Checkpoint](concretization-controls-unit/CHECKPOINT.md) |
+[Validation](concretization-controls-integration/validation.json) |
+[Preservation audit](concretization-controls-integration/AUDIT.md) |
+[Measured map](concretization-controls-integration/PORT_MAP.md).
+
+ArmContext/scoped CallbackContext now expose all-register and all-memory
+clears, and explicit register concretization uses native checkSymbolic error
+precedence. Reuse registry container operations; preserve parent selection,
+domain isolation, physical state, taint/modes, IDs, weak ownership and active
+callback suppression. Automatic register-write ordering remains unchanged.
+Three minimal existing-state delegates support actual taint/mode setup and
+observation in the approved fixture; production dependencies are unchanged.
+
+All 2,448 new cases match exactly, including 2,237 frozen planning inputs.
+Gate passes 12/12 and four shadow modes have zero mismatches. Six binding-free
+tests and two bridge tests pass. The native matrix repeats 2,163 scenarios
+ten times, checking all 25,203 complete model rows and 246,966 object fields
+per pass. Enum IDs reuse ADR-010 metadata. New lifetime evidence measures
+expression/reference owners; new write evidence measures a valid enabled-
+callback write and failure retry. Other owner/write forms are not newly
+measured. Finite rows do not establish complete API/application equivalence.
+
+Workspace fmt, locked offline all-target checks, warnings-denied Clippy,
+740 tests, debug and release builds pass. All 42 retained adapters freshly
+match 67,114 native/Rust cases; the map has 43 adapters and 69,562 cases with
+unchanged recording source pins. Fixture benchmark including serialization
+and bridge: 309.17 us native versus 108.00 us Rust, 2.86x. This does not
+measure ARM execution or application speed.
+
+The initial 4,757-file dirty boundary is preserved through 4,751 unchanged
+files and six exact approved before-images. Frozen plans, recordings,
+generated wrappers, source pins and historical evidence retain their bytes.
+Cargo adds only this verification package. All 39 source-lock entries,
+51 researched native sources, pinned checkout, observer/dependency DLLs and
+the retained source-aware gate executable are checked.
+
+Use concretization-controls-unit/verify.py with isolated Python 3.14.6 as in
+CHECKPOINT.md. Phases: workspace, retained, unit, bench, report. Historical
+verifiers retain their original preservation boundaries. Stop after this
+unit; no original binding activation or next unit is started. Callback-list/
+mode/Context lifecycle mutation, CPU-state replacement, BasicBlock
+simplification, segment arithmetic, ARM execution/IR, solver and LLVM remain
+separate. Load rust-anything on continuation.
+
+The following notes describe the preceding frozen ADR-080 planning checkpoint.
+
+ADR-080 completes the next bounded native plan after ADR-079, claim
+`codex-concretization-controls-plan-2026-11-24` (planning done).
+[Concrete plan](concretization-controls-plan.md) |
+[Primary-source contracts](research/concretization-controls-contracts.md) |
+[Validation](concretization-controls-planning/validation.json) |
+[Measured map](concretization-controls-planning/PORT_MAP.md).
+
+Propose Context/scoped all-memory/all-register controls and correction of
+explicit register-concretization symbolic-engine error precedence. Reuse
+existing registry operations; preserve automatic register-write ordering,
+domain isolation, parent selection, weak lifetimes, counters and suppression.
+All-memory directly clears containers without per-byte reads or allocation.
+No new production dependency is needed.
+
+The observer freezes 2,237 future inputs: 2,163 scenarios, four valid JSON
+variants and 70 malformed requests. Each scenario has a baseline and ten
+deterministic comparisons. The source-derived finite model checks every
+25,203 complete rows and 246,966 object fields per pass. Enum IDs reuse
+retained ADR-010 metadata. New lifetime evidence covers expression handles
+and reference ASTs; new automatic-write evidence covers valid enabled-callback
+writes and callback-failure retries. Other owner/write forms are not newly
+measured. Finite witnesses do not establish complete API/application equivalence.
+
+All 42 retained adapters rebuild and freshly match 67,114 native/Rust cases.
+The measured map retains every recording source pin. Workspace fmt, locked
+offline all-target check, warnings-denied Clippy, 732 tests and release build
+pass. The initial 4,682-file dirty boundary remains preserved through 4,679
+unchanged files and three exact documentation before-images. Production Rust,
+Cargo, historical evidence, recordings and bindings remain unchanged. All
+39 source-lock entries, 51 native source fingerprints, pinned checkout,
+dependency DLLs and the retained source-aware gate executable are checked.
+
+Use concretization-controls-planning/build.py, then verify.py with isolated
+Python 3.14.6 as described in the plan. Phases: native, workspace, retained,
+map, report. Keep native builds and DLL loading in separate processes.
+Historical verifiers retain their original preservation boundaries.
+
+Stop for approval before bridge generation or production implementation.
+No new Rust diff/gate, benchmark, shadow or source activation is claimed.
+Callback-list/mode/Context lifecycle mutation, CPU-state replacement,
+BasicBlock simplification, segment arithmetic, ARM execution/IR, solver and
+LLVM remain separate. Load rust-anything on continuation; approval permits
+implementation of this one unit only.
+
+The following notes describe the completed ADR-079 implementation checkpoint.
+
 ADR-079 completes the user-approved ADR-078 memory concretization unit,
 claim `codex-memory-concretization-2026-11-24` (done).
 [Checkpoint](memory-concretization-unit/CHECKPOINT.md) |
@@ -700,22 +794,27 @@ the user's rust-anything continuation approves the [sixteen-kind plan](ast-predi
 | Callback-aware memory-area symbolization implementation | Done (2026-11-24), ADR-075; claim `codex-memory-area-symbolization-2026-11-24` completed | [Checkpoint](memory-area-symbolization-unit/CHECKPOINT.md), [validation](memory-area-symbolization-integration/validation.json): 2,940 exact cases, gate 12/12, four shadow modes and 712 workspace tests at that checkpoint | Retained; original evidence unchanged |
 | Callback-aware instruction memory allocation planning | Done (2026-11-24), ADR-076; claim `codex-memory-allocation-plan-2026-11-24` completed | [Plan](memory-allocation-plan.md), [validation](memory-allocation-planning/validation.json): 5,120 native scenarios, 5,232 frozen inputs and 129,168 explicit assertions per pass | Approved and implemented under ADR-077; frozen evidence unchanged |
 | Callback-aware instruction memory allocation implementation | Done (2026-11-24), ADR-077; claim `codex-memory-allocation-2026-11-24` completed | [Checkpoint](memory-allocation-unit/CHECKPOINT.md), [validation](memory-allocation-integration/validation.json): 5,443 exact cases, gate 12/12, four shadow modes, 54,210 retained cases, 722 tests and 16 focused lifetime scenarios | Stop at this checkpoint; automatic concretization remains separate |
+| Callback-aware memory concretization planning and implementation | Done (2026-11-24), ADR-078/079; claim `codex-memory-concretization-2026-11-24` completed | [Checkpoint](memory-concretization-unit/CHECKPOINT.md), [validation](memory-concretization-integration/validation.json): 7,461 exact cases, gate 12/12, four shadow modes, 59,653 retained cases, 732 tests and 48 focused lifetime scenarios | Historical evidence preserved |
+| Context register and all-state concretization controls planning | Done (2026-11-24), ADR-080; claim `codex-concretization-controls-plan-2026-11-24` completed | [Plan](concretization-controls-plan.md), [validation](concretization-controls-planning/validation.json): 2,163 scenarios, 2,237 frozen inputs, 25,203 complete model rows/pass; all 67,114 retained cases pass | Await approval before bridge generation or production implementation |
+| Context register and all-state concretization controls implementation | Done (2026-11-24), ADR-081; claim `codex-concretization-controls-2026-11-24` completed | [Checkpoint](concretization-controls-unit/CHECKPOINT.md), [validation](concretization-controls-integration/validation.json): 2,448 exact cases, gate 12/12, four clean shadows, 67,114 retained cases and 740 tests; fixture bench 2.86x | Stop at this implementation checkpoint; frozen planning retained |
 | ARM instruction semantics / IR integration | Open; blocked on engines | AArch64 175 dispatch labels, ARM32 92; not coverage counts | Per-family characterization and gates |
 | Unified standalone Rust library | Open; blocked on required units | [Wave 6](semantics-plan.md) | Zero original fallback for accepted public API |
 
 Symbolic/taint/AST/path behavior needed by ARM execution is now in scope under ADR-005. Solver-enabled queries and LLVM services need separate capability decisions and oracle support before implementation. Overall equivalence remains a goal; finite corpus tests are regression evidence, not a proof for every possible input.
 
-The current measured map contains 41 adapters and 59,653 recorded cases.
-[Current measured adapter map](memory-allocation-integration/PORT_MAP.md);
+The current measured map contains 43 adapters and 69,562 recorded cases.
+[Current measured adapter map](concretization-controls-integration/PORT_MAP.md);
 the root `PORT_MAP.md` retains historical absolute paths.
 
 ## Next continuation
 
-ADR-077 completes callback-aware instruction memory allocation. Preserve
-its [checkpoint](memory-allocation-unit/CHECKPOINT.md), frozen ADR-076 plan,
-recording and additive lifetime witnesses. Stop here. Other concretization
-allocations need their own concrete plan and approval; no subsequent unit
-is claimed or started. Load rust-anything on continuation.
+ADR-081 completes the approved Context/scoped concretization controls.
+Preserve [the checkpoint](concretization-controls-unit/CHECKPOINT.md), frozen
+ADR-080 plan, recordings, generated bindings and current dirty work. Stop here.
+Callback-list/mode/Context lifecycle mutation, CPU-state replacement, BasicBlock
+simplification, segment arithmetic, ARM execution/IR, solver and LLVM remain
+separate and need their own concrete plan. No next unit or source binding is
+activated. Load rust-anything next.
 
 The following notes describe preceding checkpoints.
 

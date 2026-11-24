@@ -295,6 +295,20 @@ dependencies = [
 ]
 
 [[package]]
+name = "ferriton-concretization-controls"
+version = "0.1.0"
+dependencies = [
+ "ferriton-architecture-values-core",
+ "ferriton-arm-context-core",
+ "ferriton-ast-foundation-core",
+ "ferriton-modes-core",
+ "ferriton-symbolic-variable-core",
+ "num-bigint",
+ "pyo3",
+ "serde_json",
+]
+
+[[package]]
 name = "ferriton-context-callback"
 version = "0.1.0"
 dependencies = [

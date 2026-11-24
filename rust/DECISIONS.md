@@ -3090,3 +3090,140 @@ borrow-equivalence claims. Prior native-allocation-failure, ID-wraparound,
 unsupported-forged-metadata, inconsistent-private-state, invalidated-reference,
 cyclic-graph and unbounded-recursion exclusions remain. Finite witnesses do
 not establish complete API or application equivalence.
+
+## ADR-080: Plan Context register and all-state concretization controls
+
+Status: native planning complete (2026-11-24), claim
+`codex-concretization-controls-plan-2026-11-24`. Production implementation
+awaits approval of this concrete unit.
+
+Context: The user requested rust-anything continuation after ADR-079.
+The existing registry already implements single-register, all-register and
+all-memory clears. Context lacks public/scoped all-controls, and its explicit
+register clear reports checkArchitecture instead of native checkSymbolic
+when unconfigured. The automatic register-write tail already preserves native
+ordering and should remain unchanged.
+
+Decision: Propose one bounded unit exposing `concretize_all_registers` and
+`concretize_all_memory` on ArmContext and scoped CallbackContext, and correcting
+the explicit register-clear guard. Reuse existing registry operations, without
+a new production dependency. Preserve parent-only selection, invalid-parent
+no-op, domain isolation, direct array/byte/aligned removal, physical state,
+modes, taint, counters, weak ownership and existing callback suppression.
+Never implement all-memory as per-byte concretization. Keep concrete writes'
+architecture-first check and successful-write-before-parent-clear sequence.
+[Plan](concretization-controls-plan.md) |
+[Primary-source research](research/concretization-controls-contracts.md).
+
+Evidence: The source-pinned observer freezes 2,163 scenarios, each with a
+baseline and ten deterministic comparisons, plus four valid JSON variants
+and 70 malformed requests: 2,237 future bridge inputs. The independent finite
+model checks all 25,203 complete rows and 246,966 object fields per pass.
+Public enum IDs reuse retained ADR-010 metadata. New witnesses cover both
+ARM targets, real parent/alias/flag/foreign/default selection, AArch64 vector
+alias/zero selection, four storage configurations, repeated controls, direct
+and callback entry, exact unconfigured errors, error prefixes, suppression
+retries, expression/reference retention and post-release expiry. ARM32 vector/
+zero selectors are ordinary r1/r0 controls rather than additional register forms.
+All maps are sorted; callback and observation order remain exact.
+
+The new automatic-write witness uses a valid callback-enabled r1 write and
+callback-failure retry. Disabled callbacks, oversized input, CPU rejection
+and nested symbolization are not newly measured by this matrix. Instruction/
+path owners and variable-only retention are not newly measured either; path
+preservation is source-derived. No behavior waiver or float tolerance is added.
+Finite witnesses do not establish complete API/application equivalence or
+distinguish equivalent owners in unobserved intervals.
+
+All 42 retained adapters rebuild and freshly match 67,114 native/Rust cases.
+The measured map retains every recording source pin. Workspace fmt, locked
+offline all-target check, warnings-denied Clippy, 732 tests and release build
+pass. All 39 source-lock entries, 51 researched native sources, pinned checkout,
+dependency DLLs and the retained source-aware gate executable are checked.
+[Validation](concretization-controls-planning/validation.json) |
+[Measured map](concretization-controls-planning/PORT_MAP.md).
+
+Preservation: The initial 4,682-file dirty boundary remains preserved through
+4,679 unchanged files and three exact documentation before-images. Production
+Rust, Cargo files, frozen plans, recordings, generated bindings, source locks
+and historical evidence remain unchanged. The new verifier rebinds retained
+replay mechanics in memory to its own output root and preservation boundary;
+historical verifiers are not edited and old reports are not resealed.
+
+Consequences: Stop for approval before generating the bridge or implementing
+production changes. No new Rust diff/gate, benchmark, shadow, source activation
+or application lift is claimed. Callback-list/mode/Context lifecycle mutation,
+CPU-state replacement, BasicBlock simplification, segment arithmetic, ARM
+execution/IR, solver and LLVM remain separate. Caller-held Rust borrow conflicts
+and prior allocation-failure, ID-wraparound, unsupported-metadata/private-state,
+invalidated-reference, cyclic-graph and unbounded-recursion exclusions remain.
+
+## ADR-081: Implement Context register and all-state concretization controls
+
+Status: completed (2026-11-24), claim
+`codex-concretization-controls-2026-11-24`. The user approved ADR-080 with "開始".
+
+Context: The approved unit requires Context/scoped all-register/all-memory
+controls and native symbolic-engine error precedence for explicit register
+concretization. Preserve the frozen native observer/model, current registry
+algorithms, automatic register writes and earlier dirty work.
+
+Decision: Add both all-controls to ArmContext and scoped CallbackContext,
+delegating directly to existing registry operations after checking the symbolic
+engine. Correct the single-register explicit guard while preserving valid-
+parent-only selection and invalid-parent no-op. All-memory directly drops
+array/byte/aligned owners; all-register clears the existing slots. Preserve
+physical state, other symbolic domains, modes, taint, counters, weak ownership,
+active callback suppression and committed state after outer errors. Keep
+automatic register-write ordering and registry implementations unchanged.
+
+The approved fixture needs real taint/mode setup and observations from owning
+and scoped views. Add a minimal direct register-taint setter and read-only
+scoped taint/mode delegates over existing operations. This small supporting
+API addition avoids fabricated state in native/Rust comparison; it does not
+introduce new taint semantics or production dependencies. The new PyO3 package
+remains a verification adapter over the binding-free cores.
+[Checkpoint](concretization-controls-unit/CHECKPOINT.md).
+
+Evidence: All 2,448 cases match exactly, including 2,237 immutable planning
+inputs. Source-aware gate passes 12/12. Four shadow modes replay every case
+without mismatches, including checked original override. The native matrix
+repeats 2,163 scenarios ten times, checking all 25,203 complete source-derived
+rows and 246,966 object fields per pass; public enum IDs reuse retained
+ADR-010 metadata. Six new binding-free tests and two verification tests pass.
+Snapshots read actual public state, using short-lived registry copies for
+the sole possible aligned key and next variable ID; no copied owner survives
+a control/callback boundary. Source/ownership review found no material defect.
+
+All 42 retained adapters rebuild and freshly match 67,114 native/Rust cases.
+The measured map has 43 adapters and 69,562 cases with unchanged recording
+source pins. Workspace fmt, locked offline all-target checks, warnings-denied
+Clippy, 740 tests, debug and release builds pass. Bridge-inclusive fixture
+timing is 309.17 us native versus 108.00 us Rust, 2.86x, with a ship verdict.
+This does not measure ARM execution or application speed. No behavior waiver
+or float tolerance change is used.
+[Validation](concretization-controls-integration/validation.json) |
+[Audit](concretization-controls-integration/AUDIT.md).
+
+Preservation: The initial 4,757-file dirty boundary is preserved through 4,751
+unchanged files and six exact approved before-images. Frozen planning,
+recordings, generated wrappers, source locks and historical evidence retain
+their bytes. Cargo adds only this verification package; existing dependency
+entries and production manifests remain unchanged. All 39 source-lock entries,
+51 native source fingerprints, pinned checkout, observer/dependency DLLs and
+the retained source-aware gate executable are checked. Historical reports
+and verifiers retain their original preservation boundaries.
+
+Consequences: Stop at this completed unit; no original binding is activated
+or next unit started. New native lifetime coverage measures expression/
+reference owners, not instruction/path roots or variable-only retention.
+The new native automatic-write matrix covers a valid callback-enabled r1
+write/failure retry, not disabled callbacks, oversized input, CPU rejection
+or nested symbolization. Path preservation remains source-derived. Finite
+rows do not establish complete API/application equivalence or distinguish
+equivalent owners between observations. Caller-held Rust borrow conflicts
+and prior allocation, ID-wraparound, unsupported-metadata/private-state,
+invalidated-reference, cyclic-graph and unbounded-recursion exclusions remain.
+Callback-list/mode/Context lifecycle mutation, CPU-state replacement,
+BasicBlock simplification, segment arithmetic, ARM execution/IR, solver and
+LLVM remain separate.
