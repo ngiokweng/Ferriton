@@ -1074,6 +1074,18 @@ fn extension_value_child(node: &NodeHandle) -> Result<Option<NodeHandle>, String
         .ok_or_else(|| "Missing value child in AST extension".into())
 }
 
+/// Current-CPU register-ID membership for the stored operands of an LEA.
+/// Determine these flags through metadata lookup, without concrete reads or callbacks.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct LeaRegisterValidity {
+    /// Whether the base ID belongs to the current CPU.
+    pub base: bool,
+    /// Whether the index ID belongs to the current CPU.
+    pub index: bool,
+    /// Whether the segment ID belongs to the current CPU.
+    pub segment: bool,
+}
+
 /// The callback-free SymbolicEngine registry, register and memory tables, and path state.
 /// Copies retain shared AST and mode owners and have independent ID counters and tables.
 #[derive(Clone)]
@@ -1819,7 +1831,7 @@ impl SymbolicRegistry {
         }
     }
 
-    /// Construct a base/index/scale/displacement LEA with an optional valid CPU segment.
+    /// Construct an LEA using CPU-valid base, index and optional segment registers.
     ///
     /// Replaces the concrete address, matching the native engine's default force flag.
     pub fn init_lea_ast(
@@ -1839,14 +1851,18 @@ impl SymbolicRegistry {
     ) -> Result<(), String> {
         let context = self.paths.ast_context.clone();
         let width = cpu.gpr_bit_size();
-        let segment_valid = cpu.get_register(memory.segment().get_id()).is_ok();
-        Self::init_lea_ast_with_reader(&context, memory, width, force, segment_valid, |register| {
+        let validity = LeaRegisterValidity {
+            base: cpu.get_register(memory.base().get_id()).is_ok(),
+            index: cpu.get_register(memory.index().get_id()).is_ok(),
+            segment: cpu.get_register(memory.segment().get_id()).is_ok(),
+        };
+        Self::init_lea_ast_with_reader(&context, memory, width, force, validity, |register| {
             self.register_ast(cpu, register)
         })
     }
 
     /// Build an ARM LEA using sequential, caller-supplied decorated register reads.
-    /// `segment_valid` must reflect the current CPU's register-ID validity, without reads.
+    /// `validity` must reflect current-CPU membership of the stored register IDs, without reads.
     /// `read` must construct each node immediately after its concrete callback.
     /// Publish the new node and address only after every read and factory succeeds.
     pub fn init_lea_ast_with_reader(
@@ -1854,7 +1870,7 @@ impl SymbolicRegistry {
         memory: &mut MemoryAccess,
         gpr_width: u32,
         force: bool,
-        segment_valid: bool,
+        validity: LeaRegisterValidity,
         mut read: impl FnMut(&Register) -> Result<NodeHandle, String>,
     ) -> Result<(), String> {
         if memory.bit_size() < 8 {
@@ -1864,9 +1880,9 @@ impl SymbolicRegistry {
         let index = memory.index().clone();
         let displacement = memory.displacement().get_value();
         let scale = memory.scale().get_value();
-        let width = if base.get_id() != RegisterId::INVALID {
+        let width = if validity.base {
             base.get_bit_size()
-        } else if index.get_id() != RegisterId::INVALID {
+        } else if validity.index {
             index.get_bit_size()
         } else if memory.displacement().get_bit_size() != 0 {
             memory.displacement().get_bit_size()
@@ -1875,12 +1891,12 @@ impl SymbolicRegistry {
         };
         let base_node = if memory.pc_relative() != 0 {
             AstContext::bitvector(context, BigUint::from(memory.pc_relative()), width)?
-        } else if base.get_id() == RegisterId::INVALID {
+        } else if !validity.base {
             AstContext::bitvector(context, BigUint::zero(), width)?
         } else {
             read(&base)?
         };
-        let index_node = if index.get_id() == RegisterId::INVALID {
+        let index_node = if !validity.index {
             AstContext::bitvector(context, BigUint::zero(), width)?
         } else {
             read(&index)?
@@ -1896,7 +1912,7 @@ impl SymbolicRegistry {
         let displacement_node = AstContext::bitvector(context, BigUint::from(displacement), width)?;
         let mut lea =
             AstContext::binary(context, BinaryOp::Add, &base_and_index, &displacement_node)?;
-        if segment_valid {
+        if validity.segment {
             let segment = memory.segment();
             let segment_node = read(segment)?;
             // Native unsigned subtraction and SX width addition both wrap for narrower segments.

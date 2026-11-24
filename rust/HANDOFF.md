@@ -1,5 +1,87 @@
 # Handoff
 
+Current checkpoint: ADR-097 implements the approved ADR-096 LEA base/index
+CPU-validity unit; claim `codex-lea-register-validity-2026-11-24` is done.
+[Behavior/reproduction](lea-register-validity-unit/CHECKPOINT.md) |
+[Validation](lea-register-validity-integration/validation.json) |
+[Preservation](lea-register-validity-integration/AUDIT.md) |
+[Measured map](lea-register-validity-integration/PORT_MAP.md).
+
+The shared builder now uses CPU-valid base/index IDs for width and reads.
+LeaRegisterValidity carries named base/index/segment flags from metadata-only
+lookup at both callers. Foreign/INVALID fields skip readers and use actual
+zero nodes. Preserve PC width priority, subtraction-of-zero structure,
+one-bit default displacement, segments, current symbolic roots, staged
+callbacks, force/publication and sticky failure/retry. Direct low-level
+helper users must adapt; ordinary entry-point signatures stay intact.
+
+All 3,064 new cases match; gate 12/12, four clean shadows, nine binding-free
+and three bridge tests pass. The unchanged 2,724 native scenarios repeat ten
+times and retain 25,054 complete ordered rows with 212,482 source-derived
+fields/pass. SMT/hash/depth remain unprojected native regression observations
+outside that numeric model. Twenty-four additional JSON traps match.
+All 50 retained adapters freshly match 88,739 native/Rust cases; the measured
+map has 51 adapters/91,803 cases with unchanged source pins. Workspace checks,
+827 tests and debug/release builds pass. Scenario timing: 346.775 us native versus 38.467 us Rust (9.01x).
+This includes JSON/setup/observations/bridge, with no direct-method or
+application speed claim. The checkpoint explains guarded snapshots,
+finite variable anchoring and the unmeasured zero-width/GPR fallback.
+
+The 6,242-file initial boundary is preserved through 6,235 unchanged files
+and seven exact before-images. Cargo adds only this verification package.
+Production dependencies and historical evidence retain their bytes and
+boundaries; do not reseal old verifiers. The new shadow verifier uses the
+exact generated RUST_ANYTHING_UNIT_FERRITON_LEA_REGISTER_VALIDITY name.
+
+Use lea-register-validity-unit/verify.py with isolated Python 3.14.6 as in
+CHECKPOINT.md. Phases: workspace, retained, unit, bench, report. Keep builds
+and DLL-loaded phases separate. Stop after this completed approved unit.
+No source activation or next-unit work. Arbitrary metadata/decorations/modes,
+active lifecycle replacement, donor callback routing, BasicBlock, ARM
+execution/IR, solver and LLVM remain separate. Load rust-anything next.
+The whole-library migration remains incomplete.
+
+The following notes describe the completed ADR-096 planning checkpoint.
+
+
+Current checkpoint: ADR-096 native LEA base/index CPU-validity planning is
+complete, claim `codex-lea-register-validity-plan-2026-11-24` (planning done).
+Read [the concrete plan](lea-register-validity-plan.md), then
+[the source contracts](research/lea-register-validity-contracts.md).
+[Validation](lea-register-validity-planning/validation.json) |
+[Measured retained map](lea-register-validity-planning/PORT_MAP.md).
+
+Await approval of one unit: a named validity value replacing the shared
+reader's segment-only flag, metadata validity at both callers and base/index
+width/read decisions. Preserve default one-bit displacement, PC-relative
+width priority, subtraction-of-zero AST structure, segments, symbolic roots,
+force/publication and callback failure/retry. No production edit or new
+bridge has started. The source's zero-width/GPR fallback is unmeasured.
+
+The 2,724 native scenarios repeat ten times and check 25,054 complete rows
+and 212,482 source-derived fields/pass. Complete SMT/hash/depth remain native
+regression observations outside the numeric model. Six valid transport
+variants and 123 malformed requests freeze 2,853 future bridge inputs.
+The plan explains explicit variable-node ownership and guarded snapshots.
+
+All 50 retained adapters freshly match 88,739 native/Rust cases; source pins
+are unchanged. Workspace checks, 815 tests and debug/release builds pass.
+The 6,159-file initial boundary is preserved through 6,156 unchanged files
+and three exact documentation before-images. Production/Cargo/recordings/
+generated files and historical evidence retain their bytes. No new Rust
+gate, diff, benchmark, shadow or activation is claimed.
+
+Reproduce with lea-register-validity-planning/build.py then verify.py using
+isolated Python 3.14.6 as in the plan. Phases: native, workspace, retained,
+map, report. Keep compilation and DLL-loaded replay separate. Historical
+verifiers retain their own boundaries and must not be resealed. Active
+lifecycle replacement, donor routing, BasicBlock, arbitrary metadata and
+modes/decorations, ARM execution/IR, solver and LLVM remain separate. Load
+rust-anything next. The whole-library migration remains incomplete.
+
+The following notes describe the completed ADR-095 checkpoint.
+
+
 Current checkpoint: ADR-095 implements the approved ADR-094 LEA segment
 unit; claim `codex-lea-segment-2026-11-24` is done.
 [Behavior/reproduction](lea-segment-unit/CHECKPOINT.md) |

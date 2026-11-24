@@ -1,5 +1,94 @@
 # Triton Rust port map
 
+ADR-097 implements the user-approved ADR-096 LEA base/index CPU-validity
+unit (done, 2026-11-24), claim `codex-lea-register-validity-2026-11-24`.
+[Checkpoint](lea-register-validity-unit/CHECKPOINT.md) |
+[Validation](lea-register-validity-integration/validation.json) |
+[Preservation](lea-register-validity-integration/AUDIT.md) |
+[Measured map](lea-register-validity-integration/PORT_MAP.md).
+
+LeaRegisterValidity replaces the reader helper's segment-only flag. Both
+callers compute CPU membership without concrete reads. Base/index validity
+now controls working width and reads; foreign/INVALID fields use real zero
+nodes. PC width priority, invalid-index subtraction structure, default
+one-bit displacement, segments, callbacks, force/publication and sticky
+retry retain their contracts. Ordinary entry-point signatures remain;
+direct reader-helper users must pass the named validity value.
+
+All 3,064 recorded cases match, including 2,853 frozen inputs. Gate passes
+12/12; four shadow modes have zero mismatches. Nine binding-free tests,
+three bridge tests and twenty-four additional JSON traps pass. The unchanged
+2,724-scenario native matrix repeats ten times, retaining 25,054 rows and
+checking 212,482 source-derived fields/pass. Complete SMT/hash/depth remain
+native regression evidence outside the independent numeric model.
+
+All 50 retained adapters freshly match 88,739 native/Rust cases. The measured
+map has 51 adapters/91,803 cases with unchanged recording source pins.
+Workspace fmt, locked offline all-target check, warnings-denied Clippy,
+827 tests and debug/release builds pass. Scenario timing is 346.775 us native versus 38.467 us Rust (9.01x),
+including setup/JSON/observations/bridge costs; no direct-method, ARM
+execution or application speed claim.
+
+The initial 6,242 files retain their boundary through 6,235 unchanged files
+and seven exact before-images. Cargo adds only the verification package;
+production dependencies, frozen planning and all prior evidence retain
+their bytes. Historical verifiers are not resealed. No source activation.
+
+| Current bounded unit | State | Next action |
+| --- | --- | --- |
+| LEA base/index CPU validity | Done, ADR-097 | Stop at the completed approved unit |
+
+Use lea-register-validity-unit/verify.py with isolated Python 3.14.6 as in
+CHECKPOINT.md. Keep builds and DLL-loaded phases separate. No next unit has
+started. Arbitrary metadata/decorations/modes, zero-width displacement/GPR
+fallback, active lifecycle/donor routing, BasicBlock, ARM execution/IR,
+solver and LLVM remain separate. Load rust-anything next; migration is open.
+
+The following notes describe the completed ADR-096 planning checkpoint.
+
+
+ADR-096 completes native LEA base/index CPU-validity planning (2026-11-24),
+claim `codex-lea-register-validity-plan-2026-11-24` (planning done).
+[Concrete plan](lea-register-validity-plan.md) |
+[Primary-source contracts](research/lea-register-validity-contracts.md) |
+[Validation](lea-register-validity-planning/validation.json) |
+[Measured retained map](lea-register-validity-planning/PORT_MAP.md).
+
+Propose a documented LeaRegisterValidity value for the existing reader
+helper and metadata-only validity at its two callers. CPU-valid base/index
+must govern working width and read decisions. Preserve PC width priority,
+invalid-index subtraction structure, actual zero nodes, default one-bit
+displacement, segments, publication/force and sticky callback failure/retry.
+No new dependency, lifecycle policy or source activation is proposed.
+
+The 2,724 native scenarios repeat ten times, retaining 25,054 ordered rows
+and checking 212,482 source-derived fields/pass. SMT/hash/depth remain
+complete native regression fields outside the independent numeric model.
+Six valid JSON variants and 123 invalid inputs freeze 2,853 future bridge
+cases. The finite variable anchor and guarded foreign snapshots are explicit
+in the plan. Zero-width-displacement/GPR fallback is not newly measured.
+
+All 50 retained adapters freshly match 88,739 native/Rust cases; the measured
+map preserves source pins. Workspace fmt, locked offline all-target check,
+warnings-denied Clippy, 815 tests and debug/release builds pass. The initial
+6,159 files retain their boundary through 6,156 unchanged files and three
+exact documentation before-images. Production Rust, Cargo, recordings,
+generated files and all historical evidence retain their bytes. No new Rust
+bridge/diff/gate/benchmark/shadow or activation is claimed.
+
+| Current bounded unit | State | Next action |
+| --- | --- | --- |
+| LEA base/index CPU validity | Native planning done, ADR-096 | Await approval of the concrete implementation plan |
+
+Use lea-register-validity-planning/build.py, then verify.py with isolated
+Python 3.14.6 as in the plan. Keep builds separate from DLL-loaded phases;
+do not reseal historical verifiers. Broader metadata/decorations/modes,
+lifecycle/donor routing, BasicBlock, ARM execution/IR, solver and LLVM remain
+separate. Load rust-anything next. Whole-library migration remains open.
+
+The following notes describe the completed ADR-095 implementation checkpoint.
+
+
 ADR-095 implements the user-approved ADR-094 LEA segment unit (done,
 2026-11-24), claim `codex-lea-segment-2026-11-24`.
 [Checkpoint](lea-segment-unit/CHECKPOINT.md) |

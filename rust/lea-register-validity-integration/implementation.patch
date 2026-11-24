@@ -1,0 +1,171 @@
+--- before/Cargo.toml
++++ Cargo.toml
+@@ -1,5 +1,5 @@
+ [workspace]
+-members = ["rust/lea-segment-unit", "rust/callback-thumb-unit", "rust/callback-architecture-clear-unit", "rust/callback-clear-unit", "rust/callback-removal-unit", "rust/callback-registration-unit", "rust/callback-mode-unit", "rust/concretization-controls-unit", "rust/memory-concretization-unit", "rust/memory-allocation-unit", "rust/memory-area-symbolization-unit", "rust/aarch64-unit", "rust/arm32-unit", "rust/arm-operands-unit", "rust/arm-operands-core", "rust/symbolic-variable-unit", "rust/modes-unit", "rust/numeric-unit", "rust/aarch64-core", "rust/arm32-core", "rust/architecture-values-unit", "rust/architecture-values-core", "rust/concrete-cpu-unit", "rust/concrete-cpu-core", "rust/numeric-core", "rust/modes-core", "rust/symbolic-variable-core", "rust/ast-foundation-unit", "rust/ast-foundation-core", "rust/ast-foundation-observer", "rust/ast-bitvector-unit", "rust/ast-transform-unit", "rust/ast-predicate-unit", "rust/ast-statement-unit", "rust/ast-array-unit", "rust/path-constraint-unit", "rust/instruction-unit", "rust/path-manager-unit", "rust/symbolic-registry-unit", "rust/symbolic-register-unit", "rust/symbolic-memory-unit", "rust/symbolic-array-memory-unit", "rust/symbolic-address-unit", "rust/symbolic-memory-removal-unit", "rust/symbolic-register-removal-unit", "rust/symbolic-engine-copy-unit", "rust/symbolic-memory-area-unit", "rust/taint-engine-unit", "rust/taint-engine-copy-unit", "rust/arm-context-core", "rust/context-callback-unit", "rust/context-lea-unit", "rust/operand-ast-unit", "rust/instruction-read-unit", "rust/instruction-expression-unit", "rust/instruction-memory-write-unit", "rust/symbolic-simplification-unit", "rust/symbolic-allocation-unit", "rust/register-allocation-unit", "rust/register-symbolization-unit", "rust/memory-symbolization-unit", "rust/ast-bitvector-integration/consumer"]
++members = ["rust/lea-register-validity-unit", "rust/lea-segment-unit", "rust/callback-thumb-unit", "rust/callback-architecture-clear-unit", "rust/callback-clear-unit", "rust/callback-removal-unit", "rust/callback-registration-unit", "rust/callback-mode-unit", "rust/concretization-controls-unit", "rust/memory-concretization-unit", "rust/memory-allocation-unit", "rust/memory-area-symbolization-unit", "rust/aarch64-unit", "rust/arm32-unit", "rust/arm-operands-unit", "rust/arm-operands-core", "rust/symbolic-variable-unit", "rust/modes-unit", "rust/numeric-unit", "rust/aarch64-core", "rust/arm32-core", "rust/architecture-values-unit", "rust/architecture-values-core", "rust/concrete-cpu-unit", "rust/concrete-cpu-core", "rust/numeric-core", "rust/modes-core", "rust/symbolic-variable-core", "rust/ast-foundation-unit", "rust/ast-foundation-core", "rust/ast-foundation-observer", "rust/ast-bitvector-unit", "rust/ast-transform-unit", "rust/ast-predicate-unit", "rust/ast-statement-unit", "rust/ast-array-unit", "rust/path-constraint-unit", "rust/instruction-unit", "rust/path-manager-unit", "rust/symbolic-registry-unit", "rust/symbolic-register-unit", "rust/symbolic-memory-unit", "rust/symbolic-array-memory-unit", "rust/symbolic-address-unit", "rust/symbolic-memory-removal-unit", "rust/symbolic-register-removal-unit", "rust/symbolic-engine-copy-unit", "rust/symbolic-memory-area-unit", "rust/taint-engine-unit", "rust/taint-engine-copy-unit", "rust/arm-context-core", "rust/context-callback-unit", "rust/context-lea-unit", "rust/operand-ast-unit", "rust/instruction-read-unit", "rust/instruction-expression-unit", "rust/instruction-memory-write-unit", "rust/symbolic-simplification-unit", "rust/symbolic-allocation-unit", "rust/register-allocation-unit", "rust/register-symbolization-unit", "rust/memory-symbolization-unit", "rust/ast-bitvector-integration/consumer"]
+ resolver = "2"
+ 
+ [patch.crates-io]
+--- before/Cargo.lock
++++ Cargo.lock
+@@ -467,6 +467,18 @@
+  "ferriton-arm-context-core",
+  "ferriton-ast-foundation-core",
+  "ferriton-modes-core",
++ "num-bigint",
++ "pyo3",
++ "serde_json",
++]
++
++[[package]]
++name = "ferriton-lea-register-validity"
++version = "0.1.0"
++dependencies = [
++ "ferriton-architecture-values-core",
++ "ferriton-arm-context-core",
++ "ferriton-ast-foundation-core",
+  "num-bigint",
+  "pyo3",
+  "serde_json",
+--- before/rust/arm-context-core/src/lib.rs
++++ rust/arm-context-core/src/lib.rs
+@@ -10,8 +10,9 @@
+     Immediate, MemoryState, Register, RegisterSource, RegisterState,
+ };
+ use ferriton_ast_foundation_core::{
+-    AstContext, ContextHandle, ExpressionHandle, Instruction, MemoryAccess, NodeHandle, NodeType,
+-    OperandType, OperandWrapper, SymbolicRegistry, TaintEngine, VariableHandle, simplify_ast_with,
++    AstContext, ContextHandle, ExpressionHandle, Instruction, LeaRegisterValidity, MemoryAccess,
++    NodeHandle, NodeType, OperandType, OperandWrapper, SymbolicRegistry, TaintEngine,
++    VariableHandle, simplify_ast_with,
+ };
+ use ferriton_modes_core::{Mode, Modes};
+ use num_bigint::BigUint;
+@@ -853,7 +854,7 @@
+         self.init_lea_ast_engine(memory, true)
+     }
+ 
+-    /// Rebuild base/index/segment LEA with CPU-valid segments and callback-enabled reads.
++    /// Rebuild an LEA with CPU-valid base/index/segment IDs and callback-enabled reads.
+     /// Preserve a nonzero address when `force` is false; return read/factory errors before publication.
+     pub fn init_lea_ast_engine(
+         &mut self,
+@@ -862,14 +863,18 @@
+     ) -> Result<(), String> {
+         let state = self.state.as_ref().ok_or(NO_SYMBOLIC)?;
+         let width = state.cpu.gpr_bit_size();
+-        let segment_valid = state.cpu.get_register(memory.segment().get_id()).is_ok();
++        let validity = LeaRegisterValidity {
++            base: state.cpu.get_register(memory.base().get_id()).is_ok(),
++            index: state.cpu.get_register(memory.index().get_id()).is_ok(),
++            segment: state.cpu.get_register(memory.segment().get_id()).is_ok(),
++        };
+         let context = self.ast.clone();
+         SymbolicRegistry::init_lea_ast_with_reader(
+             &context,
+             memory,
+             width,
+             force,
+-            segment_valid,
++            validity,
+             |register| self.register_ast(register),
+         )
+     }
+--- before/rust/ast-foundation-unit/src/port.rs
++++ rust/ast-foundation-unit/src/port.rs
+@@ -1074,6 +1074,18 @@
+         .ok_or_else(|| "Missing value child in AST extension".into())
+ }
+ 
++/// Current-CPU register-ID membership for the stored operands of an LEA.
++/// Determine these flags through metadata lookup, without concrete reads or callbacks.
++#[derive(Clone, Copy, Debug, Eq, PartialEq)]
++pub struct LeaRegisterValidity {
++    /// Whether the base ID belongs to the current CPU.
++    pub base: bool,
++    /// Whether the index ID belongs to the current CPU.
++    pub index: bool,
++    /// Whether the segment ID belongs to the current CPU.
++    pub segment: bool,
++}
++
+ /// The callback-free SymbolicEngine registry, register and memory tables, and path state.
+ /// Copies retain shared AST and mode owners and have independent ID counters and tables.
+ #[derive(Clone)]
+@@ -1819,7 +1831,7 @@
+         }
+     }
+ 
+-    /// Construct a base/index/scale/displacement LEA with an optional valid CPU segment.
++    /// Construct an LEA using CPU-valid base, index and optional segment registers.
+     ///
+     /// Replaces the concrete address, matching the native engine's default force flag.
+     pub fn init_lea_ast(
+@@ -1839,14 +1851,18 @@
+     ) -> Result<(), String> {
+         let context = self.paths.ast_context.clone();
+         let width = cpu.gpr_bit_size();
+-        let segment_valid = cpu.get_register(memory.segment().get_id()).is_ok();
+-        Self::init_lea_ast_with_reader(&context, memory, width, force, segment_valid, |register| {
++        let validity = LeaRegisterValidity {
++            base: cpu.get_register(memory.base().get_id()).is_ok(),
++            index: cpu.get_register(memory.index().get_id()).is_ok(),
++            segment: cpu.get_register(memory.segment().get_id()).is_ok(),
++        };
++        Self::init_lea_ast_with_reader(&context, memory, width, force, validity, |register| {
+             self.register_ast(cpu, register)
+         })
+     }
+ 
+     /// Build an ARM LEA using sequential, caller-supplied decorated register reads.
+-    /// `segment_valid` must reflect the current CPU's register-ID validity, without reads.
++    /// `validity` must reflect current-CPU membership of the stored register IDs, without reads.
+     /// `read` must construct each node immediately after its concrete callback.
+     /// Publish the new node and address only after every read and factory succeeds.
+     pub fn init_lea_ast_with_reader(
+@@ -1854,7 +1870,7 @@
+         memory: &mut MemoryAccess,
+         gpr_width: u32,
+         force: bool,
+-        segment_valid: bool,
++        validity: LeaRegisterValidity,
+         mut read: impl FnMut(&Register) -> Result<NodeHandle, String>,
+     ) -> Result<(), String> {
+         if memory.bit_size() < 8 {
+@@ -1864,9 +1880,9 @@
+         let index = memory.index().clone();
+         let displacement = memory.displacement().get_value();
+         let scale = memory.scale().get_value();
+-        let width = if base.get_id() != RegisterId::INVALID {
++        let width = if validity.base {
+             base.get_bit_size()
+-        } else if index.get_id() != RegisterId::INVALID {
++        } else if validity.index {
+             index.get_bit_size()
+         } else if memory.displacement().get_bit_size() != 0 {
+             memory.displacement().get_bit_size()
+@@ -1875,12 +1891,12 @@
+         };
+         let base_node = if memory.pc_relative() != 0 {
+             AstContext::bitvector(context, BigUint::from(memory.pc_relative()), width)?
+-        } else if base.get_id() == RegisterId::INVALID {
++        } else if !validity.base {
+             AstContext::bitvector(context, BigUint::zero(), width)?
+         } else {
+             read(&base)?
+         };
+-        let index_node = if index.get_id() == RegisterId::INVALID {
++        let index_node = if !validity.index {
+             AstContext::bitvector(context, BigUint::zero(), width)?
+         } else {
+             read(&index)?
+@@ -1896,7 +1912,7 @@
+         let displacement_node = AstContext::bitvector(context, BigUint::from(displacement), width)?;
+         let mut lea =
+             AstContext::binary(context, BinaryOp::Add, &base_and_index, &displacement_node)?;
+-        if segment_valid {
++        if validity.segment {
+             let segment = memory.segment();
+             let segment_node = read(segment)?;
+             // Native unsigned subtraction and SX width addition both wrap for narrower segments.

@@ -10,8 +10,9 @@ use ferriton_architecture_values_core::{
     Immediate, MemoryState, Register, RegisterSource, RegisterState,
 };
 use ferriton_ast_foundation_core::{
-    AstContext, ContextHandle, ExpressionHandle, Instruction, MemoryAccess, NodeHandle, NodeType,
-    OperandType, OperandWrapper, SymbolicRegistry, TaintEngine, VariableHandle, simplify_ast_with,
+    AstContext, ContextHandle, ExpressionHandle, Instruction, LeaRegisterValidity, MemoryAccess,
+    NodeHandle, NodeType, OperandType, OperandWrapper, SymbolicRegistry, TaintEngine,
+    VariableHandle, simplify_ast_with,
 };
 use ferriton_modes_core::{Mode, Modes};
 use num_bigint::BigUint;
@@ -853,7 +854,7 @@ impl ArmContext {
         self.init_lea_ast_engine(memory, true)
     }
 
-    /// Rebuild base/index/segment LEA with CPU-valid segments and callback-enabled reads.
+    /// Rebuild an LEA with CPU-valid base/index/segment IDs and callback-enabled reads.
     /// Preserve a nonzero address when `force` is false; return read/factory errors before publication.
     pub fn init_lea_ast_engine(
         &mut self,
@@ -862,14 +863,18 @@ impl ArmContext {
     ) -> Result<(), String> {
         let state = self.state.as_ref().ok_or(NO_SYMBOLIC)?;
         let width = state.cpu.gpr_bit_size();
-        let segment_valid = state.cpu.get_register(memory.segment().get_id()).is_ok();
+        let validity = LeaRegisterValidity {
+            base: state.cpu.get_register(memory.base().get_id()).is_ok(),
+            index: state.cpu.get_register(memory.index().get_id()).is_ok(),
+            segment: state.cpu.get_register(memory.segment().get_id()).is_ok(),
+        };
         let context = self.ast.clone();
         SymbolicRegistry::init_lea_ast_with_reader(
             &context,
             memory,
             width,
             force,
-            segment_valid,
+            validity,
             |register| self.register_ast(register),
         )
     }

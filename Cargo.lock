@@ -473,6 +473,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "ferriton-lea-register-validity"
+version = "0.1.0"
+dependencies = [
+ "ferriton-architecture-values-core",
+ "ferriton-arm-context-core",
+ "ferriton-ast-foundation-core",
+ "num-bigint",
+ "pyo3",
+ "serde_json",
+]
+
+[[package]]
 name = "ferriton-lea-segment"
 version = "0.1.0"
 dependencies = [

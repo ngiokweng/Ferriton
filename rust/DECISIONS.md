@@ -4140,3 +4140,148 @@ lifecycle/donor routing, BasicBlock simplification, ARM execution/IR, solver
 and LLVM remain separate. Existing borrow-conflict, invalid-metadata,
 allocation/ID-overflow, cyclic-graph and unbounded-recursion boundaries remain.
 The whole-library migration is incomplete.
+
+
+## ADR-096: Plan current-CPU base/index validity for LEA construction
+
+Status: native planning completed (2026-11-24); implementation awaits approval.
+Claim `codex-lea-register-validity-plan-2026-11-24`.
+
+Context: The user requested continuing rust-anything after completed ADR-095.
+Native LEA width selection and read decisions use the current CPU's validity
+predicate, whereas the shared Rust builder only excludes INVALID base/index
+IDs. Real foreign ARM metadata can select an incorrect width and enter a
+reader that native skips. This leaf needs no donor routing or active-owner
+replacement design. [Primary-source contracts](research/lea-register-validity-contracts.md).
+
+Decision: Prepare [one concrete plan](lea-register-validity-plan.md). Replace
+the reader helper's segment-only flag with a small documented
+LeaRegisterValidity value with named base/index/segment fields. Both existing
+callers compute them through CPU metadata lookup without reads. Use base/index
+validity for width and reader selection. Preserve PC-relative width priority,
+invalid-index subtraction structure, actual zero nodes, default one-bit
+displacement, valid decorations, segments, symbolic ownership, force,
+publication and callback suppression/error/retry behavior. Ordinary public
+registry/Context/scoped entry points keep their signatures; direct helper
+users must adapt. No production dependency, unsafe code, lifecycle policy
+or source activation is proposed.
+
+Evidence: The new pinned native observer and independent source-derived
+numeric model match 2,724 scenarios repeated ten times (27,240 deterministic
+comparisons). Every pass retains 25,054 complete ordered rows and checks
+212,482 fields: all event/status rows and the first sixteen fields of every
+nineteen-field state row. SMT text/hash/depth remain complete unprojected
+native regression fields outside the independent model. Future Rust diff
+must compare them too. Six valid JSON variants and 123 malformed requests
+freeze 2,853 future bridge inputs without normalization, tolerance or waivers.
+
+The matrix includes both targets, real foreign/absent base/index fields,
+AArch64 narrow controls, explicit/default displacement, PC/subtraction flags,
+Context/engine force overloads, zero/nonzero/max addresses, selected valid
+segments, concrete/symbolic base/index/segment roots, variable updates,
+applicable callback failures and sticky retry, one/two memory refresh hooks,
+and every subbyte width. Invalid physical snapshots use the fixture's
+explicit guarded zero sentinel. Variable cases explicitly retain a node;
+they do not prove unanchored metadata or full engine/graph lifetimes.
+The canonical default displacement is one bit, so the source's zero-width
+GPR fallback is not measured. Arbitrary metadata and all decoration/mode
+combinations remain separate.
+
+Analyzer start_here is lea_register_validity.py: one adapter package, wave 0,
+ready/readiness 87, PyO3, no keep/blocked units or external dependencies.
+Its fixed-tuple indexing, schema-set membership and strict integer risks
+were inspected. This analyzes a verification seam rather than the entire
+C++ library. Existing verification-only PyO3/stdlib JSON is sufficient;
+production must remain binding-free and independent of the native/model
+adapter.
+
+All 50 retained adapters rebuild and freshly match 88,739 native/Rust cases.
+The measured map preserves recording source pins. Workspace fmt, locked
+offline all-target check, warnings-denied Clippy, 815 tests and debug/release
+builds pass. All 6,159 initial files retain their boundary through 6,156
+unchanged files and three exact documentation before-images. Production,
+Cargo, prior recordings/generated files, source locks, selected DLLs and
+historical evidence retain their bytes. Prior verifiers are not resealed.
+[Validation](lea-register-validity-planning/validation.json).
+
+Consequences: Wait for approval of the concrete plan and first unit before
+bridge generation, recording or production edits. No new Rust gate, diff,
+benchmark, shadow or activation is claimed. Whole-library migration remains
+incomplete. Active lifecycle replacement, donor callback routing, BasicBlock
+simplification, broader metadata/decorations/modes, ARM execution/IR, solver
+and LLVM remain separate. Existing allocation/ID-overflow, borrow-conflict,
+cyclic-graph and unbounded-recursion boundaries remain unchanged.
+
+
+## ADR-097: Implement current-CPU base/index validity for LEA construction
+
+Status: completed (2026-11-24), claim `codex-lea-register-validity-2026-11-24`.
+The user explicitly approved the concrete ADR-096 implementation plan.
+
+Context: The prior builder treated every non-INVALID base/index ID as valid,
+where native uses the current CPU's membership predicate. Canonical foreign
+ARM metadata could therefore select the wrong width or dispatch an unwanted
+read. ADR-096 froze the bounded native behavior and numeric-model boundary.
+
+Decision: Add documented LeaRegisterValidity with named base/index/segment
+fields, replacing the shared reader helper's segment-only boolean. Its plain
+registry and owning Context callers compute membership through existing CPU
+metadata lookup without concrete reads. Use base/index flags for width and
+reader decisions. Preserve real zero nodes, PC-relative width priority,
+invalid-index subtraction structure, one-bit default displacement, segments,
+valid decorators, symbolic ownership, staged callbacks, force/publication
+and failure/retry. Direct helper users must pass the new value; ordinary
+registry/Context/scoped entry signatures stay intact. No new production
+dependency, unsafe code, callback/lifecycle policy or source activation.
+[Checkpoint](lea-register-validity-unit/CHECKPOINT.md).
+
+Evidence: All 3,064 native/Rust cases match exactly, including every one of
+2,853 frozen inputs. Recording and fingerprinting preceded production edits;
+the reference differs from the frozen adapter only in DLL location. No
+recording, normalization, tolerance or known-difference waiver was changed.
+Gate passes 12/12 and four generated shadow modes have zero mismatches.
+Nine binding-free tests cover direct registry and owning/scoped entry paths
+across both targets, foreign/absent skips, narrow width and PC priority,
+force, zero/nonzero addresses, default displacement and actual subtraction
+structure, selected segments, committed mutation and sticky retry, one/two
+memory refreshes, retained symbolic roots, seven subbyte widths and valid
+width-mismatch failure. Three bridge tests and twenty-four additional JSON
+traps pass. The original-override verifier uses this unit's generated
+RUST_ANYTHING_UNIT_FERRITON_LEA_REGISTER_VALIDITY key; an inherited verifier
+key was corrected without changing production, generated code or recordings.
+
+The unchanged 2,724-scenario native matrix repeats ten times, retaining
+25,054 complete ordered rows/pass and checking 212,482 source-derived
+fields. The numeric model covers all events/status and sixteen of nineteen
+state fields. SMT/hash/depth remain complete unprojected native regression
+observations; exact Rust diff compares all fields. Both fixtures retain
+explicit variable-node anchors. Invalid physical snapshots use guarded zero
+sentinels. Default displacement is one bit; the source's zero-width/GPR
+fallback and arbitrary metadata are not newly measured. Verification-only
+PyO3/stdlib JSON remains outside the production dependency closure.
+
+All 50 retained adapters rebuild and freshly match 88,739 native/Rust cases.
+The measured map has 51 adapters/91,803 cases with unchanged recording source
+pins. Workspace fmt, locked offline all-target check, warnings-denied Clippy,
+827 tests and debug/release builds pass. Scenario timing is 346.775 us native versus 38.467 us Rust (9.01x),
+with a ship verdict. This includes fixture setup, malformed JSON, parsing,
+serialization, observations and bridge costs; it establishes no direct
+metadata/LEA method, ARM execution or application speed claim.
+[Validation](lea-register-validity-integration/validation.json).
+
+Preservation: The 6,242-file initial dirty boundary is retained through
+6,235 unchanged files and seven exact approved before-images. Cargo adds only
+the new verification package; existing dependency entries and production
+manifests remain unchanged. Frozen planning, earlier recordings/generated
+files, source locks, selected native/dependency DLLs, the pinned clean
+checkout and source-aware gate tool are checked. Historical verifiers retain
+their own boundaries and are not resealed.
+[Audit](lea-register-validity-integration/AUDIT.md).
+
+Consequences: Stop at this completed approved unit. No original-source
+activation or next unit has started. Whole-library migration is incomplete.
+Arbitrary metadata, all decoration/mode combinations, zero-width displacement,
+full graph/engine/destructor lifetimes, active lifecycle/donor routing,
+BasicBlock simplification, ARM execution/IR, solver and LLVM remain separate.
+Existing allocation/ID-overflow, borrow-conflict, cyclic-graph and unbounded
+recursion boundaries remain unchanged.
