@@ -1,0 +1,2 @@
+Wrote C:\Users\Administrator\Desktop\A\github\Ferriton\rust\callback-removal-unit\shadow\ferriton_callback_removal_shadow.py (scenario, lea_scenario)
+Import it in place of the original. RUST_ANYTHING_MODE=old|shadow|new switches at runtime.

@@ -3359,3 +3359,415 @@ invalid-metadata/private-state, invalidated-reference, cyclic-graph and
 unbounded-recursion exclusions remain. Callback-list/Context lifecycle
 mutation, CPU-state replacement, BasicBlock simplification, segment arithmetic,
 ARM execution/IR, solver and LLVM remain separate.
+
+## ADR-084: Plan callback-scoped registration and live append dispatch
+
+Status: native planning complete (2026-11-24), claim
+`codex-callback-registration-plan-2026-11-24`. Production implementation
+awaits approval of this concrete unit.
+
+Context: The user requested rust-anything continuation after ADR-083.
+Scoped callbacks cannot register new callbacks. The pinned native stores
+callbacks in std::list and visits newly appended entries during the same
+range-for traversal; the Rust loops capture an initial Vec length. Removal
+and clearing can invalidate active native iterators and need a separate
+contract rather than treating every mutation as an ordinary delegate.
+
+Decision: Propose six scoped registration delegates using existing typed
+closures/CallbackId ownership, and live-length iteration in the symbolic,
+generic concrete and separate memory-read loops. Clone only the current Rc
+before invoking it. Preserve existing-tail and duplicate-ID order, immediate
+cross-kind effects, same-kind concrete suppression, guarded symbolic reentry,
+committed appends after throws/null returns and per-memory-callback LEA
+refresh. No new dependency, storage replacement, traversal/recursion cap,
+callback-removal/clear facade or Context lifecycle operation.
+[Plan](callback-registration-plan.md) |
+[Primary-source contracts](research/callback-list-contracts.md).
+
+Evidence: The source-pinned observer freezes 2,862 scenarios with a baseline
+and ten deterministic comparisons each. A source-derived finite model checks
+all 51,870 complete event/snapshot rows and 224,202 row fields per pass.
+The matrix crosses both ARM targets, all five callback kinds, unconfigured
+symbolic dispatch/concrete registration, existing/empty targets, one/two
+same-ID additions, finite chain depths zero through two, same/cross-kind
+nesting, success/throw/null results and retries. Six actual mutable memory
+operand scenarios check live LEA refresh and callback/refresh failure tails.
+Eight valid JSON variants and 123 malformed requests produce 2,993 future
+bridge inputs across both exports. Selected owner IDs, AST identity/value,
+physical/taint/mode state and both counters are checked. Temporary engine
+observation copies die before callback boundaries. No behavior waiver or
+float tolerance change is introduced.
+
+All 44 retained adapters rebuild and freshly match 72,345 native/Rust cases.
+The measured map preserves all recording source pins. Workspace fmt, locked
+offline all-target checks, warnings-denied Clippy, 747 tests and release
+build pass. Source locks, 52 researched native sources, pinned checkout,
+observer/dependency DLLs and retained source-aware gate executable are checked.
+[Validation](callback-registration-planning/validation.json) |
+[Measured map](callback-registration-planning/PORT_MAP.md).
+
+Preservation: The initial 5,038-file boundary is preserved through 5,035
+unchanged files and three exact documentation before-images. Production Rust,
+Cargo files, earlier plans, recordings, generated bindings, source locks and
+historical evidence retain their bytes. New retained replay mechanics are
+reused only in memory with this checkpoint's preservation boundary/output
+root. Historical verifiers/reports are neither edited nor resealed.
+
+Consequences: Stop for approval before bridge generation or production
+implementation. No new Rust diff/gate, benchmark, shadow, source activation
+or library lift is claimed. Finite traces do not establish full API or
+application equivalence. Symbolic replacement nodes, full registry/path/weak
+owner lifetimes, disabled read callbacks, array/aligned branches, appends from a nested callback
+targeting an ancestor active traversal and ARM execution are not newly
+measured. Unbounded appends/recursion remain caller termination conditions.
+Existing Rust borrow conflicts and native allocation, ID-wraparound,
+invalid-metadata/private-state, invalidated-reference and cyclic-graph
+exclusions remain. Scoped removal/clear, Context lifecycle, CPU-state
+replacement, BasicBlock simplification, segment arithmetic, ARM execution/IR,
+solver and LLVM stay separate. Approval permits this one concrete unit only.
+
+## ADR-085: Implement callback-scoped registration and live append dispatch
+
+Status: completed (2026-11-24), claim `codex-callback-registration-2026-11-24`.
+The user approved the ADR-084 plan with "?".
+
+Context: Native callback stores are std::list. Appends during traversal are
+immediately visible after the existing tail; capturing an initial Rust Vec
+length would omit those calls. The scoped callback view lacked registration
+methods. Implement this bounded approved unit while preserving the frozen
+observer/model, recorded behavior and earlier dirty workspace contents.
+
+Decision: Add all six scoped typed registration delegates over the existing
+owning APIs, and use live-length iteration in the three existing loops.
+Retain only the current Rc before invocation so Vec reallocation is safe.
+Preserve duplicate identities/insertion order, immediate cross-kind nested
+visibility, concrete suppression, guarded symbolic reentry, committed
+throw/null appends and symbolic retries. Retain the separate memory-read
+callback/LEA-refresh/suppression sequence. Add no traversal/recursion cap,
+new callback store, removal/clear facade, lifecycle or production dependency.
+[Checkpoint](callback-registration-unit/CHECKPOINT.md).
+
+Evidence: All 3,415 recorded cases match exactly, including all 2,993 frozen
+planning inputs across two exports. Source-aware gate passes 12/12; four
+generated shadow modes replay both exports with no mismatches, including
+an explicitly checked original override. The unchanged native matrix repeats
+2,862 scenarios ten times, checking all 51,870 complete source-derived
+rows and 224,202 row fields per pass. Seven new binding-free tests and
+three bridge tests pass. Coverage includes bounded live append chains,
+existing tails, equal IDs, unconfigured registration, all five kinds,
+same/cross-kind nesting, throws/nulls, committed state and retries. Six
+scenarios edit actual memory operands and check LEA refresh/failure order.
+
+Snapshots query actual retained AST identity/value, selected seed owner IDs,
+physical/taint/mode state and both symbolic counters. Registry observation
+copies die before callback boundaries. During a nested failing LEA register
+callback, the Rust fixture consumes an actual pre-refresh operand clone;
+it cannot borrow the already-active mutable operand again. This observation
+mechanism creates no new full lifetime-equivalence claim.
+
+Twenty-four separate native/Rust JSON traps cover overwritten NaN/Infinity,
+escaped/duplicate keys, negative zero, exact integer flags, large ignored
+integers, excessive integer digits and deep ignored nesting, with 240 native
+deterministic comparisons. Initial recordings/frozen planning retain their
+bytes. Verification uses Python stdlib JSON through existing PyO3; Rust
+never imports the original adapter/observer. Production remains binding-free.
+No known-difference waiver or float tolerance change is introduced.
+
+All 44 retained adapters rebuild and freshly match 72,345 native/Rust cases.
+The map has 45 adapters and 75,760 recorded cases with unchanged source pins.
+Workspace fmt, locked offline all-target checks, warnings-denied Clippy,
+757 tests, debug and release builds pass. Bridge-inclusive recorded-fixture
+averages: scenario 181.839 us native versus 33.378 us Rust, 5.45x;
+lea_scenario 7.982 us versus 3.508 us, 2.28x. Both receive a ship verdict,
+geometric mean 3.52x. These include malformed requests and do not measure
+direct registration methods, ARM execution or application speed.
+[Validation](callback-registration-integration/validation.json) |
+[Audit](callback-registration-integration/AUDIT.md).
+
+Preservation: The initial 5,115-file boundary is preserved through 5,109
+unchanged files and six exact approved before-images. Cargo adds only this
+verification package; every existing dependency entry/production manifest
+is unchanged. Frozen planning, original recordings, generated wrappers and
+shadows, source locks and historical proofs retain their bytes. All 39
+source-lock entries, 52 researched native sources, pinned checkout,
+observer/dependency DLLs and retained source-aware gate tool are checked.
+Historical verifiers and reports retain their original boundaries.
+
+Consequences: Stop at this completed unit. No original binding is activated
+and no next unit started. Finite traces do not establish full public API or
+application equivalence. Symbolic replacement nodes, appends from nested
+callbacks to an ancestor active kind, full registry/path/weak-owner lifetime,
+disabled read callbacks and array/aligned branches are not newly measured.
+Existing Rust borrow conflicts and native allocation, ID-wraparound,
+invalid-metadata/private-state, invalidated-reference, cyclic-graph and
+unbounded-recursion exclusions remain. Scoped removal/clear and Context
+lifecycle, CPU-state replacement, BasicBlock simplification, segment
+arithmetic, ARM execution/IR, solver and LLVM remain separate.
+
+## ADR-086: Plan callback-scoped removal and stable live traversal
+
+Status: native planning completed (2026-11-24), implementation awaits
+approval; claim `codex-callback-removal-plan-2026-11-24`.
+
+Context: The user requested continuing rust-anything after completed
+ADR-085 registration. Native std::list permits erasing earlier/later
+nonactive entries during dispatch. The existing Rust Vec cursor increments
+its previous index and would skip a surviving callback after an earlier
+erasure. The scoped callback view currently has no removal method.
+
+Decision: Prepare [one concrete unit](callback-removal-plan.md): add scoped
+remove_callback and relocate each existing traversal using its current Rc
+registration identity, after LEA refresh for memory reads. Keep the current
+Vec/Rc stores, first-ID removal and constant-time unchanged-slot path.
+Preserve duplicate IDs, nested ancestor edits, remove/append visibility,
+prompt noncurrent capture release, exact missing-ID errors, committed
+throws/nulls and concrete suppression. No new production dependency or
+active-traversal registry is required.
+
+Only nonactive native entry erasure is in the proposed equivalence domain.
+Normal return after active erasure invalidates the native iterator;
+exception-after-erasure callable/capture lifetime combinations remain
+uncharacterized rather than categorically undefined. Proposed safe Rust
+extension, explicitly subject to this plan's approval: when the current Rc
+anchor is gone, end that affected traversal after callback/LEA success,
+retaining normal results and suppression reset without inventing an error.
+No native parity is claimed for active erasures. Scoped clear stays separate;
+existing owning clear is measured between traversals and after unwinding.
+[Primary-source contracts](research/callback-removal-contracts.md).
+
+Evidence: 4,104 modeled native scenarios, each with a baseline and ten
+deterministic comparisons (41,040 comparisons); every 86,873 complete row
+and 431,611 row field is independently source-derived per pass. Twelve
+JSON variants and 147 malformed requests yield 4,263 future bridge inputs
+across two exports. Includes all five kinds, both ARM targets and
+unconfigured symbolic dispatch; earlier/later/duplicate/same-active-ID
+removals, caught/uncaught absence, append after erase, nested nonactive
+ancestor erasure, throw/null retries, owning clear/re-registration and
+48 actual mutable memory/LEA scenarios. Closure-capture weak probes measure
+prompt release and surviving captures; they do not establish full AST or
+registry lifetimes, destructor order/reentry or arbitrary node replacement.
+
+All 45 retained adapters rebuild and freshly match 75,760 native/Rust cases.
+The measured map retains every recording source pin. Workspace fmt, locked
+offline all-target check, warnings-denied Clippy, 757 tests and release build
+pass. [Validation](callback-removal-planning/validation.json) |
+[Measured map](callback-removal-planning/PORT_MAP.md).
+
+Preservation: The initial 5,224-file dirty boundary is preserved through
+5,221 unchanged files and three exact documentation before-images.
+Production Rust, Cargo, previous plans, recordings, generated wrappers and
+shadows, source locks and historical evidence retain their bytes. The
+new verifier reuses old helpers only in memory, with its own preservation
+boundary, and checks pinned sources, dependency/observer DLLs and the
+retained source-aware gate executable. Old reports are not resealed.
+
+Consequences: Stop for approval of this concrete plan before generating a
+bridge or implementing production changes. This checkpoint claims no new
+Rust diff/gate/benchmark/shadow or source activation. Finite witnesses do
+not establish complete public API/application equivalence. Active erasure,
+scoped clear, destructor reentry, symbolic replacement nodes, full registry/
+path/AST weak-owner lifetime, disabled reads and array/aligned branches are
+not newly measured. Context lifecycle, CPU-state replacement, BasicBlock
+simplification, segment arithmetic, ARM execution/IR, solver and LLVM remain
+separate. Approval permits implementation of this one concrete unit only.
+
+## ADR-087: Implement callback-scoped removal and stable live traversal
+
+Status: completed (2026-11-24), claim `codex-callback-removal-2026-11-24`.
+The user approved the concrete ADR-086 plan with "是".
+
+Context: Native std::list permits erasure of a nonactive earlier/later
+entry during callback dispatch. Incrementing the old Vec index after an
+earlier erasure skips the next surviving entry. Scoped callbacks lacked
+a removal delegate. Implement this approved bounded unit while preserving
+all frozen planning and earlier dirty workspace contents.
+
+Decision: Add CallbackContext::remove_callback and use current Rc identity
+to advance the three dispatch loops. Retain the unchanged-slot fast path,
+Vec/Rc stores, first-ID removal and short list borrows. Equal public IDs
+are distinct registrations. Keep live append, nested ancestor edits,
+prompt noncurrent capture release, committed throw/null removals, exact
+missing-ID errors, concrete suppression and symbolic retry behavior.
+Locate the next memory callback only after LEA refresh succeeds.
+[Checkpoint](callback-removal-unit/CHECKPOINT.md).
+
+Implement the explicitly approved safe Rust extension: if an active anchor
+was erased, finish that affected traversal after callback/LEA success,
+retaining the symbolic result and ordinary suppression reset. Errors still
+propagate at their original stage. This has no native-equivalence claim:
+ordinary-return native active erasure invalidates its iterator, while
+exception-after-erasure lifetimes remain separately uncharacterized.
+No new error, panic, dispatch registry, traversal cap, production dependency,
+callback-storage representation or scoped clear API is added.
+
+Evidence: All 4,685 recorded cases match, including all 4,263 frozen inputs
+across two exports; source-aware gate passes 12/12 and four shadow modes
+have no mismatches. Eight new binding-free tests and three bridge tests
+pass. Three binding-free tests specifically exercise the safe Rust extension
+separately from native-equivalence witnesses. The unchanged native matrix
+repeats 4,104 scenarios ten times, checking every 86,873 complete source-
+derived row and 431,611 field per pass. Includes prior/next/duplicate/
+same-active-ID erasure, caught/uncaught absence, append, nested ancestor
+edits, committed throws/nulls, retries, post-unwind owning clear and
+48 actual operand/LEA cases. Weak capture probes and complete state rows
+retain their finite lifetime/observation boundaries.
+
+Twenty-four separate JSON traps also match with 240 native deterministic
+comparisons. Python stdlib JSON remains verification transport through
+existing PyO3 only; Rust never imports the original adapter or observer.
+Production stays binding-free. No known-difference waiver, float tolerance
+change or initial recording edit is introduced.
+
+All 45 retained adapters rebuild and freshly match 75,760 native/Rust cases.
+The map has 46 adapters and 80,445 cases with unchanged recording pins.
+Workspace fmt, locked offline all-target check, warnings-denied Clippy,
+768 tests, debug and release builds pass. Bridge-inclusive fixture averages:
+scenario 197.730 us native versus 44.414 us Rust (4.45x); lea_scenario
+35.492 us versus 8.462 us (4.19x), geometric mean 4.32x, both ship verdicts.
+These include malformed requests and measure scenario/transport costs,
+not direct removal-method, ARM instruction or application speed.
+[Validation](callback-removal-integration/validation.json) |
+[Audit](callback-removal-integration/AUDIT.md).
+
+Preservation: The initial 5,302-file dirty boundary is preserved through
+5,296 unchanged files and six exact approved before-images. Cargo adds only
+this verification package; previous dependency entries and production
+manifests retain their bytes. Frozen plans, recordings, generated wrappers/
+shadows and historical proofs are unchanged. All 39 source-lock entries,
+52 native source fingerprints, pinned checkout, observer/dependency DLLs
+and retained source-aware gate executable are checked. Historical verifiers
+keep their original preservation boundaries and are not resealed.
+
+Consequences: Stop after this completed approved unit. No original binding
+is activated or next unit started. Finite traces do not establish complete
+API/application equivalence. Arbitrary symbolic replacement, destructor
+order/reentry, full registry/path/AST weak-owner lifetimes, disabled reads,
+array/aligned branches and native active-erasure behavior are not newly
+measured. Existing borrow conflicts and allocation/ID-wraparound/invalid-
+metadata/private-state/invalidated-reference/cyclic-graph/unbounded-recursion
+boundaries remain. Scoped clear and Context lifecycle, CPU-state replacement,
+BasicBlock simplification, segment arithmetic, ARM execution/IR, solver
+and LLVM remain separate.
+
+## ADR-088: Plan native idle clearing and an explicit scoped Rust extension
+
+Status: planning completed (2026-11-24); implementation awaits approval.
+Claim `codex-callback-clear-plan-2026-11-24`.
+
+Context: The user requested continuing rust-anything after completed
+ADR-087 scoped removal. Owning clear already exists. A scoped clear delegate
+would erase every active native range-for anchor; ordinary-return paths
+cannot supply native parity evidence. Exception/null-after-clear lifetime
+variants remain uncharacterized, rather than all being declared undefined.
+
+Decision: Prepare [one concrete unit](callback-clear-plan.md) adding a
+scoped clear_callbacks delegate and owning/scoped documentation. Preserve
+the existing stores, suppression, three loops and Rc cursor helper. Propose
+an explicit Rust-only policy: clear immediately, retain only the current
+and suspended Rcs, finish callbacks/LEA refresh with original error order,
+and end each erased traversal after success. Re-registration survives for
+fresh dispatch but same-ID callbacks cannot revive erased Rc anchors.
+Clear never resets concrete suppression. No new production dependency,
+unsafe code, traversal cap, active-stack registry or source activation.
+[Primary-source contracts](research/callback-clear-contracts.md).
+
+Evidence: Native clear is exercised only after all traversal returns/unwinds.
+The new source-derived model checks all 60,224 complete rows and 577,472
+fields/pass across 3,200 scenarios, repeated ten times (32,000 comparisons).
+The matrix covers both ARM targets, unconfigured symbolic dispatch, all
+five kinds, duplicate IDs, repeated clear, success/throw/null, all 32
+reinstallation masks, defined-guard behavior and finite capture weak probes.
+Six valid JSON variants and 83 malformed requests produce 3,289 frozen
+future bridge inputs. Active clear, LEA refresh policy, post-clear missing
+removal and full graph/registry/path lifetimes are not newly native-modeled.
+Separate binding-free Rust-only policy tests are specified in the plan.
+
+All 46 retained adapters rebuild and freshly match 80,445 native/Rust cases;
+the measured map preserves all recording source pins. Workspace fmt, locked
+offline all-target check, warnings-denied Clippy, 768 tests and release build
+pass. The initial 5,408-file dirty boundary is preserved through 5,405
+unchanged files and three exact documentation before-images. Production,
+Cargo, prior plans/recordings/generated files and historical evidence retain
+their bytes. Source locks, 52 native sources, pinned checkout, native and
+observer/dependency DLLs and source-aware gate tool are checked. Historical
+verifiers are not resealed. [Validation](callback-clear-planning/validation.json).
+
+Consequences: Wait for approval of this one concrete unit and its explicit
+scoped Rust extension before bridge generation or production changes.
+Idle native replay cannot establish active scoped-clear equivalence. No
+new scoped method/bridge, Rust diff/gate/bench/shadow or activation is
+claimed. Destructor order/reentry, arbitrary destructor effects, full
+owner lifetimes, disabled/array/aligned reads, Context lifecycle, CPU-state
+replacement, BasicBlock simplification, segment arithmetic, ARM execution/IR,
+solver and LLVM remain separate. Existing borrow-conflict, invalid-metadata,
+allocation/ID-overflow, cycle and unbounded-recursion exclusions remain.
+
+## ADR-089: Implement the scoped callback-clear delegate and approved Rust policy
+
+Status: completed (2026-11-24), claim `codex-callback-clear-2026-11-24`.
+The user approved ADR-088 with "yes", including the scoped Rust-only policy.
+
+Context: Owning clear already empties the five callback stores without
+resetting suppression. Scoped callbacks lacked that delegate. Native active
+clear invalidates traversal anchors, so idle native parity and active Rust
+policy require separate evidence domains. Preserve frozen ADR-088 planning
+and the initial dirty workspace while implementing this one approved unit.
+
+Decision: Add CallbackContext::clear_callbacks and owning/scoped docstrings.
+Reuse the existing owning method, three loops, current-Rc cursor helper,
+Vec/Rc storage and error/suppression paths. Clear immediately, retain only
+each current/suspended Rc, finish callback/LEA work with its original error
+precedence, and end erased traversals after success. Same-ID re-registration
+remains available to fresh dispatch but cannot revive an erased Rc anchor.
+No unsafe code, cap, dispatch registry, new production dependency or storage
+change. [Checkpoint](callback-clear-unit/CHECKPOINT.md).
+
+Native evidence: 3,500 exact recorded cases, including all 3,289 frozen
+inputs; source-aware gate 12/12 and four zero-mismatch shadow modes. The
+unchanged matrix repeats 3,200 native idle scenarios ten times and checks
+all 60,224 complete modeled rows and 577,472 fields/pass. Native clear runs
+only after every invocation returns/unwinds. Twenty-four separate JSON
+traps also match original/Rust, with 240 repeated original-adapter comparisons.
+State snapshots query actual AST identity/value, selected seed owners,
+physical/taint/mode state, counters, defined guard and finite capture weak
+probes. Temporary observation owners die before later callback boundaries.
+Python stdlib JSON is verification-only through existing PyO3; the Rust port
+never imports the original adapter/observer. No known-difference waiver,
+recording edit or float tolerance change.
+
+Scoped policy evidence: nine binding-free Rust-only tests cover all five
+kinds and immutable/mutable memory facades, immediate/idempotent clear,
+same-ID re-registration, nested visibility and concrete suppression,
+cross-kind and guarded symbolic ancestors, current/suspended/noncurrent
+capture retention, committed errors/nulls and actual LEA success/failure.
+Refresh can invoke newly registered register callbacks; callback failure
+still skips refresh. Sticky memory/register retries remain. Three new
+verification-port tests check JSON rules and native idle scenarios. These
+Rust-only tests supply zero native active-clear cases or performance claims.
+Clear-then-throw/null native lifetime variants remain uncharacterized.
+
+All 46 retained adapters rebuild and freshly match 80,445 native/Rust cases.
+The map has 47 adapters and 83,945 cases with unchanged source pins. Workspace
+fmt, locked offline all-target check, warnings-denied Clippy, 780 tests and
+debug/release builds pass. Idle scenario/transport timing is 248.025 us native
+versus 64.527 us Rust (3.84x), with a ship verdict; this includes malformed
+requests, JSON, setup and observations. It measures neither the direct
+clear method, active clear, ARM execution nor application speed.
+[Validation](callback-clear-integration/validation.json).
+
+Preservation: The initial 5,487-file dirty boundary is preserved through
+5,481 unchanged files and six exact approved before-images. Cargo adds only
+the new verification package. Existing dependency entries, production
+manifests, frozen planning, recordings, generated files and historical
+proofs retain their bytes. All 39 source locks, 52 researched native sources,
+pinned checkout, native/observer/dependency DLLs and source-aware gate tool
+are checked. Historical verifiers retain their own boundaries and are not
+resealed. [Audit](callback-clear-integration/AUDIT.md).
+
+Consequences: Stop at this completed approved unit. No source activation
+or next-unit work. Native active-clear equivalence, destructor order/reentry,
+full graph/registry/path ownership, arbitrary symbolic replacements,
+disabled/array/aligned reads, Context lifecycle, CPU-state replacement,
+BasicBlock simplification, segment arithmetic, ARM execution/IR, solver
+and LLVM remain separate. Existing invalid-metadata, allocation/ID-overflow,
+borrow-conflict, cyclic-graph and unbounded-recursion boundaries remain.

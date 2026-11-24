@@ -273,7 +273,48 @@ dependencies = [
 ]
 
 [[package]]
+name = "ferriton-callback-clear"
+version = "0.1.0"
+dependencies = [
+ "ferriton-architecture-values-core",
+ "ferriton-arm-context-core",
+ "ferriton-ast-foundation-core",
+ "ferriton-modes-core",
+ "ferriton-symbolic-variable-core",
+ "pyo3",
+ "serde_json",
+]
+
+[[package]]
 name = "ferriton-callback-mode"
+version = "0.1.0"
+dependencies = [
+ "ferriton-architecture-values-core",
+ "ferriton-arm-context-core",
+ "ferriton-ast-foundation-core",
+ "ferriton-modes-core",
+ "ferriton-numeric-core",
+ "ferriton-symbolic-variable-core",
+ "pyo3",
+ "serde_json",
+]
+
+[[package]]
+name = "ferriton-callback-registration"
+version = "0.1.0"
+dependencies = [
+ "ferriton-architecture-values-core",
+ "ferriton-arm-context-core",
+ "ferriton-ast-foundation-core",
+ "ferriton-modes-core",
+ "ferriton-numeric-core",
+ "ferriton-symbolic-variable-core",
+ "pyo3",
+ "serde_json",
+]
+
+[[package]]
+name = "ferriton-callback-removal"
 version = "0.1.0"
 dependencies = [
  "ferriton-architecture-values-core",

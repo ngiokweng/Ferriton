@@ -1,0 +1,7 @@
+{
+  "sha256": {
+    "rust/callback-clear-unit/cases.jsonl": "a5eb70464796ab82c0c7378f7d657aa724a1f6039799f8913fec3bc920ea3e17",
+    "rust/callback-clear-unit/recorded-from.json": "22beaa8b50acb96f2b0a2794af45da6b74642407a8ae44dcca9c00dfbc2b7a22",
+    "rust/callback-clear-unit/rust-anything.json": "08e943794dc81bf997d83c0e4c74bbc5175e786a8898ccd5a7f8af4c01ffbc17"
+  }
+}

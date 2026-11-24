@@ -1,0 +1,13 @@
+{
+  "scenarios": 3200,
+  "runs_per_scenario": 10,
+  "baseline_native_calls": 3200,
+  "deterministic_comparisons": 32000,
+  "independently_derived_complete_rows_per_pass": 60224,
+  "independently_checked_row_fields_per_pass": 577472,
+  "valid_transport_variants": 6,
+  "invalid_transport_cases": 83,
+  "recordable_cases": 3289,
+  "model_boundary": "Every complete event/snapshot row is source-derived. Clear only after all invocations return/unwind; all reinstallation masks, repeated clears, duplicate IDs, concrete throw suppression, symbolic throw/null retry, current state and finite capture weak probes.",
+  "unmeasured": "No native active clear or throw-after-active-clear witness, scoped implementation, destructor order/reentry, arbitrary symbolic replacements, full graph/registry/path lifetime, LEA refresh, disabled reads, array/aligned branches, Context lifecycle, CPU replacement or ARM execution."
+}

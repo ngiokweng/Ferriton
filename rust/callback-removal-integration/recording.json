@@ -1,0 +1,10 @@
+{
+  "sha256": {
+    "rust/callback-removal-unit/cases.jsonl": "8ac7803b28cd93fa42f71a6c6a1d7e8a4bea10ccd5a6d8e9ab705fcb6c4cc908",
+    "rust/callback-removal-unit/recorded-from.json": "f5704a06e73127ba6c700a67e033c7625679aee465ea6c96527c84b46bd25857",
+    "rust/callback-removal-unit/rust-anything.json": "ccd427d72b5309211b5e8fc10f0169f865933c291ff6657693986022450dc45c",
+    "rust/callback-removal-unit/src/lib.rs": "db25fd2a98c31a15b1250b7ec8b974212270b73842702d23a3ec3bc54d6144f8",
+    "rust/callback-removal-unit/python/ferriton_callback_removal/__init__.py": "56dd4a71305626aae669ea57381e3dc318548bb172982e5811e8e9ca96b9fefe",
+    "rust/callback-removal-unit/build.rs": "619d6658e2e4e542a13fb43d8ccbc9403567002142b21f2bcc84c8d7a41eca50"
+  }
+}

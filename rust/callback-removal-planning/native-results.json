@@ -1,0 +1,17 @@
+{
+  "scenarios": 4104,
+  "families": {
+    "scenario": 4056,
+    "lea_scenario": 48
+  },
+  "runs_per_scenario": 10,
+  "baseline_native_calls": 4104,
+  "deterministic_comparisons": 41040,
+  "independently_derived_complete_rows_per_pass": 86873,
+  "independently_checked_row_fields_per_pass": 431611,
+  "valid_transport_variants": 12,
+  "invalid_transport_cases": 147,
+  "recordable_cases": 4263,
+  "model_boundary": "Every complete event/snapshot row is source-derived. Finite nonactive entry erasures include prior/next/duplicate/same-active-ID, missing errors caught/propagated, remove then append, nested ancestor edits, throw/null retries, actual LEA refresh edits, callable-capture weak probes and owning clear after unwinding.",
+  "unmeasured": "No active-entry erasure, scoped clear, destructor reentry, symbolic replacement nodes, full registry/path/AST weak-owner lifetime, disabled reads, array/aligned branches, Context lifecycle, CPU replacement or ARM execution."
+}

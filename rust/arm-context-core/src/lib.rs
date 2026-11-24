@@ -80,6 +80,23 @@ fn remove<F: ?Sized>(entries: &mut Entries<F>, id: CallbackId) -> Result<(), Str
     Ok(())
 }
 
+fn next_callback<F: ?Sized>(entries: &Entries<F>, index: usize, current: &Rc<F>) -> Option<usize> {
+    // Native list erasure preserves every other iterator. The Rc identifies
+    // this registration even if removal shifted it or public IDs are equal.
+    if entries
+        .get(index)
+        .is_some_and(|entry| Rc::ptr_eq(&entry.1, current))
+    {
+        return Some(index + 1);
+    }
+    // An erased active anchor has no ordinary-return native counterpart;
+    // Rust safely finishes that traversal after callback/LEA success.
+    entries
+        .iter()
+        .position(|entry| Rc::ptr_eq(&entry.1, current))
+        .map(|position| position + 1)
+}
+
 struct Configured {
     cpu: Cpu,
     symbolic: SymbolicRegistry,
@@ -344,17 +361,25 @@ impl ArmContext {
             return Err("Callbacks::processCallbacks(): Invalid kind of callback for this C++ polymorphism.".into());
         }
         let mut current = node.cloned();
-        for index in 0..self.callbacks.symbolic_simplification.len() {
+        let mut index = 0;
+        while index < self.callbacks.symbolic_simplification.len() {
             let callback = self.callbacks.symbolic_simplification[index].1.clone();
             // Symbolic callbacks have no concrete-kind suppression, including on failure.
             current = callback(&mut CallbackContext { owner: self }, current.as_ref())?;
             if current.is_none() {
                 return Err("Callbacks::processCallbacks(SYMBOLIC_SIMPLIFICATION): You cannot return a nullptr node.".into());
             }
+            let Some(next) =
+                next_callback(&self.callbacks.symbolic_simplification, index, &callback)
+            else {
+                break;
+            };
+            index = next;
         }
         Ok(current)
     }
 
+    /// Remove the earliest registration matching `kind` and `id`, or return the missing-ID error.
     pub fn remove_callback(&mut self, kind: CallbackKind, id: CallbackId) -> Result<(), String> {
         match kind {
             CallbackKind::MemoryRead => remove(&mut self.callbacks.memory_read, id),
@@ -367,6 +392,8 @@ impl ArmContext {
         }
     }
 
+    /// Remove all callback registrations without resetting concrete-kind suppression.
+    /// No architecture is required; active traversals retain only their current Rc owners.
     pub fn clear_callbacks(&mut self) {
         self.callbacks = Callbacks::default();
     }
@@ -391,11 +418,17 @@ impl ArmContext {
             return Ok(());
         }
         self.suppressed[slot] = true;
-        for index in 0..select(&self.callbacks).len() {
+        let mut index = 0;
+        while index < select(&self.callbacks).len() {
+            // Retain only this callback so mutation can shift/reallocate the
+            // Vec and promptly release removed noncurrent callback captures.
             let callback = select(&self.callbacks)[index].1.clone();
-            // The scoped view cannot change the list while it is being traversed.
             // Native dispatch leaves this kind suppressed if the callback fails.
             call(callback.as_ref(), &mut CallbackContext { owner: self })?;
+            let Some(next) = next_callback(select(&self.callbacks), index, &callback) else {
+                break;
+            };
+            index = next;
         }
         self.suppressed[slot] = false;
         Ok(())
@@ -474,7 +507,8 @@ impl ArmContext {
     ) -> Result<(), String> {
         let slot = CallbackKind::MemoryRead as usize;
         if callbacks && !self.suppressed[slot] {
-            for index in 0..self.callbacks.memory_read.len() {
+            let mut index = 0;
+            while index < self.callbacks.memory_read.len() {
                 self.suppressed[slot] = true;
                 let callback = self.callbacks.memory_read[index].1.clone();
                 callback(&mut CallbackContext { owner: self }, memory)?;
@@ -483,6 +517,11 @@ impl ArmContext {
                 }
                 // Native dispatch clears suppression only after the LEA refresh succeeds.
                 self.suppressed[slot] = false;
+                let Some(next) = next_callback(&self.callbacks.memory_read, index, &callback)
+                else {
+                    break;
+                };
+                index = next;
             }
         }
         Ok(())
@@ -1283,6 +1322,82 @@ pub struct CallbackContext<'a> {
 }
 
 impl CallbackContext<'_> {
+    /// Clear all registrations through the owning Context, without resetting suppression.
+    /// Each erased traversal ends after its current callback and any LEA refresh succeed.
+    /// Existing errors still propagate. Later registrations remain available to fresh dispatch.
+    /// This active-clear behavior is a safe Rust extension, without native parity.
+    pub fn clear_callbacks(&mut self) {
+        self.owner.clear_callbacks();
+    }
+
+    /// Remove the earliest registration matching `kind` and `id`, or return the missing-ID error.
+    /// Native parity covers entries which anchor no active traversal, including suspended ones.
+    /// If a Rust caller removes an active anchor, its traversal ends after callback/LEA success;
+    /// failures still propagate and concrete-kind suppression follows the existing rules.
+    pub fn remove_callback(&mut self, kind: CallbackKind, id: CallbackId) -> Result<(), String> {
+        self.owner.remove_callback(kind, id)
+    }
+
+    /// Append `callback` under `id`; new entries join any active memory-read traversal.
+    pub fn on_memory_read(
+        &mut self,
+        id: CallbackId,
+        callback: impl Fn(&mut CallbackContext<'_>, &MemoryAccess) -> Result<(), String> + 'static,
+    ) {
+        self.owner.on_memory_read(id, callback);
+    }
+
+    /// Append a mutable read `callback` under `id`, sharing the live operand and LEA refresh.
+    pub fn on_memory_read_mut(
+        &mut self,
+        id: CallbackId,
+        callback: impl Fn(&mut CallbackContext<'_>, &mut MemoryAccess) -> Result<(), String> + 'static,
+    ) {
+        self.owner.on_memory_read_mut(id, callback);
+    }
+
+    /// Append `callback` under `id`; duplicate identities retain insertion order.
+    pub fn on_register_read(
+        &mut self,
+        id: CallbackId,
+        callback: impl Fn(&mut CallbackContext<'_>, &Register) -> Result<(), String> + 'static,
+    ) {
+        self.owner.on_register_read(id, callback);
+    }
+
+    /// Append a memory-write `callback` under `id` without changing suppression state.
+    pub fn on_memory_write(
+        &mut self,
+        id: CallbackId,
+        callback: impl Fn(&mut CallbackContext<'_>, &MemoryAccess, &BigUint) -> Result<(), String>
+        + 'static,
+    ) {
+        self.owner.on_memory_write(id, callback);
+    }
+
+    /// Append a register-write `callback` under `id`, immediately visible to nested calls.
+    pub fn on_register_write(
+        &mut self,
+        id: CallbackId,
+        callback: impl Fn(&mut CallbackContext<'_>, &Register, &BigUint) -> Result<(), String> + 'static,
+    ) {
+        self.owner.on_register_write(id, callback);
+    }
+
+    /// Append `callback` under `id`; its returned owner feeds the next symbolic entry.
+    /// Callers must bound recursive registration and symbolic reentry themselves.
+    pub fn on_symbolic_simplification(
+        &mut self,
+        id: CallbackId,
+        callback: impl Fn(
+            &mut CallbackContext<'_>,
+            Option<&NodeHandle>,
+        ) -> Result<Option<NodeHandle>, String>
+        + 'static,
+    ) {
+        self.owner.on_symbolic_simplification(id, callback);
+    }
+
     /// Symbolize `size` ascending bytes through the owner, returning its first error.
     pub fn symbolize_memory_area(&mut self, address: u64, size: usize) -> Result<(), String> {
         self.owner.symbolize_memory_area(address, size)

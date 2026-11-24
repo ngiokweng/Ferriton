@@ -1,0 +1,153 @@
+--- before/Cargo.toml
++++ Cargo.toml
+@@ -1,5 +1,5 @@
+ [workspace]
+-members = ["rust/callback-mode-unit", "rust/concretization-controls-unit", "rust/memory-concretization-unit", "rust/memory-allocation-unit", "rust/memory-area-symbolization-unit", "rust/aarch64-unit", "rust/arm32-unit", "rust/arm-operands-unit", "rust/arm-operands-core", "rust/symbolic-variable-unit", "rust/modes-unit", "rust/numeric-unit", "rust/aarch64-core", "rust/arm32-core", "rust/architecture-values-unit", "rust/architecture-values-core", "rust/concrete-cpu-unit", "rust/concrete-cpu-core", "rust/numeric-core", "rust/modes-core", "rust/symbolic-variable-core", "rust/ast-foundation-unit", "rust/ast-foundation-core", "rust/ast-foundation-observer", "rust/ast-bitvector-unit", "rust/ast-transform-unit", "rust/ast-predicate-unit", "rust/ast-statement-unit", "rust/ast-array-unit", "rust/path-constraint-unit", "rust/instruction-unit", "rust/path-manager-unit", "rust/symbolic-registry-unit", "rust/symbolic-register-unit", "rust/symbolic-memory-unit", "rust/symbolic-array-memory-unit", "rust/symbolic-address-unit", "rust/symbolic-memory-removal-unit", "rust/symbolic-register-removal-unit", "rust/symbolic-engine-copy-unit", "rust/symbolic-memory-area-unit", "rust/taint-engine-unit", "rust/taint-engine-copy-unit", "rust/arm-context-core", "rust/context-callback-unit", "rust/context-lea-unit", "rust/operand-ast-unit", "rust/instruction-read-unit", "rust/instruction-expression-unit", "rust/instruction-memory-write-unit", "rust/symbolic-simplification-unit", "rust/symbolic-allocation-unit", "rust/register-allocation-unit", "rust/register-symbolization-unit", "rust/memory-symbolization-unit", "rust/ast-bitvector-integration/consumer"]
++members = ["rust/callback-registration-unit", "rust/callback-mode-unit", "rust/concretization-controls-unit", "rust/memory-concretization-unit", "rust/memory-allocation-unit", "rust/memory-area-symbolization-unit", "rust/aarch64-unit", "rust/arm32-unit", "rust/arm-operands-unit", "rust/arm-operands-core", "rust/symbolic-variable-unit", "rust/modes-unit", "rust/numeric-unit", "rust/aarch64-core", "rust/arm32-core", "rust/architecture-values-unit", "rust/architecture-values-core", "rust/concrete-cpu-unit", "rust/concrete-cpu-core", "rust/numeric-core", "rust/modes-core", "rust/symbolic-variable-core", "rust/ast-foundation-unit", "rust/ast-foundation-core", "rust/ast-foundation-observer", "rust/ast-bitvector-unit", "rust/ast-transform-unit", "rust/ast-predicate-unit", "rust/ast-statement-unit", "rust/ast-array-unit", "rust/path-constraint-unit", "rust/instruction-unit", "rust/path-manager-unit", "rust/symbolic-registry-unit", "rust/symbolic-register-unit", "rust/symbolic-memory-unit", "rust/symbolic-array-memory-unit", "rust/symbolic-address-unit", "rust/symbolic-memory-removal-unit", "rust/symbolic-register-removal-unit", "rust/symbolic-engine-copy-unit", "rust/symbolic-memory-area-unit", "rust/taint-engine-unit", "rust/taint-engine-copy-unit", "rust/arm-context-core", "rust/context-callback-unit", "rust/context-lea-unit", "rust/operand-ast-unit", "rust/instruction-read-unit", "rust/instruction-expression-unit", "rust/instruction-memory-write-unit", "rust/symbolic-simplification-unit", "rust/symbolic-allocation-unit", "rust/register-allocation-unit", "rust/register-symbolization-unit", "rust/memory-symbolization-unit", "rust/ast-bitvector-integration/consumer"]
+ resolver = "2"
+ 
+ [patch.crates-io]
+--- before/Cargo.lock
++++ Cargo.lock
+@@ -274,6 +274,20 @@
+ 
+ [[package]]
+ name = "ferriton-callback-mode"
++version = "0.1.0"
++dependencies = [
++ "ferriton-architecture-values-core",
++ "ferriton-arm-context-core",
++ "ferriton-ast-foundation-core",
++ "ferriton-modes-core",
++ "ferriton-numeric-core",
++ "ferriton-symbolic-variable-core",
++ "pyo3",
++ "serde_json",
++]
++
++[[package]]
++name = "ferriton-callback-registration"
+ version = "0.1.0"
+ dependencies = [
+  "ferriton-architecture-values-core",
+--- before/rust/arm-context-core/src/lib.rs
++++ rust/arm-context-core/src/lib.rs
+@@ -344,13 +344,15 @@
+             return Err("Callbacks::processCallbacks(): Invalid kind of callback for this C++ polymorphism.".into());
+         }
+         let mut current = node.cloned();
+-        for index in 0..self.callbacks.symbolic_simplification.len() {
++        let mut index = 0;
++        while index < self.callbacks.symbolic_simplification.len() {
+             let callback = self.callbacks.symbolic_simplification[index].1.clone();
+             // Symbolic callbacks have no concrete-kind suppression, including on failure.
+             current = callback(&mut CallbackContext { owner: self }, current.as_ref())?;
+             if current.is_none() {
+                 return Err("Callbacks::processCallbacks(SYMBOLIC_SIMPLIFICATION): You cannot return a nullptr node.".into());
+             }
++            index += 1;
+         }
+         Ok(current)
+     }
+@@ -391,11 +393,14 @@
+             return Ok(());
+         }
+         self.suppressed[slot] = true;
+-        for index in 0..select(&self.callbacks).len() {
++        let mut index = 0;
++        while index < select(&self.callbacks).len() {
++            // Native list traversal includes appends. Retain only this callback
++            // so registration can reallocate the Vec without borrowing its entries.
+             let callback = select(&self.callbacks)[index].1.clone();
+-            // The scoped view cannot change the list while it is being traversed.
+             // Native dispatch leaves this kind suppressed if the callback fails.
+             call(callback.as_ref(), &mut CallbackContext { owner: self })?;
++            index += 1;
+         }
+         self.suppressed[slot] = false;
+         Ok(())
+@@ -474,7 +479,8 @@
+     ) -> Result<(), String> {
+         let slot = CallbackKind::MemoryRead as usize;
+         if callbacks && !self.suppressed[slot] {
+-            for index in 0..self.callbacks.memory_read.len() {
++            let mut index = 0;
++            while index < self.callbacks.memory_read.len() {
+                 self.suppressed[slot] = true;
+                 let callback = self.callbacks.memory_read[index].1.clone();
+                 callback(&mut CallbackContext { owner: self }, memory)?;
+@@ -483,6 +489,7 @@
+                 }
+                 // Native dispatch clears suppression only after the LEA refresh succeeds.
+                 self.suppressed[slot] = false;
++                index += 1;
+             }
+         }
+         Ok(())
+@@ -1283,6 +1290,66 @@
+ }
+ 
+ impl CallbackContext<'_> {
++    /// Append `callback` under `id`; new entries join any active memory-read traversal.
++    pub fn on_memory_read(
++        &mut self,
++        id: CallbackId,
++        callback: impl Fn(&mut CallbackContext<'_>, &MemoryAccess) -> Result<(), String> + 'static,
++    ) {
++        self.owner.on_memory_read(id, callback);
++    }
++
++    /// Append a mutable read `callback` under `id`, sharing the live operand and LEA refresh.
++    pub fn on_memory_read_mut(
++        &mut self,
++        id: CallbackId,
++        callback: impl Fn(&mut CallbackContext<'_>, &mut MemoryAccess) -> Result<(), String> + 'static,
++    ) {
++        self.owner.on_memory_read_mut(id, callback);
++    }
++
++    /// Append `callback` under `id`; duplicate identities retain insertion order.
++    pub fn on_register_read(
++        &mut self,
++        id: CallbackId,
++        callback: impl Fn(&mut CallbackContext<'_>, &Register) -> Result<(), String> + 'static,
++    ) {
++        self.owner.on_register_read(id, callback);
++    }
++
++    /// Append a memory-write `callback` under `id` without changing suppression state.
++    pub fn on_memory_write(
++        &mut self,
++        id: CallbackId,
++        callback: impl Fn(&mut CallbackContext<'_>, &MemoryAccess, &BigUint) -> Result<(), String>
++        + 'static,
++    ) {
++        self.owner.on_memory_write(id, callback);
++    }
++
++    /// Append a register-write `callback` under `id`, immediately visible to nested calls.
++    pub fn on_register_write(
++        &mut self,
++        id: CallbackId,
++        callback: impl Fn(&mut CallbackContext<'_>, &Register, &BigUint) -> Result<(), String> + 'static,
++    ) {
++        self.owner.on_register_write(id, callback);
++    }
++
++    /// Append `callback` under `id`; its returned owner feeds the next symbolic entry.
++    /// Callers must bound recursive registration and symbolic reentry themselves.
++    pub fn on_symbolic_simplification(
++        &mut self,
++        id: CallbackId,
++        callback: impl Fn(
++            &mut CallbackContext<'_>,
++            Option<&NodeHandle>,
++        ) -> Result<Option<NodeHandle>, String>
++        + 'static,
++    ) {
++        self.owner.on_symbolic_simplification(id, callback);
++    }
++
+     /// Symbolize `size` ascending bytes through the owner, returning its first error.
+     pub fn symbolize_memory_area(&mut self, address: u64, size: usize) -> Result<(), String> {
+         self.owner.symbolize_memory_area(address, size)

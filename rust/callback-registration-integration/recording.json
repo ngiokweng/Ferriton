@@ -1,0 +1,10 @@
+{
+  "sha256": {
+    "rust/callback-registration-unit/cases.jsonl": "47eacec5559687da7e4ec3e39434341685cf2bf72c972c57094ef0778bc315e8",
+    "rust/callback-registration-unit/recorded-from.json": "c36049f2f8098404cc8bdb2f199efebb530a29abcd085581be51b3d32aff1b6e",
+    "rust/callback-registration-unit/rust-anything.json": "8de11c182ae572c3dfc969af3bd6c25ee5267e8303118ff944dc8338158835f6",
+    "rust/callback-registration-unit/src/lib.rs": "8b0f4f87145038d40be5d61b631101ba97fe877c9258b9464152ab2d10e37262",
+    "rust/callback-registration-unit/python/ferriton_callback_registration/__init__.py": "891f8ed105e0a52977a4fb875b78bef72a276d65fe4a66bdbe3271a12e56dd6d",
+    "rust/callback-registration-unit/build.rs": "619d6658e2e4e542a13fb43d8ccbc9403567002142b21f2bcc84c8d7a41eca50"
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "cases": 4685,
+  "frozen_inputs": 4263,
+  "gate_checks": 12,
+  "native": {
+    "scenarios": 4104,
+    "deterministic_comparisons": 41040,
+    "independently_derived_complete_rows_per_pass": 86873,
+    "independently_checked_row_fields_per_pass": 431611,
+    "all_native_cases": 4685
+  },
+  "shadows": {
+    "old": {
+      "cases": 4685,
+      "calls": 0,
+      "mismatches": 0
+    },
+    "shadow": {
+      "cases": 4685,
+      "calls": 4685,
+      "mismatches": 0
+    },
+    "new": {
+      "cases": 4685,
+      "calls": 0,
+      "mismatches": 0
+    },
+    "original-override": {
+      "cases": 4685,
+      "calls": 0,
+      "mismatches": 0
+    }
+  },
+  "additional_native_rust_transport_cases": 24
+}

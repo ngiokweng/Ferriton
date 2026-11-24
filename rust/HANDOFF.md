@@ -1,5 +1,245 @@
 # Handoff
 
+Current checkpoint: ADR-089 is complete for the one approved scoped-clear
+unit, claim `codex-callback-clear-2026-11-24`.
+[Behavior, proof domains and reproduction](callback-clear-unit/CHECKPOINT.md) |
+[Validation](callback-clear-integration/validation.json) |
+[Audit](callback-clear-integration/AUDIT.md) |
+[Measured map](callback-clear-integration/PORT_MAP.md).
+
+The new scoped method uses the existing owning clear and Rc cursor.
+Active clear is the explicitly approved Rust-only extension; idle native
+recordings do not establish native active-clear equivalence. The checkpoint
+lists the direct tests, retained cases, gate/shadow results and measured
+idle-scenario timings. The whole-library migration remains incomplete.
+
+Reproduce with callback-clear-unit/verify.py using the isolated Python
+3.14.6 setup in CHECKPOINT.md. Phases: workspace, retained, unit, bench,
+report. Keep compilation and DLL-loaded checks separate. Generated files,
+recordings, frozen planning and historical verifiers retain their original
+boundaries; do not reseal them. Stop after this unit. No source activation
+or next-unit work has occurred. Load rust-anything on continuation.
+
+The following notes describe the completed ADR-088 planning checkpoint.
+
+Current checkpoint: ADR-088 native idle-clear planning is complete;
+`codex-callback-clear-plan-2026-11-24` is done for planning only.
+Start with [the concrete proposal](callback-clear-plan.md), then
+[the source contracts](research/callback-clear-contracts.md).
+
+The next action requires approval of that one unit, explicitly including
+its Rust-only active-clear policy. No scoped implementation or new bridge
+has started. [Validation](callback-clear-planning/validation.json) contains
+the fresh workspace checks, retained native/Rust replay and preservation
+receipt; [measured map](callback-clear-planning/PORT_MAP.md) gives the current
+adapter state. The original whole-library scope is still incomplete.
+
+For reproduction use callback-clear-planning/build.py, then verify.py with
+the retained isolated Python 3.14.6 environment, as shown in the plan.
+Phases are native, workspace, retained, map and report. Keep compilation
+and DLL-loaded verification in separate processes. Frozen evidence rejects
+changed bytes; do not reseal historical verifiers or change prior source
+pins. The before/ directory retains the exact three documentation images
+from the initial dirty boundary. Load the rust-anything skill next.
+
+The following notes describe the completed ADR-087 checkpoint.
+
+ADR-087 implements the approved ADR-086 callback-scoped removal plan,
+claim `codex-callback-removal-2026-11-24` (done).
+[Checkpoint](callback-removal-unit/CHECKPOINT.md) |
+[Validation](callback-removal-integration/validation.json) |
+[Preservation audit](callback-removal-integration/AUDIT.md) |
+[Measured map](callback-removal-integration/PORT_MAP.md).
+
+Scoped remove_callback delegates to the owning Context. Three live loops
+advance using their current Rc identity, retaining a constant-time unchanged-
+slot path and searching only after shifts. Preserve earliest duplicate-ID
+removal, append/nested visibility, prompt noncurrent capture release,
+committed errors and sticky suppression. Memory cursors advance after LEA
+refresh. No production dependency, storage or scoped clear change.
+
+All 4,685 recorded cases match, including all 4,263 frozen inputs. Gate
+passes 12/12 and four shadow modes have zero mismatches. Eight binding-free
+and three bridge tests pass. The unchanged native matrix repeats 4,104
+scenarios ten times, checking all 86,873 complete model rows and 431,611
+row fields/pass. Twenty-four separate JSON traps also match. Snapshot and
+capture-lifetime boundaries are described in the checkpoint.
+
+All 45 retained adapters freshly match 75,760 native/Rust cases. The map
+contains 46 adapters and 80,445 cases with unchanged source pins. Workspace
+fmt, locked offline all-target checks, warnings-denied Clippy, 768 tests,
+debug and release builds pass. Bridge-inclusive scenario timings are
+197.730 us native versus 44.414 us Rust (4.45x), and LEA scenario timings
+35.492 us versus 8.462 us (4.19x); geometric mean 4.32x, both ship verdicts.
+These measure scenario/transport costs, not direct removal or ARM execution.
+
+The initial 5,302-file dirty boundary is preserved through 5,296 unchanged
+files and six exact approved before-images. Cargo adds only the verification
+package. Frozen plans/recordings, generated files, historical evidence,
+source locks, DLLs and the source-aware gate tool retain their bytes.
+Use callback-removal-unit/verify.py with isolated Python 3.14.6 as in the
+checkpoint. Phases: workspace, retained, unit, bench, report. Do not reseal
+historical verifiers; native builds and DLL-loaded checks remain separate.
+
+The approved safe Rust extension ends an affected traversal after successful
+callback/LEA completion when its active anchor was erased. It adds no error
+and retains normal failure propagation/suppression. There is no native
+parity claim for active erasure; exception-after-erasure lifetime variants
+remain uncharacterized. Scoped clear, Context lifecycle, CPU replacement,
+BasicBlock simplification, segment arithmetic, ARM execution/IR, solver
+and LLVM remain separate. Stop after this completed unit. No original
+binding is activated and no next unit started. Load rust-anything next.
+
+The following notes describe the frozen ADR-086 planning checkpoint.
+
+ADR-086 completes native planning for callback-scoped removal after ADR-085,
+claim `codex-callback-removal-plan-2026-11-24` (planning done).
+[Concrete plan](callback-removal-plan.md) |
+[Primary-source contracts](research/callback-removal-contracts.md) |
+[Validation](callback-removal-planning/validation.json) |
+[Measured map](callback-removal-planning/PORT_MAP.md).
+
+Propose a scoped remove_callback delegate and Rc-identity cursor relocation
+in the three live traversal loops. Keep Vec/Rc storage and the normal
+unchanged-slot fast path. Preserve earliest duplicate-ID removal, immediate
+append/nested visibility, committed errors, prompt release of removed
+noncurrent captures and sticky suppression. Relocate memory-read cursors
+only after LEA refresh. Add no production dependency or scoped clear facade.
+
+The native matrix freezes 4,104 scenarios with ten comparisons each,
+checking all 86,873 complete source-derived rows and 431,611 row fields/pass.
+Twelve JSON variants and 147 malformed requests yield 4,263 future bridge
+inputs across two exports. Includes prior/next/same-active-ID erasure,
+missing errors caught/propagated, nested ancestor edits, throws/nulls,
+post-unwind owning clear/re-registration and 48 actual operand/LEA cases.
+Weak probes measure finite callback-capture ownership, not full AST or
+registry lifetimes, destructor order or reentry.
+
+All 45 retained adapters freshly match 75,760 native/Rust cases. Workspace
+fmt, locked offline all-target check, warnings-denied Clippy, 757 tests and
+release build pass. The initial 5,224-file dirty boundary is preserved:
+5,221 files remain unchanged and three documentation files have exact
+before-images. Production, Cargo, prior plans, recordings, generated
+bindings/shadows and historical evidence retain their bytes. All source
+pins, researched native sources, DLLs and source-aware gate tool are checked.
+
+Use callback-removal-planning/build.py then verify.py with isolated Python
+3.14.6 as in the plan. Phases: native, workspace, retained, map, report.
+Keep builds and DLL-loaded phases separate; do not reseal old verifiers.
+
+Stop for approval before bridge generation or production implementation.
+The concrete plan explicitly proposes a safe Rust extension for erased
+active anchors: finish the affected traversal after successful callback/LEA
+completion, without a new error; no native parity is claimed for that path.
+Normal-return active native erasure invalidates its iterator. Exception-
+after-erasure lifetime variants remain uncharacterized rather than all
+being declared undefined. Scoped clear, Context lifecycle, CPU-state
+replacement, BasicBlock simplification, segment arithmetic, ARM execution/IR,
+solver and LLVM remain separate. No new-unit Rust gate/diff/bench/shadow or
+source activation is claimed. Load rust-anything on continuation; approval
+permits implementation of this one concrete unit only.
+
+The following notes describe the completed ADR-085 implementation checkpoint.
+
+ADR-085 implements the user-approved ADR-084 callback-scoped registration
+plan, claim `codex-callback-registration-2026-11-24` (done).
+[Checkpoint](callback-registration-unit/CHECKPOINT.md) |
+[Validation](callback-registration-integration/validation.json) |
+[Preservation audit](callback-registration-integration/AUDIT.md) |
+[Measured map](callback-registration-integration/PORT_MAP.md).
+
+Six scoped typed registration methods delegate to the owning Context. Three
+existing dispatch loops check the live length, so appended callbacks join
+the current traversal after the existing tail. Preserve duplicate IDs,
+concrete same-kind suppression, immediate nested visibility, committed
+throw/null appends, symbolic retry and per-memory-callback LEA refresh.
+No storage, removal/clear, lifecycle or production dependency change.
+
+All 3,415 recorded cases match, including all 2,993 frozen inputs. Gate
+passes 12/12 and four shadow modes have zero mismatches. Seven new
+binding-free tests and three bridge tests pass. The unchanged native
+matrix repeats 2,862 scenarios ten times and checks every 51,870 complete
+model row and 224,202 row fields per pass. Twenty-four separate JSON traps
+also match, with 240 native deterministic comparisons. Parsing uses stdlib
+JSON only in the verification bridge, never production dependencies.
+
+All 44 retained adapters freshly match 72,345 native/Rust cases. The map
+contains 45 adapters and 75,760 recorded cases with unchanged source pins.
+Workspace fmt, locked offline all-target checks, warnings-denied Clippy,
+757 tests, debug and release builds pass. Recorded-fixture timings including
+bridge/serialization: scenario 181.839 us native versus 33.378 us Rust,
+5.45x; lea_scenario 7.982 us versus 3.508 us, 2.28x. Both receive a ship
+verdict, geometric mean 3.52x. These include malformed requests and do not
+measure direct methods, ARM execution or application speed.
+
+The initial 5,115-file boundary is preserved through 5,109 unchanged files
+and six exact approved before-images. Cargo adds only the verification
+package; previous dependencies, frozen planning, recordings, generated
+wrappers/shadows, source locks and historical evidence retain their bytes.
+All 39 source-lock entries, 52 researched native sources, pinned checkout,
+observer/dependency DLLs and the retained source-aware gate tool are checked.
+
+Use callback-registration-unit/verify.py with isolated Python 3.14.6 as in
+CHECKPOINT.md. Phases: workspace, retained, unit, bench, report. Historical
+verifiers retain their original preservation boundaries; do not reseal
+old evidence. Native builds and DLL-loaded phases remain separate.
+
+Stop at this completed unit. No original source binding is activated and
+no next unit started. Symbolic replacement nodes, nested appends targeting
+an ancestor active kind, full registry/path/weak-owner lifetimes, disabled
+read callbacks and array/aligned read branches are not newly measured.
+Scoped removal/clear and Context lifecycle, CPU-state replacement, BasicBlock
+simplification, segment arithmetic, ARM execution/IR, solver and LLVM remain
+separate. Load rust-anything on continuation.
+
+The following notes describe the preceding frozen ADR-084 planning checkpoint.
+
+ADR-084 completes native planning for callback-scoped registration after
+ADR-083, claim `codex-callback-registration-plan-2026-11-24` (planning done).
+[Concrete plan](callback-registration-plan.md) |
+[Primary-source contracts](research/callback-list-contracts.md) |
+[Validation](callback-registration-planning/validation.json) |
+[Measured map](callback-registration-planning/PORT_MAP.md).
+
+Propose six scoped registration delegates and live-length traversal in three
+existing loops. Native std::list append is immediately visible, including
+later visits in the active traversal. Preserve existing-tail order, duplicate
+IDs, same-kind concrete suppression, guarded symbolic/cross-kind nesting,
+committed exception/null-return appends and per-memory-callback LEA refresh.
+No production dependency, storage replacement or remove/clear API is added.
+
+The observer freezes 2,862 scenarios with ten deterministic comparisons each,
+checking all 51,870 complete source-derived rows and 224,202 row fields/pass.
+Eight valid transport variants and 123 malformed requests yield 2,993 future
+inputs across two bridge exports. Six scenarios actually edit memory operands
+and exercise callback/LEA-refresh failures. Symbolic replacement nodes, full
+registry/path/owner lifetime, array/aligned branches and appends from nested callbacks targeting an ancestor
+active traversal are not newly measured. Client guards bound append
+chains and symbolic recursion; production must not add traversal caps.
+
+All 44 retained adapters rebuild and freshly match 72,345 native/Rust cases.
+The measured map retains every recording source pin. Workspace fmt, locked
+offline all-target check, warnings-denied Clippy, 747 tests and release build
+pass. The initial 5,038-file boundary is preserved through 5,035 unchanged
+files and three exact documentation before-images. Production Rust, Cargo,
+recordings, generated bindings, frozen plans and historical evidence are
+unchanged. Source locks, 52 researched native source files, pinned checkout,
+DLLs and the retained source-aware gate executable are checked.
+
+Use callback-registration-planning/build.py then verify.py with isolated
+Python 3.14.6 as in the plan. Phases: native, workspace, retained, map, report.
+Keep builds and DLL-loaded phases separate. Historical verifiers retain their
+original boundaries; do not reseal old evidence. Stop for approval before
+bridge generation or production implementation. No new Rust diff/gate,
+benchmark, shadow or source activation is claimed. Approval permits this
+one concrete unit only; load rust-anything on continuation.
+
+Scoped removal/clear and Context lifecycle, CPU-state replacement, BasicBlock
+simplification, segment arithmetic, ARM execution/IR, solver and LLVM remain
+separate. CPU-state replacement retains donor callback-owner constraints.
+
+The following notes describe the completed ADR-083 implementation checkpoint.
+
 ADR-083 implements the user-approved ADR-082 Context/scoped mode-controls
 plan, claim `codex-callback-mode-2026-11-24` (done).
 [Checkpoint](callback-mode-unit/CHECKPOINT.md) |
