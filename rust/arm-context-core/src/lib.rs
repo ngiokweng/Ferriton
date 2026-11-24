@@ -7,7 +7,8 @@ use std::{cell::RefCell, rc::Rc};
 
 use cpu::Cpu;
 use ferriton_architecture_values_core::{
-    Immediate, MemoryState, Register, RegisterSource, RegisterState,
+    DecodedOperandValue, Immediate, InstructionUpdate, MemoryState, Register, RegisterSource,
+    RegisterState,
 };
 use ferriton_ast_foundation_core::{
     AstContext, ContextHandle, ExpressionHandle, Instruction, LeaRegisterValidity, MemoryAccess,
@@ -98,6 +99,57 @@ fn next_callback<F: ?Sized>(entries: &Entries<F>, index: usize, current: &Rc<F>)
         .map(|position| position + 1)
 }
 
+fn apply_instruction_update(
+    instruction: &mut Instruction,
+    update: InstructionUpdate,
+) -> Result<(), String> {
+    match update {
+        InstructionUpdate::Header(header) => {
+            if let Some(opcode) = header.opcode {
+                instruction.set_opcode(&opcode)?;
+            }
+            instruction.set_size(header.size);
+            instruction.set_instruction_type(header.instruction_type);
+            instruction.set_disassembly(header.disassembly);
+            instruction.set_condition(header.condition);
+            instruction.set_write_back(header.write_back);
+            instruction.set_update_flag(header.update_flags);
+            instruction.set_architecture(header.architecture);
+            if let Some(thumb) = header.thumb {
+                instruction.set_thumb(thumb);
+            }
+        }
+        InstructionUpdate::Condition(value) => instruction.set_condition(value),
+        InstructionUpdate::UpdateFlags(value) => instruction.set_update_flag(value),
+        InstructionUpdate::Operand(value) => {
+            let operand = match *value {
+                DecodedOperandValue::Register(value) => OperandWrapper::from_register(&value),
+                DecodedOperandValue::Immediate(value) => OperandWrapper::from_immediate(&value),
+                DecodedOperandValue::Memory(value) => {
+                    let mut memory = MemoryAccess::default();
+                    memory.range_mut().set_bits(value.bits - 1, 0)?;
+                    memory.set_pc_relative(value.pc_relative);
+                    *memory.base_mut() = value.base;
+                    *memory.index_mut() = value.index;
+                    *memory.segment_mut() = value.segment;
+                    *memory.displacement_mut() = value.displacement;
+                    *memory.scale_mut() = value.scale;
+                    OperandWrapper::from_memory(&memory)
+                }
+            };
+            instruction.operands_mut().push(operand);
+        }
+        InstructionUpdate::DuplicateFirstOperand => {
+            if let Some(first) = instruction.operands().first().cloned() {
+                instruction.operands_mut().insert(0, first);
+            }
+        }
+        InstructionUpdate::Branch => instruction.set_branch(true),
+        InstructionUpdate::ControlFlow => instruction.set_control_flow(true),
+    }
+    Ok(())
+}
+
 struct Configured {
     cpu: Cpu,
     symbolic: SymbolicRegistry,
@@ -120,6 +172,44 @@ impl Default for ArmContext {
 }
 
 impl ArmContext {
+    /// Decode `instruction` in place with this CPU, preserving writes made before errors.
+    /// Return native architecture/decoder/callback errors; reject sizes beyond its 16-byte buffer.
+    pub fn disassemble(&mut self, instruction: &mut Instruction) -> Result<(), String> {
+        self.state()?;
+        let size = instruction.size() as usize;
+        if size > instruction.opcode_buffer().len() {
+            return Err(
+                "Instruction::disassemble(): Opcode size exceeds the 16-byte buffer.".into(),
+            );
+        }
+        if size == 0 {
+            let name = if self.architecture() == Some(Architecture::Aarch64) {
+                "AArch64Cpu"
+            } else {
+                "Arm32Cpu"
+            };
+            return Err(format!(
+                "{name}::disassembly(): Opcode and opcodeSize must be definied."
+            ));
+        }
+        // Native selects its ARM/Thumb handle before the PC read can mutate live mode.
+        let selected_thumb = self.is_thumb();
+        instruction.operands_mut().clear();
+        if instruction.address() == 0 {
+            let pc = self.register("pc")?;
+            let value = self.read_register(&pc, true)?;
+            instruction.set_address(value.iter_u64_digits().next().unwrap_or(0));
+        }
+        let code = *instruction.opcode_buffer();
+        let address = instruction.address();
+        self.state_mut()?.cpu.disassemble_updates(
+            &code[..size],
+            address,
+            selected_thumb,
+            |update| apply_instruction_update(instruction, update),
+        )
+    }
+
     pub fn new() -> Self {
         let modes = AstContext::default_modes();
         Self {
@@ -1338,6 +1428,12 @@ pub struct CallbackContext<'a> {
 }
 
 impl CallbackContext<'_> {
+    /// Decode `instruction` through the owner, retaining its CPU, IT state and callbacks.
+    /// Return the same partial-update and error behavior as owning Context disassembly.
+    pub fn disassemble(&mut self, instruction: &mut Instruction) -> Result<(), String> {
+        self.owner.disassemble(instruction)
+    }
+
     /// Return the owner's current ARM32 Thumb flag, or false for other/unconfigured targets.
     pub fn is_thumb(&self) -> bool {
         self.owner.is_thumb()

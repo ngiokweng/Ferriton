@@ -1,7 +1,7 @@
 use super::Architecture;
 use ferriton_aarch64_core::Aarch64Cpu;
 use ferriton_architecture_values_core::{
-    MemoryState, Register, RegisterId, RegisterSource, RegisterState,
+    InstructionUpdate, MemoryState, Register, RegisterId, RegisterSource, RegisterState,
 };
 use ferriton_arm32_core::Arm32Cpu;
 use ferriton_ast_foundation_core::MemoryAccess;
@@ -29,6 +29,19 @@ fn native_error(error: String) -> String {
 }
 
 impl Cpu {
+    pub(super) fn disassemble_updates(
+        &mut self,
+        code: &[u8],
+        address: u64,
+        selected_thumb: bool,
+        emit: impl FnMut(InstructionUpdate) -> Result<(), String>,
+    ) -> Result<(), String> {
+        match self {
+            Self::Arm32(cpu) => cpu.disassemble_updates(code, address, selected_thumb, emit),
+            Self::Aarch64(cpu) => cpu.disassemble_updates(code, address, emit),
+        }
+    }
+
     pub(super) fn new(arch: Architecture) -> Self {
         match arch {
             Architecture::Arm32 => Self::Arm32(Arm32Cpu::new()),

@@ -89,6 +89,52 @@ pub trait RegisterSource {
     fn get_register(&self, id: RegisterId) -> Result<Register, String>;
 }
 
+/// Graph-free memory operand produced by the existing ARM instruction converters.
+#[derive(Clone, Debug)]
+pub struct DecodedMemoryOperand {
+    pub bits: u32,
+    pub pc_relative: u64,
+    pub base: Register,
+    pub index: Register,
+    pub segment: Register,
+    pub displacement: Immediate,
+    pub scale: Immediate,
+}
+
+/// A decoded payload before the Context attaches its shared instruction/graph types.
+#[derive(Clone, Debug)]
+pub enum DecodedOperandValue {
+    Register(Register),
+    Immediate(Immediate),
+    Memory(Box<DecodedMemoryOperand>),
+}
+
+/// Metadata written before fallible IT and operand conversion; absent fields are retained.
+#[derive(Clone, Debug)]
+pub struct DecodedHeader {
+    pub architecture: u32,
+    pub instruction_type: u32,
+    pub size: u32,
+    pub disassembly: String,
+    pub condition: u32,
+    pub write_back: bool,
+    pub update_flags: bool,
+    pub thumb: Option<bool>,
+    pub opcode: Option<Vec<u8>>,
+}
+
+/// Ordered in-place writes from a CPU converter, including writes preceding an error.
+#[derive(Clone, Debug)]
+pub enum InstructionUpdate {
+    Header(Box<DecodedHeader>),
+    Condition(u32),
+    UpdateFlags(bool),
+    Operand(Box<DecodedOperandValue>),
+    DuplicateFirstOperand,
+    Branch,
+    ControlFlow,
+}
+
 /// Callback-free access to the concrete state represented by an architecture register.
 ///
 /// The register identifier is architecture metadata, so consumers do not need to retain a

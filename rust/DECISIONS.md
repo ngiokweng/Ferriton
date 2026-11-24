@@ -4285,3 +4285,149 @@ full graph/engine/destructor lifetimes, active lifecycle/donor routing,
 BasicBlock simplification, ARM execution/IR, solver and LLVM remain separate.
 Existing allocation/ID-overflow, borrow-conflict, cyclic-graph and unbounded
 recursion boundaries remain unchanged.
+
+
+## ADR-098: Plan Context single-instruction disassembly integration
+
+Status: native planning completed (2026-11-24); implementation awaits approval.
+Claim `codex-context-disassembly-plan-2026-11-24`.
+
+Context: The user requested continuing rust-anything after completed ADR-097.
+Both CPU converters and shared Instruction data already exist, but ArmContext
+has no in-place decoder entry. A final decoded snapshot cannot preserve the
+native failure-time instruction writes, PC callback timing, saved ARM32
+handle/live Thumb split, retained opcode tail or sticky branch/control flags.
+[Primary-source contracts](research/context-disassembly-contracts.md).
+
+Decision: Prepare [one concrete plan](context-disassembly-plan.md). Propose
+ArmContext::disassemble(&mut self, &mut Instruction) -> Result<(), String>
+and the matching CallbackContext delegate. Refactor existing CPU conversion
+loops to expose std-only typed incremental updates without a graph/CPU Cargo
+cycle. Existing CPU/snapshot APIs retain their results. Use the actual CPU
+and IT state, callback-aware one-read PC fallback and native mutation order.
+Preserve partial headers/operands on errors, AArch64's stored Thumb, opcode
+tail, sticky flags, effect values and anchored expression/root identities.
+No second CPU, new external production crate, unsafe code, activation or IR
+execution is proposed. Reject size metadata above the allocated 16 bytes at
+a documented safe Rust boundary; no native out-of-bounds equivalence claim.
+
+Evidence: The new observer links to the unchanged pinned source build and
+checks 2,500 scenarios (800 ARM, 800 Thumb, 800 AArch64, 100 unconfigured).
+Ten repeat comparisons give 25,000 deterministic comparisons; each pass
+retains 27,426 complete ordered rows and performs 306,134 counted source-
+derived checks. Fresh/seeded/reused instructions include branches/returns,
+loads/shift/extend/system/vector controls, empty/invalid/unsupported operands,
+IT progression/nesting, zero/explicit/max addresses and PCs, mutating/failing
+PC callbacks, sticky retry and decoding inside a native memory callback.
+Seeded effects and expression roots query actual anchored identity.
+
+The independent invariant model covers sequencing, PC mutation/suppression,
+address/size/buffer rules, unchanged effects/expressions, early errors and
+selected successful/sticky metadata. Complete decoded IDs/text/operands,
+late-error metadata and hidden IT progression remain unprojected native
+regression observations, not an independent Capstone implementation. All
+fields must match a future Rust diff. Six valid JSON variants and 88 invalid
+requests freeze 2,594 future bridge inputs. No normalization, tolerance or
+known-difference waiver is introduced. Actual scoped Rust delegate coverage
+requires binding-free tests after approval; the native fixture catches
+operation failures inside the surrounding memory callback.
+
+Analyzer start_here is context_disassembly.py, one adapter package, wave 0,
+ready/readiness 87, PyO3; no keep/blocked units or external dependencies.
+Schema membership, fixed tuple indexing, strict-int checks and JSON exception
+risks were inspected. This analyzes the verification seam, not the C++ library.
+Existing Capstone remains a partial fit (Rust 5.0.6, oracle 5.0.7); std typed
+values and existing verification-only PyO3/JSON suffice for this unit.
+
+All 51 retained adapters rebuild and freshly match 91,803 native/Rust cases;
+the measured map preserves recording source pins. Workspace fmt, locked
+offline all-target check, warnings-denied Clippy, 827 tests and debug/release
+builds pass. All 6,349 initial files retain their boundary: 6,346 unchanged
+in place and three exact tracking-document before-images. Production Rust,
+Cargo, all prior recordings/generated files, selected native/dependency DLLs,
+source locks, the clean source pin and historical evidence retain their bytes.
+Historical verifiers are not resealed.
+[Validation](context-disassembly-planning/validation.json).
+
+Consequences: Wait for approval of this concrete plan and first unit before
+bridge, recording or production edits. No new Rust gate/diff/benchmark/shadow
+or activation is claimed. Opcode sizes above the physical buffer, arbitrary
+metadata and complete opcode families, callback alias mutation of the same
+suspended instruction, full graph/destructor lifetimes, active lifecycle/donor
+routing, block/memory disassembly, ARM execution/IR, solver and LLVM remain
+separate. Existing borrow-conflict, allocation/ID-overflow, cyclic graph and
+unbounded recursion boundaries remain. Whole-library migration is incomplete.
+
+## ADR-099: Implement Context single-instruction disassembly integration
+
+Status: implemented and verified (2026-11-24).
+Claim `codex-context-disassembly-2026-11-24`.
+
+Context: The user approved the concrete ADR-098 unit. Existing CPU decoders
+and shared Instruction values need an owning/scoped entry that preserves
+native mutation order, callback timing and decoder state on failure.
+[Approved plan](context-disassembly-plan.md) |
+[Checkpoint](context-disassembly-unit/CHECKPOINT.md).
+
+Decision: Add documented ArmContext::disassemble(&mut self, &mut Instruction)
+-> Result<(), String> and the CallbackContext delegate. Refactor existing
+ARM32/AArch64 conversion algorithms to emit std-only typed incremental
+updates alongside their compatible legacy JSON outputs. Context lowers
+updates through existing shared operands; no second CPU or final-snapshot
+replacement is used. Architecture and empty-opcode guards precede operand
+clearing; zero address reads PC through callbacks once. Capture ARM32
+decoder selection before the callback and use live Thumb afterward. Retain
+partial headers/operands, IT progression, physical opcode tail, AArch64's
+stored Thumb, positive sticky flags and untouched effects/expression/root
+identities. Reject opcode size above 16 before slicing or mutation with a
+documented safe Rust error, without probing native out-of-bounds behavior.
+
+Record the native adapter before production edits and implement the actual
+Context fixture in the generated crate's port.rs. Verification-only PyO3
+and stdlib JSON preserve strict parsing; ordered snapshots retain full native
+strings. Production manifests/dependencies remain unchanged. No new unsafe
+code, source activation, IR execution or decoder-version upgrade is added.
+Capstone remains a partial fit (Rust 5.0.6, oracle 5.0.7).
+
+Evidence: All 2,805 pre-edit cases match exactly, including 2,594 frozen
+planning inputs. Gate passes 12/12; four generated shadow modes replay all
+cases without mismatches, and 24 additional transport traps match. Twelve
+binding-free tests and four adapter tests pass. Two complete supplemental
+native errors test an invalid first operand and failure after one appended
+unknown register; they repeat ten times (20 comparisons) and match full Rust
+snapshots separately from the generated diff/gate corpus.
+
+The unchanged 2,500-scenario native matrix repeats ten times (25,000 exact
+comparisons), retaining 27,426 complete rows and 306,134 source-derived
+invariants/pass. The independent model covers sequencing/preservation/PC/
+early-error rules; decoded IDs/text/operands, late errors and IT progression
+remain complete unprojected native regression observations. Exact Rust diff
+compares all fields and anchored identities. Finite fixture coverage does
+not establish arbitrary opcodes/metadata or unanchored graph lifetimes.
+
+All 51 retained adapters freshly match 91,803 native/Rust cases. The measured
+map contains 52 adapters/94,608 cases with unchanged source pins. Workspace
+fmt, locked offline all-target check, warnings-denied Clippy, 843 tests and
+debug/release builds pass. Benchmark measurements include complete scenario
+setup, JSON, observations and bridge costs, with no direct-method, ARM
+execution or application speed claim.
+[Validation](context-disassembly-integration/validation.json).
+Scenario timing is 329.147 us native versus 267.777 us Rust (1.23x), with a
+ship verdict.
+
+Preservation: The 6,433-file initial dirty boundary is retained through
+6,423 unchanged files and ten exact approved before-images. Cargo adds only
+the new verification package; existing lock dependencies and production
+manifests retain their bytes. Frozen planning, earlier cases/generated
+bindings, native/source/dependency pins and historical verifiers retain
+their bytes and boundaries. The initial new generated receipt is archived;
+only mutable tool-cache entries are excluded from the immutable binding
+receipt. No recording or binding hash is changed.
+[Audit](context-disassembly-integration/AUDIT.md).
+
+Consequences: Stop at this completed approved unit. No original-source
+activation or next unit has started. Memory/block decoding, same-instruction
+callback alias mutation, active lifecycle/donor replacement, full graph/
+destructor lifetimes, ARM execution/IR, solver and LLVM remain separate.
+Existing borrow-conflict, allocation/ID-overflow, cyclic-graph and unbounded
+recursion boundaries remain. Whole-library migration is incomplete.

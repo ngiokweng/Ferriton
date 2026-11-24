@@ -5,6 +5,10 @@
 
 use capstone::arch::arm::{ArmCC, ArmInsn, ArmOperandType, ArmShift};
 use capstone::prelude::*;
+use ferriton_architecture_values_core::{
+    DecodedHeader, DecodedMemoryOperand, DecodedOperandValue, Immediate as SharedImmediate,
+    InstructionUpdate, Register as SharedRegister, RegisterId,
+};
 use ferriton_arm_operands_core::ArmOperandProperties;
 use num_bigint::BigUint;
 use num_traits::ToPrimitive;
@@ -545,6 +549,28 @@ impl Arm32Cpu {
         self.cpu.clear();
     }
 
+    /// Decode at resolved `address` with the handle selected before caller callbacks.
+    /// Emit each instruction write, retaining live Thumb/IT state when a later stage fails.
+    pub fn disassemble_updates(
+        &mut self,
+        code: &[u8],
+        address: u64,
+        selected_thumb: bool,
+        mut emit: impl FnMut(InstructionUpdate) -> Result<(), String>,
+    ) -> Result<(), String> {
+        if code.is_empty() {
+            return Err("Arm32Cpu::disassembly(): Opcode and opcodeSize must be definied.".into());
+        }
+        decode_resolved(&mut self.cpu, code, address, selected_thumb, &mut emit)
+            .map(|_| ())
+            .map_err(|error| {
+                error
+                    .strip_prefix("Disassembly:")
+                    .unwrap_or(&error)
+                    .to_owned()
+            })
+    }
+
     pub fn disassemble(&mut self, code: &[u8], address: Option<u64>) -> Result<Value, String> {
         let mut value = self.disassemble_with_properties(code, address)?;
         legacy_visible(&mut value);
@@ -714,22 +740,75 @@ fn capstone_register(id: capstone::RegId) -> Reg {
         .unwrap_or_else(invalid_register)
 }
 
+fn decoded_register(r: Reg, properties: &ArmOperandProperties) -> Result<SharedRegister, String> {
+    let mut value = SharedRegister::new(
+        RegisterId(r.id),
+        r.name().into(),
+        RegisterId(r.parent),
+        r.bits - 1,
+        0,
+        r.mutable,
+    )?;
+    *value.properties_mut() = *properties;
+    Ok(value)
+}
+
+fn decoded_immediate(
+    value: i64,
+    size: usize,
+    properties: &ArmOperandProperties,
+) -> Result<SharedImmediate, String> {
+    let mut result = if size == 0 {
+        SharedImmediate::default()
+    } else {
+        SharedImmediate::new(value as u64, size as u32)?
+    };
+    *result.properties_mut() = *properties;
+    Ok(result)
+}
+
+fn emit_operand(
+    (json, value): (Value, Option<DecodedOperandValue>),
+    operands: &mut Vec<Value>,
+    emit: &mut dyn FnMut(InstructionUpdate) -> Result<(), String>,
+) -> Result<(), String> {
+    if let Some(value) = value {
+        emit(InstructionUpdate::Operand(Box::new(value)))?;
+    }
+    operands.push(json);
+    Ok(())
+}
+
 fn operand(
     raw: capstone::arch::arm::ArmOperand,
     instruction: ArmInsn,
     thumb: bool,
     address: u64,
-) -> Result<Value, String> {
+) -> Result<(Value, Option<DecodedOperandValue>), String> {
     match raw.op_type {
         ArmOperandType::Reg(id) => {
-            Ok(json!({"reg": shifted_register(capstone_register(id), raw.shift, raw.subtracted)?}))
+            let properties = shifted_properties(raw.shift, raw.subtracted)?;
+            Ok((
+                json!({"reg": shifted_register(capstone_register(id), raw.shift, raw.subtracted)?}),
+                Some(DecodedOperandValue::Register(decoded_register(
+                    capstone_register(id),
+                    &properties,
+                )?)),
+            ))
         }
         ArmOperandType::Imm(v) => {
             let mut properties = ArmOperandProperties::new();
             properties.set_subtracted(raw.subtracted);
             let mut out = imm(i64::from(v), 4);
             out["subtracted"] = json!(properties.is_subtracted());
-            Ok(json!({"imm": out}))
+            Ok((
+                json!({"imm": out}),
+                Some(DecodedOperandValue::Immediate(decoded_immediate(
+                    i64::from(v),
+                    4,
+                    &properties,
+                )?)),
+            ))
         }
         ArmOperandType::Mem(m) => {
             let size = match instruction {
@@ -756,11 +835,26 @@ fn operand(
             } else {
                 0
             };
-            Ok(
+            let defaults = ArmOperandProperties::new();
+            let typed = DecodedMemoryOperand {
+                bits: size * 8,
+                pc_relative: relative,
+                base: decoded_register(base, &defaults)?,
+                index: decoded_register(index, &shifted_properties(raw.shift, raw.subtracted)?)?,
+                segment: SharedRegister::default(),
+                displacement: decoded_immediate(i64::from(m.disp()), 4, &defaults)?,
+                scale: decoded_immediate(
+                    i64::from(index.id != 0),
+                    if index.id != 0 { 4 } else { 0 },
+                    &defaults,
+                )?,
+            };
+            Ok((
                 json!({"mem": {"address":"0x0", "pc_relative":format!("0x{relative:x}"), "bits":size*8,"size":size,
                 "base":register_json(base), "index":shifted_register(index, raw.shift, raw.subtracted)?,
                 "segment":register_json(invalid_register()), "disp":imm(i64::from(m.disp()),4), "scale":scale}}),
-            )
+                Some(DecodedOperandValue::Memory(Box::new(typed))),
+            ))
         }
         _ => Err("Disassembly:Arm32Cpu::disassembly(): Invalid operand.".into()),
     }
@@ -829,8 +923,18 @@ fn decode(cpu: &mut Cpu, op: &Value) -> Result<Value, String> {
     } else {
         requested
     };
+    decode_resolved(cpu, &bytes, address, cpu.thumb, &mut |_| Ok(()))
+}
+
+fn decode_resolved(
+    cpu: &mut Cpu,
+    bytes: &[u8],
+    address: u64,
+    selected_thumb: bool,
+    emit: &mut dyn FnMut(InstructionUpdate) -> Result<(), String>,
+) -> Result<Value, String> {
     let thumb = cpu.thumb;
-    let decoder = if thumb {
+    let decoder = if selected_thumb {
         &mut cpu.thumb_decoder
     } else {
         &mut cpu.arm_decoder
@@ -839,7 +943,7 @@ fn decode(cpu: &mut Cpu, op: &Value) -> Result<Value, String> {
         *decoder = Some(
             Capstone::new()
                 .arm()
-                .mode(if thumb {
+                .mode(if selected_thumb {
                     arch::arm::ArchMode::Thumb
                 } else {
                     arch::arm::ArchMode::Arm
@@ -852,7 +956,7 @@ fn decode(cpu: &mut Cpu, op: &Value) -> Result<Value, String> {
     let cs = decoder.as_ref().ok_or("Disassembly:missing decoder")?;
     // Triton decodes the whole supplied buffer, retaining Capstone IT state, but returns only instruction zero.
     let instructions = cs
-        .disasm_all(&bytes, address)
+        .disasm_all(bytes, address)
         .map_err(|e| format!("Disassembly:{e}"))?;
     let insn = instructions
         .iter()
@@ -872,6 +976,17 @@ fn decode(cpu: &mut Cpu, op: &Value) -> Result<Value, String> {
         text.push(' ');
         text.push_str(insn.op_str().unwrap_or_default());
     }
+    emit(InstructionUpdate::Header(Box::new(DecodedHeader {
+        architecture: 2,
+        instruction_type: generated::instruction_id(insn.id().0),
+        size: insn.bytes().len() as u32,
+        disassembly: text.clone(),
+        condition: cc,
+        write_back: arm.writeback(),
+        update_flags: flags,
+        thumb: Some(thumb),
+        opcode: Some(insn.bytes().to_vec()),
+    })))?;
     if instruction == ArmInsn::ARM_INS_IT {
         if cpu.it_index < cpu.it.len() {
             return Err(
@@ -899,16 +1014,23 @@ fn decode(cpu: &mut Cpu, op: &Value) -> Result<Value, String> {
         cpu.it_index += 1;
     }
     // State above advances even if operand conversion below fails.
-    let mut operands = arm
-        .operands()
-        .map(|raw| operand(raw, instruction, thumb, address))
-        .collect::<Result<Vec<_>, _>>()?;
+    emit(InstructionUpdate::Condition(cc))?;
+    emit(InstructionUpdate::UpdateFlags(flags))?;
+    let mut operands = Vec::new();
+    for raw in arm.operands() {
+        emit_operand(
+            operand(raw, instruction, thumb, address)?,
+            &mut operands,
+            emit,
+        )?;
+    }
     if matches!(
         instruction,
         ArmInsn::ARM_INS_ADC | ArmInsn::ARM_INS_RSC | ArmInsn::ARM_INS_SBC
     ) && text.as_bytes().get(3) != Some(&b's')
     {
         flags = false;
+        emit(InstructionUpdate::UpdateFlags(false))?;
     }
     if thumb
         && operands.len() == 2
@@ -929,6 +1051,7 @@ fn decode(cpu: &mut Cpu, op: &Value) -> Result<Value, String> {
         )
     {
         operands.insert(0, operands[0].clone());
+        emit(InstructionUpdate::DuplicateFirstOperand)?;
     }
     let branch = detail
         .groups()
@@ -936,6 +1059,12 @@ fn decode(cpu: &mut Cpu, op: &Value) -> Result<Value, String> {
         .any(|g| cs.group_name(*g).as_deref() == Some("jump"));
     let control = branch
         || (instruction == ArmInsn::ARM_INS_POP && operands.iter().any(|o| o["reg"]["id"] == 1300));
+    if branch {
+        emit(InstructionUpdate::Branch)?;
+    }
+    if control {
+        emit(InstructionUpdate::ControlFlow)?;
+    }
     Ok(
         json!({"address":format!("0x{:x}",insn.address()),"next":format!("0x{:x}",insn.address().wrapping_add(insn.bytes().len() as u64)),
         "code":hex::encode(insn.bytes()), "size":insn.bytes().len(), "disassembly":text, "type":generated::instruction_id(insn.id().0),
@@ -1191,7 +1320,7 @@ mod tests {
             subtracted: true,
             ..Default::default()
         };
-        let out = operand(raw, ArmInsn::ARM_INS_SUB, false, 0x1000).unwrap();
+        let (out, _) = operand(raw, ArmInsn::ARM_INS_SUB, false, 0x1000).unwrap();
         assert_eq!(out["imm"]["value"], "0x7");
         assert_eq!(out["imm"]["subtracted"], true);
         assert_eq!(out["imm"]["shift"], 0);

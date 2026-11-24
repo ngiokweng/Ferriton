@@ -403,6 +403,20 @@ dependencies = [
 ]
 
 [[package]]
+name = "ferriton-context-disassembly"
+version = "0.1.0"
+dependencies = [
+ "ferriton-architecture-values-core",
+ "ferriton-arm-context-core",
+ "ferriton-arm-operands-core",
+ "ferriton-ast-foundation-core",
+ "num-bigint",
+ "pyo3",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "ferriton-context-lea"
 version = "0.1.0"
 dependencies = [

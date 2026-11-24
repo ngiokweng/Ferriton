@@ -1,5 +1,102 @@
 # Triton Rust port map
 
+ADR-099 implements the user-approved ADR-098 Context single-instruction
+disassembly unit (done, 2026-11-24), claim
+`codex-context-disassembly-2026-11-24`.
+[Checkpoint](context-disassembly-unit/CHECKPOINT.md) |
+[Validation](context-disassembly-integration/validation.json) |
+[Preservation](context-disassembly-integration/AUDIT.md) |
+[Measured map](context-disassembly-integration/PORT_MAP.md).
+
+Owning/scoped disassemble methods now apply std-only typed incremental
+updates from the existing CPU converters to the current shared Instruction.
+Native early guards, PC callbacks/sticky retry, selected versus live Thumb,
+IT state, partial headers/operands, opcode tail, AArch64 stored Thumb,
+retained effects/roots and sticky flags keep their ordering. Opcode size
+above 16 returns a safe Rust error before slicing or operand mutation.
+No new external production dependency, unsafe code or execution/IR is added.
+
+All 2,805 recorded cases match, including 2,594 frozen inputs. Gate passes
+12/12; four shadow modes have zero mismatches. Twelve binding-free tests,
+four adapter tests and 24 additional transport traps pass. The unchanged
+2,500-scenario native matrix repeats ten times, retaining 27,426 complete
+rows and checking 306,134 source-derived invariants/pass. Complete decoded
+metadata, late errors and IT progression remain unprojected native regression
+evidence outside the invariant model. Two additional complete error snapshots
+match Rust and repeat ten times separately from the generated-case corpus.
+
+All 51 retained adapters freshly match 91,803 native/Rust cases. The measured
+map has 52 adapters/94,608 cases with unchanged recording source pins.
+Workspace fmt, locked offline all-target check, warnings-denied Clippy,
+843 tests and debug/release builds pass. Benchmark measurements include
+scenario setup, JSON, observations and bridge costs; they establish no
+direct-method or application speed claim.
+Scenario timing is 329.147 us native versus 267.777 us Rust (1.23x), with a
+ship verdict.
+
+The initial 6,433-file dirty boundary is retained through 6,423 unchanged
+files and ten exact before-images. Cargo adds only the verification package;
+production dependency entries and historical evidence retain their bytes.
+Historical verifiers are not resealed. No original-source activation occurs.
+
+| Current bounded unit | State | Next action |
+| --- | --- | --- |
+| Context single-instruction disassembly | Done, ADR-099 | Stop at this completed approved unit |
+
+Use context-disassembly-unit/verify.py with isolated Python 3.14.6 as in the
+checkpoint. Keep compilation and DLL-loaded verification separate. Memory/
+block decoding, same-instruction callback alias mutation, active lifecycle/
+donor replacement, ARM execution/IR, solver and LLVM remain separate. No next
+unit has started; load rust-anything on continuation. Whole-library migration
+remains incomplete.
+
+The following notes describe the completed ADR-098 planning checkpoint.
+
+ADR-098 completes native Context single-instruction disassembly planning
+(2026-11-24), claim `codex-context-disassembly-plan-2026-11-24` (planning done).
+[Concrete plan](context-disassembly-plan.md) |
+[Primary-source contracts](research/context-disassembly-contracts.md) |
+[Validation](context-disassembly-planning/validation.json) |
+[Measured retained map](context-disassembly-planning/PORT_MAP.md).
+
+Propose owning/scoped in-place disassemble methods, using the actual CPU and
+existing conversion algorithms through std-only incremental typed updates.
+Preserve failure-time mutations, PC fallback/callback suppression, saved
+ARM32 decoder selection versus live Thumb, IT state, opcode tail, sticky
+flags and retained effects/expression roots. Guard oversized opcode metadata
+at the safe Rust boundary without probing native out-of-bounds reads.
+No new external production crate, unsafe code, source activation or execution.
+
+The 2,500 native scenarios repeat ten times, retaining 27,426 complete ordered
+rows and performing 306,134 source-derived checks/pass. Complete decoded
+IDs/text/operands, late-error partial metadata and hidden IT progression are
+unprojected native regression observations outside the independent model.
+Six valid transport variants and 88 malformed inputs freeze 2,594 future
+bridge cases. Actual scoped Rust entry tests follow only after approval.
+
+All 51 retained adapters freshly match 91,803 native/Rust cases; recording
+source pins are unchanged. Workspace fmt, locked offline all-target check,
+warnings-denied Clippy, 827 tests and debug/release builds pass. The 6,349
+initial files retain their boundary through 6,346 unchanged files and three
+exact documentation before-images. Production/Cargo, historical evidence,
+recordings and generated code retain their bytes. No new Rust bridge, diff,
+gate, benchmark, shadow or activation is claimed.
+
+Use context-disassembly-planning/build.py then verify.py with isolated Python
+3.14.6 as in the plan. Phases: native, workspace, retained, map, report. Keep
+compilation separate from DLL-loaded phases. Historical verifiers retain
+their own boundaries and must not be resealed. Await approval of this concrete
+unit before bridge/recording/production edits. Memory/block disassembly,
+active lifecycle/donor routing, mutation of the suspended instruction through
+callback aliases, ARM execution/IR, solver and LLVM remain separate. Load
+rust-anything next; the whole-library migration remains incomplete.
+
+| Current bounded unit | State | Next action |
+| --- | --- | --- |
+| Context single-instruction disassembly | Native planning done, ADR-098 | Await concrete implementation approval |
+
+The following notes describe completed ADR-097 and earlier checkpoints.
+
 ADR-097 implements the user-approved ADR-096 LEA base/index CPU-validity
 unit (done, 2026-11-24), claim `codex-lea-register-validity-2026-11-24`.
 [Checkpoint](lea-register-validity-unit/CHECKPOINT.md) |

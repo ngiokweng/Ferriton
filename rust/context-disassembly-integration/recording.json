@@ -1,0 +1,10 @@
+{
+  "cases": 2805,
+  "frozen_cases": 2594,
+  "reference_sha256": "5b9716a9c3bc46406c8456bca80048b10dda246e1f87348b48262cf60ed7c3bc",
+  "sha256": {
+    "rust/context-disassembly-unit/cases.jsonl": "4d51d45a7ea8d9dff07fb49ec9f7e5b4aa411f5077a5167adc2f096ccd9c62bc",
+    "rust/context-disassembly-unit/recorded-from.json": "e35dc57885d4c030118468aa76462d9126db2732afa615c5864387f6a2027fbe",
+    "rust/context-disassembly-unit/rust-anything.json": "0ea243b9266c924215241706e1fb766e10e793f4e4f512a5d278973b3fed17f5"
+  }
+}

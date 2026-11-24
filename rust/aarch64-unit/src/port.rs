@@ -5,6 +5,10 @@
 
 use capstone::arch::arm64::{Arm64CC, Arm64Extender, Arm64OperandType, Arm64Shift, Arm64Vas};
 use capstone::prelude::*;
+use ferriton_architecture_values_core::{
+    DecodedHeader, DecodedMemoryOperand, DecodedOperandValue, Immediate as SharedImmediate,
+    InstructionUpdate, Register as SharedRegister, RegisterId,
+};
 use ferriton_arm_operands_core::ArmOperandProperties;
 use num_bigint::BigUint;
 use num_traits::ToPrimitive;
@@ -581,6 +585,30 @@ impl Aarch64Cpu {
         self.cpu.clear();
     }
 
+    /// Decode `code` at resolved `address`, emitting writes before any later error.
+    /// A literal zero address stays zero; callers own PC fallback and callbacks.
+    pub fn disassemble_updates(
+        &self,
+        code: &[u8],
+        address: u64,
+        mut emit: impl FnMut(InstructionUpdate) -> Result<(), String>,
+    ) -> Result<(), String> {
+        if code.is_empty() {
+            return Err(
+                "AArch64Cpu::disassembly(): Opcode and opcodeSize must be definied.".into(),
+            );
+        }
+        decode_resolved(code, address, &mut emit)
+            .map(|_| ())
+            .map_err(|error| {
+                error
+                    .strip_prefix("TypeError: ")
+                    .or_else(|| error.strip_prefix("Disassembly:"))
+                    .unwrap_or(&error)
+                    .to_owned()
+            })
+    }
+
     pub fn disassemble(&self, code: &[u8], address: Option<u64>) -> Result<Value, String> {
         let mut value = self.disassemble_with_properties(code, address)?;
         legacy_visible(&mut value);
@@ -816,7 +844,49 @@ fn is_raw_system_register_name(name: &str) -> bool {
         && fields.next().is_none()
 }
 
-fn operand(raw: capstone::arch::arm64::Arm64Operand, size: usize) -> Result<Value, String> {
+fn decoded_register(r: Reg, properties: &ArmOperandProperties) -> Result<SharedRegister, String> {
+    let mut value = SharedRegister::new(
+        RegisterId(r.id),
+        r.name().into(),
+        RegisterId(r.parent),
+        r.bits - 1,
+        0,
+        r.mutable,
+    )?;
+    *value.properties_mut() = *properties;
+    Ok(value)
+}
+
+fn decoded_immediate(
+    value: i64,
+    size: usize,
+    properties: &ArmOperandProperties,
+) -> Result<SharedImmediate, String> {
+    let mut result = if size == 0 {
+        SharedImmediate::default()
+    } else {
+        SharedImmediate::new(value as u64, size as u32)?
+    };
+    *result.properties_mut() = *properties;
+    Ok(result)
+}
+
+fn emit_operand(
+    (json, value): (Value, Option<DecodedOperandValue>),
+    operands: &mut Vec<Value>,
+    emit: &mut dyn FnMut(InstructionUpdate) -> Result<(), String>,
+) -> Result<(), String> {
+    if let Some(value) = value {
+        emit(InstructionUpdate::Operand(Box::new(value)))?;
+    }
+    operands.push(json);
+    Ok(())
+}
+
+fn operand(
+    raw: capstone::arch::arm64::Arm64Operand,
+    size: usize,
+) -> Result<(Value, Option<DecodedOperandValue>), String> {
     let mut properties = shifted_properties(raw.shift)?;
     match raw.op_type {
         Arm64OperandType::Reg(id) => {
@@ -826,9 +896,22 @@ fn operand(raw: capstone::arch::arm64::Arm64Operand, size: usize) -> Result<Valu
                 .set_vas_type(vas(raw.vas))
                 .map_err(property_error)?;
             properties.set_vector_index(raw.vector_index.map_or(-1, |index| index as i32));
-            Ok(json!({"reg":register_with_properties(r, &properties)}))
+            Ok((
+                json!({"reg":register_with_properties(r, &properties)}),
+                Some(DecodedOperandValue::Register(decoded_register(
+                    r,
+                    &properties,
+                )?)),
+            ))
         }
-        Arm64OperandType::Imm(v) => Ok(json!({"imm":imm(v,8,&properties)})),
+        Arm64OperandType::Imm(v) => Ok((
+            json!({"imm":imm(v,8,&properties)}),
+            Some(DecodedOperandValue::Immediate(decoded_immediate(
+                v,
+                8,
+                &properties,
+            )?)),
+        )),
         Arm64OperandType::Mem(m) => {
             let to_reg = |id: capstone::RegId| {
                 generated::REGISTER_ROWS
@@ -857,9 +940,24 @@ fn operand(raw: capstone::arch::arm64::Arm64Operand, size: usize) -> Result<Valu
             } else {
                 imm(0, 0, &ArmOperandProperties::new())
             };
-            Ok(
+            let defaults = ArmOperandProperties::new();
+            let typed = DecodedMemoryOperand {
+                bits: if size == 0 { 64 } else { (size * 8) as u32 },
+                pc_relative: 0,
+                base: decoded_register(base.unwrap_or_else(invalid_register), &defaults)?,
+                index: decoded_register(index.unwrap_or_else(invalid_register), &properties)?,
+                segment: SharedRegister::default(),
+                displacement: decoded_immediate(m.disp() as i64, imm_size, &defaults)?,
+                scale: decoded_immediate(
+                    i64::from(index.is_some()),
+                    if index.is_some() { imm_size } else { 0 },
+                    &defaults,
+                )?,
+            };
+            Ok((
                 json!({"mem":{"address":"0x0","bits":if size==0{64}else{size*8},"size":if size==0{8}else{size},"base":basej,"index":indexj,"segment":register_json(register_named("xzr").unwrap().invalid()),"disp":imm(m.disp() as i64,imm_size,&ArmOperandProperties::new()),"scale":scale}}),
-            )
+                Some(DecodedOperandValue::Memory(Box::new(typed))),
+            ))
         }
         Arm64OperandType::Fp(v) => {
             if size == 0 {
@@ -873,12 +971,25 @@ fn operand(raw: capstone::arch::arm64::Arm64Operand, size: usize) -> Result<Valu
             } else {
                 v.to_bits() as i64
             };
-            Ok(json!({"imm":imm(bits,size,&properties)}))
+            Ok((
+                json!({"imm":imm(bits,size,&properties)}),
+                Some(DecodedOperandValue::Immediate(decoded_immediate(
+                    bits,
+                    size,
+                    &properties,
+                )?)),
+            ))
         }
         Arm64OperandType::RegMrs(id) | Arm64OperandType::RegMsr(id) | Arm64OperandType::Sys(id) => {
-            Ok(json!({"reg":register_json(capstone_register(id))}))
+            Ok((
+                json!({"reg":register_json(capstone_register(id))}),
+                Some(DecodedOperandValue::Register(decoded_register(
+                    capstone_register(id),
+                    &ArmOperandProperties::new(),
+                )?)),
+            ))
         }
-        Arm64OperandType::Barrier(_) => Ok(json!({"barrier":true})),
+        Arm64OperandType::Barrier(_) => Ok((json!({"barrier":true}), None)),
         Arm64OperandType::Invalid => {
             Err("Disassembly:AArch64Cpu::disassembly(): Invalid operand.".into())
         }
@@ -935,6 +1046,14 @@ fn decode(cpu: &Cpu, op: &Value) -> Result<Value, String> {
     } else {
         requested_address
     };
+    decode_resolved(&bytes, address, &mut |_| Ok(()))
+}
+
+fn decode_resolved(
+    bytes: &[u8],
+    address: u64,
+    emit: &mut dyn FnMut(InstructionUpdate) -> Result<(), String>,
+) -> Result<Value, String> {
     let cs = Capstone::new()
         .arm64()
         .mode(arch::arm64::ArchMode::Arm)
@@ -942,7 +1061,7 @@ fn decode(cpu: &Cpu, op: &Value) -> Result<Value, String> {
         .build()
         .map_err(|e| format!("Disassembly:{e}"))?;
     let instructions = cs
-        .disasm_count(&bytes, address, 1)
+        .disasm_count(bytes, address, 1)
         .map_err(|e| format!("Disassembly:{e}"))?;
     let insn = instructions.iter().next().ok_or_else(|| {
         "TypeError: AArch64Cpu::disassembly(): Failed to disassemble the given code.".to_string()
@@ -964,6 +1083,33 @@ fn decode(cpu: &Cpu, op: &Value) -> Result<Value, String> {
         "ldrsw" | "ldtrsw" | "ldursw" | "ldapursw" => 4,
         _ => 0,
     };
+    let mut id = generated::instruction_id(insn.id().0);
+    if insn.mnemonic() == Some("movn") {
+        id = generated::instruction_name_id("MOVN");
+    } else if insn.mnemonic() == Some("movz") {
+        id = generated::instruction_name_id("MOVZ");
+    }
+    let branch = detail
+        .groups()
+        .iter()
+        .any(|g| cs.group_name(*g).as_deref() == Some("jump"));
+    let control = branch || insn.mnemonic() == Some("ret");
+    let mut text = insn.mnemonic().unwrap_or_default().to_string();
+    if !insn.op_str().unwrap_or_default().is_empty() {
+        text.push(' ');
+        text.push_str(insn.op_str().unwrap_or_default());
+    }
+    emit(InstructionUpdate::Header(Box::new(DecodedHeader {
+        architecture: 1,
+        instruction_type: id,
+        size: insn.bytes().len() as u32,
+        disassembly: text.clone(),
+        condition: condition(arm.cc()),
+        write_back: arm.writeback(),
+        update_flags: arm.update_flags(),
+        thumb: None,
+        opcode: None,
+    })))?;
     let mut size = 0usize;
     let mut operands = Vec::new();
     for raw in arm.operands() {
@@ -987,7 +1133,18 @@ fn decode(cpu: &Cpu, op: &Value) -> Result<Value, String> {
                 } else {
                     immediate_size
                 };
-                operands.push(json!({"imm":imm(v,immediate_size,&properties)}));
+                emit_operand(
+                    (
+                        json!({"imm":imm(v,immediate_size,&properties)}),
+                        Some(DecodedOperandValue::Immediate(decoded_immediate(
+                            v,
+                            immediate_size,
+                            &properties,
+                        )?)),
+                    ),
+                    &mut operands,
+                    emit,
+                )?;
             }
             Arm64OperandType::Reg(_)
             | Arm64OperandType::RegMrs(_)
@@ -1012,43 +1169,36 @@ fn decode(cpu: &Cpu, op: &Value) -> Result<Value, String> {
                     }
                 }
                 let j = operand(raw, size)?;
-                size = j
-                    .get("reg")
-                    .and_then(|r| r.get("size"))
-                    .and_then(Value::as_u64)
-                    .map_or(8, |v| v as usize);
+                size =
+                    j.0.get("reg")
+                        .and_then(|r| r.get("size"))
+                        .and_then(Value::as_u64)
+                        .map_or(8, |v| v as usize);
                 if memsize > 0 {
                     size = memsize;
                 }
-                operands.push(j);
+                emit_operand(j, &mut operands, emit)?;
             }
             Arm64OperandType::Mem(_) => {
                 let mut j = operand(raw, size)?;
                 if memsize > 0 {
-                    j["mem"]["bits"] = json!(memsize * 8);
-                    j["mem"]["size"] = json!(memsize);
+                    j.0["mem"]["bits"] = json!(memsize * 8);
+                    j.0["mem"]["size"] = json!(memsize);
+                    if let Some(DecodedOperandValue::Memory(mem)) = &mut j.1 {
+                        mem.bits = (memsize * 8) as u32;
+                    }
                 }
-                operands.push(j);
+                emit_operand(j, &mut operands, emit)?;
             }
             Arm64OperandType::Barrier(_) => {}
-            _ => operands.push(operand(raw, size)?),
+            _ => emit_operand(operand(raw, size)?, &mut operands, emit)?,
         }
     }
-    let mut id = generated::instruction_id(insn.id().0);
-    if insn.mnemonic() == Some("movn") {
-        id = generated::instruction_name_id("MOVN");
-    } else if insn.mnemonic() == Some("movz") {
-        id = generated::instruction_name_id("MOVZ");
+    if branch {
+        emit(InstructionUpdate::Branch)?;
     }
-    let branch = detail
-        .groups()
-        .iter()
-        .any(|g| cs.group_name(*g).as_deref() == Some("jump"));
-    let control = branch || insn.mnemonic() == Some("ret");
-    let mut text = insn.mnemonic().unwrap_or_default().to_string();
-    if !insn.op_str().unwrap_or_default().is_empty() {
-        text.push(' ');
-        text.push_str(insn.op_str().unwrap_or_default());
+    if control {
+        emit(InstructionUpdate::ControlFlow)?;
     }
     Ok(
         json!({"address":format!("0x{:x}",insn.address()),"next":format!("0x{:x}",insn.address().wrapping_add(insn.bytes().len() as u64)),"code":hex::encode(bytes),"size":insn.bytes().len(),"disassembly":text,"type":id,"condition":condition(arm.cc()),"writeback":arm.writeback(),"update_flags":arm.update_flags(),"branch":branch,"control_flow":control,"operands":operands}),
