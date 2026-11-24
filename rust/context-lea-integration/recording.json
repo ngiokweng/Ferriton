@@ -1,0 +1,11 @@
+{
+  "cases": 471,
+  "frozen_cases": 260,
+  "recorded_before_production_changes": true,
+  "sha256": {
+    "rust/reference/context_lea.py": "392f22d8bd3bbc2b068af0069a868f191e1e08ccf28b6cf3286764d14240580e",
+    "rust/context-lea-unit/cases.jsonl": "48fcb353c74b90658ed80ca8d8f9be60af12487a1b9bea8f70a450d93752110a",
+    "rust/context-lea-unit/recorded-from.json": "8fb692f910d97e7929c7ab964b574170e716f3707b3dc4b076c8fa8533e195a4",
+    "rust/context-lea-unit/rust-anything.json": "f7b85ca277c917c4bf7f475e3bbb4f819fff547017eb33adfbace42056b3125c"
+  }
+}

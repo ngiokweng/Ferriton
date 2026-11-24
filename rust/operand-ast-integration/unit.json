@@ -1,0 +1,26 @@
+{
+  "cases": 4917,
+  "gate_checks": 12,
+  "shadows": {
+    "old": {
+      "passed": 4917,
+      "calls": 0,
+      "mismatches": 0
+    },
+    "shadow": {
+      "passed": 4917,
+      "calls": 4917,
+      "mismatches": 0
+    },
+    "new": {
+      "passed": 4917,
+      "calls": 0,
+      "mismatches": 0
+    },
+    "original-override": {
+      "passed": 4917,
+      "calls": 0,
+      "mismatches": 0
+    }
+  }
+}

@@ -623,6 +623,47 @@ impl NodeHandle {
     }
 }
 
+/// Simplify `root` through `transform`, visiting nonzero-width children in FIFO order.
+/// With `callbacks_defined` false, return the same nonnull owner without walking.
+/// Callback and initializer errors retain earlier mutations and escape unchanged.
+pub fn simplify_ast_with(
+    root: Option<&NodeHandle>,
+    callbacks_defined: bool,
+    mut transform: impl FnMut(&NodeHandle) -> Result<NodeHandle, String>,
+) -> Result<NodeHandle, String> {
+    let root =
+        root.ok_or_else(|| "SymbolicSimplification::simplify(): node cannot be null.".to_string())?;
+    if !callbacks_defined {
+        return Ok(root.clone());
+    }
+    let simplified = transform(root)?;
+    let mut worklist = VecDeque::from([simplified.clone()]);
+    // Shared owners must be visited per edge occurrence, including repeated descendants.
+    while let Some(parent) = worklist.pop_front() {
+        let mut needs_update = false;
+        let mut index = 0;
+        loop {
+            // Release the node borrow before user code and read each current slot in turn.
+            let next = parent.rc().borrow().children.get(index).cloned();
+            let Some(child) = next else { break };
+            let child = child
+                .ok_or_else(|| "AbstractNode::setChild(): child cannot be null.".to_string())?;
+            if child.bitvector_size() != 0 {
+                let replacement = transform(&child)?;
+                // Native setChild installs links before initialization can fail.
+                parent.set_child(index as u32, Some(&replacement))?;
+                needs_update |= !replacement.can_replace_without_update(&child);
+                worklist.push_back(replacement);
+            }
+            index += 1;
+        }
+        if needs_update {
+            parent.init(true)?;
+        }
+    }
+    Ok(simplified)
+}
+
 impl Drop for NodeHandle {
     fn drop(&mut self) {
         let Some(initial) = self.0.take() else {
@@ -1017,7 +1058,7 @@ impl PathManager {
 pub type ContextHandle = Rc<RefCell<AstContext>>;
 pub type VariableHandle = Rc<RefCell<SymbolicVariable>>;
 
-const VOLATILE_EXPRESSION: u32 = 2;
+pub const VOLATILE_EXPRESSION: u32 = 2;
 
 fn extension_value_child(node: &NodeHandle) -> Result<Option<NodeHandle>, String> {
     if !matches!(node.node_type(), NodeType::Sx | NodeType::Zx) {
@@ -1046,6 +1087,16 @@ pub struct SymbolicRegistry {
     symbolic_bytes: HashMap<u64, ExpressionHandle>,
     aligned_memory: BTreeMap<u64, (u32, ExpressionHandle)>,
     memory_array: Option<ExpressionHandle>,
+}
+
+/// An expression ID reserved before callback-driven simplification completes.
+///
+/// Native publication happens only after simplification succeeds, so a pending
+/// allocation can consume an ID without leaving a live weak registry entry.
+pub struct PendingExpression {
+    id: u64,
+    kind: u32,
+    comment: String,
 }
 
 /// Direct ARM taint state sharing the symbolic registry's mode settings.
@@ -1291,6 +1342,12 @@ pub struct RegistryCopyObservation {
 }
 
 impl SymbolicRegistry {
+    /// Return the same nonnull `root` for this callback-free registry.
+    /// Context-owned callback chains use `simplify_ast_with` without borrowing the registry.
+    pub fn simplify(&self, root: Option<&NodeHandle>) -> Result<NodeHandle, String> {
+        simplify_ast_with(root, false, |node| Ok(node.clone()))
+    }
+
     pub fn new(modes: Rc<RefCell<Modes>>, ast_context: ContextHandle) -> Self {
         Self {
             paths: PathManager::new(modes, ast_context),
@@ -1451,6 +1508,41 @@ impl SymbolicRegistry {
         Ok(expression)
     }
 
+    /// Return the current array owner without allocating or running user callbacks.
+    pub fn current_memory_array(&self) -> Option<ExpressionHandle> {
+        self.memory_array.clone()
+    }
+
+    /// Install a successfully allocated array owner after callback dispatch completes.
+    pub fn install_memory_array(&mut self, expression: &ExpressionHandle) {
+        self.memory_array = Some(expression.clone());
+    }
+
+    /// Cache `expression` at captured `address`/`size`, independently of its origin metadata.
+    pub fn install_aligned_memory(
+        &mut self,
+        address: u64,
+        size: u32,
+        expression: &ExpressionHandle,
+    ) -> Result<(), String> {
+        self.add_aligned_memory(&MemoryAccess::new(address, size)?, expression);
+        Ok(())
+    }
+
+    /// Install a completed byte expression, updating the array before its origin and byte slot.
+    pub fn install_memory_byte(
+        &mut self,
+        address: u64,
+        expression: ExpressionHandle,
+    ) -> Result<(), String> {
+        if self.array_mode() {
+            self.install_memory_array(&expression);
+        }
+        expression.set_origin_memory(&MemoryAccess::new(address, 1)?);
+        self.symbolic_bytes.insert(address, expression);
+        Ok(())
+    }
+
     fn store_memory_array(
         &mut self,
         cpu: &impl MemoryState,
@@ -1589,6 +1681,20 @@ impl SymbolicRegistry {
         let address = memory.address();
         let size = memory.size();
         let concrete = cpu.read_concrete_memory_value(address, size as usize)?;
+        self.memory_ast_from_value(cpu, address, size, memory, concrete)
+    }
+
+    /// Project an already-read value using the pre-callback address/size and current LEA.
+    /// Symbolic byte/aligned owners belong to the old address even after a callback refresh.
+    /// `cpu` supplies architecture metadata only; this performs no physical memory read.
+    pub fn memory_ast_from_value(
+        &mut self,
+        cpu: &impl MemoryState,
+        address: u64,
+        size: u32,
+        memory: &MemoryAccess,
+        concrete: BigUint,
+    ) -> Result<NodeHandle, String> {
         if !self.array_mode()
             && self.aligned_mode()
             && let Some((width, expression)) = self.aligned_memory.get(&address)
@@ -1636,16 +1742,118 @@ impl SymbolicRegistry {
         AstContext::concat_many(&context, &cells?)
     }
 
+    /// Dispatch the active operand payload through the existing decorated AST builders.
+    pub fn operand_ast(
+        &mut self,
+        cpu: &mut (impl MemoryState + RegisterState),
+        operand: &OperandWrapper,
+    ) -> Result<NodeHandle, String> {
+        match operand.kind() {
+            OperandType::Immediate => self.immediate_ast(cpu, operand.immediate()),
+            OperandType::Memory => self.memory_ast(cpu, operand.memory()),
+            OperandType::Register => self.register_ast(cpu, operand.register()),
+        }
+    }
+
+    /// Append the completed decorated register and its original metadata to instruction inputs.
+    pub fn register_ast_for_instruction(
+        &mut self,
+        cpu: &mut impl RegisterState,
+        instruction: &mut Instruction,
+        register: &Register,
+    ) -> Result<NodeHandle, String> {
+        let node = self.register_ast(cpu, register)?;
+        instruction.reads_mut().insert(register, Some(&node));
+        Ok(node)
+    }
+
+    /// Append a completed immediate AST without publishing its extra count/carry reads.
+    pub fn immediate_ast_for_instruction(
+        &mut self,
+        cpu: &mut impl RegisterState,
+        instruction: &mut Instruction,
+        immediate: &Immediate,
+    ) -> Result<NodeHandle, String> {
+        let node = self.immediate_ast(cpu, immediate)?;
+        instruction.immediates_mut().insert(immediate, Some(&node));
+        Ok(node)
+    }
+
+    /// Publish a load before sequential segment/base/index inputs, retaining partial failures.
+    pub fn memory_ast_for_instruction(
+        &mut self,
+        cpu: &mut (impl MemoryState + RegisterState),
+        instruction: &mut Instruction,
+        memory: &MemoryAccess,
+    ) -> Result<NodeHandle, String> {
+        let node = self.memory_ast(cpu, memory)?;
+        instruction.loads_mut().insert(memory, Some(&node));
+        for register in [memory.segment(), memory.base(), memory.index()] {
+            if cpu.get_register(register.get_id()).is_ok() {
+                self.register_ast_for_instruction(cpu, instruction, register)?;
+            }
+        }
+        Ok(node)
+    }
+
+    /// Dispatch an instruction input without adding an extra wrapper effect.
+    pub fn operand_ast_for_instruction(
+        &mut self,
+        cpu: &mut (impl MemoryState + RegisterState),
+        instruction: &mut Instruction,
+        operand: &OperandWrapper,
+    ) -> Result<NodeHandle, String> {
+        match operand.kind() {
+            OperandType::Immediate => {
+                self.immediate_ast_for_instruction(cpu, instruction, operand.immediate())
+            }
+            OperandType::Memory => {
+                self.memory_ast_for_instruction(cpu, instruction, operand.memory())
+            }
+            OperandType::Register => {
+                self.register_ast_for_instruction(cpu, instruction, operand.register())
+            }
+        }
+    }
+
     /// Construct and retain a direct base/index/scale/displacement LEA expression.
     ///
-    /// Decoded ARM decorators, segment bases, and PC-relative operands are intentionally
-    /// handled by later instruction-semantic units. This boundary consumes only the
-    /// register and immediate fields carried by `MemoryAccess`.
+    /// Replaces the concrete address, matching the native engine's default force flag.
     pub fn init_lea_ast(
         &mut self,
         cpu: &mut (impl MemoryState + RegisterState),
         memory: &mut MemoryAccess,
     ) -> Result<(), String> {
+        self.init_lea_ast_with_force(cpu, memory, true)
+    }
+
+    /// Rebuild the LEA; retain a nonzero concrete address when `force` is false.
+    pub fn init_lea_ast_with_force(
+        &mut self,
+        cpu: &mut (impl MemoryState + RegisterState),
+        memory: &mut MemoryAccess,
+        force: bool,
+    ) -> Result<(), String> {
+        let context = self.paths.ast_context.clone();
+        let width = cpu.gpr_bit_size();
+        Self::init_lea_ast_with_reader(&context, memory, width, force, |register| {
+            self.register_ast(cpu, register)
+        })
+    }
+
+    /// Build an ARM LEA using sequential, caller-supplied decorated register reads.
+    /// `read` must construct each node immediately after its concrete callback.
+    /// Publish the new node and address only after every read and factory succeeds.
+    pub fn init_lea_ast_with_reader(
+        context: &ContextHandle,
+        memory: &mut MemoryAccess,
+        gpr_width: u32,
+        force: bool,
+        mut read: impl FnMut(&Register) -> Result<NodeHandle, String>,
+    ) -> Result<(), String> {
+        if memory.bit_size() < 8 {
+            return Ok(());
+        }
         let base = memory.base().clone();
         let index = memory.index().clone();
         let displacement = memory.displacement().get_value();
@@ -1657,28 +1865,34 @@ impl SymbolicRegistry {
         } else if memory.displacement().get_bit_size() != 0 {
             memory.displacement().get_bit_size()
         } else {
-            cpu.gpr_bit_size()
+            gpr_width
         };
-        let context = self.paths.ast_context.clone();
-        let base_node = if base.get_id() == RegisterId::INVALID {
-            AstContext::bitvector(&context, BigUint::zero(), width)?
+        let base_node = if memory.pc_relative() != 0 {
+            AstContext::bitvector(context, BigUint::from(memory.pc_relative()), width)?
+        } else if base.get_id() == RegisterId::INVALID {
+            AstContext::bitvector(context, BigUint::zero(), width)?
         } else {
-            self.register_ast(cpu, &base)?
+            read(&base)?
         };
         let index_node = if index.get_id() == RegisterId::INVALID {
-            AstContext::bitvector(&context, BigUint::zero(), width)?
+            AstContext::bitvector(context, BigUint::zero(), width)?
         } else {
-            self.register_ast(cpu, &index)?
+            read(&index)?
         };
-        let scale_node = AstContext::bitvector(&context, BigUint::from(scale), width)?;
-        let scaled_index = AstContext::binary(&context, BinaryOp::Mul, &index_node, &scale_node)?;
-        let base_and_index =
-            AstContext::binary(&context, BinaryOp::Add, &base_node, &scaled_index)?;
-        let displacement_node =
-            AstContext::bitvector(&context, BigUint::from(displacement), width)?;
-        let lea = AstContext::binary(&context, BinaryOp::Add, &base_and_index, &displacement_node)?;
+        let scale_node = AstContext::bitvector(context, BigUint::from(scale), width)?;
+        let scaled_index = AstContext::binary(context, BinaryOp::Mul, &index_node, &scale_node)?;
+        let operation = if index.properties().is_subtracted() {
+            BinaryOp::Sub
+        } else {
+            BinaryOp::Add
+        };
+        let base_and_index = AstContext::binary(context, operation, &base_node, &scaled_index)?;
+        let displacement_node = AstContext::bitvector(context, BigUint::from(displacement), width)?;
+        let lea = AstContext::binary(context, BinaryOp::Add, &base_and_index, &displacement_node)?;
         memory.set_lea(Some(&lea));
-        memory.set_address(low_u64(&lea.evaluate()));
+        if memory.address() == 0 || force {
+            memory.set_address(low_u64(&lea.evaluate()));
+        }
         Ok(())
     }
 
@@ -1776,6 +1990,47 @@ impl SymbolicRegistry {
         Ok(variable)
     }
 
+    /// Publish a memory variable at captured `address`/`size` and return its zero-valued AST.
+    pub fn begin_memory_symbolization(
+        &mut self,
+        address: u64,
+        size: u32,
+        alias: String,
+    ) -> Result<(VariableHandle, NodeHandle), String> {
+        let variable = self.new_variable(VariableKind::Memory, address, size * 8, alias)?;
+        let node = AstContext::variable(&self.paths.ast_context, variable.clone())?;
+        Ok((variable, node))
+    }
+
+    /// Validate/update a memory variable's AST value and return its raw physical destination.
+    /// The caller performs synchronization after releasing registry and variable borrows.
+    pub fn update_memory_variable_value(
+        &self,
+        variable: &VariableHandle,
+        value: &BigUint,
+    ) -> Result<Option<MemoryAccess>, String> {
+        let (name, address, width) = {
+            let variable = variable
+                .try_borrow()
+                .map_err(|_| "Symbolic variable is already borrowed during value update.")?;
+            if variable.get_type() != VariableKind::Memory {
+                return Err("Expected a memory variable".into());
+            }
+            check_variable_value(variable.get_size(), value)?;
+            (
+                variable.get_name().to_owned(),
+                variable.get_origin(),
+                variable.get_size(),
+            )
+        };
+        AstContext::update_variable(&self.paths.ast_context, &name, value.clone())?;
+        if width != 0 && width.is_multiple_of(8) {
+            Ok(Some(MemoryAccess::new(address, width / 8)?))
+        } else {
+            Ok(None)
+        }
+    }
+
     /// Split the expression's current AST into byte cells and synchronize the CPU word.
     pub fn assign_memory_expression(
         &mut self,
@@ -1801,15 +2056,7 @@ impl SymbolicRegistry {
         variable: &VariableHandle,
         value: BigUint,
     ) -> Result<(), String> {
-        let variable = variable.borrow();
-        if variable.get_type() != VariableKind::Memory {
-            return Err("Expected a memory variable".into());
-        }
-        let width = variable.get_size();
-        check_variable_value(width, &value)?;
-        AstContext::update_variable(&self.paths.ast_context, variable.get_name(), value.clone())?;
-        if width != 0 && width.is_multiple_of(8) {
-            let memory = MemoryAccess::new(variable.get_origin(), width / 8)?;
+        if let Some(memory) = self.update_memory_variable_value(variable, &value)? {
             cpu.write_concrete_memory_value(memory.address(), memory.size() as usize, &value)?;
         }
         Ok(())
@@ -1872,13 +2119,37 @@ impl SymbolicRegistry {
         self.symbolic_registers.fill(None);
     }
 
-    /// Read a register AST, projecting aliases from the parent's shared expression.
+    /// Read and decorate a register AST, projecting aliases from the parent's expression.
     pub fn register_ast(
         &mut self,
         cpu: &mut impl RegisterState,
         register: &Register,
     ) -> Result<NodeHandle, String> {
-        let value = cpu.read_concrete_register_value(register.get_id())?;
+        let value = cpu
+            .read_concrete_register_value(register.get_id())
+            .map_err(|error| {
+                // RegisterState resolves IDs internally; this boundary is a concrete read.
+                error.replace(
+                    "Cpu::getRegister(): Invalid register for this architecture.",
+                    "Cpu::getConcreteRegisterValue(): Invalid register.",
+                )
+            })?;
+        let node = self.register_ast_from_value(cpu, register, value)?;
+        let context = self.paths.ast_context.clone();
+        Self::decorate_register_ast_with_reader(&context, register, node, |id| {
+            let extra = cpu.get_register(id)?;
+            self.register_ast(cpu, &extra)
+        })
+    }
+
+    /// Project the undecorated owner, or construct a constant from an already-read value.
+    /// Callers can dispatch concrete callbacks without borrowing the registry across reentry.
+    pub fn register_ast_from_value(
+        &mut self,
+        cpu: &impl RegisterState,
+        register: &Register,
+        value: BigUint,
+    ) -> Result<NodeHandle, String> {
         let expression = self.symbolic_register(cpu, register)?;
         if let Some(expression) = expression {
             let reference = AstContext::reference(&self.paths.ast_context, expression)?;
@@ -1890,6 +2161,344 @@ impl SymbolicRegistry {
             )
         } else {
             AstContext::bitvector(&self.paths.ast_context, value, register.get_bit_size())
+        }
+    }
+
+    /// Decorate an already-built source using complete AST reads for extra register IDs.
+    /// The caller must release registry borrows before `read` can dispatch callbacks.
+    pub fn decorate_register_ast_with_reader(
+        context: &ContextHandle,
+        register: &Register,
+        node: NodeHandle,
+        read: impl FnMut(RegisterId) -> Result<NodeHandle, String>,
+    ) -> Result<NodeHandle, String> {
+        let properties = register.properties();
+        let extension = properties.get_extend_type();
+        if extension != 0 {
+            let bits = match extension {
+                1 | 5 => 8,
+                2 | 6 => 16,
+                3 | 7 => 32,
+                4 | 8 => 64,
+                _ => return Err("SymbolicEngine::getExtendAst(): Invalid extend operand.".into()),
+            };
+            let low = AstContext::extract(context, bits - 1, 0, &node)?;
+            let amount = properties.get_extend_size();
+            let extended = if extension >= 5 {
+                AstContext::sx(context, amount, &low)?
+            } else {
+                AstContext::zx(context, amount, &low)?
+            };
+            let count = AstContext::bitvector(
+                context,
+                properties.get_shift_immediate().into(),
+                amount.wrapping_add(bits),
+            )?;
+            return AstContext::binary(context, BinaryOp::Shl, &extended, &count);
+        }
+        if properties.get_shift_type() != 0 {
+            return Self::shift_ast_with_reader(
+                context,
+                &node,
+                properties.get_shift_type(),
+                properties.get_shift_immediate(),
+                properties.get_shift_register(),
+                read,
+            );
+        }
+        let bits = properties.get_vas_size() * 8;
+        if properties.get_vector_index() != -1 && bits != 0 {
+            // Native arithmetic promotes the signed index to uint32, including negatives.
+            let low = (properties.get_vector_index() as u32).wrapping_mul(bits);
+            return AstContext::extract(
+                context,
+                low.wrapping_add(bits).wrapping_sub(1),
+                low,
+                &node,
+            );
+        }
+        Ok(node)
+    }
+
+    /// Build an immediate AST using CPU reads only for a shift count or ARM32 carry.
+    pub fn immediate_ast(
+        &mut self,
+        cpu: &mut impl RegisterState,
+        immediate: &Immediate,
+    ) -> Result<NodeHandle, String> {
+        let context = self.paths.ast_context.clone();
+        Self::immediate_ast_with_reader(&context, immediate, |id| {
+            let register = cpu.get_register(id)?;
+            self.register_ast(cpu, &register)
+        })
+    }
+
+    /// Construct the constant before any extra read; only shift metadata applies.
+    pub fn immediate_ast_with_reader(
+        context: &ContextHandle,
+        immediate: &Immediate,
+        read: impl FnMut(RegisterId) -> Result<NodeHandle, String>,
+    ) -> Result<NodeHandle, String> {
+        let node = AstContext::bitvector(
+            context,
+            immediate.get_value().into(),
+            immediate.get_bit_size(),
+        )?;
+        let properties = immediate.properties();
+        if properties.get_shift_type() == 0 {
+            return Ok(node);
+        }
+        Self::shift_ast_with_reader(
+            context,
+            &node,
+            properties.get_shift_type(),
+            properties.get_shift_immediate(),
+            properties.get_shift_register(),
+            read,
+        )
+    }
+
+    fn shift_ast_with_reader(
+        context: &ContextHandle,
+        node: &NodeHandle,
+        kind: u32,
+        immediate: u32,
+        register: u32,
+        mut read: impl FnMut(RegisterId) -> Result<NodeHandle, String>,
+    ) -> Result<NodeHandle, String> {
+        if kind == 5 {
+            // ARM32_C is global register_e 1302 in the pinned source, even on AArch64.
+            let carry = read(RegisterId(1302))?;
+            let joined = AstContext::concat(context, node, &carry)?;
+            let rotated = AstContext::bvror(context, &joined, 1)?;
+            return AstContext::extract(context, node.bitvector_size(), 1, &rotated);
+        }
+        if kind == 10 {
+            return Err(
+                "SymbolicEngine::getShiftAst(): ID_SHIFT_RRX_REG is an invalid shift operand."
+                    .into(),
+            );
+        }
+        let count = match kind {
+            1..=4 => AstContext::bitvector(context, immediate.into(), node.bitvector_size())?,
+            6..=9 => {
+                let count = read(RegisterId(register))?;
+                let low = AstContext::extract(context, 7, 0, &count)?;
+                AstContext::zx(context, count.bitvector_size().wrapping_sub(8), &low)?
+            }
+            _ => return Err("SymbolicEngine::getShiftAst(): Invalid shift operand.".into()),
+        };
+        match kind {
+            1 | 6 => AstContext::binary(context, BinaryOp::Ashr, node, &count),
+            2 | 7 => AstContext::binary(context, BinaryOp::Shl, node, &count),
+            3 | 8 => AstContext::binary(context, BinaryOp::Lshr, node, &count),
+            _ => AstContext::bvror_node(context, node, &count),
+        }
+    }
+
+    /// Return the next expression ID so callers can bracket callback-driven allocations.
+    pub fn next_expression_id(&self) -> u64 {
+        self.next_expression_id
+    }
+
+    /// Consume an ID without publishing an expression owner.
+    ///
+    /// Context uses this boundary before invoking user callbacks so nested
+    /// allocations observe the native monotonic ID order.
+    pub fn reserve_expression(&mut self, kind: u32, comment: String) -> PendingExpression {
+        let id = self.next_expression_id;
+        self.next_expression_id = id.wrapping_add(1);
+        PendingExpression { id, kind, comment }
+    }
+
+    /// Publish a successfully simplified root under its earlier reservation.
+    pub fn publish_expression(
+        &mut self,
+        pending: PendingExpression,
+        root: NodeHandle,
+    ) -> ExpressionHandle {
+        let expression =
+            SymbolicExpression::new(Some(root), pending.id, pending.kind, pending.comment);
+        self.expressions
+            .insert(pending.id, Rc::downgrade(expression.rc()));
+        expression
+    }
+
+    /// Append live IDs allocated since `first`, stamping current instruction metadata.
+    /// Return the actual vector tail, which may be an earlier entry after removals.
+    pub fn attach_instruction_expressions(
+        &mut self,
+        instruction: &mut Instruction,
+        first: u64,
+    ) -> Result<ExpressionHandle, String> {
+        for id in first..self.next_expression_id {
+            if self.expression_exists(id) {
+                let expression = self.expression(id)?;
+                instruction.add_symbolic_expression(Some(&expression))?;
+            }
+        }
+        instruction.expressions().last().cloned().ok_or_else(|| {
+            "No live symbolic expression is available for instruction attachment.".into()
+        })
+    }
+
+    /// Allocate `root` as volatile and attach all live auxiliary expressions to `instruction`.
+    pub fn create_volatile_expression(
+        &mut self,
+        instruction: &mut Instruction,
+        root: Option<&NodeHandle>,
+        comment: String,
+    ) -> Result<ExpressionHandle, String> {
+        let first = self.next_expression_id;
+        let _expression = self.new_expression(root, VOLATILE_EXPRESSION, comment)?;
+        self.attach_instruction_expressions(instruction, first)
+    }
+
+    /// Assign `node` through callback-free CPU state, then publish its write and live expressions.
+    pub fn create_register_expression(
+        &mut self,
+        cpu: &mut impl RegisterState,
+        instruction: &mut Instruction,
+        node: &NodeHandle,
+        register: &Register,
+        comment: String,
+    ) -> Result<ExpressionHandle, String> {
+        let first = self.next_expression_id;
+        let root = self.insert_register_node(cpu, register, node, true)?;
+        let expression = self.new_expression(Some(&root), 1, comment)?;
+        let parent = Register::from_cpu(cpu, register.get_parent())?;
+        if let Some(value) = self.assign_register_expression(cpu, &expression, &parent)? {
+            cpu.write_concrete_register_value(parent.get_id(), &value)?;
+        }
+        instruction.writes_mut().insert(register, Some(node));
+        self.attach_instruction_expressions(instruction, first)
+    }
+
+    /// Install `node`'s descending byte/array owners and return the first attachable ID.
+    /// Creation deliberately defers concrete width validation until after store publication.
+    pub fn prepare_memory_expression(
+        &mut self,
+        cpu: &impl MemoryState,
+        node: &NodeHandle,
+        memory: &MemoryAccess,
+        comment: &str,
+    ) -> Result<u64, String> {
+        let (address, size) = (memory.address(), memory.size());
+        let mut first = self.next_expression_id;
+        if self.aligned_mode() && !self.array_mode() {
+            let aligned =
+                self.new_expression(Some(node), 0, format!("Aligned optimization - {comment}"))?;
+            aligned.set_origin_memory(memory);
+            self.add_aligned_memory(memory, &aligned);
+            // The aligned owner and its optimization auxiliaries never attach to this store.
+            first = self.next_expression_id;
+        }
+        for offset in (0..size).rev() {
+            let context = self.paths.ast_context.clone();
+            let low = offset * 8;
+            let byte = AstContext::extract(&context, low + 7, low, node)?;
+            let cell_address = address.wrapping_add(u64::from(offset));
+            let root = if self.array_mode() {
+                let width = cpu.gpr_bit_size();
+                let base = match memory.lea() {
+                    Some(lea) => lea,
+                    None => AstContext::bitvector(&context, address.into(), width)?,
+                };
+                let displacement = AstContext::bitvector(&context, offset.into(), width)?;
+                let mut index = AstContext::binary(&context, BinaryOp::Add, &base, &displacement)?;
+                if !self
+                    .paths
+                    .modes
+                    .borrow()
+                    .is_mode_enabled(Mode::SymbolizeStore)
+                {
+                    // Constructing the addition first preserves bad-LEA errors in concrete mode.
+                    index = AstContext::bitvector(&context, index.evaluate(), width)?;
+                }
+                let array = self.memory_array(cpu)?;
+                let reference = AstContext::reference(&context, array)?;
+                AstContext::store_node(&context, &reference, &index, &byte)?
+            } else {
+                byte
+            };
+            let expression =
+                self.new_expression(Some(&root), 0, format!("Byte reference - {comment}"))?;
+            expression.set_origin_memory(&MemoryAccess::new(cell_address, 1)?);
+            if self.array_mode() {
+                self.memory_array = Some(expression.clone());
+            }
+            self.symbolic_bytes.insert(cell_address, expression);
+        }
+        Ok(first)
+    }
+
+    /// Allocate the original store after physical synchronization and attach live IDs since `first`.
+    /// Return the instruction's actual shared tail using its current metadata.
+    pub fn finish_memory_expression(
+        &mut self,
+        instruction: &mut Instruction,
+        node: &NodeHandle,
+        memory: &MemoryAccess,
+        comment: String,
+        first: u64,
+    ) -> Result<ExpressionHandle, String> {
+        let expression =
+            self.new_expression(Some(node), 0, format!("Original memory access - {comment}"))?;
+        expression.set_origin_memory(memory);
+        self.attach_instruction_expressions(instruction, first)
+    }
+
+    /// Create a store through callback-free `cpu`, retaining completed stages on failure.
+    /// The instruction retains the original `memory` metadata and exact `node` identity.
+    pub fn create_memory_expression(
+        &mut self,
+        cpu: &mut (impl MemoryState + RegisterState),
+        instruction: &mut Instruction,
+        node: &NodeHandle,
+        memory: &MemoryAccess,
+        comment: String,
+    ) -> Result<ExpressionHandle, String> {
+        let (address, size) = (memory.address(), memory.size());
+        let first = self.prepare_memory_expression(cpu, node, memory, &comment)?;
+        for register in [memory.segment(), memory.base(), memory.index()] {
+            if cpu.get_register(register.get_id()).is_ok() {
+                self.register_ast_for_instruction(cpu, instruction, register)?;
+            }
+        }
+        instruction.stores_mut().insert(memory, Some(node));
+        cpu.write_concrete_memory_operand(
+            address,
+            size as usize,
+            memory.bit_size(),
+            &node.evaluate(),
+        )?;
+        self.finish_memory_expression(instruction, node, memory, comment, first)
+    }
+
+    /// Dispatch `destination` creation through the shared memory/register paths.
+    /// Immediate destinations return the native invalid-operand error without allocation.
+    pub fn create_expression(
+        &mut self,
+        cpu: &mut (impl MemoryState + RegisterState),
+        instruction: &mut Instruction,
+        node: &NodeHandle,
+        destination: &OperandWrapper,
+        comment: String,
+    ) -> Result<ExpressionHandle, String> {
+        match destination.kind() {
+            OperandType::Memory => {
+                self.create_memory_expression(cpu, instruction, node, destination.memory(), comment)
+            }
+            OperandType::Register => self.create_register_expression(
+                cpu,
+                instruction,
+                node,
+                destination.register(),
+                comment,
+            ),
+            OperandType::Immediate => {
+                Err("SymbolicEngine::createSymbolicExpression(): Invalid operand.".into())
+            }
         }
     }
 
@@ -1959,6 +2568,45 @@ impl SymbolicRegistry {
         Ok(variable)
     }
 
+    /// Publish a variable for `register` and return it with its zero-valued AST node.
+    /// The caller releases this registry borrow before preservation reads or callbacks.
+    pub fn begin_register_symbolization(
+        &mut self,
+        register: &Register,
+        alias: String,
+    ) -> Result<(VariableHandle, NodeHandle), String> {
+        let variable = self.new_variable(
+            VariableKind::Register,
+            u64::from(register.get_id().0),
+            register.get_bit_size(),
+            alias,
+        )?;
+        let node = AstContext::variable(&self.paths.ast_context, variable.clone())?;
+        Ok((variable, node))
+    }
+
+    /// Validate and update `variable`'s AST value, returning its physical register ID.
+    /// Physical writes remain separate so Context can release borrows before callbacks.
+    pub fn update_register_variable_value(
+        &self,
+        variable: &VariableHandle,
+        value: &BigUint,
+    ) -> Result<RegisterId, String> {
+        let (name, origin) = {
+            let variable = variable
+                .try_borrow()
+                .map_err(|_| "Symbolic variable is already borrowed during value update.")?;
+            if variable.get_type() != VariableKind::Register {
+                return Err("Expected a register variable".into());
+            }
+            check_variable_value(variable.get_size(), value)?;
+            (variable.get_name().to_owned(), variable.get_origin())
+        };
+        AstContext::update_variable(&self.paths.ast_context, &name, value.clone())?;
+        let id = u32::try_from(origin).map_err(|_| "Invalid register variable origin")?;
+        Ok(RegisterId(id))
+    }
+
     /// Update a register variable's live AST value and synchronize its concrete parent state.
     pub fn set_concrete_register_variable(
         &self,
@@ -1966,22 +2614,8 @@ impl SymbolicRegistry {
         variable: &VariableHandle,
         value: BigUint,
     ) -> Result<(), String> {
-        let (name, origin, width) = {
-            let variable = variable.borrow();
-            if variable.get_type() != VariableKind::Register {
-                return Err("Expected a register variable".into());
-            }
-            check_variable_value(variable.get_size(), &value)?;
-            (
-                variable.get_name().to_owned(),
-                variable.get_origin(),
-                variable.get_size(),
-            )
-        };
-        let _ = width;
-        AstContext::update_variable(&self.paths.ast_context, &name, value.clone())?;
-        let id = u32::try_from(origin).map_err(|_| "Invalid register variable origin")?;
-        cpu.write_concrete_register_value(RegisterId(id), &value)
+        let id = self.update_register_variable_value(variable, &value)?;
+        cpu.write_concrete_register_value(id, &value)
     }
 
     /// Test symbolization from the assigned expression root, not from its table slot.
@@ -2002,41 +2636,68 @@ impl SymbolicRegistry {
         node: &NodeHandle,
         zero_extend: bool,
     ) -> Result<NodeHandle, String> {
-        let parent = Register::from_cpu(cpu, register.get_parent())?;
-        if register.get_bit_size() == 1 {
+        let parent = cpu.get_register(register.get_parent())?;
+        // Canonical CPU metadata classifies flags by ID, including custom operands.
+        let is_flag = cpu
+            .get_register(register.get_id())
+            .is_ok_and(|canonical| canonical.get_bit_size() == 1);
+        Self::insert_register_ast_with_reader(
+            &self.paths.ast_context.clone(),
+            register,
+            &parent,
+            is_flag,
+            node,
+            zero_extend,
+            |parent| self.register_ast(cpu, parent),
+        )
+    }
+
+    /// Insert `node` using canonical parent/flag metadata and a callback-safe parent AST reader.
+    /// `zero_extend` selects assignment rather than symbolization for large register sizes.
+    pub fn insert_register_ast_with_reader(
+        context: &ContextHandle,
+        register: &Register,
+        parent: &Register,
+        is_flag: bool,
+        node: &NodeHandle,
+        zero_extend: bool,
+        mut read: impl FnMut(&Register) -> Result<NodeHandle, String>,
+    ) -> Result<NodeHandle, String> {
+        if is_flag {
             return Ok(node.clone());
         }
         let width = register.get_bit_size();
         let parent_width = parent.get_bit_size();
 
         match register.get_size() {
-            1 | 2 => {
-                let original = self.register_ast(cpu, &parent)?;
-                let high_low = register.get_low().wrapping_add(width);
-                let mut parts = Vec::with_capacity(3);
-                if high_low < parent_width {
-                    parts.push(AstContext::extract(
-                        &self.paths.ast_context,
-                        parent_width - 1,
-                        high_low,
-                        &original,
-                    )?);
+            1 => {
+                let original = read(parent)?;
+                // Native byte placement distinguishes zero from every nonzero low offset.
+                let middle = register.get_low() != 0;
+                let keep = AstContext::extract(
+                    context,
+                    parent_width.wrapping_sub(1),
+                    if middle { 16 } else { 8 },
+                    &original,
+                )?;
+                if middle {
+                    let low = AstContext::extract(context, 7, 0, &original)?;
+                    let inserted = AstContext::concat(context, node, &low)?;
+                    AstContext::concat(context, &keep, &inserted)
+                } else {
+                    AstContext::concat(context, &keep, node)
                 }
-                parts.push(node.clone());
-                if register.get_low() != 0 {
-                    parts.push(AstContext::extract(
-                        &self.paths.ast_context,
-                        register.get_low() - 1,
-                        0,
-                        &original,
-                    )?);
-                }
-                AstContext::concat_many(&self.paths.ast_context, &parts)
+            }
+            2 => {
+                let original = read(parent)?;
+                let keep =
+                    AstContext::extract(context, parent_width.wrapping_sub(1), 16, &original)?;
+                AstContext::concat(context, &keep, node)
             }
             4 | 8 | 10 | 16 | 32 | 64 => {
                 if zero_extend {
                     return AstContext::zx(
-                        &self.paths.ast_context,
+                        context,
                         parent_width.wrapping_sub(node.bitvector_size()),
                         node,
                     );
@@ -2045,14 +2706,9 @@ impl SymbolicRegistry {
                     return Ok(node.clone());
                 }
                 let high = register.get_high().wrapping_add(1);
-                let original = self.register_ast(cpu, &parent)?;
-                let top = AstContext::extract(
-                    &self.paths.ast_context,
-                    parent_width - 1,
-                    high,
-                    &original,
-                )?;
-                AstContext::concat(&self.paths.ast_context, &top, node)
+                let original = read(parent)?;
+                let top = AstContext::extract(context, parent_width - 1, high, &original)?;
+                AstContext::concat(context, &top, node)
             }
             _ => Err("SymbolicEngine::insertSubRegisterInParent(): Invalid register size.".into()),
         }
@@ -2160,13 +2816,10 @@ impl SymbolicRegistry {
         kind: u32,
         comment: String,
     ) -> Result<ExpressionHandle, String> {
-        let id = self.next_expression_id;
-        self.next_expression_id = id.wrapping_add(1);
+        let pending = self.reserve_expression(kind, comment);
         let root = root
             .ok_or_else(|| "SymbolicSimplification::simplify(): node cannot be null.".to_owned())?;
-        let expression = SymbolicExpression::new(Some(root), id, kind, comment);
-        self.expressions.insert(id, Rc::downgrade(expression.rc()));
-        Ok(expression)
+        Ok(self.publish_expression(pending, root))
     }
 
     pub fn expression_exists(&self, id: u64) -> bool {
@@ -2322,6 +2975,11 @@ pub struct ExpressionHandle(Option<Rc<RefCell<SymbolicExpression>>>);
 impl ExpressionHandle {
     fn rc(&self) -> &Rc<RefCell<SymbolicExpression>> {
         self.0.as_ref().expect("live expression handle")
+    }
+
+    /// Test shared expression ownership without comparing IDs or structural AST values.
+    pub fn ptr_eq(&self, other: &Self) -> bool {
+        Rc::ptr_eq(self.rc(), other.rc())
     }
 
     pub fn root(&self) -> Result<NodeHandle, String> {

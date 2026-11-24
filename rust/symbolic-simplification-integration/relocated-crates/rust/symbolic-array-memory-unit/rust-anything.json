@@ -1,0 +1,30 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "C:\\Users\\jason\\Desktop\\A\\github\\Ferriton\\rust\\reference",
+  "unit": "symbolic_array_memory.py",
+  "language": "python",
+  "kind": "pyo3",
+  "crate_name": "ferriton-symbolic-array-memory",
+  "exports": [
+    {
+      "name": "scenario",
+      "file": "symbolic_array_memory.py",
+      "line": 144,
+      "params": [
+        {
+          "name": "request",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    }
+  ],
+  "classes": [],
+  "js_only": []
+}

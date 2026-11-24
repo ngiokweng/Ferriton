@@ -71,10 +71,15 @@ impl Cpu {
         .map_err(native_error)
     }
 
-    pub(super) fn validate_memory_write(&self, size: usize, value: &BigUint) -> Result<(), String> {
+    pub(super) fn validate_memory_write(
+        &self,
+        memory: &MemoryAccess,
+        value: &BigUint,
+    ) -> Result<(), String> {
+        let (size, bits) = (memory.size() as usize, memory.bit_size());
         match self {
-            Self::Arm32(_) => Arm32Cpu::validate_concrete_memory_write(size, value),
-            Self::Aarch64(_) => Aarch64Cpu::validate_concrete_memory_write(size, value),
+            Self::Arm32(_) => Arm32Cpu::validate_concrete_memory_operand(size, bits, value),
+            Self::Aarch64(_) => Aarch64Cpu::validate_concrete_memory_operand(size, bits, value),
         }
         .map_err(native_error)
     }
@@ -101,17 +106,12 @@ impl Cpu {
         memory: &MemoryAccess,
         value: &BigUint,
     ) -> Result<(), String> {
-        let size = memory.size() as usize;
-        let address = memory.address();
-        if matches!(size, 1 | 2 | 4 | 8 | 10 | 16 | 32 | 64) {
-            self.write_concrete_memory_value(address, size, value)
-        } else {
-            // The Context already validated the full scalar before dispatch.
-            let mut bytes = value.to_bytes_le();
-            bytes.resize(size, 0);
-            self.write_concrete_memory_area(address, &bytes);
-            Ok(())
-        }
+        self.write_concrete_memory_operand(
+            memory.address(),
+            memory.size() as usize,
+            memory.bit_size(),
+            value,
+        )
     }
 }
 
@@ -156,6 +156,18 @@ impl MemoryState for Cpu {
     ) -> Result<(), String> {
         with_cpu!(self, |cpu| cpu
             .write_concrete_memory_value(address, size, value))
+        .map_err(native_error)
+    }
+
+    fn write_concrete_memory_operand(
+        &mut self,
+        address: u64,
+        size: usize,
+        bits: u32,
+        value: &BigUint,
+    ) -> Result<(), String> {
+        with_cpu!(self, |cpu| cpu
+            .write_concrete_memory_operand(address, size, bits, value))
         .map_err(native_error)
     }
 

@@ -1,0 +1,25 @@
+{
+  "passed": true,
+  "production_rust_changed": false,
+  "cargo_test": {
+    "command": "cargo test --workspace --locked",
+    "passed": 600,
+    "failed": 0
+  },
+  "cargo_fmt": {
+    "command": "cargo fmt --all -- --check",
+    "passed": true
+  },
+  "cargo_clippy": {
+    "command": "cargo clippy --workspace --all-targets --locked --offline -- -D warnings",
+    "passed": true
+  },
+  "cargo_build": {
+    "command": "cargo build --workspace --locked --offline",
+    "passed": true
+  },
+  "log_sha256": {
+    "workspace-current.log": "8d72e58e7a2c12d870bdd25739c9007ce0945571defd928bff5fcd71dba8ba68",
+    "clippy-current.log": "25dfe9f6d1ec5137b101fbd7d2d3a6b368e05d03552d32068dfdd47007cede42"
+  }
+}

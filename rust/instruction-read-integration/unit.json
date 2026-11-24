@@ -1,0 +1,34 @@
+{
+  "cases": 1514,
+  "frozen_inputs": 1303,
+  "native": {
+    "scenarios": 1124,
+    "runs_per_scenario": 10,
+    "independent_semantic_rows_per_pass": 6263,
+    "exact_printer_rows_per_pass": 3366,
+    "all_native_cases": 1514
+  },
+  "gate_checks": 12,
+  "shadows": {
+    "old": {
+      "passed": 1514,
+      "calls": 0,
+      "mismatches": 0
+    },
+    "shadow": {
+      "passed": 1514,
+      "calls": 1514,
+      "mismatches": 0
+    },
+    "new": {
+      "passed": 1514,
+      "calls": 0,
+      "mismatches": 0
+    },
+    "original-override": {
+      "passed": 1514,
+      "calls": 0,
+      "mismatches": 0
+    }
+  }
+}

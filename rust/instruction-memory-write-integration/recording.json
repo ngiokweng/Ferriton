@@ -1,0 +1,13 @@
+{
+  "cases": 1641,
+  "frozen_inputs": 1430,
+  "before_production_edits": true,
+  "sha256": {
+    "rust/instruction-memory-write-unit/cases.jsonl": "6851916d004a8d4a730654e16cee6ce9d03a3e2b829a94bffb8ef0c63feaf799",
+    "rust/instruction-memory-write-unit/recorded-from.json": "9e061f7ec87d86f8870d2a1e870496e6714a58a02ea78bb50aaed1c8a2d020a3",
+    "rust/instruction-memory-write-unit/src/lib.rs": "543c93ded5a755d7ecfbced19c676e52268ead1752f8c31775a5c8ad8c802453",
+    "rust/instruction-memory-write-unit/build.rs": "619d6658e2e4e542a13fb43d8ccbc9403567002142b21f2bcc84c8d7a41eca50",
+    "rust/instruction-memory-write-unit/python/ferriton_instruction_memory_write/__init__.py": "6081800b89d092bcabec647c843ccd6ce9f616ff717343bfff2f1d2a4b104550",
+    "rust/reference/instruction_memory_write.py": "b9e92f377c3638736b4041df54039369135fc7f2fd8d81338f5fc05f0594acb6"
+  }
+}

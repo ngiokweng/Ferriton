@@ -1,0 +1,42 @@
+{
+  "cases": 2940,
+  "frozen_inputs": 2729,
+  "gate_checks": 12,
+  "native": {
+    "scenarios": 2626,
+    "runs_per_scenario": 10,
+    "all_native_cases": 2940,
+    "independent_invariant_assertions_per_pass": 323682,
+    "observation_rows_per_pass": 392802,
+    "model_boundary": "Only the frozen model's explicit assertions are independently derived; intermediate AST traversal and unchecked fields remain native regression evidence."
+  },
+  "lifetime": {
+    "scenarios": 192,
+    "independent_lifetime_assertions": 640,
+    "frozen_observations_sha256": "879ee727bec984a25b2cd54ae7912c27fb043a0619bb04a65aba0b107b4afa8f",
+    "validator_sha256": "7a6dfe5a64722c8f722059455a3330d1ad9a6ab372f9a49a347da63473327291",
+    "boundary": "Independent checks of selected variable lifetime in already-repeated non-array native rows; no additional inputs, Rust unit or gate."
+  },
+  "shadows": {
+    "old": {
+      "cases": 2940,
+      "calls": 0,
+      "mismatches": 0
+    },
+    "shadow": {
+      "cases": 2940,
+      "calls": 2940,
+      "mismatches": 0
+    },
+    "new": {
+      "cases": 2940,
+      "calls": 0,
+      "mismatches": 0
+    },
+    "original-override": {
+      "cases": 2940,
+      "calls": 0,
+      "mismatches": 0
+    }
+  }
+}

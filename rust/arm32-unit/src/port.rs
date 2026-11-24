@@ -314,6 +314,20 @@ impl ferriton_architecture_values_core::MemoryState for Arm32Cpu {
         Ok(())
     }
 
+    fn write_concrete_memory_operand(
+        &mut self,
+        address: u64,
+        size: usize,
+        bits: u32,
+        value: &BigUint,
+    ) -> Result<(), String> {
+        Self::validate_concrete_memory_operand(size, bits, value)?;
+        let mut bytes = value.to_bytes_le();
+        bytes.resize(size, 0);
+        self.cpu.write_area_unobserved(address, &bytes);
+        Ok(())
+    }
+
     fn read_concrete_memory_area(&self, address: u64, size: usize) -> Vec<u8> {
         (0..size)
             .map(|i| {
@@ -384,6 +398,21 @@ impl Arm32Cpu {
     /// Check a scalar access before dispatching a concrete memory write.
     pub fn validate_concrete_memory_write(size: usize, value: &BigUint) -> Result<(), String> {
         Cpu::validate_write_value(size, value)
+    }
+
+    /// Validate operand `bits` before byte `size`, preserving native memory error precedence.
+    pub fn validate_concrete_memory_operand(
+        size: usize,
+        bits: u32,
+        value: &BigUint,
+    ) -> Result<(), String> {
+        if value.bits() > u64::from(bits) {
+            return Err("Register:Arm32Cpu::setConcreteMemoryValue(): You cannot set this concrete value (too big) to this memory access.".into());
+        }
+        if size == 0 || size > 64 {
+            return Err("Cpu:Arm32Cpu::setConcreteMemoryValue(): Invalid size memory.".into());
+        }
+        Ok(())
     }
 
     pub fn new() -> Self {

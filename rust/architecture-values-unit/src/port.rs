@@ -118,6 +118,22 @@ pub trait MemoryState {
         size: usize,
         value: &BigUint,
     ) -> Result<(), String>;
+    /// Write `size` physical bytes after checking the operand's independent `bits` width.
+    /// CPUs supporting custom public ranges override this callback-free boundary.
+    fn write_concrete_memory_operand(
+        &mut self,
+        address: u64,
+        size: usize,
+        bits: u32,
+        value: &BigUint,
+    ) -> Result<(), String> {
+        if size.checked_mul(8) != Some(bits as usize) {
+            return Err(
+                "Custom memory bit widths are unsupported by this CPU implementation.".into(),
+            );
+        }
+        self.write_concrete_memory_value(address, size, value)
+    }
     fn read_concrete_memory_area(&self, address: u64, size: usize) -> Vec<u8>;
     fn write_concrete_memory_area(&mut self, address: u64, bytes: &[u8]);
     fn is_concrete_memory_defined(&self, address: u64, size: usize) -> bool;

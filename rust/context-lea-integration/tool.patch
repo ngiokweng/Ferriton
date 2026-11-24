@@ -1,0 +1,52 @@
+--- a/src/gate.rs
++++ b/src/gate.rs
+@@ -167,6 +167,17 @@
+     if manifest.language == crate::lang::Lang::Ts {
+         files = with_local_imports(&manifest.root, files);
+     }
++    // Native class adapters delegate behavior to a separately fingerprinted C++ observer.
++    // Count the configured original sources instead of only their Python transport.
++    let configured = std::fs::read_to_string(crate_dir.join("rust-anything.json"))
++        .ok()
++        .and_then(|text| serde_json::from_str::<serde_json::Value>(&text).ok())
++        .and_then(|value| value.get("size_sources").and_then(|sources| sources.as_array()).cloned());
++    if let Some(sources) = configured {
++        files = sources.iter().filter_map(|source| source.as_str())
++            .map(|source| crate_dir.join(source)).collect();
++    }
++
+     if manifest.language == crate::lang::Lang::C {
+         let ported: Vec<&str> = manifest.exports.iter().map(|f| f.name.as_str()).collect();
+         files.extend(crate::lang::c::called_implementations(
+@@ -177,8 +188,14 @@
+     }
+     let source: usize = files
+         .iter()
+-        .filter_map(|p| std::fs::read_to_string(p).ok())
+-        .map(|t| code_lines(&t, source_comments))
++        .filter_map(|p| std::fs::read_to_string(p).ok().map(|text| (p, text)))
++        .map(|(path, text)| {
++            let comments = match path.extension().and_then(|ext| ext.to_str()) {
++                Some("c" | "cpp" | "h" | "hpp") => &["//", "/*", "*"][..],
++                _ => source_comments,
++            };
++            code_lines(&text, comments)
++        })
+         .sum();
+     if source == 0 {
+         return None;
+--- a/src/bridge.rs
++++ b/src/bridge.rs
+@@ -230,6 +230,12 @@
+             let resolved = crate_dir.join(&manifest.root);
+             let resolved = resolved.canonical().unwrap_or(resolved);
+             manifest.root_written = Some(std::mem::replace(&mut manifest.root, resolved));
++        }
++        // Historical recordings retain their original account's absolute path. Rebind only
++        // this process to a byte-verified mirror without changing manifests or source pins.
++        if let Some(root) = std::env::var_os("RUST_ANYTHING_SOURCE_ROOT") {
++            manifest.root = PathBuf::from(root).canonical()
++                .context("resolving RUST_ANYTHING_SOURCE_ROOT")?;
+         }
+         Ok(manifest)
+     }

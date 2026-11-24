@@ -1,0 +1,212 @@
+[
+  {
+    "unit": "aarch64.py",
+    "source_manifest_sha256": "d55accd7684383b87335a4a66f96b0661931e511a88abadd48f3e640ccef200e",
+    "reference_sha256": "0b6abd601b2c5f22e2e7ee5915547a8d67684dfc61eb31ded514a02ec278ab05",
+    "line_endings": "LF"
+  },
+  {
+    "unit": "architecture_values.py",
+    "source_manifest_sha256": "a787ca199a93c311e85e2906b20593c9d23011e4129ccd43b925895093630b5a",
+    "reference_sha256": "f2aff2d8f87b06593a7ee8b355a7642777cc9265fc54e9a229272227b5812b3f",
+    "line_endings": "LF"
+  },
+  {
+    "unit": "arm_operands.py",
+    "source_manifest_sha256": "3b571c1cae9d5cc903ab627fe504e1683122a454e6127708c7a71ed15666c0b7",
+    "reference_sha256": "efb2aaac5eb65fcdc17d0092e19b232c4071f616c3cb53685aeef3a225dd6422",
+    "line_endings": "LF"
+  },
+  {
+    "unit": "arm32.py",
+    "source_manifest_sha256": "d79b1c01642509550b93dfb593001243d4a76be74276c703ea799f7fbe4a903e",
+    "reference_sha256": "9b555b5e8440182d007f3c238d5519cfa97d98db3599f40017e2b3f33218244a",
+    "line_endings": "CRLF"
+  },
+  {
+    "unit": "ast_array.py",
+    "source_manifest_sha256": "db2d4191cda872d98ccf2f11a11dd4fa9794f20b20074c5dc69f12b59cf39b25",
+    "reference_sha256": "188b728cc2deb0938b7a29371f966122c4e21860613479a152f76d5d20f17b5d",
+    "line_endings": "LF"
+  },
+  {
+    "unit": "ast_bitvector.py",
+    "source_manifest_sha256": "b66684e805e697665ba9f5f18d6e7ceb7229683e03e743be2562e9b5007a4fa1",
+    "reference_sha256": "c38411dded30e3dccf9d70615ff9a5d5a4e95251f2f36e0b80190785aec472c7",
+    "line_endings": "LF"
+  },
+  {
+    "unit": "ast_foundation.py",
+    "source_manifest_sha256": "327a103281975232a37c2242aeee9dfde65dd4efd41271b153795b630c111c24",
+    "reference_sha256": "015d7b78101a2492ba70c7dab31499b1fccd06b641b7187454cf86bfaf113735",
+    "line_endings": "LF"
+  },
+  {
+    "unit": "ast_predicate.py",
+    "source_manifest_sha256": "49b8e550391b24cd32e91eea1882057bb7ccc3fe3edb4c144b661e01a9ae9154",
+    "reference_sha256": "96474051d27425f229e78151d1d802375caa1eb7d75daabcb9c7d82efe8fa194",
+    "line_endings": "LF"
+  },
+  {
+    "unit": "ast_statement.py",
+    "source_manifest_sha256": "ae79564b5b90d20adafe4df44915b80591d55ec82487e29adfd2d840a980ac15",
+    "reference_sha256": "b75e6686fc9d42fe7c9122d12c7869003ea8bf6fd6817f2acfe662d69d12b9b6",
+    "line_endings": "LF"
+  },
+  {
+    "unit": "ast_transform.py",
+    "source_manifest_sha256": "0f66163bff0c4e212707ab55ad2f8aa33ea2cbb8a809478c51924a2ea67cc155",
+    "reference_sha256": "881df0c1b8d8dfbd87eb05d40acdc9c66692ed0ddd7369259e1ed5d8aeaf67a0",
+    "line_endings": "LF"
+  },
+  {
+    "unit": "concrete_cpu.py",
+    "source_manifest_sha256": "a80589c26657f50515ac047a55763fbf5a015b008f13680eec667dccc6bad739",
+    "reference_sha256": "9be7f21a706c3ba13d6aa5d27c4c2e7c86e2e814e772c85f6113163b0e90aea9",
+    "line_endings": "LF"
+  },
+  {
+    "unit": "context_callback.py",
+    "source_manifest_sha256": "3ea4f8f42d471c23d1be5e9f0e4b29034b529b0a194a2c08609072115d8616dc",
+    "reference_sha256": "83ab552e55abe17c3b1d28728515605139c987804bcea9ed4ef74936ad6dd765",
+    "line_endings": "LF"
+  },
+  {
+    "unit": "context_lea.py",
+    "source_manifest_sha256": "8d425d5986ec432f4c81ffbfbd14aee634094052c60e53bb17c2710ba28d2042",
+    "reference_sha256": "392f22d8bd3bbc2b068af0069a868f191e1e08ccf28b6cf3286764d14240580e",
+    "line_endings": "LF"
+  },
+  {
+    "unit": "instruction_expression.py",
+    "source_manifest_sha256": "8fae8a2413157e97f4639097649e09f7fb921ad60f98d8c0ded7d3fce115bb2c",
+    "reference_sha256": "d566482c98c4d3d23f89421b02c20f181d6fb70e7173d8dc6daa58bc6f25179e",
+    "line_endings": "LF"
+  },
+  {
+    "unit": "instruction_memory_write.py",
+    "source_manifest_sha256": "8044b4b1b017d7e2bbfaa98fe75ef976b1644bf3d49d2db95918da53da51c065",
+    "reference_sha256": "b9e92f377c3638736b4041df54039369135fc7f2fd8d81338f5fc05f0594acb6",
+    "line_endings": "LF"
+  },
+  {
+    "unit": "instruction_read.py",
+    "source_manifest_sha256": "0bcb5a249e2cecadbf577b9e6c48364e56b31bd997bd65d3b373cda1fec01664",
+    "reference_sha256": "56431c78789dcf72cef17acb33b5db928a022808d06bbd30b8a9855221222225",
+    "line_endings": "LF"
+  },
+  {
+    "unit": "instruction.py",
+    "source_manifest_sha256": "6832b24f5fae60ef8652ec845585c6f0d2748f27f06b3aa38892f5e6f1999b67",
+    "reference_sha256": "edbd7de42486759284a77fa0b5ab66e3c1666e19667e4b806e75237940855455",
+    "line_endings": "LF"
+  },
+  {
+    "unit": "modes.py",
+    "source_manifest_sha256": "d6b2cfc2d0266e9333c352e4194bb6f3e0ece25e4a26cbbf8f4626f892fe666d",
+    "reference_sha256": "fa2357d55f577943998f206de9f650a79597858ade3f97dc165372a54ab50ec0",
+    "line_endings": "LF"
+  },
+  {
+    "unit": "numeric.py",
+    "source_manifest_sha256": "be35051c1d577b07c24a551762ffb29e1bf46492b06d51da8d78c91e79fb4060",
+    "reference_sha256": "c9760f38894769941d751d1a6b21e4f0c2e85155bc496113558556f9d4a317c8",
+    "line_endings": "LF"
+  },
+  {
+    "unit": "operand_ast.py",
+    "source_manifest_sha256": "5bec288a8db942316d013d6f76f56d0ddbb2497952cce9602aa6d2784928d6b2",
+    "reference_sha256": "0da71bb7f260d4963cde2ef5a18f1f478e123504a4d9e73302f620b298254b3f",
+    "line_endings": "LF"
+  },
+  {
+    "unit": "path_constraint.py",
+    "source_manifest_sha256": "d0095563117866758f274397ceda09b703aadf9501d08e89839c21f13593e619",
+    "reference_sha256": "6bf01c88b06bb3564fee175e202df4e4d48fa8c0f2284d170f48931fdad1d198",
+    "line_endings": "LF"
+  },
+  {
+    "unit": "path_manager.py",
+    "source_manifest_sha256": "651de8ce4dc01793ce514961af0d3441ece11aeeb2594ca8e90b0f32ff92ec67",
+    "reference_sha256": "09a7c7730471e482767e300ff03b47ec1204be3f32e5aefad92088b6832b9612",
+    "line_endings": "LF"
+  },
+  {
+    "unit": "symbolic_address.py",
+    "source_manifest_sha256": "4ca992e51c831289ae9c89ee3cb36334170c27236bd0a3e346d6aab7c30abbf5",
+    "reference_sha256": "61c82d10ad791c7c669ec7b4ed30036e97465d6c0ae0e34eeb5b687811f1584a",
+    "line_endings": "LF"
+  },
+  {
+    "unit": "symbolic_array_memory.py",
+    "source_manifest_sha256": "db0e7b8cdda037899388210125658a1fb46b84714a3d5186f4af9df09dc43cac",
+    "reference_sha256": "12362c365dbc98e0fdd81a3dd3f9b64b51a215bb24298a28a0e8e0b6251cc061",
+    "line_endings": "LF"
+  },
+  {
+    "unit": "symbolic_engine_copy.py",
+    "source_manifest_sha256": "476aee07a1c0ed06c3bd3b862d7c9ce56ec3a083f47eca8f483a20ef37e2b906",
+    "reference_sha256": "6170a77dbca35a77f9fdcdc0f3f0fb95f79c179b866bf267516c4023c16eaa97",
+    "line_endings": "CRLF"
+  },
+  {
+    "unit": "symbolic_memory_area.py",
+    "source_manifest_sha256": "dda4d16b676b5eadde942eb6f1f9ffba8aa589910fba21d834bbd440afc41d04",
+    "reference_sha256": "f4fefa4980c2000115c6820e0f59fde1bc8ba83f15817bbacd446f4e277c92d1",
+    "line_endings": "CRLF"
+  },
+  {
+    "unit": "symbolic_memory_removal.py",
+    "source_manifest_sha256": "2329821e0691d30d3d58b053a0661be8467ced84728340c8299419b40e771382",
+    "reference_sha256": "41fcd071b5a6a9dd3f764c215d615b260de68eed36386e2bec56b0282a9381eb",
+    "line_endings": "LF"
+  },
+  {
+    "unit": "symbolic_memory.py",
+    "source_manifest_sha256": "05177af7a1dfcb06a0e4ab6285589e353d1c60141a18bfe7a742bd4112e4450b",
+    "reference_sha256": "e2c7ff17beecbee57e699caad531e928f308b2addc9b8d230981a9f252a14b94",
+    "line_endings": "LF"
+  },
+  {
+    "unit": "symbolic_register_removal.py",
+    "source_manifest_sha256": "dbb18431fa8b9aae5f403b820bb1c2c8b75b9e3e5e16bd4207fb7fb5c1bfeb35",
+    "reference_sha256": "d1a32c4ae83a698ea7df44ce3e329098c7ec20610b4c0de895b98298240aaa07",
+    "line_endings": "LF"
+  },
+  {
+    "unit": "symbolic_register.py",
+    "source_manifest_sha256": "1842719c4c41966699785c5136721873b0b5b7343be36eb7274adc4fa91fc593",
+    "reference_sha256": "d75a33b90e3f721d1fb3b0608210be4533807f81774d4c5b909748d1f439abdd",
+    "line_endings": "LF"
+  },
+  {
+    "unit": "symbolic_registry.py",
+    "source_manifest_sha256": "2978e8dd9f55458b1b201777ad11e59a31170aaed99faa6412b6cbbfd51d8c3a",
+    "reference_sha256": "a33520e28bacf407a7a9948c6e7a0e744ccf69f26d0335f45f6d4b781ff02a98",
+    "line_endings": "LF"
+  },
+  {
+    "unit": "symbolic_simplification.py",
+    "source_manifest_sha256": "f13e260c11ab33e9230101b997b5bc86eace0487e5403a0c9b0b907d8981e1ec",
+    "reference_sha256": "a8a12960b11f0aed553845f2d208456b48309767fe0bc49acc923a54f5db4824",
+    "line_endings": "LF"
+  },
+  {
+    "unit": "symbolic_variable.py",
+    "source_manifest_sha256": "aba932737731fadba7090bdf3b6845e3d3081d5a46063e3f136a40745a20aa8d",
+    "reference_sha256": "bf1daf1afdb0aa246816b03e8b31d6ffe8e60587b38ba222d55ee77b03fcc9e5",
+    "line_endings": "LF"
+  },
+  {
+    "unit": "taint_engine_copy.py",
+    "source_manifest_sha256": "9ff9530bae40a68f914eef4ac54f91d974b51aec77212d5b18f0aadcc640e48c",
+    "reference_sha256": "06290c36b344717132397182664d946c4bf78b342dee84488643066486e7b810",
+    "line_endings": "LF"
+  },
+  {
+    "unit": "taint_engine.py",
+    "source_manifest_sha256": "4c2ad1afa7345f58b3e044a07793ee7f13682d4643de4e11567dc36f800d1571",
+    "reference_sha256": "f817a14fb4fb7ac6e3d609ba1623b5cac34ec8967dba149fc5f679f5961690fa",
+    "line_endings": "LF"
+  }
+]

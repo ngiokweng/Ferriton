@@ -1,0 +1,40 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "C:\\Users\\jason\\Desktop\\A\\github\\Ferriton\\rust\\reference",
+  "unit": "ast_transform.py",
+  "language": "python",
+  "kind": "pyo3",
+  "crate_name": "ferriton-ast-transform",
+  "exports": [
+    {
+      "name": "scenario",
+      "file": "ast_transform.py",
+      "line": 20,
+      "params": [
+        {
+          "name": "request",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    }
+  ],
+  "classes": [],
+  "js_only": [],
+  "size_sources": [
+    "C:\\Users\\Administrator\\Desktop\\A\\github\\Triton\\src\\libtriton\\ast\\ast.cpp",
+    "C:\\Users\\Administrator\\Desktop\\A\\github\\Triton\\src\\libtriton\\ast\\astContext.cpp",
+    "C:\\Users\\Administrator\\Desktop\\A\\github\\Triton\\src\\libtriton\\ast\\representations\\astSmtRepresentation.cpp",
+    "C:\\Users\\Administrator\\Desktop\\A\\github\\Triton\\src\\libtriton\\ast\\representations\\astPythonRepresentation.cpp",
+    "C:\\Users\\Administrator\\Desktop\\A\\github\\Triton\\src\\libtriton\\ast\\representations\\astPcodeRepresentation.cpp",
+    "C:\\Users\\Administrator\\Desktop\\A\\github\\Triton\\src\\libtriton\\engines\\symbolic\\symbolicExpression.cpp",
+    "C:\\Users\\Administrator\\Desktop\\A\\github\\Triton\\src\\libtriton\\arch\\memoryAccess.cpp",
+    "C:\\Users\\Administrator\\Desktop\\A\\github\\Triton\\src\\libtriton\\includes\\triton\\astContext.hpp"
+  ]
+}

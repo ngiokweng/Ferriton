@@ -1,0 +1,12 @@
+{
+  "cases": 1361,
+  "frozen_inputs": 1150,
+  "sha256": {
+    "rust/register-allocation-unit/cases.jsonl": "ea19fc9d33f9eb4ae9d0fad15e5cab08f096e7694fbb37e984ae100a361a6103",
+    "rust/register-allocation-unit/recorded-from.json": "b443efd5d70e7e38aafe5869048576dce3e931207a0da3758d1412c1c04187c2",
+    "rust/register-allocation-unit/rust-anything.json": "61e30876555a0932baa97871ef1492f03f669158785fcde22e51e485b20f334a",
+    "rust/register-allocation-unit/src/lib.rs": "f97e1df43a2de00d3713fc4170b77a1a3f21dcd5bfff1ae78709eb44152a1c3e",
+    "rust/register-allocation-unit/build.rs": "619d6658e2e4e542a13fb43d8ccbc9403567002142b21f2bcc84c8d7a41eca50",
+    "rust/register-allocation-unit/python/ferriton_register_allocation/__init__.py": "7c50a8432310b6408c97b90295a73d6b5cfd04ef4e663ae45ef062c386a737a5"
+  }
+}

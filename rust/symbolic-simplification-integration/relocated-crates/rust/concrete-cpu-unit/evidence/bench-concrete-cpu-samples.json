@@ -1,0 +1,28 @@
+﻿{
+    "fn":  "scenario",
+    "cases":  2131,
+    "samples":  [
+                    {
+                        "run":  1,
+                        "original_ns":  322989.20692719525,
+                        "rust_ns":  1200315.2040897547,
+                        "speedup":  0.2690869913391878
+                    },
+                    {
+                        "run":  2,
+                        "original_ns":  335246.5977956087,
+                        "rust_ns":  1182399.5307425288,
+                        "speedup":  0.283530726357003
+                    },
+                    {
+                        "run":  3,
+                        "original_ns":  345567.10462823184,
+                        "rust_ns":  1242824.730142979,
+                        "speedup":  0.27804974929045434
+                    }
+                ],
+    "median_speedup":  0.27804974929045434,
+    "minimum_speedup":  0.2690869913391878,
+    "maximum_speedup":  0.283530726357003,
+    "verdict":  "keep source-language adapter for performance-sensitive callers"
+}

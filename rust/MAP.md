@@ -1,5 +1,372 @@
 # Triton Rust port map
 
+ADR-075 completes the user-approved ADR-074 callback-aware memory-area
+symbolization unit, claim `codex-memory-area-symbolization-2026-11-24`.
+[Implementation](memory-area-symbolization-unit/CHECKPOINT.md) |
+[Validation](memory-area-symbolization-integration/validation.json) |
+[Preservation audit](memory-area-symbolization-integration/AUDIT.md) |
+[Measured map](memory-area-symbolization-integration/PORT_MAP.md).
+
+Context and its scoped callback API now symbolize ascending fresh bytes
+with empty aliases, releasing each result before the next read. Preserve
+engine checks before empty ranges, u64 wraparound on both targets, mutable
+operands, nested state, independently consumed IDs, suppression, immediate
+weak expiry and first-error prefix effects. Reuse the current direct operation;
+callback-free seeding and registry paths remain separate.
+
+All 2,940 new cases match, including 2,729 frozen inputs; gate passes 12/12
+and four shadow modes have zero mismatches. All 39 retained adapters freshly
+match 51,270 native/Rust cases. The measured map contains 40 adapters and
+54,210 cases. Workspace fmt, locked offline all-target check, warnings-denied
+Clippy, 712 tests, debug and release builds pass. The bridge-inclusive fixture
+benchmark is 668.48 us native versus 464.89 us Rust, 1.44x; this does not
+measure ARM execution or application speed. The initial 4,224-file boundary
+is preserved through 4,217 unchanged files and seven exact before-images.
+Stop at this implementation checkpoint. No original binding is activated
+and no subsequent unit is started.
+
+The following ADR-074 notes describe the preceding frozen planning checkpoint.
+
+ADR-074 completes the next bounded native plan after ADR-073, claim
+`codex-memory-area-symbolization-plan-2026-11-24`: callback-aware memory-area
+symbolization on Context and its scoped callback API.
+[Plan](memory-area-symbolization-plan.md) |
+[Validation](memory-area-symbolization-planning/validation.json) |
+[Research](research/memory-area-symbolization-contracts.md) |
+[Measured map](memory-area-symbolization-planning/PORT_MAP.md).
+
+Propose an ascending fresh-byte wrapper around ADR-073's direct operation,
+returning no variable collection. Preserve the engine check before empty
+ranges, empty aliases, u64 wraparound, immediate result release, nested
+effects, consumed IDs, concrete suppression and first-error prefix state.
+Keep callback-free registry/seeding paths separate; no new production
+dependency is needed.
+
+The observer freezes 2,729 inputs from 2,626 scenarios, four valid JSON
+variants and 99 malformed requests. Ten comparisons per scenario pass;
+the finite model checks 323,682 explicit assertions per pass. A separate
+validator checks 640 lifetime assertions across 192 existing scenarios.
+All 39 retained adapters freshly match 51,270 native/Rust cases. Workspace
+fmt, locked offline all-target check, warnings-denied Clippy, 703 tests and
+release build pass. The initial 4,149-file boundary is preserved through
+4,146 unchanged files and three exact documentation before-images.
+Production Rust and previous evidence remain unchanged. Stop for approval
+before bridge generation or implementation. No new Rust diff, gate,
+benchmark, shadow or source activation is claimed.
+
+The following ADR-073 notes describe the preceding implementation checkpoint.
+
+ADR-073 completes the user-approved ADR-072 direct memory-symbolization unit,
+claim `codex-memory-symbolization-2026-11-24`.
+[Implementation](memory-symbolization-unit/CHECKPOINT.md) |
+[Validation](memory-symbolization-integration/validation.json) |
+[Preservation audit](memory-symbolization-integration/AUDIT.md) |
+[Current measured map](memory-symbolization-integration/PORT_MAP.md).
+
+ArmContext and scoped CallbackContext now symbolize mutable MemoryAccess
+operands through callback-aware reads, early variable publication, one captured
+raw write and staged aligned/array/descending-byte installation. Preserve the
+pre-GET address/size snapshot, live operand metadata, callback-selected array
+index width, consumed IDs, partial failures and weak AST-value lifetime.
+The additive mutable-read registration shares the existing ordered callback
+list while preserving its immutable API. Callback-free seeding stays separate.
+
+All 3,819 new cases match, including 3,608 frozen planning inputs; gate passes
+12/12 and all four shadow modes have zero mismatches. All 38 retained adapters
+freshly match 47,451 native/Rust cases. The measured map contains 39 adapters
+and 51,270 cases. Workspace fmt, locked offline all-target check,
+warnings-denied Clippy, 703 tests, debug and release builds pass. The fixture
+benchmark including the bridge is 497.46 us native versus 262.98 us Rust, 1.89x;
+this does not measure ARM execution or application speed. The initial
+4,049-file boundary is preserved through 4,041 unchanged files and eight exact
+before-images. Stop at this implementation checkpoint. No original source
+binding is activated and no subsequent unit is started.
+
+The following ADR-072 notes describe the preceding frozen planning checkpoint.
+
+ADR-072 completes the next bounded native plan after ADR-071, claim
+`codex-memory-symbolization-plan-2026-11-24`: callback-aware direct single-access
+memory symbolization across bitvector, aligned and array modes.
+[Plan](memory-symbolization-plan.md) |
+[Validation](memory-symbolization-planning/validation.json) |
+[Research](research/memory-symbolization-contracts.md) |
+[Current measured map](memory-symbolization-planning/PORT_MAP.md).
+
+The main observer freezes 3,608 inputs from 3,520 scenarios, four valid JSON
+variants and 84 malformed requests. Ten comparisons per scenario pass;
+the finite model checks 179,472 explicit assertions per pass. A separate
+256-scenario supplement covers ONLY_ON_SYMBOLIZED and actual LEA refresh;
+another 32 scenarios cover callback-supplied array index widths.
+All 38 retained adapters freshly match 47,451 native/Rust cases. Workspace
+fmt, locked offline all-target check, warnings-denied Clippy, 690 tests and
+release build pass. The initial 3,964-file boundary is preserved in 3,961
+unchanged files and three exact documentation before-images. Production
+Rust and previous evidence remain unchanged. Stop for approval before bridge
+generation or implementation. No new Rust diff, gate, benchmark or source
+activation is claimed.
+
+The following notes describe the preceding implementation checkpoint.
+
+ADR-071 completes the user-approved ADR-070 register-symbolization unit,
+claim `codex-register-symbolization-2026-11-23`.
+[Implementation](register-symbolization-unit/CHECKPOINT.md) |
+[Validation](register-symbolization-integration/validation.json) |
+[Preservation audit](register-symbolization-integration/AUDIT.md) |
+[Current measured map](register-symbolization-integration/PORT_MAP.md).
+
+Context and its scoped callback view now symbolize registers through variable
+publication, preservation reads, the first raw write, staged expression
+allocation, canonical assignment and the second raw write. Keep the insertion
+root through return, nested counter/state effects, failure suppression and
+independent variable/AST weak lifetimes. Callback-free seeding stays separate.
+The shared value updater reports caller-held mutable variable borrows explicitly.
+
+All 1,659 new cases match, including 1,448 frozen inputs; gate passes 12/12 and
+four shadow modes have zero mismatches. All 37 retained adapters freshly match
+45,792 native/Rust cases. The map contains 38 adapters and 47,451 cases.
+Workspace fmt, locked offline all-target check, warnings-denied Clippy,
+690 tests, debug modules and release build pass. The bridge-inclusive fixture
+benchmark is 201.91 us native versus 30.92 us Rust, 6.53x. The initial 3,766-file
+boundary is preserved through 3,759 unchanged artifacts and seven before-images.
+Stop at this implementation checkpoint. No source activation or subsequent
+unit is performed; memory symbolization and other allocation paths remain
+separate plans and checkpoints.
+
+The following ADR-070 notes describe the preceding frozen planning checkpoint.
+
+ADR-070 completes the next bounded native plan after ADR-069, claim
+`codex-register-symbolization-plan-2026-11-23`: callback-aware register
+symbolization through the Context and scoped callback API.
+[Concrete plan](register-symbolization-plan.md) |
+[Validation](register-symbolization-planning/validation.json) |
+[Research](research/register-symbolization-contracts.md) |
+[Current measured map](register-symbolization-planning/PORT_MAP.md).
+
+The observer freezes 1,448 inputs from 1,368 scenarios, four valid JSON
+variants and 76 invalid requests. Ten native comparisons per scenario pass;
+the finite model checks 74,992 explicit assertions per pass. All 37 retained
+adapters freshly match 45,792 native/Rust cases. Workspace fmt, locked offline
+all-target check, warnings-denied Clippy, 676 tests and release build pass.
+The initial 3,743-file boundary is preserved through 3,740 unchanged files
+and three documentation before-images. Production Rust and previous evidence
+are unchanged. Stop for approval before bridge generation or implementation.
+No new Rust diff, gate, benchmark or source activation is claimed.
+
+The following ADR-069 notes describe the preceding implementation checkpoint.
+
+ADR-069 completes the user-approved ADR-068 instruction register allocation
+unit, claim `codex-register-allocation-2026-11-23`.
+[Implementation](register-allocation-unit/CHECKPOINT.md) |
+[Validation](register-allocation-integration/validation.json) |
+[Preservation audit](register-allocation-integration/AUDIT.md) |
+[Current measured map](register-allocation-integration/PORT_MAP.md).
+
+The bridge matches 1,361/1,361 cases, gate 12/12 and four shadow modes with
+zero mismatches. All 36 retained adapters freshly match 44,431 native/Rust
+cases; the map contains 37 adapters and 45,792 cases. Workspace format,
+locked offline all-target check, warnings-denied Clippy, 676 tests, debug
+modules and release build pass. The bridge-inclusive fixture benchmark is
+167.98 us native versus 18.53 us Rust, 9.07x. No source binding was activated
+and no next unit was started. Stop at this implementation checkpoint.
+
+The following ADR-068 notes describe the preceding frozen planning checkpoint.
+
+ADR-068 completes the next bounded native plan, claim
+`codex-register-allocation-plan-2026-11-23`: callback-aware instruction register
+allocation and the existing OperandWrapper register route.
+[Concrete plan](register-allocation-plan.md) |
+[Validation](register-allocation-planning/validation.json) |
+[Research](research/register-allocation-contracts.md) |
+[Current measured map](register-allocation-planning/PORT_MAP.md).
+
+The observer freezes 1,150 inputs from 1,080 scenarios, four valid transport
+variants and 66 invalid requests. Ten comparisons per scenario pass; the
+finite model checks 32,876 explicit assertions per pass. All 36 retained
+adapters freshly match 44,431 native/Rust cases. Workspace format, locked
+offline all-target check, warnings-denied Clippy, 666 tests and release build
+pass. Production Rust and existing evidence remain unchanged; stop for
+approval before bridge generation or production implementation. Register
+symbolization and other implicit allocation paths remain separate.
+
+ADR-067 completes implementation of the approved ADR-066 callback-aware
+symbolic-expression allocation unit. [Implementation](symbolic-allocation-unit/IMPLEMENTATION_STATUS.md) |
+[Validation](symbolic-allocation-integration/validation.json) |
+[Preservation audit](symbolic-allocation-integration/AUDIT.md) |
+[Measured map](symbolic-allocation-integration/PORT_MAP.md).
+
+The implementation bridge matches 325/325 cases and all four shadow modes
+replay 325 cases with zero mismatches. All 35 retained adapters match 44,106
+cases. The source-aware bridge gate passes 12/12. Workspace format, locked
+offline all-target check, warnings-denied Clippy, 666 tests and release build
+pass. The bridge-inclusive scenario benchmark measures 81.25x. The scope
+remains generic volatile creation and instruction-associated volatile
+creation. No source activation or next unit was performed.
+
+Claim `codex-symbolic-simplification-2026-11-23` completes the approved
+ADR-064 direct solver-free AST simplification and explicit symbolic callback
+dispatch unit under ADR-065. [Implementation](symbolic-simplification-unit/CHECKPOINT.md) |
+[Validation](symbolic-simplification-unit/validation.json) |
+[Preservation audit](symbolic-simplification-integration/AUDIT.md).
+
+All 765 new cases match exactly, including all 554 frozen inputs. Each of four
+shadow modes reproduces every case with zero mismatches; the new and all 34
+retained gates pass 12/12. All 43,341 retained cases freshly match native code
+and rebuilt Rust. The current map contains 35 adapters and 44,106 exact cases.
+Workspace format, locked offline all-target check, Clippy with warnings denied,
+660 tests, debug modules and release build pass.
+
+The bridge-inclusive fixture benchmark is 133.80 us native versus 44.48 us Rust,
+3.01x. Tool verdict: Ship it: every function is faster in Rust, call included.
+This measures serialized fixture calls, transport and printing; it does not
+measure ARM execution or whole-application speed.
+
+Production reuses the existing graph, registry and scoped callback view.
+FIFO edge-occurrence traversal preserves returned owners, native mutation and
+error timing, width boundaries and unsuppressed symbolic reentry. Explicit
+dispatch visits only its root. Existing expression allocation remains
+callback-free. Adding the fifth public `CallbackKind` requires downstream
+exhaustive matches to handle the new variant.
+
+The initial 2,743-file boundary is preserved through 2,734 unchanged files and
+nine exact before-images. All 39 source-lock entries, frozen evidence,
+generated wrappers and existing dirty work remain preserved. The root
+manifest/lockfile add only this verification bridge; production dependencies
+are unchanged. Stop at this implementation checkpoint.
+
+The following ADR-064 notes describe the preceding frozen planning checkpoint.
+
+Claim `codex-symbolic-simplification-plan-2026-11-23` completes the ADR-064
+native plan for direct solver-free AST simplification and explicit symbolic
+callback dispatch. [Plan](symbolic-simplification-plan.md) |
+[Validation](symbolic-simplification-planning/validation.json) |
+[Research](research/symbolic-simplification-contracts.md).
+
+The observer checks 400 scenarios ten times identically: 554 frozen inputs,
+33,678 invariant/modeled-field checks, 7,414 non-printer rows and 1,014 exact
+printer rows per pass. All 34 retained adapters freshly match 43,341 native/Rust
+cases. Workspace format, locked offline check, Clippy, 647 tests, debug modules
+and release build pass. The baseline preserves 2,668 prior files in place and
+three documentation before-images; all 39 source-lock entries remain checked.
+No production change, new bridge, Rust diff, gate or benchmark is claimed.
+Stop at this concrete planning checkpoint before implementation. Automatic
+expression allocation callbacks remain a later unit.
+
+The following ADR-063 notes describe the preceding implementation checkpoint.
+
+Claim `codex-instruction-memory-write-2026-11-23` completes the approved
+ADR-062 instruction-associated memory creation and complete OperandWrapper
+dispatch unit under ADR-063. [Implementation](instruction-memory-write-unit/CHECKPOINT.md) |
+[Validation](instruction-memory-write-unit/validation.json) |
+[Preservation audit](instruction-memory-write-integration/AUDIT.md).
+
+All 1,641 new cases match exactly, including all 1,430 frozen inputs.
+Four shadow modes each match 1,641 calls with zero mismatches; the new and
+all 33 retained gates pass 12/12. All 41,700 retained cases freshly match
+native code and rebuilt Rust. The measured map contains 34 adapters and
+43,341 exact cases. Workspace formatting, locked offline all-target check,
+Clippy with warnings denied, 647 tests, debug modules and release build pass.
+
+The bridge-inclusive fixture benchmark is 456.11 us native versus 200.85 us Rust, 2.27x.
+It measures serialized characterization calls, transport and printing; it
+does not measure ARM instruction execution or whole-application speed.
+Tool verdict: Ship it: every function is faster in Rust, call included.
+
+The boundary preserves 2,575 prior files, twelve exact before-images and all
+39 source-lock entries. Existing dirty work and all frozen evidence remain
+preserved. No source activation or subsequent unit was performed. Stop at this
+implementation checkpoint.
+
+Historical claim `codex-instruction-memory-write-plan-2026-11-23` completed
+the [frozen ADR-062 plan](instruction-memory-write-plan.md), now implemented above.
+
+Claim `codex-instruction-expression-2026-11-23` completes the approved ADR-060
+register/volatile creation and live-ID attachment unit under ADR-061.
+[Implementation](instruction-expression-unit/CHECKPOINT.md) |
+[Validation](instruction-expression-unit/validation.json) |
+[Preservation audit](instruction-expression-integration/AUDIT.md).
+
+All 1,221 new cases match exactly, including all 1,010 frozen inputs. Both
+unchanged observers check 784 scenarios ten times, 23,653 invariant assertions,
+8,274 semantic rows and 6,018 exact printer rows per pass. Four shadow modes
+each match 1,221 calls; all 33 gates pass 12/12. All 40,479 retained native/Rust
+cases pass. Locked offline workspace checks, Clippy, 635 tests and release
+compilation pass. The fixture/bridge benchmark is 139.22 us native versus 16.96 us Rust, 8.21x.
+The baseline preserves 2,433 prior files and eight approved before-images,
+including dirty work and all frozen planning evidence. No source activation
+or next unit was performed. Stop at this implementation checkpoint.
+
+Historical claim `codex-instruction-expression-plan-2026-11-23` completed the
+[frozen ADR-060 plan](instruction-expression-plan.md), now implemented above.
+
+Claim `codex-instruction-read-2026-11-23` completes the approved instruction-aware
+ARM operand AST read unit under ADR-059. The existing binding-free registry,
+Context and scoped callback view now record completed inputs and loads while
+preserving old-address memory projection and partial failures.
+[Implementation](instruction-read-unit/CHECKPOINT.md) |
+[Validation](instruction-read-unit/validation.json) |
+[Preservation audit](instruction-read-integration/AUDIT.md).
+
+All 1,514 new cases match exactly, including the 1,303 frozen inputs. Four
+shadow modes each match 1,514 calls with zero mismatches; all 32 gates pass
+12/12. The 31 retained adapters freshly match 38,965 native/Rust cases.
+Locked offline workspace checks, Clippy, 623 tests and release compilation
+pass. The fixture/bridge benchmark is 203.48 us native versus 76.70 us Rust,
+2.65x; it does not measure instruction execution. Prior dirty work and all
+frozen planning evidence remain preserved. Stop at this implementation checkpoint.
+
+Historical claim `codex-instruction-read-plan-2026-11-23` completed native planning for
+the next single unit under ADR-058: instruction-aware ARM operand AST reads
+and their access effects. [Concrete plan](instruction-read-plan.md) |
+[Validation](instruction-read-planning/validation.json) |
+[Research](research/instruction-read-contracts.md). The two native fixtures
+check 1,124 scenarios ten times each, plus four valid transport variants and
+175 invalid requests: 1,303 frozen inputs. Independent models check 6,263
+semantic rows and preserve 3,366 three-printer rows per pass. The planning
+evidence remains frozen; the user approved implementation under ADR-059. Existing dirty work and frozen checkpoints are preserved.
+All 31 retained adapters freshly match all 38,965 native/Rust cases. Locked
+offline workspace checks, Clippy, 614 tests and release compilation pass.
+
+Claim `codex-operand-ast-2026-11-23` completes the approved decorated
+ARM operand AST unit under ADR-057. The existing binding-free registry and
+Context now apply register/immediate decorations and share this path with
+LEA base/index reads. [Implementation](operand-ast-unit/CHECKPOINT.md) |
+[Validation](operand-ast-unit/validation.json) |
+[Preservation audit](operand-ast-integration/AUDIT.md).
+
+All 4,917 new cases match exactly. Four shadow modes each match all 4,917
+calls with zero mismatches; all 31 gates pass 12/12. The thirty retained
+adapters freshly match all 34,048 native/Rust cases. Locked offline workspace
+checks, Clippy, 614 tests, debug module builds and release compilation pass.
+The fixture benchmark measures 173.93 us native versus 21.07 us Rust, 8.26x
+including Python/JSON/printing and the bridge, not instruction execution.
+The frozen [ADR-056 planning evidence](operand-ast-planning/validation.json)
+and [approved plan](operand-ast-plan.md) remain unchanged.
+
+Claim `codex-context-lea-2026-11-23` implements the approved Context LEA and
+memory-read callback refresh unit under ADR-055.
+[Implementation](context-lea-unit/README.md) |
+[Validation](context-lea-unit/validation.json) |
+[Preservation audit](context-lea-integration/README.md)
+
+The 471 new cases match exactly, including all 260 frozen inputs. Four
+shadow modes each pass 471 cases with zero mismatches. All 29 retained
+adapters match 33,577 native and Rust cases, and all thirty gates pass 12/12.
+The existing binding-free Context and symbolic registry own the implementation.
+Locked offline workspace checks pass with 604 tests and a release build.
+The observer benchmark is 81.26 us native versus 7.39 us Rust, 10.99x,
+including Python, JSON, fixture setup and the bridge.
+
+Claim `codex-context-lea-plan-2026-11-23` completes the native planning
+checkpoint under ADR-054 for Context LEA initialization and memory-read
+callback refresh. The [single proposed unit](context-lea-plan.md) extends the
+existing Context and symbolic registry. [Validation](context-lea-planning/validation.json)
+records 216 scenarios, four valid transport cases and 40 invalid requests,
+ten identical native executions each, plus all 33,577 retained cases exact
+in native code and Rust and 600 workspace tests. The pinned oracle and 21
+native verification projects were rebuilt for the relocated checkout using
+an isolated Python 3.14.6 runtime. No production Rust or new bridge changed.
+This planning evidence remains frozen; ADR-055 implements the approved unit.
+
 Claim `codex-context-callback-2026-11-22` implements ARM32/AArch64 Context
 lifecycle and direct concrete callbacks under ADR-053.
 [Implementation](context-callback-unit/README.md) |
@@ -148,20 +515,117 @@ the user's rust-anything continuation approves the [sixteen-kind plan](ast-predi
 | TaintEngine copy and dependency assignment planning | Historical native checkpoint (2026-11-22), ADR-050 | [Plan](taint-engine-copy-plan.md), [validation](taint-engine-copy-planning/validation.json): 180 scenarios ten times each, 13,564 assertions/pass, 32,708 retained exact native/Rust cases | Approved and implemented under ADR-051; frozen evidence preserved |
 | TaintEngine copy and dependency assignment implementation | Implemented (2026-11-22), ADR-051; claim `codex-taint-engine-copy-2026-11-22` | [Implementation](taint-engine-copy-unit/README.md), [validation](taint-engine-copy-unit/validation.json): 416/416 exact cases, 32,708 retained native/Rust cases, 21 gates 12/12, four shadow modes and 597 workspace tests; bridge bench 3.93x | Explicit source registry; source CPU for construction, receiving CPU for assignment; stop at this checkpoint |
 | Context ownership and direct concrete callbacks | Implemented (2026-11-22), ADR-053, claim `codex-context-callback-2026-11-22` | [Plan](context-callback-plan.md), [implementation](context-callback-unit/README.md), [validation](context-callback-unit/validation.json) | 453/453 exact cases, 12 gate checks and four shadow modes. All 28 retained adapters pass 33,124 native and Rust replay cases. |
+| Context LEA and memory-read callback refresh | Implemented (2026-11-23), ADR-055, claim `codex-context-lea-2026-11-23` | [Plan](context-lea-plan.md), [implementation](context-lea-unit/README.md), [validation](context-lea-unit/validation.json) | 471/471 exact cases, 260 frozen inputs, four shadow modes and thirty gates 12/12; all 33,577 retained native/Rust cases pass. Stop at this checkpoint. |
+| Decorated register / immediate AST construction | Done (2026-11-23), ADR-057; claim `codex-operand-ast-2026-11-23` completed | [Plan](operand-ast-plan.md), [implementation](operand-ast-unit/CHECKPOINT.md), [validation](operand-ast-unit/validation.json): 4,917 exact cases, four shadow modes, all 31 gates 12/12, 34,048 retained native/Rust cases, 614 workspace tests | Retained; instruction-aware integration completed under ADR-059. |
+| Instruction-aware ARM operand AST read planning | Native planning complete (2026-11-23), ADR-058; claim `codex-instruction-read-plan-2026-11-23` | [Plan](instruction-read-plan.md), [validation](instruction-read-planning/validation.json): 1,124 native scenarios ten times each; 1,303 frozen inputs, 6,263 independent semantic rows/pass | Approved and implemented under ADR-059; frozen evidence preserved. |
+| Instruction-aware ARM operand AST read implementation | Done (2026-11-23), ADR-059; claim `codex-instruction-read-2026-11-23` completed | [Implementation](instruction-read-unit/CHECKPOINT.md), [validation](instruction-read-unit/validation.json): 1,514 exact cases, four shadow modes, all 32 gates 12/12, 38,965 retained native/Rust cases and 623 tests; fixture benchmark 2.65x | Stop at this implementation checkpoint. |
+| Instruction-associated register/volatile expression planning | Native planning complete (2026-11-23), ADR-060; claim `codex-instruction-expression-plan-2026-11-23` | [Plan](instruction-expression-plan.md), [validation](instruction-expression-planning/validation.json): 784 scenarios ten times, 1,010 frozen inputs, 23,653 independent assertions/pass; all 40,479 retained native/Rust cases exact | Approved and implemented under ADR-061; both observers and all frozen evidence remain preserved. |
+| Instruction-associated register/volatile expression implementation | Done (2026-11-23), ADR-061; claim `codex-instruction-expression-2026-11-23` completed | [Implementation](instruction-expression-unit/CHECKPOINT.md), [validation](instruction-expression-unit/validation.json): 1,221 exact new cases, four shadow modes, all 33 gates 12/12, 40,479 retained native/Rust cases and 635 tests; fixture benchmark 8.21x | Stop at this implementation checkpoint. |
 | Instruction / OperandWrapper native contract and coverage plan | Native planning complete (2026-11-21), ADR-028; claim `codex-instruction-plan-2026-11-21` completed | [Proposal](instruction-plan.md), [validation](instruction-planning/validation.json): 1,003 scenarios ten times each, 22,568 operations/run, 55 kinds/three printers, all 512 widths, two reachable Instruction errors, nine original methods twice, 9,792 prior cases retained | Historical native evidence; user approved implementation and its boundaries under ADR-029 |
 | Instruction / OperandWrapper implementation | Done (2026-11-22), ADR-029; claim `codex-instruction-2026-11-21` completed | [Checkpoint](instruction-integration/README.md), [validation](instruction-integration/validation.json): 1,245 new exact cases, nine gates 12/12, 13,201 retained exact cases, 45 shadow mode runs with zero mismatches, 414 workspace tests plus four pure-consumer tests, six 20,000-deep releases on 256 KiB; bridge benchmark 1.04x | Stop at this implementation checkpoint |
+| Instruction-associated memory creation and OperandWrapper dispatch planning | Native planning complete (2026-11-23), ADR-062; claim `codex-instruction-memory-write-plan-2026-11-23` | [Plan](instruction-memory-write-plan.md), [validation](instruction-memory-write-planning/validation.json): 1,276 scenarios ten times, 1,430 frozen inputs, 126,198 independent assertions/pass; unchanged production, all 41,700 retained native/Rust cases and 635 workspace tests pass | Approved and implemented under ADR-063; frozen planning evidence preserved. |
+| Instruction-associated memory creation and OperandWrapper dispatch implementation | Done (2026-11-23), ADR-063; claim `codex-instruction-memory-write-2026-11-23` completed | [Implementation](instruction-memory-write-unit/CHECKPOINT.md), [validation](instruction-memory-write-unit/validation.json): 1,641 exact cases, four shadow modes, all 34 gates 12/12, 41,700 retained native/Rust cases and 647 tests; fixture benchmark 2.27x | Stop at this implementation checkpoint. |
+| Direct solver-free AST simplification and symbolic dispatch planning | Native planning complete (2026-11-23), ADR-064; claim `codex-symbolic-simplification-plan-2026-11-23` | [Plan](symbolic-simplification-plan.md), [validation](symbolic-simplification-planning/validation.json): 400 scenarios ten times, 554 frozen inputs; 43,341 retained native/Rust cases and 647 workspace tests pass | Approved and implemented under ADR-065; frozen evidence preserved. |
+| Direct solver-free AST simplification and symbolic dispatch implementation | Done (2026-11-23), ADR-065; claim `codex-symbolic-simplification-2026-11-23` completed | [Implementation](symbolic-simplification-unit/CHECKPOINT.md), [validation](symbolic-simplification-unit/validation.json): 765 exact cases, four shadow modes, all 35 gates 12/12, 43,341 retained native/Rust cases and 660 tests; fixture benchmark 3.01x | Stop at this implementation checkpoint; automatic allocation integration remains separate. |
+| Automatic symbolic-expression allocation and volatile attachment planning | Native planning complete (2026-11-23), ADR-066; claim `codex-symbolic-allocation-plan-2026-11-23` | [Plan](symbolic-allocation-plan.md), [validation](symbolic-allocation-planning/validation.json): 72 scenarios ten times, 114 frozen transport cases, 720 native calls, 42 invalid requests | Approved and implemented under ADR-067; frozen planning evidence preserved; implicit allocation hooks remain separate |
+| Automatic symbolic-expression allocation and volatile attachment implementation | Done (2026-11-23), ADR-067; claim `codex-symbolic-allocation-2026-11-23` | [Implementation](symbolic-allocation-unit/IMPLEMENTATION_STATUS.md), [validation](symbolic-allocation-integration/validation.json): 325/325 cases, gate 12/12, four clean shadow modes, 44,106 retained cases, 666 workspace tests; bridge benchmark 81.25x | Stop at this checkpoint; implicit allocation hooks remain separate |
+| Callback-aware instruction register allocation planning | Done (2026-11-23), ADR-068; claim `codex-register-allocation-plan-2026-11-23` completed | [Plan](register-allocation-plan.md), [validation](register-allocation-planning/validation.json): 1,080 native scenarios, 1,150 frozen inputs | Approved and implemented under ADR-069; frozen evidence preserved |
+| Callback-aware instruction register allocation implementation | Done (2026-11-23), ADR-069; claim `codex-register-allocation-2026-11-23` completed | [Checkpoint](register-allocation-unit/CHECKPOINT.md), [validation](register-allocation-integration/validation.json): 1,361 exact cases, gate 12/12, four shadow modes and 676 workspace tests; fixture bench 9.07x | Retained |
+| Callback-aware register symbolization planning | Done (2026-11-23), ADR-070; claim `codex-register-symbolization-plan-2026-11-23` completed | [Plan](register-symbolization-plan.md), [validation](register-symbolization-planning/validation.json): 1,368 scenarios, 1,448 frozen inputs and 74,992 independent assertions/pass | Approved and implemented under ADR-071; frozen evidence preserved |
+| Callback-aware register symbolization implementation | Done (2026-11-23), ADR-071; claim `codex-register-symbolization-2026-11-23` completed | [Checkpoint](register-symbolization-unit/CHECKPOINT.md), [validation](register-symbolization-integration/validation.json): 1,659 exact cases, gate 12/12, four shadow modes, 45,792 retained cases and 690 workspace tests; fixture bench 6.53x | Stop at this implementation checkpoint |
+| Callback-aware direct memory symbolization planning | Done (2026-11-24), ADR-072; claim `codex-memory-symbolization-plan-2026-11-24` completed | [Plan](memory-symbolization-plan.md), [validation](memory-symbolization-planning/validation.json): 3,520 scenarios, 3,608 frozen inputs, 179,472 independent assertions/pass; 256 supplementary native scenarios; all 47,451 retained cases pass | Approved and implemented under ADR-073; frozen evidence preserved |
+| Callback-aware direct memory symbolization implementation | Done (2026-11-24), ADR-073; claim `codex-memory-symbolization-2026-11-24` completed | [Checkpoint](memory-symbolization-unit/CHECKPOINT.md), [validation](memory-symbolization-integration/validation.json): 3,819 exact cases, gate 12/12, four shadow modes, 47,451 retained cases and 703 workspace tests; fixture bench 1.89x | Stop at this implementation checkpoint |
 | ARM instruction semantics / IR integration | Open; blocked on engines | AArch64 175 dispatch labels, ARM32 92; not coverage counts | Per-family characterization and gates |
 | Unified standalone Rust library | Open; blocked on required units | [Wave 6](semantics-plan.md) | Zero original fallback for accepted public API |
 
 Symbolic/taint/AST/path behavior needed by ARM execution is now in scope under ADR-005. Solver-enabled queries and LLVM services need separate capability decisions and oracle support before implementation. Overall equivalence remains a goal; finite corpus tests are regression evidence, not a proof for every possible input.
 
-All 29 Python characterization adapters have exact recorded Rust ports,
-with 33,577 recorded cases in total.
-[Measured adapter map](PORT_MAP.md)
+The current measured map contains 39 adapters and 51,270 recorded cases.
+[Current measured adapter map](memory-symbolization-integration/PORT_MAP.md);
+the root `PORT_MAP.md` retains historical absolute paths.
 
 ## Next continuation
 
-ADR-053 completes the first Context unit and is the current checkpoint.
-Separate future contracts cover LEA refresh, symbolic simplification and ARM
-instruction execution. The verifier and native evidence are linked in the
-[handoff](HANDOFF.md).
+ADR-073 completes direct callback-aware memory symbolization. Preserve the
+frozen plan and recordings, early variable publication, pre-GET snapshot/live
+operand distinction, one captured raw SET, staged aligned/array/byte ownership,
+callback-selected array index width, consumed IDs, weak lifetimes and partial
+failures. The [implementation checkpoint](memory-symbolization-unit/CHECKPOINT.md)
+links the exact evidence and reproduction steps. Stop here. The memory-area
+overload and other implicit allocation paths need separate concrete plans and
+approval. No source activation or next unit was performed. Load rust-anything
+on continuation.
+
+The following notes describe preceding checkpoints.
+
+ADR-072 is the current native planning checkpoint. Review
+[memory-symbolization-plan.md](memory-symbolization-plan.md) before implementing
+the direct single-access Context/scoped API. Preserve pre-GET address/size
+snapshots, the one captured raw SET, aligned/array staging, descending byte
+installation, nested IDs, weak lifetimes and failure timing. Keep prior
+recordings, generated bindings, production dependencies and dirty work intact.
+Await approval of this concrete unit before bridge generation or production
+edits. Load rust-anything on continuation.
+
+The following notes describe preceding checkpoints.
+
+ADR-071 completes callback-aware register symbolization. Preserve both raw
+writes, early weak variable publication, later expression reservation,
+preservation-read selection of the current owner, insertion-root lifetime
+through assignment, consumed IDs, nested state and exact dead-AST-value errors.
+The approved frozen plan and 1,659 recorded cases remain unchanged. Stop at
+this implementation checkpoint. Memory symbolization and other implicit
+allocation paths need their own concrete plans and approval. No source
+activation or next unit was performed. Load rust-anything on continuation.
+
+The following notes describe preceding checkpoints.
+
+ADR-070 is the current native planning checkpoint. Review
+[register-symbolization-plan.md](register-symbolization-plan.md) before
+implementing callback-aware register symbolization. Preserve the two raw
+writes, immediately published variable, later expression reservation,
+preservation-read timing, insertion-root lifetime through assignment and
+independent weak AST/value ownership. Keep the explicit callback-free seeding
+APIs unchanged. Await approval of this concrete unit before bridge generation
+or production edits. Load rust-anything on continuation.
+
+The following notes describe preceding checkpoints.
+
+ADR-069 completes callback-aware instruction register allocation and the
+existing OperandWrapper register route. Preserve the frozen plan, 1,361 new
+cases, staged reserve/publish order, insertion temporary lifetime, callback
+mutation/failure behavior, captured writes and duplicate live-ID attachment.
+Stop at this implementation checkpoint. Register symbolization and other
+implicit allocation paths need separate concrete plans and approval. No source
+activation or next unit was performed. Load rust-anything on continuation.
+
+The following notes describe preceding checkpoints.
+
+ADR-068 is the current planning checkpoint. Review
+[register-allocation-plan.md](register-allocation-plan.md) before implementing
+the instruction register allocation slice. Reuse ADR-067's staged allocator,
+preserve early ID capture, callback-safe assignment and live-ID attachment,
+then record/build/diff/bench/shadow/gate this one unit. No new bridge or source
+activation has occurred. Preserve all prior evidence and dirty work. Load
+rust-anything on continuation.
+
+The following notes describe the preceding completed implementation checkpoints.
+
+ADR-067 completes the callback-safe symbolic allocation checkpoint. The
+approved slice covers generic Context volatile creation and
+instruction-associated volatile creation; implicit register, memory, array,
+aligned and concretization allocation remain separate. Preserve native
+reserve-before-callback, publish-after-success, nested ID and duplicate
+attachment behavior. Stop here; the next unit requires its own plan and
+approval.
+
+ADR-065 completes the approved direct simplification and symbolic callback
+dispatch unit. Stop at this implementation checkpoint. Preserve all frozen
+witnesses, implementation boundaries and existing dirty work. The next bounded
+unit needs its own concrete plan and go-ahead. Existing expression allocation
+remains callback-free; automatic allocation hooks and ID reservation need a
+separate unit. Arbitrary graph edits beyond returned replacements,
+callback-list/lifecycle mutation during dispatch, BasicBlock simplification,
+segment arithmetic, ARM execution/IR and solver/LLVM remain separate. No source
+activation or next unit was performed. Reproduction and evidence are linked
+in the [handoff](HANDOFF.md). Load rust-anything before continuing.

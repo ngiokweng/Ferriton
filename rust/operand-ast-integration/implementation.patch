@@ -1,0 +1,378 @@
+--- before/Cargo.toml
++++ Cargo.toml
+@@ -1,5 +1,5 @@
+ [workspace]
+-members = ["rust/aarch64-unit", "rust/arm32-unit", "rust/arm-operands-unit", "rust/arm-operands-core", "rust/symbolic-variable-unit", "rust/modes-unit", "rust/numeric-unit", "rust/aarch64-core", "rust/arm32-core", "rust/architecture-values-unit", "rust/architecture-values-core", "rust/concrete-cpu-unit", "rust/concrete-cpu-core", "rust/numeric-core", "rust/modes-core", "rust/symbolic-variable-core", "rust/ast-foundation-unit", "rust/ast-foundation-core", "rust/ast-foundation-observer", "rust/ast-bitvector-unit", "rust/ast-transform-unit", "rust/ast-predicate-unit", "rust/ast-statement-unit", "rust/ast-array-unit", "rust/path-constraint-unit", "rust/instruction-unit", "rust/path-manager-unit", "rust/symbolic-registry-unit", "rust/symbolic-register-unit", "rust/symbolic-memory-unit", "rust/symbolic-array-memory-unit", "rust/symbolic-address-unit", "rust/symbolic-memory-removal-unit", "rust/symbolic-register-removal-unit", "rust/symbolic-engine-copy-unit", "rust/symbolic-memory-area-unit", "rust/taint-engine-unit", "rust/taint-engine-copy-unit", "rust/arm-context-core", "rust/context-callback-unit", "rust/context-lea-unit", "rust/ast-bitvector-integration/consumer"]
++members = ["rust/aarch64-unit", "rust/arm32-unit", "rust/arm-operands-unit", "rust/arm-operands-core", "rust/symbolic-variable-unit", "rust/modes-unit", "rust/numeric-unit", "rust/aarch64-core", "rust/arm32-core", "rust/architecture-values-unit", "rust/architecture-values-core", "rust/concrete-cpu-unit", "rust/concrete-cpu-core", "rust/numeric-core", "rust/modes-core", "rust/symbolic-variable-core", "rust/ast-foundation-unit", "rust/ast-foundation-core", "rust/ast-foundation-observer", "rust/ast-bitvector-unit", "rust/ast-transform-unit", "rust/ast-predicate-unit", "rust/ast-statement-unit", "rust/ast-array-unit", "rust/path-constraint-unit", "rust/instruction-unit", "rust/path-manager-unit", "rust/symbolic-registry-unit", "rust/symbolic-register-unit", "rust/symbolic-memory-unit", "rust/symbolic-array-memory-unit", "rust/symbolic-address-unit", "rust/symbolic-memory-removal-unit", "rust/symbolic-register-removal-unit", "rust/symbolic-engine-copy-unit", "rust/symbolic-memory-area-unit", "rust/taint-engine-unit", "rust/taint-engine-copy-unit", "rust/arm-context-core", "rust/context-callback-unit", "rust/context-lea-unit", "rust/operand-ast-unit", "rust/ast-bitvector-integration/consumer"]
+ resolver = "2"
+ 
+ [patch.crates-io]
+--- before/Cargo.lock
++++ Cargo.lock
+@@ -366,6 +366,21 @@
+  "ferriton-symbolic-variable-core",
+  "num-bigint",
+  "num-traits",
++ "serde_json",
++]
++
++[[package]]
++name = "ferriton-operand-ast"
++version = "0.1.0"
++dependencies = [
++ "ferriton-aarch64-core",
++ "ferriton-architecture-values-core",
++ "ferriton-arm-context-core",
++ "ferriton-arm32-core",
++ "ferriton-ast-foundation-core",
++ "ferriton-modes-core",
++ "num-bigint",
++ "pyo3",
+  "serde_json",
+ ]
+ 
+--- before/rust/arm-context-core/src/lib.rs
++++ rust/arm-context-core/src/lib.rs
+@@ -6,15 +6,18 @@
+ use std::{cell::RefCell, rc::Rc};
+ 
+ use cpu::Cpu;
+-use ferriton_architecture_values_core::{MemoryState, Register, RegisterState};
++use ferriton_architecture_values_core::{
++    Immediate, MemoryState, Register, RegisterSource, RegisterState,
++};
+ use ferriton_ast_foundation_core::{
+-    AstContext, ContextHandle, ExpressionHandle, MemoryAccess, SymbolicRegistry, TaintEngine,
+-    VariableHandle,
++    AstContext, ContextHandle, ExpressionHandle, MemoryAccess, NodeHandle, SymbolicRegistry,
++    TaintEngine, VariableHandle,
+ };
+ use ferriton_modes_core::{Mode, Modes};
+ use num_bigint::BigUint;
+ 
+ const UNCONFIGURED: &str = "Context::checkArchitecture(): You must define an architecture.";
++const NO_SYMBOLIC: &str = "Context::checkSymbolic(): Symbolic engine is undefined, you should define an architecture first.";
+ 
+ #[derive(Clone, Copy, Debug, Eq, PartialEq)]
+ #[repr(u32)]
+@@ -259,6 +262,12 @@
+         self.state_mut()?
+             .cpu
+             .read_concrete_register_value(register.get_id())
++            .map_err(|error| {
++                error.replace(
++                    "Cpu::getRegister(): Invalid register for this architecture.",
++                    "Cpu::getConcreteRegisterValue(): Invalid register.",
++                )
++            })
+     }
+ 
+     pub fn write_register(
+@@ -316,7 +325,32 @@
+         self.state()?.cpu.read_memory(memory)
+     }
+ 
+-    /// Rebuild an undecorated ARM effective address, preserving Context's ignored force flag.
++    /// Read a decorated register AST after callbacks have selected its current owner.
++    pub fn register_ast(&mut self, register: &Register) -> Result<NodeHandle, String> {
++        self.state.as_ref().ok_or(NO_SYMBOLIC)?;
++        let value = self.read_register(register, true)?;
++        let state = self.state_mut()?;
++        let node = state
++            .symbolic
++            .register_ast_from_value(&state.cpu, register, value)?;
++        let context = self.ast.clone();
++        SymbolicRegistry::decorate_register_ast_with_reader(&context, register, node, |id| {
++            let extra = self.state()?.cpu.get_register(id)?;
++            self.register_ast(&extra)
++        })
++    }
++
++    /// Build an immediate AST, dispatching any extra count/carry read through Context.
++    pub fn immediate_ast(&mut self, immediate: &Immediate) -> Result<NodeHandle, String> {
++        self.state.as_ref().ok_or(NO_SYMBOLIC)?;
++        let context = self.ast.clone();
++        SymbolicRegistry::immediate_ast_with_reader(&context, immediate, |id| {
++            let register = self.state()?.cpu.get_register(id)?;
++            self.register_ast(&register)
++        })
++    }
++
++    /// Rebuild an ARM effective address, preserving Context's ignored force flag.
+     pub fn init_lea_ast(&mut self, memory: &mut MemoryAccess, _force: bool) -> Result<(), String> {
+         self.init_lea_ast_engine(memory, true)
+     }
+@@ -327,17 +361,11 @@
+         memory: &mut MemoryAccess,
+         force: bool,
+     ) -> Result<(), String> {
+-        let state = self.state.as_ref().ok_or(
+-            "Context::checkSymbolic(): Symbolic engine is undefined, you should define an architecture first.",
+-        )?;
++        let state = self.state.as_ref().ok_or(NO_SYMBOLIC)?;
+         let width = state.cpu.gpr_bit_size();
+         let context = self.ast.clone();
+         SymbolicRegistry::init_lea_ast_with_reader(&context, memory, width, force, |register| {
+-            let value = self.read_register(register, true)?;
+-            let state = self.state_mut()?;
+-            state
+-                .symbolic
+-                .register_ast_from_value(&state.cpu, register, value)
++            self.register_ast(register)
+         })
+     }
+ 
+@@ -508,6 +536,25 @@
+         let state = self.state_mut()?;
+         state.symbolic.is_register_symbolized(&state.cpu, register)
+     }
++
++    /// Remove the register's current symbolic owner while retained references stay live.
++    pub fn concretize_register(&mut self, register: &Register) -> Result<(), String> {
++        let state = self.state_mut()?;
++        state.symbolic.concretize_register(&state.cpu, register);
++        Ok(())
++    }
++
++    /// Update a register variable and its physical register without discarding its owner.
++    pub fn set_concrete_register_variable(
++        &mut self,
++        variable: &VariableHandle,
++        value: BigUint,
++    ) -> Result<(), String> {
++        let state = self.state_mut()?;
++        state
++            .symbolic
++            .set_concrete_register_variable(&mut state.cpu, variable, value)
++    }
+ }
+ 
+ fn addresses(base: u64, size: usize) -> impl Iterator<Item = u64> {
+@@ -520,6 +567,40 @@
+ }
+ 
+ impl CallbackContext<'_> {
++    /// Build a register AST through the owner's active callback suppression boundary.
++    pub fn register_ast(&mut self, register: &Register) -> Result<NodeHandle, String> {
++        self.owner.register_ast(register)
++    }
++
++    /// Build an immediate AST with the owner's modes and extra register reads.
++    pub fn immediate_ast(&mut self, immediate: &Immediate) -> Result<NodeHandle, String> {
++        self.owner.immediate_ast(immediate)
++    }
++
++    /// Change symbolic ownership without recursively dispatching concrete callbacks.
++    pub fn symbolize_register_without_callbacks(
++        &mut self,
++        register: &Register,
++        alias: String,
++    ) -> Result<VariableHandle, String> {
++        self.owner
++            .symbolize_register_without_callbacks(register, alias)
++    }
++
++    /// Remove current symbolic ownership through the callback's owning Context.
++    pub fn concretize_register(&mut self, register: &Register) -> Result<(), String> {
++        self.owner.concretize_register(register)
++    }
++
++    /// Update a retained register variable and its concrete state during a callback.
++    pub fn set_concrete_register_variable(
++        &mut self,
++        variable: &VariableHandle,
++        value: BigUint,
++    ) -> Result<(), String> {
++        self.owner.set_concrete_register_variable(variable, value)
++    }
++
+     /// Rebuild the operand through its owning Context, including nested register callbacks.
+     pub fn init_lea_ast(&mut self, memory: &mut MemoryAccess, force: bool) -> Result<(), String> {
+         self.owner.init_lea_ast(memory, force)
+--- before/rust/ast-foundation-unit/src/port.rs
++++ rust/ast-foundation-unit/src/port.rs
+@@ -1661,7 +1661,7 @@
+         })
+     }
+ 
+-    /// Build an undecorated ARM LEA using sequential, caller-supplied register reads.
++    /// Build an ARM LEA using sequential, caller-supplied decorated register reads.
+     /// `read` must construct each node immediately after its concrete callback.
+     /// Publish the new node and address only after every read and factory succeeds.
+     pub fn init_lea_ast_with_reader(
+@@ -1906,17 +1906,30 @@
+         self.symbolic_registers.fill(None);
+     }
+ 
+-    /// Read a register AST, projecting aliases from the parent's shared expression.
++    /// Read and decorate a register AST, projecting aliases from the parent's expression.
+     pub fn register_ast(
+         &mut self,
+         cpu: &mut impl RegisterState,
+         register: &Register,
+     ) -> Result<NodeHandle, String> {
+-        let value = cpu.read_concrete_register_value(register.get_id())?;
+-        self.register_ast_from_value(cpu, register, value)
+-    }
+-
+-    /// Project the current symbolic owner, or construct a constant from an already-read value.
++        let value = cpu
++            .read_concrete_register_value(register.get_id())
++            .map_err(|error| {
++                // RegisterState resolves IDs internally; this boundary is a concrete read.
++                error.replace(
++                    "Cpu::getRegister(): Invalid register for this architecture.",
++                    "Cpu::getConcreteRegisterValue(): Invalid register.",
++                )
++            })?;
++        let node = self.register_ast_from_value(cpu, register, value)?;
++        let context = self.paths.ast_context.clone();
++        Self::decorate_register_ast_with_reader(&context, register, node, |id| {
++            let extra = cpu.get_register(id)?;
++            self.register_ast(cpu, &extra)
++        })
++    }
++
++    /// Project the undecorated owner, or construct a constant from an already-read value.
+     /// Callers can dispatch concrete callbacks without borrowing the registry across reentry.
+     pub fn register_ast_from_value(
+         &mut self,
+@@ -1935,6 +1948,138 @@
+             )
+         } else {
+             AstContext::bitvector(&self.paths.ast_context, value, register.get_bit_size())
++        }
++    }
++
++    /// Decorate an already-built source using complete AST reads for extra register IDs.
++    /// The caller must release registry borrows before `read` can dispatch callbacks.
++    pub fn decorate_register_ast_with_reader(
++        context: &ContextHandle,
++        register: &Register,
++        node: NodeHandle,
++        read: impl FnMut(RegisterId) -> Result<NodeHandle, String>,
++    ) -> Result<NodeHandle, String> {
++        let properties = register.properties();
++        let extension = properties.get_extend_type();
++        if extension != 0 {
++            let bits = match extension {
++                1 | 5 => 8,
++                2 | 6 => 16,
++                3 | 7 => 32,
++                4 | 8 => 64,
++                _ => return Err("SymbolicEngine::getExtendAst(): Invalid extend operand.".into()),
++            };
++            let low = AstContext::extract(context, bits - 1, 0, &node)?;
++            let amount = properties.get_extend_size();
++            let extended = if extension >= 5 {
++                AstContext::sx(context, amount, &low)?
++            } else {
++                AstContext::zx(context, amount, &low)?
++            };
++            let count = AstContext::bitvector(
++                context,
++                properties.get_shift_immediate().into(),
++                amount.wrapping_add(bits),
++            )?;
++            return AstContext::binary(context, BinaryOp::Shl, &extended, &count);
++        }
++        if properties.get_shift_type() != 0 {
++            return Self::shift_ast_with_reader(
++                context,
++                &node,
++                properties.get_shift_type(),
++                properties.get_shift_immediate(),
++                properties.get_shift_register(),
++                read,
++            );
++        }
++        let bits = properties.get_vas_size() * 8;
++        if properties.get_vector_index() != -1 && bits != 0 {
++            // Native arithmetic promotes the signed index to uint32, including negatives.
++            let low = (properties.get_vector_index() as u32).wrapping_mul(bits);
++            return AstContext::extract(
++                context,
++                low.wrapping_add(bits).wrapping_sub(1),
++                low,
++                &node,
++            );
++        }
++        Ok(node)
++    }
++
++    /// Build an immediate AST using CPU reads only for a shift count or ARM32 carry.
++    pub fn immediate_ast(
++        &mut self,
++        cpu: &mut impl RegisterState,
++        immediate: &Immediate,
++    ) -> Result<NodeHandle, String> {
++        let context = self.paths.ast_context.clone();
++        Self::immediate_ast_with_reader(&context, immediate, |id| {
++            let register = cpu.get_register(id)?;
++            self.register_ast(cpu, &register)
++        })
++    }
++
++    /// Construct the constant before any extra read; only shift metadata applies.
++    pub fn immediate_ast_with_reader(
++        context: &ContextHandle,
++        immediate: &Immediate,
++        read: impl FnMut(RegisterId) -> Result<NodeHandle, String>,
++    ) -> Result<NodeHandle, String> {
++        let node = AstContext::bitvector(
++            context,
++            immediate.get_value().into(),
++            immediate.get_bit_size(),
++        )?;
++        let properties = immediate.properties();
++        if properties.get_shift_type() == 0 {
++            return Ok(node);
++        }
++        Self::shift_ast_with_reader(
++            context,
++            &node,
++            properties.get_shift_type(),
++            properties.get_shift_immediate(),
++            properties.get_shift_register(),
++            read,
++        )
++    }
++
++    fn shift_ast_with_reader(
++        context: &ContextHandle,
++        node: &NodeHandle,
++        kind: u32,
++        immediate: u32,
++        register: u32,
++        mut read: impl FnMut(RegisterId) -> Result<NodeHandle, String>,
++    ) -> Result<NodeHandle, String> {
++        if kind == 5 {
++            // ARM32_C is global register_e 1302 in the pinned source, even on AArch64.
++            let carry = read(RegisterId(1302))?;
++            let joined = AstContext::concat(context, node, &carry)?;
++            let rotated = AstContext::bvror(context, &joined, 1)?;
++            return AstContext::extract(context, node.bitvector_size(), 1, &rotated);
++        }
++        if kind == 10 {
++            return Err(
++                "SymbolicEngine::getShiftAst(): ID_SHIFT_RRX_REG is an invalid shift operand."
++                    .into(),
++            );
++        }
++        let count = match kind {
++            1..=4 => AstContext::bitvector(context, immediate.into(), node.bitvector_size())?,
++            6..=9 => {
++                let count = read(RegisterId(register))?;
++                let low = AstContext::extract(context, 7, 0, &count)?;
++                AstContext::zx(context, count.bitvector_size().wrapping_sub(8), &low)?
++            }
++            _ => return Err("SymbolicEngine::getShiftAst(): Invalid shift operand.".into()),
++        };
++        match kind {
++            1 | 6 => AstContext::binary(context, BinaryOp::Ashr, node, &count),
++            2 | 7 => AstContext::binary(context, BinaryOp::Shl, node, &count),
++            3 | 8 => AstContext::binary(context, BinaryOp::Lshr, node, &count),
++            _ => AstContext::bvror_node(context, node, &count),
+         }
+     }
+ 

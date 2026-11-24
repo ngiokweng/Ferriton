@@ -1,0 +1,26 @@
+{
+  "passed": true,
+  "preservation": {
+    "prior_files_preserved": 2095,
+    "approved_paths_archived": [
+      "Cargo.lock",
+      "Cargo.toml",
+      "rust/DECISIONS.md",
+      "rust/GLOSSARY.md",
+      "rust/HANDOFF.md",
+      "rust/MAP.md",
+      "rust/arm-context-core/src/lib.rs",
+      "rust/ast-foundation-unit/src/port.rs"
+    ],
+    "source_lock_entries": 39,
+    "frozen_plan_preserved": true,
+    "recorded_before_production_edits": true
+  },
+  "mapped_cases": 34048,
+  "new_gate_checks": 12,
+  "retained_gates": 29,
+  "workspace_tests": 604,
+  "readme_local_links_valid": true,
+  "verification_scripts_compile": true,
+  "approved_changes_sha256": "3e11df655baaf8cfb0b5970022d859fb9434b3c55be762e1e947ed0a93d5d15f"
+}

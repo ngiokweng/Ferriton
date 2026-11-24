@@ -1,0 +1,165 @@
+{
+  "date": "2026-11-21",
+  "checkpoint": "Modes",
+  "decision": "ADR-007",
+  "oracle_commit": "0ff0315021c416995e169334b25eb84f818caaeb",
+  "original_worktree_clean": true,
+  "source_fingerprints_matched": 21,
+  "retained_prior_sha256": {
+    "rust/aarch64-unit/src/port.rs": "6cf7d527bc5881bbbe5270b71f985cabca492711c554040e66e29f6c0821d730",
+    "rust/aarch64-unit/src/lib.rs": "2fe5e10acf7b79ec08a80618bf487c309e4496f3ba68f8dfd6e25f43de8d311e",
+    "rust/aarch64-unit/Cargo.toml": "ec9e231b56a4f938b3377754db969eba3ac2cce86a0c3b342b8030fc8a3c773b",
+    "rust/aarch64-unit/rust-anything.json": "3d14f776675911588650e1eca5499060bd7668315a379f48b9e2ffee5b0b44ca",
+    "rust/aarch64-unit/cases.jsonl": "d9d5c1209fa791eaf4efc9732103022d47c0547a511612852fe5d09fd8f0b3a2",
+    "rust/arm32-unit/src/port.rs": "d2d81a845014d4290fc17b476ad80565ed6f7fbad14af7754353b1f995813f32",
+    "rust/arm32-unit/src/lib.rs": "21098f1280a2400cdfd8e24415ed158d3c7e3dadcf6641925cc3d8243b5cd59a",
+    "rust/arm32-unit/Cargo.toml": "a46dfa89d9ca9e61ad64b7e43c2cf29c38abc1955b36918a7dd5de6cd7ab5af0",
+    "rust/arm32-unit/rust-anything.json": "d79b1c01642509550b93dfb593001243d4a76be74276c703ea799f7fbe4a903e",
+    "rust/arm32-unit/cases.jsonl": "a05b91932ed4774f6205f8206f5985bb6f8c4fa332adaa3cf28e1e7f26568e09",
+    "rust/arm-operands-unit/src/port.rs": "dd136f515a02f2ca892a6242f7464116ca7b7c5c6e633d077687630388805e3a",
+    "rust/arm-operands-unit/src/lib.rs": "c7256c367519e7e22a024a8d4578e0128b9e75da17ca7dfaefbc6c49d9804305",
+    "rust/arm-operands-unit/Cargo.toml": "1ea7711d6287c320b853e1c343990380f099092fad2e0fa89b27548efd764f41",
+    "rust/arm-operands-unit/rust-anything.json": "3b571c1cae9d5cc903ab627fe504e1683122a454e6127708c7a71ed15666c0b7",
+    "rust/arm-operands-unit/cases.jsonl": "8a3ac90f63fcd8c12a9a1e8d34b1853cc7c1811e7eeebf88513d3d9d3797a226",
+    "rust/symbolic-variable-unit/src/port.rs": "67a973b6ad8615fee4b38bff239170b9288a0663a9d1e08e01a4176acdbc28ca",
+    "rust/symbolic-variable-unit/src/lib.rs": "58e5ab6b97a6d96ec8a0f1608fad586eb68d986b768749ea386081bc41935282",
+    "rust/symbolic-variable-unit/Cargo.toml": "de09b0ca3eff76cedfb0786e82eb2120036ca752a9b9459b90c54d0bc604b35f",
+    "rust/symbolic-variable-unit/rust-anything.json": "d71b023b54cd678f48c2d4fad23d5488307f536cfd33508c05ea0c7f5c510f38",
+    "rust/symbolic-variable-unit/cases.jsonl": "c1e414882098e6a3d788699d7191bad83ec8d2b5126a3b3b43ad4184b4e57d28",
+    "rust/arm-operands-core/Cargo.toml": "b4f2dd11ea80cd14d981f72ace55fd6f3baddeefc71a9bffde485990bed232d6"
+  },
+  "prior_corpus_hashes_matched": 4,
+  "gate": {
+    "passed": true,
+    "checks_passed": 12,
+    "report": "gate-result.json"
+  },
+  "diff": {
+    "passed": 4707,
+    "total": 4707,
+    "report": "diff-result.json"
+  },
+  "explicit_workloads": 4496,
+  "oracle_runs_per_explicit_case": 2,
+  "native_operations_recorded": 62751,
+  "query_observations": 1718,
+  "distinct_flag_subsets": 4096,
+  "invalid_transport_cases": 310,
+  "native_error_sites": 0,
+  "unit_tests": 4,
+  "workspace_tests": 38,
+  "workspace_checks": [
+    {
+      "name": "fmt",
+      "command": [
+        "cargo",
+        "fmt",
+        "--all",
+        "--",
+        "--check"
+      ],
+      "passed": true,
+      "log": "workspace-fmt.log"
+    },
+    {
+      "name": "clippy",
+      "command": [
+        "cargo",
+        "clippy",
+        "--workspace",
+        "--all-targets",
+        "--locked",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "passed": true,
+      "log": "workspace-clippy.log"
+    },
+    {
+      "name": "test",
+      "command": [
+        "cargo",
+        "test",
+        "--workspace",
+        "--locked"
+      ],
+      "passed": true,
+      "log": "workspace-test.log",
+      "passed_tests": 38
+    },
+    {
+      "name": "release-build",
+      "command": [
+        "cargo",
+        "build",
+        "--release",
+        "--workspace",
+        "--locked"
+      ],
+      "passed": true,
+      "log": "workspace-release-build.log"
+    }
+  ],
+  "shadow": {
+    "passed": true,
+    "checks": [
+      {
+        "mode": "old",
+        "cases": 4707,
+        "calls": 0,
+        "mismatches": 0
+      },
+      {
+        "mode": "shadow",
+        "cases": 4707,
+        "calls": 4707,
+        "mismatches": 0
+      },
+      {
+        "mode": "new",
+        "cases": 4707,
+        "calls": 0,
+        "mismatches": 0
+      },
+      {
+        "mode": "kill-switch",
+        "cases": 4707,
+        "calls": 0,
+        "mismatches": 0
+      }
+    ]
+  },
+  "benchmark": [
+    {
+      "fn": "scenario",
+      "cases": 4707,
+      "original_ns": 28102.5175289521,
+      "rust_ns": 14370.356205747688,
+      "speedup": 1.955589487594746
+    }
+  ],
+  "benchmark_scope": "Complete JSON/Python/native verification scenarios, not raw C++ versus Rust mode-operation timing.",
+  "mode_methods_call_python_or_original": false,
+  "generated_bindings_modified": false,
+  "size_accounting": "Native modes.cpp plus modesEnums.hpp implementing the Rust Modes and Mode types.",
+  "known_differences": [],
+  "float_tolerance_changes": false,
+  "limits": [
+    "Typed mode input contains only the 12 declared IDs; no arbitrary native enum casts or set iteration API.",
+    "PyO3/stdlib JSON are temporary verification transport; mode methods use Rust std only.",
+    "Literal Python request strings containing unpaired surrogates fail at generated PyO3 String conversion.",
+    "Mode-dependent AST/engine/execution effects are outside this flag-storage unit.",
+    "Finite native recordings and exhaustive flag subsets do not prove all instruction execution behavior."
+  ],
+  "artifact_sha256": {
+    "src/port.rs": "062c31436e73a846a5ad8536688c65a596898808ebcd4689a2ef1bb585205219",
+    "src/lib.rs": "3ee62778de9ad8a1dd006a03253d36929d640dca106908b849c29fa12709473d",
+    "Cargo.toml": "d08792d13c156a766b83de79f3ecc84cce33c4fac5ee33a7658c6104d711496d",
+    "rust-anything.json": "d6b2cfc2d0266e9333c352e4194bb6f3e0ece25e4a26cbbf8f4626f892fe666d",
+    "cases.jsonl": "a695d3c0abbd6f291bdf8c7db4f3373ae90bf7ecd0b3105c6ee9743a893f7f20",
+    "inputs.jsonl": "0a6590859958d6ef5369261c0d124ea9c540b82053da0afea3977bb8d87c706e",
+    "../reference/modes.py": "fa2357d55f577943998f206de9f650a79597858ade3f97dc165372a54ab50ec0",
+    "../oracle-native/cpu_probe/modes.cpp": "9faea583fe6425ffcf6734ed37c331bdba5cdeafe70ff91c762d7212ccc65805"
+  }
+}

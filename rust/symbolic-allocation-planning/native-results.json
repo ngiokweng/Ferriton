@@ -1,0 +1,29 @@
+{
+  "native_scenarios": 72,
+  "runs_per_scenario": 10,
+  "native_calls": 720,
+  "observation_rows_per_pass": 680,
+  "architectures": [
+    "arm32",
+    "aarch64"
+  ],
+  "operations": [
+    "direct",
+    "instruction"
+  ],
+  "modes": [
+    "plain",
+    "nested",
+    "reserved",
+    "failure",
+    "zero_extend",
+    "sign_extend",
+    "null",
+    "missing_engine",
+    "metadata"
+  ],
+  "invalid_transport_cases": 42,
+  "recordable_cases": 114,
+  "native_results_deterministic": true,
+  "independent_invariants": "ID reservation/publication order, weak-owner visibility, callback order, partial failure state, and instruction attachment order are derived in corpus.validate; complete native rows remain regression evidence."
+}

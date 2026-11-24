@@ -1,0 +1,26 @@
+{
+  "commit": "0ff0315021c416995e169334b25eb84f818caaeb",
+  "python_version": "3.14.6",
+  "source_lock_entries": 39,
+  "sources": {
+    "src/libtriton/context/context.cpp": "be54fe36ef109005a64f0c4e46b571cb1c137cd22428877676afcfd1201e2f8f",
+    "src/libtriton/engines/symbolic/symbolicEngine.cpp": "8f99a1f616880a51c68105b81e56d36acc0100748d96145a29f47171a224db62",
+    "src/libtriton/engines/symbolic/symbolicSimplification.cpp": "be62c61dee37a028d174c6f7aa6a6d2ed2cfeb67814001c96ccc693d399e5c50",
+    "src/libtriton/engines/symbolic/symbolicExpression.cpp": "b8bb156fdf0c0ea81256aa94ca7c43ec1ac561e856cefdd637901758c78c106e",
+    "src/libtriton/callbacks/callbacks.cpp": "0f0b1dc25c12b4b669431de4e988da951bd85b67c21d49e26b7d9df47e7d14d8",
+    "src/libtriton/arch/instruction.cpp": "5ef93f9ae337a633307b042fad79b88236c128929964f93b0940ada0598d31b3",
+    "src/libtriton/includes/triton/callbacks.hpp": "6d12735898b58b2db0116e983e9eb4aca75d2a2e5c7d199f71e32bc93692cf7b",
+    "src/libtriton/includes/triton/context.hpp": "32394b81fc7353d1c7f2279cd6dbebf08f0b23035e93f9b0a9c165c4436665d6",
+    "src/libtriton/includes/triton/symbolicEngine.hpp": "25daad79f0a6fa45f819fe6b04fdcf045763dcace678c12218466f00795eb992"
+  },
+  "native_dll_sha256": "1aab167d882f40eefcd1d958cc7252453d37d33caaeec07bb766d2a6dc24df62",
+  "capstone_dll_sha256": "46b7c385efe50db4def8aa99aa351c44ea28b1f3c2ccbc4ca41dbb2a02340e39",
+  "observer_dll_sha256": "d323cf69f78e730aecd870bc0725c3002b8af44d7a60a0fa3705c190c5e5784f",
+  "fixture_sources": {
+    "adapter/symbolic_allocation.py": "b189f20f1038684f8457fa702ccc706165a1706f10cd6997a86bfe9e089fa235",
+    "corpus.py": "06692ab215628e9a95a5bfe100bdf2b7e079cebcd0b8604be950d263c73aec49",
+    "build.py": "314b1817c09db4d774dad072d8d00c04b5cebdfa31975b89ed95064cd8b1ab99",
+    "native/CMakeLists.txt": "f180b1b05b564b5955e0fdddf06490b6becdd0b73f0ef4804c5ab18c77d1c594",
+    "native/observe.cpp": "b32f5422c22dc2a8577a2b582c98cd36ddd0102e1ede869317a4c1acfd3342cd"
+  }
+}

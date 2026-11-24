@@ -1,0 +1,27 @@
+[package]
+name = "ferriton-architecture-values-core"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.97"
+publish = false
+description = "Verified architecture value types without Python or CPU dependencies"
+
+# The unit package enables verification transport; this target compiles only values.
+# Existing value tests run in architecture-values-unit; consumers run in aarch64-core.
+[lib]
+path = "../architecture-values-unit/src/port.rs"
+test = false
+doctest = false
+
+[dependencies]
+ferriton-arm-operands-core = { path = "../arm-operands-core", default-features = false }
+num-bigint = "0.4"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
+
+[lints.rust]
+unused_lifetimes = "warn"
+trivial_numeric_casts = "warn"
+# The shared file's verification feature belongs to the unit package only.
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(feature, values("verification"))'] }

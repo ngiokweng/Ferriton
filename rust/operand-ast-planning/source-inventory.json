@@ -1,0 +1,20 @@
+{
+  "commit": "0ff0315021c416995e169334b25eb84f818caaeb",
+  "source_checkout": "rust/oracle-native/triton-pinned",
+  "native_dll_sha256": "1aab167d882f40eefcd1d958cc7252453d37d33caaeec07bb766d2a6dc24df62",
+  "capstone_dll_sha256": "46b7c385efe50db4def8aa99aa351c44ea28b1f3c2ccbc4ca41dbb2a02340e39",
+  "observer_dll_sha256": "dd2f7f46ecb204a917f0797ec145e4b44f66e9cedeaae48fa67d09f5b4425a1d",
+  "python_version": "3.14.6",
+  "sources": {
+    "src/libtriton/engines/symbolic/symbolicEngine.cpp": "8f99a1f616880a51c68105b81e56d36acc0100748d96145a29f47171a224db62",
+    "src/libtriton/includes/triton/symbolicEngine.hpp": "25daad79f0a6fa45f819fe6b04fdcf045763dcace678c12218466f00795eb992",
+    "src/libtriton/context/context.cpp": "be54fe36ef109005a64f0c4e46b571cb1c137cd22428877676afcfd1201e2f8f",
+    "src/libtriton/callbacks/callbacks.cpp": "0f0b1dc25c12b4b669431de4e988da951bd85b67c21d49e26b7d9df47e7d14d8",
+    "src/libtriton/arch/arm/armOperandProperties.cpp": "f254ad489f557c384dadb9c6032c53b896205152ffad8b1420e4bc256532334f",
+    "src/libtriton/arch/arm/arm32/arm32Cpu.cpp": "d058f98226135e81b226497f7767bb4e4136b505a1f21a884fb5db9e4cb2893f",
+    "src/libtriton/arch/arm/aarch64/aarch64Cpu.cpp": "d164db94a0f54f8eccedfdea61b2cea4c6bb3950fb31505e99f2096fe33ecfc9",
+    "src/libtriton/includes/triton/archEnums.hpp": "e7d821df55246f8c4c804daeb59439e05839709fc7882c3f93fd512a60f5a69c",
+    "src/libtriton/ast/ast.cpp": "96bd69f506470ed66bf55009a71c2c8f5a60f22089fa5bbfb0bb6e0ea782f881",
+    "src/libtriton/ast/astContext.cpp": "52061f2cdf688c9458a30a6e9fd43a54dad72b4514a73efd2b21fcea231c27c8"
+  }
+}

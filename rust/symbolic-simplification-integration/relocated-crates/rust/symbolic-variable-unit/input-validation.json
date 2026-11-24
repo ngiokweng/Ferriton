@@ -1,0 +1,33 @@
+{
+  "scenario_count": 2181,
+  "groups": {
+    "initial-and-slot-operations": 6,
+    "all-widths-and-kinds": 1536,
+    "constructor-errors-and-recovery": 18,
+    "native-id-boundaries": 39,
+    "native-origin-boundaries": 39,
+    "ordering-and-duplicate-identities": 27,
+    "string-construction-mutation-copy": 66,
+    "string-setters-independent": 66,
+    "original-metadata-test-patterns": 1,
+    "seeded-stateful-sequences": 180,
+    "malformed-requests": 21,
+    "invalid-constructor-fields": 48,
+    "whole-request-prevalidation": 72,
+    "missing-constructor-fields": 5,
+    "invalid-constructor-strings": 8,
+    "invalid-setter-strings": 16,
+    "missing-setter-values": 2,
+    "invalid-lone-surrogates": 12,
+    "python-json-negative-zero": 4,
+    "python-json-ignored-values": 14,
+    "python-json-duplicate-keys": 1
+  },
+  "invalid_request_count": 184,
+  "native_operation_count": 10660,
+  "oracle_runs_per_case": 2,
+  "native_errors": {
+    "SymbolicVariable::SymbolicVariable(): Size cannot be zero.": 153,
+    "SymbolicVariable::SymbolicVariable(): Size cannot be greater than triton::bitsize::max_supported.": 431
+  }
+}

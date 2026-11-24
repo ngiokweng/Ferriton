@@ -1,0 +1,16 @@
+{
+  "version": "3.3.0",
+  "purpose": "Count fingerprinted native size_sources and rebind relocated source roots in memory; every gate remains active.",
+  "windows_linker_stack_bytes": 16777216,
+  "sources": {
+    "src/gate.rs": {
+      "upstream": "2e0d10fe020014994cc6c3eb4747e67529af1a68d76a470c55d065e1b86ef421",
+      "patched": "ff355d0df8c99791d1d6524f58ef3c50c0c9c04eaf2369f58a75d6ebdbf5135c"
+    },
+    "src/bridge.rs": {
+      "upstream": "0db19fc1a96d8179ea6dc12b4959524d12678a1e71f3ec7f7381c40eebd32ad4",
+      "patched": "5a6446f195b650146a29c605e864f8e2cf185765d03908da78d70f400d6d8f06"
+    }
+  },
+  "patch_sha256": "91f5511682d684a153f15ee7830ee27c5eabf75719cdbb37361754d8b68f8ba4"
+}

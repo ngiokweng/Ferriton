@@ -1,0 +1,9 @@
+{
+  "approved": [
+    "rust/context-callback-unit/src/port.rs"
+  ],
+  "reason": "Adding the planned fifth CallbackKind requires exhaustive match compatibility in the retained concrete-only characterization helper. Its parser still accepts the original four kinds only.",
+  "initial_sha256": {
+    "rust/context-callback-unit/src/port.rs": "d49934ad6f78e0d9ec07dc0c6375ba35d8ad6f9312d14b1c98aab90f4ded08ba"
+  }
+}

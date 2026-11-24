@@ -1,0 +1,13 @@
+{
+  "reason": "The initial summary counted the error entrypoint label at row[1]; native errors carry the exact message at row[2]. Only summary metadata was corrected; inputs, observations, fixture sources and source inventory were preserved.",
+  "initial_summary": "initial-metrics.json",
+  "corrected_summary": "native-results.json",
+  "messages": {
+    "BvaddNode::init(): Must take two nodes of same size.": 6,
+    "Callbacks::processCallbacks(): Invalid kind of callback for this C++ polymorphism.": 4,
+    "Callbacks::processCallbacks(SYMBOLIC_SIMPLIFICATION): You cannot return a nullptr node.": 12,
+    "Context::checkSymbolic(): Symbolic engine is undefined, you should define an architecture first.": 2,
+    "SymbolicSimplification::simplify(): node cannot be null.": 4,
+    "fixture callback failure": 10
+  }
+}

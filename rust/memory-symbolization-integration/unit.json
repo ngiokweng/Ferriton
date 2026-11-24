@@ -1,0 +1,51 @@
+{
+  "cases": 3819,
+  "frozen_inputs": 3608,
+  "gate_checks": 12,
+  "native": {
+    "scenarios": 3520,
+    "runs_per_scenario": 10,
+    "all_native_cases": 3819,
+    "independent_invariant_assertions_per_pass": 179472,
+    "observation_rows_per_pass": 195200,
+    "model_boundary": "Only the frozen model's explicit assertions are independently derived; intermediate AST traversal and unchecked fields remain native regression evidence."
+  },
+  "supplements": {
+    "extras": {
+      "scenarios": 256,
+      "runs_per_scenario": 10,
+      "all_frozen_rows_match": true,
+      "rust_full_rows_checked_by_unit_tests": true,
+      "planning_receipt_sha256": "8a0a0d9ed6632240fab93ff7ceab39dd44427df0b829b44ac7c5722675713e30"
+    },
+    "array-width": {
+      "scenarios": 32,
+      "runs_per_scenario": 10,
+      "all_frozen_rows_match": true,
+      "rust_full_rows_checked_by_unit_tests": true,
+      "planning_receipt_sha256": "bbbe96d598085dadad72fec4e3716e4e8d27c5b1e382af89f28986036c9b7820"
+    }
+  },
+  "shadows": {
+    "old": {
+      "cases": 3819,
+      "calls": 0,
+      "mismatches": 0
+    },
+    "shadow": {
+      "cases": 3819,
+      "calls": 3819,
+      "mismatches": 0
+    },
+    "new": {
+      "cases": 3819,
+      "calls": 0,
+      "mismatches": 0
+    },
+    "original-override": {
+      "cases": 3819,
+      "calls": 0,
+      "mismatches": 0
+    }
+  }
+}

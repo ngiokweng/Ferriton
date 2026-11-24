@@ -1,0 +1,32 @@
+{
+  "native_scenarios": 1276,
+  "families": {
+    "memory": 960,
+    "callback": 156,
+    "wrapper": 64,
+    "failure": 48,
+    "sequence": 48
+  },
+  "identical_runs_per_request": 10,
+  "independent_invariant_assertions_per_pass": 126198,
+  "semantic_observation_rows_per_pass": 73662,
+  "exact_printer_rows_per_pass": 45720,
+  "valid_transport_cases": 4,
+  "invalid_requests": 150,
+  "recordable_cases": 1430,
+  "reachable_error_messages": {
+    "AArch64Cpu::getRegister(): Invalid register for this architecture.": 10,
+    "AArch64Cpu::setConcreteMemoryValue(): Invalid size memory.": 2,
+    "AArch64Cpu::setConcreteMemoryValue(): You cannot set this concrete value (too big) to this memory access.": 70,
+    "Arm32Cpu::getRegister(): Invalid register for this architecture.": 10,
+    "Arm32Cpu::setConcreteMemoryValue(): Invalid size memory.": 2,
+    "Arm32Cpu::setConcreteMemoryValue(): You cannot set this concrete value (too big) to this memory access.": 70,
+    "BvaddNode::init(): Must take two nodes of same size.": 4,
+    "Context::checkSymbolic(): Symbolic engine is undefined, you should define an architecture first.": 8,
+    "ExtractNode::init(): The size of the extraction is higher than the child expression.": 164,
+    "SymbolicEngine::createSymbolicExpression(): Invalid operand.": 20,
+    "implicit register read failure": 6,
+    "memory write failure": 12
+  },
+  "model_boundary": "Only assertions implemented in corpus.validate are independently derived. Full printer strings and unchecked observation fields are frozen native regression evidence; finite cases do not prove general equivalence."
+}

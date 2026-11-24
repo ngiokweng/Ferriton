@@ -1,0 +1,13 @@
+{
+  "sha256": {
+    "rust/reference/register_symbolization.py": "86ec34d0a1a01aa288246d3480543b52a08000e6f9b452bd114a8db6cbc50ceb",
+    "rust/register-symbolization-unit/.gitignore": "9d645029f3fb432ef0ca5ac90f5554644488b7e486f6c3e8578a100b9085ca02",
+    "rust/register-symbolization-unit/README.md": "fb5dea86dfcc584dfb3e761bf5ed671c7d89acde255b76dd618c591e04f7e24d",
+    "rust/register-symbolization-unit/build.rs": "619d6658e2e4e542a13fb43d8ccbc9403567002142b21f2bcc84c8d7a41eca50",
+    "rust/register-symbolization-unit/cases.jsonl": "a7a735a44e568b82c02ec0262f3d9a427fcb0fe7647aa35161288215c9606fcb",
+    "rust/register-symbolization-unit/python/ferriton_register_symbolization/__init__.py": "90a6671948d32fa984368c5f3df8bd0a83f37240919fe71c1246a7353e6eaca2",
+    "rust/register-symbolization-unit/recorded-from.json": "dcea8249cc3c8c11f66d5cc31bc81a22673486e4b766735ddbbc4c733be78117",
+    "rust/register-symbolization-unit/rust-anything.json": "1dc84004e8d54bc1a8959f071c3f292552d5f58abf05abe2295144a41bb8e3ee",
+    "rust/register-symbolization-unit/src/lib.rs": "db39b5b23da780db89da8ff83e894a5d96290f950d1124e88ba1af25a19f0b4d"
+  }
+}

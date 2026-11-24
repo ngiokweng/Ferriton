@@ -1,0 +1,13 @@
+{
+  "cases": 765,
+  "frozen_inputs": 554,
+  "before_production_edits": true,
+  "sha256": {
+    "rust/symbolic-simplification-unit/cases.jsonl": "0fe303d51bdc4134e8c6185dfbef1170d5eb6bedb6d1e3074b2a1613fca3112c",
+    "rust/symbolic-simplification-unit/recorded-from.json": "35abacfda746b1fbec7b44082aff85936ae59352698e4443b597908a616804b9",
+    "rust/symbolic-simplification-unit/src/lib.rs": "70de4a27fd6919d9990af2fe9d76210936aae7080c04ff4f2657ed043cd011fd",
+    "rust/symbolic-simplification-unit/build.rs": "619d6658e2e4e542a13fb43d8ccbc9403567002142b21f2bcc84c8d7a41eca50",
+    "rust/symbolic-simplification-unit/python/ferriton_symbolic_simplification/__init__.py": "4f799ea0d75916fc7033ca7d73289fab325221499448034cc4a450a11e969ec2",
+    "rust/reference/symbolic_simplification.py": "a8a12960b11f0aed553845f2d208456b48309767fe0bc49acc923a54f5db4824"
+  }
+}

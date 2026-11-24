@@ -1,0 +1,267 @@
+{
+  "passed": true,
+  "checkpoint": "ADR-070 callback-aware register symbolization planning",
+  "native": {
+    "scenarios": 1368,
+    "runs_per_scenario": 10,
+    "determinism_comparison_native_calls": 13680,
+    "baseline_native_calls": 1368,
+    "independent_invariant_assertions_per_pass": 74992,
+    "observation_rows_per_pass": 28928,
+    "valid_transport_variants": 4,
+    "invalid_transport_cases": 76,
+    "recordable_cases": 1448,
+    "finite_model_boundary": "Only corpus.validate assertions are independently derived; intermediate AST traversal and other unchecked fields remain native regression evidence.",
+    "ordering_boundary": "Native unordered registries are observed by sorted ID membership; callback and trace order are exact."
+  },
+  "retained": {
+    "adapters": 37,
+    "native_cases": 45792,
+    "rust_cases": 45792,
+    "replays": {
+      "aarch64": {
+        "native": 201,
+        "binary_pin_rebindings": 0,
+        "rust": 201
+      },
+      "architecture_values": {
+        "native": 2049,
+        "binary_pin_rebindings": 1,
+        "rust": 2049
+      },
+      "arm_operands": {
+        "native": 1815,
+        "binary_pin_rebindings": 0,
+        "rust": 1815
+      },
+      "arm32": {
+        "native": 802,
+        "binary_pin_rebindings": 0,
+        "rust": 802
+      },
+      "ast_array": {
+        "native": 166,
+        "binary_pin_rebindings": 1,
+        "rust": 166
+      },
+      "ast_bitvector": {
+        "native": 3227,
+        "binary_pin_rebindings": 1,
+        "rust": 3227
+      },
+      "ast_foundation": {
+        "native": 879,
+        "binary_pin_rebindings": 1,
+        "rust": 879
+      },
+      "ast_predicate": {
+        "native": 1554,
+        "binary_pin_rebindings": 1,
+        "rust": 1554
+      },
+      "ast_statement": {
+        "native": 994,
+        "binary_pin_rebindings": 1,
+        "rust": 994
+      },
+      "ast_transform": {
+        "native": 2081,
+        "binary_pin_rebindings": 1,
+        "rust": 2081
+      },
+      "concrete_cpu": {
+        "native": 2131,
+        "binary_pin_rebindings": 1,
+        "rust": 2131
+      },
+      "context_callback": {
+        "native": 453,
+        "binary_pin_rebindings": 0,
+        "rust": 453
+      },
+      "context_lea": {
+        "native": 471,
+        "binary_pin_rebindings": 0,
+        "rust": 471
+      },
+      "instruction_expression": {
+        "native": 1221,
+        "binary_pin_rebindings": 0,
+        "rust": 1221
+      },
+      "instruction_memory_write": {
+        "native": 1641,
+        "binary_pin_rebindings": 0,
+        "rust": 1641
+      },
+      "instruction_read": {
+        "native": 1514,
+        "binary_pin_rebindings": 0,
+        "rust": 1514
+      },
+      "instruction": {
+        "native": 1245,
+        "binary_pin_rebindings": 1,
+        "rust": 1245
+      },
+      "modes": {
+        "native": 4707,
+        "binary_pin_rebindings": 0,
+        "rust": 4707
+      },
+      "numeric": {
+        "native": 3409,
+        "binary_pin_rebindings": 1,
+        "rust": 3409
+      },
+      "operand_ast": {
+        "native": 4917,
+        "binary_pin_rebindings": 0,
+        "rust": 4917
+      },
+      "path_constraint": {
+        "native": 891,
+        "binary_pin_rebindings": 1,
+        "rust": 891
+      },
+      "path_manager": {
+        "native": 278,
+        "binary_pin_rebindings": 1,
+        "rust": 278
+      },
+      "register_allocation": {
+        "native": 1361,
+        "binary_pin_rebindings": 0,
+        "rust": 1361
+      },
+      "symbolic_address": {
+        "native": 219,
+        "binary_pin_rebindings": 1,
+        "rust": 219
+      },
+      "symbolic_allocation": {
+        "native": 325,
+        "binary_pin_rebindings": 0,
+        "rust": 325
+      },
+      "symbolic_array_memory": {
+        "native": 377,
+        "binary_pin_rebindings": 1,
+        "rust": 377
+      },
+      "symbolic_engine_copy": {
+        "native": 254,
+        "binary_pin_rebindings": 0,
+        "rust": 254
+      },
+      "symbolic_memory_area": {
+        "native": 493,
+        "binary_pin_rebindings": 0,
+        "rust": 493
+      },
+      "symbolic_memory_removal": {
+        "native": 246,
+        "binary_pin_rebindings": 0,
+        "rust": 246
+      },
+      "symbolic_memory": {
+        "native": 444,
+        "binary_pin_rebindings": 1,
+        "rust": 444
+      },
+      "symbolic_register_removal": {
+        "native": 224,
+        "binary_pin_rebindings": 0,
+        "rust": 224
+      },
+      "symbolic_register": {
+        "native": 217,
+        "binary_pin_rebindings": 0,
+        "rust": 217
+      },
+      "symbolic_registry": {
+        "native": 739,
+        "binary_pin_rebindings": 1,
+        "rust": 739
+      },
+      "symbolic_simplification": {
+        "native": 765,
+        "binary_pin_rebindings": 0,
+        "rust": 765
+      },
+      "symbolic_variable": {
+        "native": 2392,
+        "binary_pin_rebindings": 0,
+        "rust": 2392
+      },
+      "taint_engine_copy": {
+        "native": 416,
+        "binary_pin_rebindings": 0,
+        "rust": 416
+      },
+      "taint_engine": {
+        "native": 674,
+        "binary_pin_rebindings": 0,
+        "rust": 674
+      }
+    }
+  },
+  "workspace": {
+    "fmt": {
+      "passed": true
+    },
+    "check": {
+      "passed": true
+    },
+    "clippy": {
+      "passed": true
+    },
+    "test": {
+      "passed": true,
+      "tests_passed": 676
+    },
+    "release": {
+      "passed": true
+    }
+  },
+  "preservation": {
+    "prior_files_preserved_in_place": 3740,
+    "documentation_before_images": 3,
+    "source_lock_entries": 39,
+    "production_rust_manifests_and_prior_evidence_unchanged": true
+  },
+  "measured_map": {
+    "adapters": 37,
+    "cases": 45792,
+    "source_pins_unchanged": true
+  },
+  "production_rust_changed": false,
+  "new_bridge_generated": false,
+  "new_rust_diff_gate_or_benchmark_claimed": false,
+  "documentation_sha256": {
+    "rust/MAP.md": "0236ef692d40ae5f56da21f057dc95bf340a80975921d90946640334d97b119b",
+    "rust/HANDOFF.md": "4f79032f9a9a8536cc768b413de70aaf95961bff52c5d1d53e2e732f1969d117",
+    "rust/DECISIONS.md": "3aa257cb17b335ebfd939546414c2ed0acc19f6e76512a43456eb5d5614a560b",
+    "rust/register-symbolization-plan.md": "5d97d41ec07b6fc0da7d309af704124b5d2019ec1d42978605bda87fc2c9b530",
+    "rust/research/register-symbolization-contracts.md": "8241661ae3fabedc2c7d1ec683ba4da628ef75902b001c37a69604aa19288e78"
+  },
+  "artifacts_sha256": {
+    "adapter/register_symbolization.py": "4ea8fcebabe08d760f5f5e7167e6000a3ca83a311e4a025738ab7284db4c02e9",
+    "analysis.json": "0a3bc8224f0d57e88019debe5eb6667fa0d070600494113514f51bb5aa1ab4c1",
+    "baseline.json": "54677cf39372148282b4e1d24efbda911ec50db36894b2d1dda8e7560fd94c2c",
+    "build.py": "4af0617466ebc40896a246cb3968f8f0f3699f914abd2228183bd18eb63a9fcc",
+    "corpus.py": "b7a4b2dfe329ca7dd68e9dacdb4c9b81865e52bcdc9da64b02b7d5be5e30e3ae",
+    "inputs.jsonl": "8d50333c39ecf2534b767db0c0f7923754e9569e0183c3f9b8473ec6179ea6a5",
+    "map-provenance.json": "878fa43ddaa2a5271df1fa1f555a0701e309347ded68d66603d8a0efc09c827f",
+    "measured-port-map.json": "947822c67acd4833e0c62a69cf38e22d7a0daa1eec37b9ad270d84984c7976f3",
+    "native/CMakeLists.txt": "6e1a5ae645a33bc746bfaff8a45c21397c83059ab82e56386105de945f9e6571",
+    "native/observe.cpp": "0e25ba24f5587c766d1396ded24b262dafcb99fca293bd37304d8314cbdfcb3c",
+    "native-results.json": "720181d717680ccde154be04999bdb9d35b239e31793c1514b36684c23f5e7ca",
+    "observations.jsonl": "56628b2f0bf48a149cdda7b7c49384b27b2e2069813cfb4fac11dd9faea612d6",
+    "PORT_MAP.md": "e561771e6a8550f0e2fed0399ec625b44fe60dd6b93d829e19ed9a64b29bbb34",
+    "retained-results.json": "e2fed9d1abe655504fa9c390d16c9d5b8d517cb34b9e4031179922485cb6719f",
+    "source-inventory.json": "457a4899206a31703a2a7f968d30f1573d558a348f85f60593ca888111fb42e8",
+    "verify.py": "0ca2b65a27c8a84e77e152099e9f939f5482e6822937901c02b2b9ed03cff9fb",
+    "workspace-results.json": "37ad3597b71c97c864c3f579372fcedfc0c185aed8445734055af03880666584"
+  }
+}

@@ -1,0 +1,224 @@
+--- before/Cargo.toml
++++ Cargo.toml
+@@ -1,5 +1,5 @@
+ [workspace]
+-members = ["rust/aarch64-unit", "rust/arm32-unit", "rust/arm-operands-unit", "rust/arm-operands-core", "rust/symbolic-variable-unit", "rust/modes-unit", "rust/numeric-unit", "rust/aarch64-core", "rust/arm32-core", "rust/architecture-values-unit", "rust/architecture-values-core", "rust/concrete-cpu-unit", "rust/concrete-cpu-core", "rust/numeric-core", "rust/modes-core", "rust/symbolic-variable-core", "rust/ast-foundation-unit", "rust/ast-foundation-core", "rust/ast-foundation-observer", "rust/ast-bitvector-unit", "rust/ast-transform-unit", "rust/ast-predicate-unit", "rust/ast-statement-unit", "rust/ast-array-unit", "rust/path-constraint-unit", "rust/instruction-unit", "rust/path-manager-unit", "rust/symbolic-registry-unit", "rust/symbolic-register-unit", "rust/symbolic-memory-unit", "rust/symbolic-array-memory-unit", "rust/symbolic-address-unit", "rust/symbolic-memory-removal-unit", "rust/symbolic-register-removal-unit", "rust/symbolic-engine-copy-unit", "rust/symbolic-memory-area-unit", "rust/taint-engine-unit", "rust/taint-engine-copy-unit", "rust/arm-context-core", "rust/context-callback-unit", "rust/context-lea-unit", "rust/operand-ast-unit", "rust/instruction-read-unit", "rust/instruction-expression-unit", "rust/instruction-memory-write-unit", "rust/symbolic-simplification-unit", "rust/symbolic-allocation-unit", "rust/register-allocation-unit", "rust/ast-bitvector-integration/consumer"]
++members = ["rust/aarch64-unit", "rust/arm32-unit", "rust/arm-operands-unit", "rust/arm-operands-core", "rust/symbolic-variable-unit", "rust/modes-unit", "rust/numeric-unit", "rust/aarch64-core", "rust/arm32-core", "rust/architecture-values-unit", "rust/architecture-values-core", "rust/concrete-cpu-unit", "rust/concrete-cpu-core", "rust/numeric-core", "rust/modes-core", "rust/symbolic-variable-core", "rust/ast-foundation-unit", "rust/ast-foundation-core", "rust/ast-foundation-observer", "rust/ast-bitvector-unit", "rust/ast-transform-unit", "rust/ast-predicate-unit", "rust/ast-statement-unit", "rust/ast-array-unit", "rust/path-constraint-unit", "rust/instruction-unit", "rust/path-manager-unit", "rust/symbolic-registry-unit", "rust/symbolic-register-unit", "rust/symbolic-memory-unit", "rust/symbolic-array-memory-unit", "rust/symbolic-address-unit", "rust/symbolic-memory-removal-unit", "rust/symbolic-register-removal-unit", "rust/symbolic-engine-copy-unit", "rust/symbolic-memory-area-unit", "rust/taint-engine-unit", "rust/taint-engine-copy-unit", "rust/arm-context-core", "rust/context-callback-unit", "rust/context-lea-unit", "rust/operand-ast-unit", "rust/instruction-read-unit", "rust/instruction-expression-unit", "rust/instruction-memory-write-unit", "rust/symbolic-simplification-unit", "rust/symbolic-allocation-unit", "rust/register-allocation-unit", "rust/register-symbolization-unit", "rust/ast-bitvector-integration/consumer"]
+ resolver = "2"
+ 
+ [patch.crates-io]
+--- before/Cargo.lock
++++ Cargo.lock
+@@ -465,6 +465,20 @@
+  "ferriton-arm-context-core",
+  "ferriton-ast-foundation-core",
+  "ferriton-modes-core",
++ "num-bigint",
++ "pyo3",
++ "serde_json",
++]
++
++[[package]]
++name = "ferriton-register-symbolization"
++version = "0.1.0"
++dependencies = [
++ "ferriton-architecture-values-core",
++ "ferriton-arm-context-core",
++ "ferriton-ast-foundation-core",
++ "ferriton-modes-core",
++ "ferriton-symbolic-variable-core",
+  "num-bigint",
+  "pyo3",
+  "serde_json",
+--- before/rust/arm-context-core/src/lib.rs
++++ rust/arm-context-core/src/lib.rs
+@@ -547,19 +547,7 @@
+                 .symbolic
+                 .assign_register_expression(&mut state.cpu, &expression, &parent)?;
+         if let Some(value) = value {
+-            // Ordinary Context writes concretize the new owner; this native raw write must not.
+-            self.state()?
+-                .cpu
+-                .validate_register_write(parent.get_bit_size(), &value)?;
+-            self.dispatch(
+-                true,
+-                CallbackKind::RegisterWrite,
+-                |c| &c.register_write,
+-                |hook, owner| hook(owner, &parent, &value),
+-            )?;
+-            self.state_mut()?
+-                .cpu
+-                .write_concrete_register_value(parent.get_id(), &value)?;
++            self.write_symbolic_register(&parent, &value)?;
+         }
+         let mut instruction = instruction
+             .try_borrow_mut()
+@@ -934,6 +922,79 @@
+             .symbolize_memory(&mut state.cpu, memory, alias)
+     }
+ 
++    /// Symbolize `register` with `alias`, returning its variable after both raw writes.
++    /// Callback failures retain completed state and consumed variable/expression IDs.
++    pub fn symbolize_register(
++        &mut self,
++        register: &Register,
++        alias: String,
++    ) -> Result<VariableHandle, String> {
++        let state = self.state.as_ref().ok_or(NO_SYMBOLIC)?;
++        let parent = state.cpu.get_register(register.get_parent())?;
++        let concrete = self.read_register(register, true)?;
++        if !register.is_mutable() {
++            return Err("SymbolicEngine::symbolizeRegister(): This register is immutable".into());
++        }
++        let (variable, node) = self
++            .state_mut()?
++            .symbolic
++            .begin_register_symbolization(register, alias)?;
++        let is_flag = self
++            .state()?
++            .cpu
++            .get_register(register.get_id())
++            .is_ok_and(|canonical| canonical.get_bit_size() == 1);
++        let root = SymbolicRegistry::insert_register_ast_with_reader(
++            &self.ast.clone(),
++            register,
++            &parent,
++            is_flag,
++            &node,
++            false,
++            |parent| self.register_ast(parent),
++        )?;
++        // Native's variable-node argument expires after insertion; only the root retains it.
++        drop(node);
++        let origin = self
++            .state()?
++            .symbolic
++            .update_register_variable_value(&variable, &concrete)?;
++        let origin = self.register_by_id(origin)?;
++        self.write_symbolic_register(&origin, &concrete)?;
++        let expression = self.new_expression_with_callbacks(Some(&root), 1, String::new())?;
++        let state = self.state_mut()?;
++        let value =
++            state
++                .symbolic
++                .assign_register_expression(&mut state.cpu, &expression, &parent)?;
++        if let Some(value) = value {
++            self.write_symbolic_register(&parent, &value)?;
++        }
++        // Native binds the insertion temporary through assignment, even after root replacement.
++        drop(root);
++        Ok(variable)
++    }
++
++    fn write_symbolic_register(
++        &mut self,
++        register: &Register,
++        value: &BigUint,
++    ) -> Result<(), String> {
++        // Ordinary Context writes concretize the owner; these native raw writes must retain it.
++        self.state()?
++            .cpu
++            .validate_register_write(register.get_bit_size(), value)?;
++        self.dispatch(
++            true,
++            CallbackKind::RegisterWrite,
++            |c| &c.register_write,
++            |hook, owner| hook(owner, register, value),
++        )?;
++        self.state_mut()?
++            .cpu
++            .write_concrete_register_value(register.get_id(), value)
++    }
++
+     /// Seed symbolic state through the existing callback-free registry operation.
+     pub fn symbolize_register_without_callbacks(
+         &mut self,
+@@ -1155,6 +1216,15 @@
+         self.owner.immediate_ast(immediate)
+     }
+ 
++    /// Symbolize `register` through the owner's staged callbacks and return its variable.
++    pub fn symbolize_register(
++        &mut self,
++        register: &Register,
++        alias: String,
++    ) -> Result<VariableHandle, String> {
++        self.owner.symbolize_register(register, alias)
++    }
++
+     /// Change symbolic ownership without recursively dispatching concrete callbacks.
+     pub fn symbolize_register_without_callbacks(
+         &mut self,
+--- before/rust/ast-foundation-unit/src/port.rs
++++ rust/ast-foundation-unit/src/port.rs
+@@ -2500,6 +2500,45 @@
+         Ok(variable)
+     }
+ 
++    /// Publish a variable for `register` and return it with its zero-valued AST node.
++    /// The caller releases this registry borrow before preservation reads or callbacks.
++    pub fn begin_register_symbolization(
++        &mut self,
++        register: &Register,
++        alias: String,
++    ) -> Result<(VariableHandle, NodeHandle), String> {
++        let variable = self.new_variable(
++            VariableKind::Register,
++            u64::from(register.get_id().0),
++            register.get_bit_size(),
++            alias,
++        )?;
++        let node = AstContext::variable(&self.paths.ast_context, variable.clone())?;
++        Ok((variable, node))
++    }
++
++    /// Validate and update `variable`'s AST value, returning its physical register ID.
++    /// Physical writes remain separate so Context can release borrows before callbacks.
++    pub fn update_register_variable_value(
++        &self,
++        variable: &VariableHandle,
++        value: &BigUint,
++    ) -> Result<RegisterId, String> {
++        let (name, origin) = {
++            let variable = variable
++                .try_borrow()
++                .map_err(|_| "Symbolic variable is already borrowed during value update.")?;
++            if variable.get_type() != VariableKind::Register {
++                return Err("Expected a register variable".into());
++            }
++            check_variable_value(variable.get_size(), value)?;
++            (variable.get_name().to_owned(), variable.get_origin())
++        };
++        AstContext::update_variable(&self.paths.ast_context, &name, value.clone())?;
++        let id = u32::try_from(origin).map_err(|_| "Invalid register variable origin")?;
++        Ok(RegisterId(id))
++    }
++
+     /// Update a register variable's live AST value and synchronize its concrete parent state.
+     pub fn set_concrete_register_variable(
+         &self,
+@@ -2507,22 +2546,8 @@
+         variable: &VariableHandle,
+         value: BigUint,
+     ) -> Result<(), String> {
+-        let (name, origin, width) = {
+-            let variable = variable.borrow();
+-            if variable.get_type() != VariableKind::Register {
+-                return Err("Expected a register variable".into());
+-            }
+-            check_variable_value(variable.get_size(), &value)?;
+-            (
+-                variable.get_name().to_owned(),
+-                variable.get_origin(),
+-                variable.get_size(),
+-            )
+-        };
+-        let _ = width;
+-        AstContext::update_variable(&self.paths.ast_context, &name, value.clone())?;
+-        let id = u32::try_from(origin).map_err(|_| "Invalid register variable origin")?;
+-        cpu.write_concrete_register_value(RegisterId(id), &value)
++        let id = self.update_register_variable_value(variable, &value)?;
++        cpu.write_concrete_register_value(id, &value)
+     }
+ 
+     /// Test symbolization from the assigned expression root, not from its table slot.

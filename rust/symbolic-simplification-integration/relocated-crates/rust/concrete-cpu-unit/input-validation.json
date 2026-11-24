@@ -1,0 +1,52 @@
+{
+  "scenarios": 1920,
+  "runs_per_case": 2,
+  "operations": {
+    "info": 5,
+    "reg": 2042,
+    "id": 1044,
+    "write": 3096,
+    "read": 3106,
+    "mem_write": 3,
+    "mem_defined": 5,
+    "mem_read": 34,
+    "mem_value": 282,
+    "mem_clear": 2,
+    "mem_value_write": 357,
+    "clear": 137,
+    "decode": 25276,
+    "thumb": 496,
+    "exclusive": 134,
+    "is_exclusive": 267
+  },
+  "errors": {
+    "AArch64Cpu::setConcreteRegisterValue(): You cannot set this concrete value (too big) to this register.": 998,
+    "AArch64Cpu::getRegister(): Invalid register for this architecture.": 14,
+    "MemoryAccess::MemoryAccess(): size must be aligned.": 624,
+    "MemoryAccess::MemoryAccess(): size cannot be zero.": 10,
+    "AArch64Cpu::setConcreteMemoryValue(): You cannot set this concrete value (too big) to this memory access.": 8,
+    "AArch64Cpu::disassembly(): Failed to disassemble the given code.": 3177,
+    "AArch64Cpu::disassembly(): Invalid operand.": 45,
+    "ArmOperandProperties::setExtendedSize(): invalid size of extension (integer overflow).": 1,
+    "AArch64Cpu::disassembly(): Opcode and opcodeSize must be definied.": 1,
+    "Arm32Cpu::setConcreteRegisterValue(): You cannot set this concrete value (too big) to this register.": 42,
+    "Arm32Cpu::getRegister(): Invalid register for this architecture.": 20,
+    "Arm32Cpu::setConcreteMemoryValue(): You cannot set this concrete value (too big) to this memory access.": 14,
+    "Arm32Cpu::disassembly(): Opcode and opcodeSize must be definied.": 1,
+    "Arm32Cpu::disassembly(): Failed to disassemble the given code.": 933,
+    "Arm32Cpu::disassembly(): Nested IT instructions are not allowed.": 1,
+    "Arm32Cpu::disassembly(): Invalid operand.": 931
+  },
+  "native_source_fingerprints": {
+    "arch/arm/aarch64/aarch64Cpu.cpp": "d164db94a0f54f8eccedfdea61b2cea4c6bb3950fb31505e99f2096fe33ecfc9",
+    "arch/arm/arm32/arm32Cpu.cpp": "d058f98226135e81b226497f7767bb4e4136b505a1f21a884fb5db9e4cb2893f",
+    "arch/register.cpp": "f84441a7139efdcbe09cd19389eac703a2c7ebf3e9cda24ed49fff3aac04a8fb",
+    "arch/immediate.cpp": "80b16f7f453629df97a3887d4306f93cf46012539a0db1025df58583be00b159",
+    "arch/memoryAccess.cpp": "7d53f5e8d50772846fa139d10c98170aac3c2e4a9cc6d5368700fef20b062317",
+    "arch/instruction.cpp": "5ef93f9ae337a633307b042fad79b88236c128929964f93b0940ada0598d31b3",
+    "includes/triton/cpuInterface.hpp": "f13816c0643237887eddb9e0e1ca694d48adc0137fd659100191a45136791d22",
+    "includes/triton/instruction.hpp": "82ed29baa9651a733bd83a6cc1be0f34277b580fbc3231ccce71374facd65c96",
+    "includes/triton/memoryAccess.hpp": "76449599eb023796661f81f905f9cb3da1dfce0bd545fe576369811389f506f0"
+  },
+  "helper_sha256": "718007e37c004869317c0248b8a02be3ce013cfecacf0264a6c6c50b85ec2c17"
+}

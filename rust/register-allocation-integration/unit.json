@@ -1,0 +1,47 @@
+{
+  "cases": 1361,
+  "frozen_inputs": 1150,
+  "gate_checks": 12,
+  "native": {
+    "scenarios": 1080,
+    "runs_per_scenario": 10,
+    "all_native_cases": 1361,
+    "independent_invariant_assertions_per_pass": 32876,
+    "observation_rows_per_pass": 22968,
+    "model_boundary": "Only the frozen model's explicit assertions are independently derived; intermediate AST traversal and unchecked fields remain native regression evidence."
+  },
+  "supplements": {
+    "scenarios": 6,
+    "runs_per_scenario": 10,
+    "native_calls": 60,
+    "independently_derived_rows_per_pass": 52,
+    "observer_sha256": "3955c45c661d00f38fd49152c226446494507a795f17f149efa85d64343720e5",
+    "sources_sha256": {
+      "native/observe.cpp": "fe3f530ad605b95b110d02475085de663309859ea031caf51402d5bbdccb7ee5",
+      "native/CMakeLists.txt": "76d74b66c91cb538da01868839c9ae541b3ab1173404d273b8cd34d4661e3275",
+      "build.py": "8f910b60ca4cb4d2ab8e3d61af634b48edb435cc1be055b6f710c840b4350e8a"
+    }
+  },
+  "shadows": {
+    "old": {
+      "cases": 1361,
+      "calls": 0,
+      "mismatches": 0
+    },
+    "shadow": {
+      "cases": 1361,
+      "calls": 1361,
+      "mismatches": 0
+    },
+    "new": {
+      "cases": 1361,
+      "calls": 0,
+      "mismatches": 0
+    },
+    "original-override": {
+      "cases": 1361,
+      "calls": 0,
+      "mismatches": 0
+    }
+  }
+}

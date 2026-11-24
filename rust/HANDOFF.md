@@ -1,5 +1,948 @@
 # Handoff
 
+ADR-075 completes the approved ADR-074 memory-area symbolization unit,
+claim `codex-memory-area-symbolization-2026-11-24`.
+[Implementation](memory-area-symbolization-unit/CHECKPOINT.md) |
+[Validation](memory-area-symbolization-integration/validation.json) |
+[Preservation audit](memory-area-symbolization-integration/AUDIT.md) |
+[Measured map](memory-area-symbolization-integration/PORT_MAP.md).
+
+`ArmContext::symbolize_memory_area(u64, usize) -> Result<(), String>` and
+its scoped CallbackContext counterpart are available. Check the engine even
+for empty ranges, then use the current callback-aware direct operation for
+ascending fresh one-byte operands with empty aliases. Drop each returned
+variable before the next iteration. Both targets wrap addresses as u64.
+Keep mutable read operands, captured raw writes, nested state, independent
+IDs, weak lifetime, concrete suppression and first-error prefix effects.
+A scalar replacement in the current array can fail at the next byte; no
+eager validation is added. Callback-free registry and seeding APIs stay separate.
+
+All 2,940 cases match, including the 2,729 frozen inputs. Gate passes 12/12;
+four shadow modes each replay every case without mismatches, including a
+checked per-unit original override. Seven binding-free tests and two bridge
+tests pass. The native model repeats 2,626 scenarios ten times, checking
+323,682 independent assertions per pass; the unchanged lifetime validator
+checks 640 assertions in 192 frozen scenarios. Complete recorded rows match
+Rust exactly. Only asserted fields are independently derived. Later-byte
+physical mutation is covered by a Rust test, without an added native scenario.
+
+All 39 retained adapters freshly match 51,270 native/Rust cases. The map
+contains 40 adapters and 54,210 cases. Workspace fmt, locked offline
+all-target check, warnings-denied Clippy, 712 tests, debug and release builds
+pass. Fixture calls including the bridge measure 668.48 us native versus
+464.89 us Rust, 1.44x; this does not measure ARM execution or application speed.
+
+The initial 4,224-file dirty boundary is preserved through 4,217 unchanged
+files and seven approved before-images. Cargo adds only the verification
+package; production dependencies and previous evidence are unchanged.
+All 39 source-lock entries, 51 researched sources, native identities,
+recordings and generated bindings remain checked. Historical verifiers
+retain their old boundaries; use memory-area-symbolization-unit/verify.py
+for this checkpoint, with the isolated Python 3.14.6 PATH in CHECKPOINT.md.
+Phases are workspace, retained, unit, bench and report. Keep native build
+and DLL-loaded phases in separate processes.
+
+Stop at this implementation checkpoint. No original source binding is
+activated and no next unit is started. Other instruction/concretization
+allocation hooks, callback-list/mode/Context lifecycle mutation, BasicBlock
+simplification, segment arithmetic, ARM execution/IR, solver and LLVM
+remain separate. The next bounded unit needs its own concrete plan and
+approval. Load rust-anything on continuation.
+
+The following ADR-074 notes describe the preceding frozen planning checkpoint.
+
+ADR-074 completes native planning after ADR-073, claim
+`codex-memory-area-symbolization-plan-2026-11-24`.
+[Concrete plan](memory-area-symbolization-plan.md) |
+[Research](research/memory-area-symbolization-contracts.md) |
+[Validation](memory-area-symbolization-planning/validation.json) |
+[Measured map](memory-area-symbolization-planning/PORT_MAP.md).
+
+The next proposed single unit is callback-aware memory-area symbolization:
+`ArmContext::symbolize_memory_area(u64, usize) -> Result<(), String>` and its
+scoped CallbackContext counterpart. Check the engine even for empty ranges,
+then call the existing ADR-073 direct operation for ascending fresh one-byte
+operands with empty aliases. Drop each returned variable before the next
+iteration. Preserve u64 wraparound on both targets, original range inputs
+despite operand mutation, first-error prefix effects, nested state, consumed
+IDs and concrete callback suppression. Replacing an array with a scalar can
+fail at the next byte; do not validate eagerly. Keep callback-free APIs.
+
+The native observer freezes 2,729 future bridge inputs: 2,626 scenarios,
+four valid transport variants and 99 malformed requests. Every scenario
+has ten deterministic comparisons; the finite model checks 323,682 explicit
+assertions over 392,802 rows per pass. An additional validator checks 640
+lifetime assertions in 192 existing scenarios without changing the frozen
+model. Unchecked fields remain native regression evidence. The corpus
+does not model every inherited direct-operation case or earlier-callback
+mutation of later physical bytes; add the latter as an implementation test.
+
+All 39 retained adapters freshly match 51,270 native/Rust cases. Workspace
+fmt, locked offline all-target check, warnings-denied Clippy, 703 tests and
+release compilation pass. The initial 4,149-file dirty boundary is preserved
+through 4,146 unchanged artifacts and three documentation before-images.
+All 39 source-lock entries, researched native sources and DLL identities
+remain checked. Production Rust, Cargo files, prior frozen evidence and
+generated bindings remain unchanged; historical reports are not resealed.
+
+Reproduce with memory-area-symbolization-planning/build.py, then verify.py
+using the isolated Python 3.14.6 PATH shown in the plan. Phases are native,
+lifetime, workspace, retained, map and report; keep native builds and DLL
+loading in separate processes. Evidence is immutable on subsequent runs.
+
+Stop for approval of this concrete unit before bridge generation or production
+implementation. No new Rust diff, gate, shadow, benchmark or source activation
+is claimed. Other instruction/concretization allocation hooks, callback-list/
+mode/Context lifecycle mutation, BasicBlock simplification, segment arithmetic,
+ARM execution/IR, solver and LLVM remain separate. Load rust-anything on
+continuation; after approval implement this unit only.
+
+The following ADR-073 notes describe the preceding implementation checkpoint.
+
+ADR-073 completes the approved ADR-072 direct memory-symbolization unit,
+claim `codex-memory-symbolization-2026-11-24`.
+[Implementation](memory-symbolization-unit/CHECKPOINT.md) |
+[Validation](memory-symbolization-integration/validation.json) |
+[Preservation audit](memory-symbolization-integration/AUDIT.md) |
+[Current measured map](memory-symbolization-integration/PORT_MAP.md).
+
+ArmContext and scoped CallbackContext expose callback-aware `symbolize_memory`
+with a mutable MemoryAccess and the outer VariableHandle result. Preserve
+pre-GET address/size snapshots, the live post-callback operand, immediate weak
+variable publication, one captured raw SET before expression allocation,
+aligned cache key/origin differences, lazy array initialization and descending
+byte installation with address wraparound. Numeric STORE indices follow the
+current array's index width after callbacks. Do not add eager assignment-width
+validation, instruction effects or an attachment sweep. Keep nested state,
+consumed IDs, suppression, partial failures and weak AST/value lifetimes.
+
+The additive `on_memory_read_mut` shares the existing ordered read callback
+list; `on_memory_read` keeps its immutable signature. Short registry seams
+release state borrows before callbacks. Callback-free seeding remains
+separate; the scoped memory-variable value helper also delegates to existing
+callback-free synchronization. Caller-held mutable variable borrows return
+an explicit value-update error, outside any native borrow-equivalence claim.
+
+All 3,819 new cases match, including 3,608 frozen inputs; gate passes 12/12
+and four shadow modes have zero mismatches. The main native observer repeats
+3,520 scenarios ten times with 179,472 independent assertions per pass.
+All 288 frozen supplemental scenarios are replayed natively ten times and
+also compared exactly in Rust tests. All 38 retained adapters freshly match
+47,451 native/Rust cases; the measured map has 39 adapters and 51,270 cases.
+Workspace fmt, locked offline all-target check, warnings-denied Clippy,
+703 tests, debug and release builds pass. The fixture benchmark including
+the bridge is 497.46 us native versus 262.98 us Rust, 1.89x; it does not
+measure ARM execution or application speed.
+
+The initial 4,049-file dirty boundary is preserved through 4,041 unchanged
+files and eight exact before-images. Cargo adds only the verification package;
+production dependencies, frozen plans, recordings, generated wrappers,
+historical verifiers and native identities are unchanged. All 39 source-lock
+entries and 50 researched-source fingerprints remain checked. Reproduce with
+memory-symbolization-unit/verify.py using the isolated Python 3.14.6 PATH in
+CHECKPOINT.md. Phases are workspace, retained, unit, bench and report; keep
+Windows DLL-loading and build phases in separate processes.
+
+Stop at this implementation checkpoint. No source binding is activated and
+no next unit is started. The memory-area overload, other instruction/
+concretization allocation hooks, callback-list/mode/Context lifecycle mutation,
+BasicBlock simplification, segment arithmetic, ARM execution/IR and solver/LLVM
+remain separate. The next bounded unit needs its own concrete plan and
+approval. Load rust-anything on continuation.
+
+The following ADR-072 notes describe the preceding frozen planning checkpoint.
+
+ADR-072 completes native planning for the next bounded unit after ADR-071,
+claim `codex-memory-symbolization-plan-2026-11-24`.
+[Concrete plan](memory-symbolization-plan.md) |
+[Primary-source research](research/memory-symbolization-contracts.md) |
+[Validation](memory-symbolization-planning/validation.json) |
+[Current measured map](memory-symbolization-planning/PORT_MAP.md).
+
+Propose direct callback-aware `symbolize_memory` on ArmContext and scoped
+CallbackContext, returning the outer VariableHandle. Cover bitvector, aligned,
+array and array/aligned mode combinations. Keep the mutable operand and
+pre-GET address/size snapshot separate; preserve one captured raw SET before
+expression allocation, aligned-cache key/origin differences, lazy arrays,
+descending byte installation, nested counters, partial failures and weak
+AST-value lifetime. Direct symbolization does not validate replacement widths
+through assignment or create instruction effects. No new production crate
+or dependency is required; callback-free seeding stays available.
+
+The main native observer covers 3,520 scenarios with ten comparisons each;
+3,608 frozen inputs include valid and malformed transport. The finite model
+checks 179,472 explicit independent assertions over 195,200 rows per pass.
+A separate 256-scenario observer covers ONLY_ON_SYMBOLIZED filtering and
+actual LEA refresh, with ten comparisons each and 10,992 checks including
+determinism. Unchecked AST traversal and other fields remain native regression
+evidence. Another 32 scenarios with ten comparisons each and 736 checks cover
+callback-supplied array index widths and later projection errors. All 38
+retained adapters freshly match 47,451 native/Rust cases.
+Workspace fmt, locked offline all-target check, warnings-denied Clippy,
+690 tests and release compilation pass. Recording source pins are unchanged.
+
+The initial 3,964-file dirty boundary is preserved through 3,961 unchanged
+files and three exact documentation before-images. Production Rust, Cargo
+files, frozen plans, recordings, generated wrappers and historical verifiers
+are unchanged. Check all 39 source-lock entries, 50 researched native sources
+and observer/native binary identities. Reproduce with memory-symbolization-
+planning/build.py, extras/build.py, array-width/build.py and verify.py using
+the isolated Python 3.14.6 PATH in the plan. Phases: native, extras, array-width,
+workspace, retained, map, report. Keep build and Windows DLL-loading phases
+in separate processes.
+
+Stop for approval of this concrete unit before bridge generation or production
+edits. No new Rust bridge, diff, gate, benchmark or source activation is
+claimed. The memory-area overload, remaining instruction/concretization
+allocation hooks, callback-list/mode/Context lifecycle mutation, BasicBlock
+simplification, segment arithmetic, ARM execution/IR and solver/LLVM remain
+separate. Load rust-anything on continuation.
+
+The following notes describe the preceding implementation checkpoint.
+
+ADR-071 completes the approved ADR-070 register-symbolization unit, claim
+`codex-register-symbolization-2026-11-23`.
+[Implementation](register-symbolization-unit/CHECKPOINT.md) |
+[Validation](register-symbolization-integration/validation.json) |
+[Preservation audit](register-symbolization-integration/AUDIT.md) |
+[Current measured map](register-symbolization-integration/PORT_MAP.md).
+
+ArmContext and scoped CallbackContext now expose callback-aware
+`symbolize_register`, returning the outer VariableHandle. Preserve weak
+variable publication before preservation reads, zero AST value during those
+reads, captured-value update before the first raw write, later expression
+reservation/publication and owner installation before the second raw write.
+Keep the insertion root alive through both writes and return. A returned
+variable may outlive its AST and produce the exact dead-value error. Nested
+state and consumed IDs survive failures; concrete-kind suppression remains
+set after callback errors. The shared value updater returns explicit errors
+for caller-held mutable variable borrows. Callback-free seeding stays separate.
+
+All 1,659 new cases match, including every frozen input. Gate passes 12/12;
+four shadow modes each replay all cases with zero mismatches. All 37 retained
+adapters freshly match 45,792 native/Rust cases. The map contains 38 adapters
+and 47,451 cases. Workspace fmt, locked offline all-target check,
+warnings-denied Clippy, 690 tests, debug and release builds pass. Twelve
+binding-free tests and two bridge tests cover stage order, failures,
+suppression, weak lifetimes and strict transport tokens. The fixture benchmark
+is 201.91 us native versus 30.92 us Rust, 6.53x, including bridge transport and
+serialization; it does not measure ARM execution or application speed.
+
+The unchanged observer repeats 1,368 native scenarios ten times and checks
+74,992 independent assertions per pass. Six supplementary owner-mutation
+scenarios repeat ten times and check 54 independently specified rows per
+pass. Intermediate AST traversal and unchecked fields remain native regression
+evidence. Native undefined behavior and the preceding scope exclusions remain.
+
+The initial 3,766-file boundary is preserved through 3,759 unchanged artifacts
+and seven exact before-images. Cargo adds only the new verification package;
+production dependencies are unchanged. Frozen plans, source locks, recordings,
+generated wrappers, native source/binary identities and historical verifiers
+remain checked. Reproduce with register-symbolization-integration/build.py
+and register-symbolization-unit/verify.py using the isolated Python 3.14.6 PATH
+in CHECKPOINT.md. Phases are workspace, retained, unit, bench and report;
+keep Windows DLL-loading and build phases in separate processes.
+
+Stop at this implementation checkpoint. No source activation or next unit is
+performed. Memory symbolization, memory/array/aligned/concretization allocation,
+callback-list/Context lifecycle mutation, BasicBlock simplification, segment
+arithmetic, ARM execution/IR and solver/LLVM remain separate. The next bounded
+unit needs its own concrete plan and approval. Load rust-anything on continuation.
+
+The following ADR-070 notes describe the preceding frozen planning checkpoint.
+
+ADR-070 completes the next native planning checkpoint after ADR-069, claim
+`codex-register-symbolization-plan-2026-11-23`.
+[Concrete plan](register-symbolization-plan.md) |
+[Primary-source research](research/register-symbolization-contracts.md) |
+[Validation](register-symbolization-planning/validation.json) |
+[Current measured map](register-symbolization-planning/PORT_MAP.md).
+
+The proposed unit adds callback-aware `symbolize_register` to ArmContext and
+its scoped CallbackContext, returning the existing VariableHandle. Keep the
+explicit `_without_callbacks` seed and standalone registry helper unchanged.
+Native variable publication precedes preservation reads and the first raw
+write; expression reservation follows that write. The second raw write sees
+the installed owner and uses a captured value. Preserve nested counter/state
+effects, partial failures and concrete-kind suppression. Keep the insertion
+root alive through both writes and return, unlike ADR-069's early release.
+A returned variable handle can outlive its AST and report a dead-value error.
+
+The observer covers 1,368 scenarios in 19 modes across both ARM targets,
+with ten deterministic comparisons each. Four valid transport variants and
+76 malformed requests produce 1,448 frozen inputs. Its finite model checks
+74,992 independently derived assertions across 28,928 observation rows per
+pass. Intermediate AST traversal and unchecked fields remain native
+regression evidence. All 37 retained adapters freshly match 45,792 native/Rust
+cases. Workspace format, locked offline all-target check, warnings-denied
+Clippy, 676 tests and release build pass. The isolated map preserves all
+recording source pins.
+
+The initial 3,743-file boundary is preserved through 3,740 unchanged files
+and three documentation before-images. Production sources, Cargo files,
+previous plans/recordings/generated wrappers and historical verifiers are
+unchanged. All 39 source-lock entries and native source/binary identities are
+checked. Reproduce with register-symbolization-planning/build.py, then its
+verify.py using the isolated Python 3.14.6 PATH in the plan. Phases: native,
+workspace, retained, map, report; keep build/DLL-loaded phases separate.
+
+Stop for approval of this concrete unit before bridge generation or
+production edits. No new Rust diff, gate, benchmark or source activation is
+claimed. Memory symbolization and other implicit allocation paths,
+callback-list/Context lifecycle mutation, BasicBlock simplification, segment
+arithmetic, ARM execution/IR and solver/LLVM remain separate. Load
+rust-anything on continuation.
+
+The following ADR-069 notes describe the preceding implementation checkpoint.
+
+ADR-069 completes the approved ADR-068 instruction register allocation unit,
+claim `codex-register-allocation-2026-11-23`.
+[Implementation](register-allocation-unit/CHECKPOINT.md) |
+[Validation](register-allocation-integration/validation.json) |
+[Preservation audit](register-allocation-integration/AUDIT.md) |
+[Current measured map](register-allocation-integration/PORT_MAP.md).
+
+The existing Context and scoped callback view now route REGISTER allocation
+and optimization-extension auxiliaries through the staged allocator. Preserve
+the initial counter before implicit reads, reserve/publish timing, nested
+state, weak expiry, raw-write capture and original written-effect identity.
+Release the insertion temporary before assignment: retaining it caused four
+auxiliary-lifetime mismatches when write callbacks replaced the owner's root.
+The corrected implementation preserves the frozen recordings and returns the
+actual final attached owner, including later nested allocations.
+
+All 1,361 new cases match exactly, including the 1,150 frozen inputs. Gate
+passes 12/12 and all four shadow modes have zero mismatches. All 36 retained
+adapters freshly match 44,431 native/Rust cases; the measured map contains
+37 adapters and 45,792 cases. Workspace format, locked offline all-target
+check, warnings-denied Clippy, 676 tests, debug and release builds pass.
+Eight binding-free tests and two bridge tests cover the new behavior. The
+fixture benchmark is 167.98 us native versus 18.53 us Rust, 9.07x, including
+serialized transport/setup/output; it does not measure instruction execution
+or application speed.
+
+The unchanged observer repeats 1,080 scenarios ten times and independently
+checks 32,876 explicit assertions per pass. Six supplemental native scenarios
+repeat ten times, checking 52 independently specified rows for owner mutation
+and captured writes. Intermediate AST walks and unchecked fields remain
+native regression evidence. ADR-029's pointer-order exclusions remain in force.
+
+The initial 3,703-file boundary is preserved through 3,697 unchanged files and
+six exact before-images, retaining dirty work, frozen plans, source locks,
+recordings, wrappers and old verifiers. The workspace/lockfile add only the
+new verification bridge; production dependencies are unchanged. Reproduce
+with register-allocation-integration/build.py and register-allocation-unit/
+verify.py using the isolated Python 3.14.6 PATH setup in CHECKPOINT.md. Phases
+are workspace, retained, unit, bench and report. Keep Windows DLL-loading and
+build phases in separate processes; preserve older verifier boundaries.
+
+Stop at this implementation checkpoint. No source activation or subsequent
+unit was performed. Callback-free registry helpers/seeding, register
+symbolization, memory/array/aligned/concretization allocation, callback-list
+or Context lifecycle mutation, BasicBlock simplification, segment arithmetic,
+ARM execution/IR and solver/LLVM remain separate. The next bounded unit needs
+its own concrete plan and approval. Load rust-anything on continuation.
+
+The following ADR-068 notes describe the preceding frozen planning checkpoint.
+
+ADR-068 completes the next native planning checkpoint after ADR-067, claim
+`codex-register-allocation-plan-2026-11-23`.
+[Concrete plan](register-allocation-plan.md) |
+[Validation](register-allocation-planning/validation.json) |
+[Research](research/register-allocation-contracts.md) |
+[Measured map](register-allocation-planning/PORT_MAP.md).
+
+Propose callback-aware instruction register allocation and the existing
+OperandWrapper register route. Reuse the staged allocator for the REGISTER
+owner and optimization-extension auxiliaries. Keep ID capture before insertion,
+reserve/publish timing, nested callbacks, weak cleanup, partial failure,
+captured raw-write values, original input identity, duplicate live-ID attachment
+and actual-tail return. Register symbolization, callback-free registry helpers,
+memory/array/aligned/concretization allocation and ARM execution remain separate.
+
+The observer covers 1,080 scenarios with a baseline plus ten deterministic
+comparisons each. There are 1,150 frozen inputs, 32,876 independently derived
+assertions across 22,968 observation rows per pass, and 540 identical
+direct/wrapper pairs. Intermediate AST walks and unchecked fields remain
+native regression evidence. ADR-029's equivalent-register pointer-order
+boundary applies only to written-effect tie order; membership is preserved.
+
+All 36 retained adapters freshly match 44,431 native/Rust cases. The new
+isolated measured map checks unchanged recording source pins. Workspace
+format, locked offline all-target check, warnings-denied Clippy, 666 tests
+and release compilation pass. The 3,634-file initial boundary is preserved
+as 3,631 unchanged files plus three exact documentation before-images; all
+39 source-lock entries and native binary identities are checked. Production
+Rust, manifests/lockfile and earlier evidence remain unchanged.
+
+Reproduce with `python rust/register-allocation-planning/build.py`, then
+`python rust/register-allocation-planning/verify.py` using the isolated Python
+3.14.6 PATH setup in the plan. Phases are native, workspace, retained, map and
+report; keep builds and Windows DLL-loading phases in separate processes.
+Do not update older verifiers to accept later documentation changes.
+
+Stop at this concrete planning checkpoint for approval before bridge
+generation or production implementation. No new Rust diff, gate, benchmark
+or source activation is claimed. Load rust-anything on continuation.
+
+The following notes describe preceding frozen checkpoints.
+
+ADR-067 completes the approved implementation checkpoint for ADR-066.
+[Plan](symbolic-allocation-plan.md) |
+[Implementation](symbolic-allocation-unit/IMPLEMENTATION_STATUS.md) |
+[Validation](symbolic-allocation-integration/validation.json) |
+[Preservation audit](symbolic-allocation-integration/AUDIT.md).
+
+The 325-case bridge diff and all four shadow modes pass with zero mismatches.
+The 35 retained adapters freshly match 44,106/44,106 cases. Workspace format,
+locked offline all-target check, warnings-denied Clippy, 666 tests and the
+release build pass. The source-aware unit gate passes 12/12, and the scenario
+bridge benchmark measured 81.25x. See the validation receipt for the full gate
+result.
+
+The production slice adds ID reservation/publication staging, callback-aware
+generic volatile creation and nested-safe instruction attachment. Registry
+seeding and implicit register, memory, array, aligned and concretization paths
+remain callback-free. Stop at this checkpoint; no source binding was activated.
+The next unit needs a separate plan and approval.
+
+ADR-065 completes the user-approved ADR-064 direct solver-free AST
+simplification and explicit symbolic callback dispatch unit, claim
+`codex-symbolic-simplification-2026-11-23` (2026-11-23).
+[Implementation](symbolic-simplification-unit/CHECKPOINT.md) |
+[Validation](symbolic-simplification-unit/validation.json) |
+[Preservation audit](symbolic-simplification-integration/AUDIT.md).
+
+All 765 new cases match exactly, including every one of the 554 frozen inputs.
+Four shadow modes each reproduce all cases with zero mismatches; the new and
+all 34 retained gates pass 12/12. All 43,341 retained cases freshly match native
+code and rebuilt Rust. The measured map contains 35 adapters and 44,106 exact
+cases. Workspace format, locked offline all-target check, Clippy with warnings
+denied, 660 tests, debug modules and release compilation pass. Tests include a
+20,000-level AST walk and release on a 256 KiB thread stack.
+
+The bridge-inclusive fixture benchmark is 133.80 us native versus 44.48 us Rust,
+3.01x. It measures serialized fixture calls, context setup, transport and
+printing; it does not measure ARM execution or whole-application speed.
+Tool verdict: Ship it: every function is faster in Rust, call included.
+
+Production adds `simplify_ast_with`, callback-free `SymbolicRegistry::simplify`,
+`CallbackKind::SymbolicSimplification` and ordered AST-returning callbacks.
+`ArmContext` and its scoped callback view expose direct `simplify` and root-only
+`process_ast_callbacks`. Keep FIFO edge-occurrence visits without deduplication,
+returned-owner chains, zero-width root handling, logical children, reference
+boundaries, exact identity and partial mutation/error order. Symbolic callbacks
+are unsuppressed and support bounded nesting without carrying graph, registry,
+CPU, instruction or callback-list borrows across user code. Direct simplify
+checks symbolic state before null-root validation; explicit dispatch uses an
+optional owner and aggregate callback guard without requiring an architecture.
+
+The unchanged source-pinned observer repeats 400 scenarios ten times.
+Its finite model checks 33,678 explicit invariants/modeled fields across 7,414
+non-printer observation rows per pass, with 1,014 exact printer rows. Only
+asserted fields are independently derived; hashes, levels, parent counts and
+other unchecked observations remain native regression evidence.
+
+The initial 2,743-file boundary is preserved as 2,734 unchanged files and nine
+exact before-images, retaining dirty work, all 39 source-lock entries, frozen
+plans, recordings and generated bindings. A ninth source was archived before
+adding two exhaustive-match compatibility arms to the old concrete-only helper;
+its parser and recorded domain remain unchanged. Downstream exhaustive matches
+over the public `CallbackKind` enum also need the new arm. The workspace and
+lockfile add only the new verification bridge; production dependencies are
+unchanged. Older verifiers retain their historical preservation boundaries.
+
+Reproduce with `python rust/symbolic-simplification-unit/verify.py` using the
+isolated Python 3.14.6 PATH setup in CHECKPOINT.md. Phases are workspace,
+retained, unit, gates, bench and report. Build before loading Windows DLLs and
+keep phases in separate processes. The final report checks that gated copies
+match current production/test sources and hashes documentation and evidence.
+
+Stop at this implementation checkpoint. Existing expression allocation remains
+explicitly callback-free; automatic hooks, reserved IDs and staged allocation
+need another unit. Arbitrary callback graph edits beyond returned replacements,
+callback-list/lifecycle mutation during dispatch, BasicBlock simplification,
+segment arithmetic, ARM execution/IR and solver/LLVM remain separate. No source
+activation or subsequent unit was performed. Native undefined behavior and
+ADR-029's pointer-order exclusions remain in force. Finite witnesses and fixture
+timing do not prove complete public API/application equivalence. Load
+rust-anything before continuing.
+
+The following ADR-064 notes describe the preceding frozen planning checkpoint.
+
+ADR-064 completes native planning for direct solver-free AST simplification
+and explicit symbolic callback dispatch, claim
+`codex-symbolic-simplification-plan-2026-11-23` (2026-11-23).
+[Concrete plan](symbolic-simplification-plan.md) |
+[Validation](symbolic-simplification-planning/validation.json) |
+[Primary-source research](research/symbolic-simplification-contracts.md).
+
+The proposed unit reuses the binding-free graph and scoped Context callbacks.
+Preserve FIFO edge-occurrence traversal, returned-owner callback chains,
+zero-width root handling, logical children, reference boundaries, exact identity,
+partial mutations/errors and bounded unsuppressed symbolic reentrancy. Explicit
+AST dispatch needs an optional owner and aggregate callback guard; direct
+simplify checks configured symbolic state before null-root validation.
+Automatic expression creation remains callback-free in this slice; ID
+reservation and callback-safe allocation continuations need a later plan.
+
+The source-pinned observer repeats 400 scenarios ten times identically.
+There are 554 frozen inputs, 33,678 invariant/modeled-field checks over 7,414
+non-printer observation rows, and 1,014 exact three-printer rows per pass.
+Only the model's explicit assertions/trace fields are independently derived;
+hashes, levels, parent counts and other unchecked fields remain native evidence.
+The initial summary's error-label/message reporting correction is archived;
+no requests, outputs, fixture or model sources changed for that correction.
+
+All 34 retained adapters freshly pass 43,341 cases in native and rebuilt Rust.
+Workspace format, locked offline all-target check, Clippy with warnings denied,
+647 tests, debug modules and release build pass. The measured adapter map uses
+verified historical diff receipts for byte-matched current ports; native/Rust
+replay is fresh. No new bridge, Rust diff, gate or benchmark is claimed.
+
+The boundary preserves 2,668 prior files in place, three exact documentation
+before-images and all 39 source-lock entries, including existing dirty work.
+Production Rust, Cargo manifests/lockfile and earlier evidence are unchanged.
+Reproduce with the plan's isolated Python 3.14.6 setup, build.py and verify.py.
+Parts are native, workspace, retained, map and report; keep Windows DLL-loading
+phases in separate processes. Do not rewrite historical verifiers.
+
+Stop at this concrete single-unit planning checkpoint for approval before
+bridge generation or production implementation. Arbitrary callback-driven graph
+edits beyond returned replacements need separately frozen witnesses. Automatic
+allocation hooks, callback-list/lifecycle mutation during dispatch, BasicBlock
+simplification, segment arithmetic, ARM execution/IR and solver/LLVM remain
+separate. Load rust-anything on continuation.
+
+The following ADR-063 notes describe the preceding implementation checkpoint.
+
+ADR-063 completes the approved instruction-associated memory creation and
+complete OperandWrapper dispatch unit, claim `codex-instruction-memory-write-2026-11-23`.
+[Implementation](instruction-memory-write-unit/CHECKPOINT.md) |
+[Validation](instruction-memory-write-unit/validation.json) |
+[Preservation audit](instruction-memory-write-integration/AUDIT.md).
+
+All 1,641 new cases match exactly, including all 1,430 frozen inputs.
+Four shadow modes each match 1,641 calls with zero mismatches; the new and
+all 33 retained gates pass 12/12. All 41,700 retained cases freshly match
+native code and rebuilt Rust. The measured map contains 34 adapters and
+43,341 exact cases. Workspace formatting, locked offline all-target check,
+Clippy with warnings denied, 647 tests, debug modules and release build pass.
+
+The bridge-inclusive fixture benchmark is 456.11 us native versus 200.85 us Rust, 2.27x.
+It measures serialized characterization calls, transport and printing; it
+does not measure ARM instruction execution or whole-application speed.
+Tool verdict: Ship it: every function is faster in Rust, call included.
+
+Production shares the existing registry preparation/finish stages, raw Context
+writes and callback dispatcher. The operand-aware MemoryState boundary on both
+real ARM CPUs preserves safe custom bit ranges and late validation. Callback
+mutation, exact owners, current metadata, nested attachment and partial failures
+survive. The unchanged observer repeats 1,276 scenarios ten times, with 126,198
+independent invariant assertions, 73,662 semantic rows and 45,720 exact printer
+rows per pass. Read the checkpoint for finite-model and pointer-order limits.
+
+The implementation boundary preserves 2,575 prior files, twelve approved
+before-images and all 39 source-lock entries. Generated wrappers/recordings,
+frozen native plans and existing dirty work remain preserved. The root
+workspace/lockfile add only this bridge; production dependencies are unchanged.
+Reproduce with `python rust/instruction-memory-write-unit/verify.py` using the
+isolated Python 3.14.6 PATH setup in CHECKPOINT.md. Parts are workspace, retained,
+unit, gates, bench and report. Older verifiers retain historical boundaries;
+do not rewrite them to accept later implementation or documentation.
+
+Stop at this implementation checkpoint. No source activation or subsequent
+unit was performed. Segment arithmetic, simplification/other symbolic callbacks,
+callback-list/lifecycle mutation, arbitrary external operand mutation during
+dispatch, ARM execution/IR, solver and LLVM remain separate. The next bounded
+unit needs its own concrete plan and go-ahead. Load rust-anything on continuation.
+
+The following ADR-062 notes describe the preceding frozen planning checkpoint.
+
+ADR-062 completes the next bounded native planning checkpoint after ADR-061,
+claim `codex-instruction-memory-write-plan-2026-11-23` (2026-11-23).
+[Concrete plan](instruction-memory-write-plan.md) |
+[Validation](instruction-memory-write-planning/validation.json) |
+[Research](research/instruction-memory-write-contracts.md).
+
+The proposed unit adds direct instruction-associated memory creation and
+complete OperandWrapper creation dispatch to the existing binding-free registry,
+ARM Context and scoped callback view. Reuse ADR-061 for wrapped registers.
+Implementation and bridge generation await approval of this concrete plan.
+
+Keep the native order: optional aligned allocation and attachment-ID reset;
+descending byte/array owners; completed implicit segment/base/index reads;
+store effect; captured raw CPU write; final original-store expression; live-ID
+attachment. Creation has no exact node-width guard. Preserve late value errors,
+earlier state on callback failure, sticky suppression, weak lifetimes and exact
+input identity. Array mode consumes an existing LEA without refresh and retains
+live indexes only under SYMBOLIZE_STORE. Aligned owners and their auxiliaries
+are excluded from this call's attachments; a fresh lazy ARRAY is included.
+Reuse `write_physical`, not the ordinary setter that concretizes memory.
+Shared instruction borrows must not span implicit-read or memory-write callbacks.
+
+The source-pinned observer repeats 1,276 scenarios ten times identically.
+There are 1,430 frozen inputs, 126,198 independent assertions, 73,662 semantic
+rows and 45,720 exact printer rows per pass. Four valid transport variants and
+150 malformed requests complete the input corpus. ADR-029's accepted
+equivalent-key membership boundary stabilizes only pointer-tied store members
+by old/current node identity; both members and values remain checked. Full
+printer strings and unchecked fields remain native regression evidence.
+All 33 retained adapters freshly match 41,700 cases in native and rebuilt Rust.
+Workspace format, locked offline all-target check, Clippy with warnings denied,
+635 tests, debug modules and release compilation pass. The measured adapter
+map uses verified historical diff receipts for byte-matched current ports;
+the native/Rust replay is fresh. No new Rust diff, gate or benchmark is claimed.
+
+The baseline preserves 2,516 prior files, three exact documentation before-images
+and all 39 source-lock entries, including dirty ADR-055/057/059/061 work.
+Production Rust, Cargo manifests/lockfile and all prior evidence remain unchanged.
+Older verifiers retain historical preservation boundaries; use the new verifier
+for this checkpoint instead of rewriting old scripts to accept later docs.
+
+Reproduce with `python rust/instruction-memory-write-planning/build.py`, then
+`python rust/instruction-memory-write-planning/verify.py`, using the isolated
+Python 3.14.6 PATH setup in the plan. Parts are `native`, `workspace`, `retained`,
+`map` and `report`; separate processes keep loaded Windows DLLs out of builds.
+
+Stop at this concrete planning checkpoint for approval of this single unit.
+Arbitrary external operand mutation during dispatch, callback-list/lifecycle
+mutation, simplification/other symbolic callbacks, segment address arithmetic,
+ARM instruction execution/IR, solver and LLVM remain separate. Native undefined
+behavior and ADR-029's pointer-order boundary remain excluded. Load rust-anything
+on continuation.
+
+The following ADR-061 notes describe the preceding implementation checkpoint.
+
+ADR-061 completes the user-approved instruction-associated register/volatile
+expression creation unit, claim `codex-instruction-expression-2026-11-23`
+(2026-11-23). [Implementation](instruction-expression-unit/CHECKPOINT.md) |
+[Validation](instruction-expression-unit/validation.json) |
+[Preservation audit](instruction-expression-integration/AUDIT.md) |
+[Frozen plan](instruction-expression-plan.md).
+
+The existing binding-free registry now creates register/volatile expressions,
+attaches live new IDs in order and returns the actual final shared owner.
+ARM Context and scoped callback APIs use `InstructionHandle` with brief
+fallible borrows. Parent/flag resolution follows canonical CPU IDs and native
+custom byte/word insertion. Assignment zero-extends; symbolization preserves
+parent bits. Raw write callbacks see the installed owner and old physical
+value; captured concrete values, callback owner replacement, late metadata,
+partial failures, sticky suppression and duplicate shared aliases are retained.
+Written effects retain the original operand and exact input node.
+
+All 1,221 new recorded cases match exactly, including all 1,010 frozen inputs.
+Both unchanged observers reproduce 784 scenarios ten times each. Independent
+models check 23,653 invariant assertions over 8,274 semantic observation rows
+per pass; 6,018 three-printer rows retain exact native output. Each of four
+shadow modes matches all 1,221 calls with zero mismatches. The new and all 32
+retained gates pass 12/12. All 40,479 retained cases freshly match native code
+and rebuilt Rust. The measured map contains 33 adapters and 41,700 exact cases.
+Workspace formatting, locked offline all-target check, Clippy with warnings
+denied, 635 tests, debug modules and release compilation pass.
+
+The bridge-inclusive fixture benchmark is 139.22 us native versus 16.96 us Rust, 8.21x.
+It measures serialized characterization calls, including transport and printing;
+it does not measure ARM instruction execution or general application speed.
+Tool verdict: Ship it: every function is faster in Rust, call included.
+
+The baseline preserves 2,433 prior files and eight exact approved before-images,
+including existing dirty work and all ADR-060 artifacts, plus all 39 source-lock
+entries. Generated bindings, old observers/models/recordings and prior verifier
+sources stay byte-matched. Cargo adds only this verification bridge; existing
+package entries and all production dependencies remain unchanged. No unsafe
+code, alternate evaluator or production crate was added.
+
+Reproduce with `python rust/instruction-expression-unit/verify.py` using the
+isolated Python 3.14.6 setup in the checkpoint. Parts are `workspace`, `retained`,
+`unit`, `gates`, `bench` and `report`. Build before loading Windows DLLs, keep
+phases in separate processes and use this checkpoint's preservation boundary.
+Do not rewrite older verifiers to accept later production/documentation edits.
+
+Stop at this implementation checkpoint. No source activation or next unit was
+performed. Memory expression creation and wrapper dispatch remain together as
+a later unit. Segment arithmetic, simplification/other symbolic callbacks,
+callback-list/lifecycle changes during dispatch, ARM instruction execution/IR,
+solver and LLVM decisions remain separate. Native optimized-null dereferences,
+empty-vector-tail undefined behavior, ID wraparound, inconsistent private state
+and allocator-dependent pointer tie order remain excluded. Rust ownership
+misuse and empty attachment tails return errors rather than panic.
+
+The following ADR-060 notes record the preceding frozen planning checkpoint.
+
+ADR-060 completes the next native planning checkpoint after ADR-059, claim
+`codex-instruction-expression-plan-2026-11-23` (2026-11-23).
+[Concrete single-unit plan](instruction-expression-plan.md) |
+[Validation](instruction-expression-planning/validation.json) |
+[Research](research/instruction-write-contracts.md).
+
+The proposed unit extends the existing binding-free registry and ARM Context
+with direct register/volatile creation and live-ID instruction attachment.
+Production implementation and bridge generation await approval of this plan.
+Use canonical CPU parent metadata, ID-based flags and native fixed byte/word
+placement; the current generic insertion helper differs for public custom
+operands. Preserve zero-extension on assignment and existing preservation on
+symbolization. Raw CPU synchronization must dispatch callbacks without the
+ordinary Context setter's concretization. Callbacks can alter ownership,
+variables, instruction metadata and taint; publish effects/attachments only
+at their native stages, retain partial failures, and return the actual vector
+tail. New Context/scoped-view methods use a standard shared instruction target
+with no instruction/registry/CPU borrow held across callbacks.
+
+Two separate source-pinned observers check 784 scenarios ten times identically.
+There are 1,010 frozen inputs, 23,653 independent invariant assertions,
+8,274 semantic observation rows and 6,018 exact printer rows per pass. The
+supplement preserves all initial evidence and checks custom operand rules,
+zero-width volatile roots, late metadata, independent taint and same-owner
+mutation through duplicate vector slots. See the plan for the finite model's
+precise limits. No new Rust diff, gate or benchmark is claimed.
+
+All 32 retained adapters freshly match 40,479 cases in native code and rebuilt
+Rust. Workspace format, locked offline all-target check, Clippy with warnings
+denied, 623 tests, debug modules and release compilation pass. The baseline
+preserves 2,400 prior files, three exact documentation before-images and all
+39 source-lock entries, including existing dirty ADR-055/057/059 work.
+Production Rust, manifests, lockfile and all earlier evidence remain unchanged.
+[The current measured map](instruction-expression-planning/PORT_MAP.md) uses
+verified historical diff receipts for byte-matched current ports; native/Rust
+replay is fresh. This is adapter coverage, not complete public API coverage.
+
+Reproduce with `python rust/instruction-expression-planning/verify.py` using
+the isolated Python 3.14.6 PATH setup in the plan. First build both observers
+with `build.py` and `build_supplement.py`. Parts are `native`, `supplemental`,
+`workspace`, `retained`, `map` and `report`. Builds precede DLL loading in
+separate processes. Historical verifiers retain their preservation boundaries;
+do not rewrite them for new documentation or a later implementation. Preserve
+the initial and supplemental observers/recordings separately. After approval,
+copy the combined candidate facade, adjusting only its relative initial-adapter
+and build paths, and record all frozen inputs before production edits.
+
+Stop at this concrete planning checkpoint for approval of this unit under
+rust-anything. Memory expression creation and wrapper dispatch stay together
+as a later unit; segment address arithmetic, simplification/other symbolic
+callbacks, callback-list/lifecycle mutation and ARM instruction execution/IR
+remain separate. Native null-optimized-root and empty-vector-tail undefined
+behavior is excluded. ADR-029 still excludes allocator-dependent pointer tie
+order. Solver and LLVM decisions remain open. Load rust-anything on continuation.
+
+The following ADR-059 notes describe the preceding implementation checkpoint.
+
+ADR-059 completes the user-approved instruction-aware ARM operand AST read
+unit, claim `codex-instruction-read-2026-11-23` (2026-11-23).
+[Implementation](instruction-read-unit/CHECKPOINT.md) |
+[Validation](instruction-read-unit/validation.json) |
+[Preservation audit](instruction-read-integration/AUDIT.md) |
+[Research](research/instruction-read-contracts.md).
+
+Production behavior extends the existing binding-free registry, Context and
+scoped callback view. `memory_ast_from_value` receives pre-callback address/size,
+current operand/LEA and already-read concrete value separately. Context reads
+physical memory once before borrowing the registry. Mutable direct/wrapper
+paths preserve refresh on success and error. Memory reads publish the load
+before valid segment/base/index reads; later failures retain earlier inputs.
+A refresh failure instead publishes nothing and keeps both read kinds suppressed.
+Decorator count/carry reads stay outside the instruction inputs, foreign IDs
+are skipped only by implicit reads, and missing LEAs stay missing.
+
+The bridge matches all 1,514 pre-implementation native cases, including every
+1,303 frozen planned input. Both unchanged observers check 1,124 scenarios
+ten times identically. Independent models recompute 6,263 semantic rows/pass
+and preserve 3,366 exact three-printer rows. Four shadow modes each match all
+1,514 calls with zero mismatches. The new and all 31 retained gates pass 12/12;
+all 38,965 retained native/Rust cases match. Workspace formatting, locked
+offline check, Clippy with warnings denied, 623 tests, debug-module builds
+and release compilation pass. The fixture/bridge benchmark is 203.48 us
+native versus 76.70 us Rust, 2.65x; it does not measure ARM execution.
+
+The baseline preserves 2,314 prior files and eight exact approved before-images,
+including existing dirty ADR-055/057 work and all ADR-058 planning evidence,
+plus all 39 source-lock entries. Only the new characterization bridge is added
+to the workspace lockfile. No new production dependency or unsafe code is used.
+[The measured map](instruction-read-integration/PORT_MAP.md) has 32 adapter ports
+and 40,479 cases; this is adapter coverage, not complete public API coverage.
+
+Reproduce with `python rust/instruction-read-unit/verify.py` using the isolated
+Python 3.14.6 PATH setup in the checkpoint. Parts are `workspace`, `retained`,
+`unit`, `gates`, `bench` and `report`. Builds precede DLL loading in separate
+processes. The verifier reuses the audited scoped gate executable, checks its
+fingerprint, preserves historical line endings and only rebinds obsolete binary
+pins in process-local replay modules. Old verifiers retain historical boundaries;
+do not rewrite them for this delta. The ADR-058 plan and both native fixtures
+remain frozen.
+
+Stop at this implementation checkpoint. Source activation and the next unit
+require the user's go-ahead under rust-anything. Segment LEA arithmetic,
+instruction execution/IR, creation/write-effect overloads, other symbolic
+callbacks, simplification and callback-list/lifecycle mutation remain separate.
+ADR-029 still excludes allocator-dependent pointer tie order. Solver and LLVM
+decisions remain open. Load rust-anything on continuation.
+
+The following ADR-058 notes describe the preceding native planning checkpoint.
+
+ADR-058 completes native planning for instruction-aware ARM operand AST
+reads, claim `codex-instruction-read-plan-2026-11-23`.
+[Concrete single-unit plan](instruction-read-plan.md) |
+[Validation](instruction-read-planning/validation.json) |
+[Research](research/instruction-read-contracts.md).
+
+The user requested continuation after ADR-057. The next unit reuses the
+existing binding-free registry, Context, graph and instruction effect sets.
+Implementation has not started: review the concrete plan before generating
+a bridge or changing production Rust. No new gate or benchmark is claimed.
+
+Preserve the pre-callback memory address/size separately from the refreshed
+operand/LEA and already-read concrete value. Old byte/aligned owners can
+combine with new physical bytes. Publish a load before implicit segment,
+base and index reads; retain partial effects on later failures. A failed
+LEA refresh instead publishes no load and leaves both read kinds suppressed.
+Foreign architecture IDs are skipped only by implicit reads. A missing LEA
+is not initialized by a memory AST read. Extra decorator count/carry reads
+do not independently become instruction inputs.
+
+The two source-pinned native fixtures check 1,124 scenarios ten times each,
+plus four valid transport variants and 175 malformed requests: 1,303 frozen
+inputs. Independent models check 6,263 semantic rows per pass and preserve
+3,366 three-printer rows. The supplement covers mixed old/new bytes,
+prepopulated effects, returned-node membership and refresh failures without
+changing the initial evidence. Copy the combined `candidate/instruction_read.py`
+facade after approval, adjusting only its native-build path. Preserve the
+initial observer and recording separately from the supplement.
+
+All 31 retained adapters freshly match all 38,965 cases in native and Rust.
+Workspace formatting, locked offline check, Clippy with warnings denied,
+614 tests, debug-module builds and release compilation pass. The baseline
+preserves 2,284 prior files and three documentation before-images, including
+the dirty ADR-055/057 work, plus all 39 source-lock entries. The
+[current measured adapter map](instruction-read-planning/PORT_MAP.md) has no
+changed upstream adapter; it is not complete public API coverage.
+
+Use `python rust/instruction-read-planning/verify.py` with the isolated Python
+3.14.6 PATH setup in the plan. Parts are `native`, `supplemental`, `workspace`,
+`retained` and `report`. The historical implementation verifiers retain their
+own preservation boundaries and must not be rewritten to accept this planning
+documentation. See the new validation report for fresh workspace, retained
+replay, measured map and preservation results.
+
+Stop at this planning checkpoint for approval of the concrete unit.
+Segment LEA arithmetic, instruction execution/IR, creation/write-effect
+overloads, other symbolic callbacks and simplification remain separate.
+Solver and LLVM decisions remain open. Load rust-anything on continuation.
+
+The following ADR-057 notes describe the preceding implementation checkpoint.
+
+ADR-057 completes the approved decorated ARM operand AST unit, claim
+`codex-operand-ast-2026-11-23`. The user explicitly authorized implementation
+of the ADR-056 concrete plan. [Implementation](operand-ast-unit/CHECKPOINT.md) |
+[Validation](operand-ast-unit/validation.json) |
+[Preservation audit](operand-ast-integration/AUDIT.md) |
+[Research](research/operand-ast-contracts.md).
+
+Production behavior lives in the existing binding-free registry and Context.
+`register_ast_from_value` is the raw source projection;
+`decorate_register_ast_with_reader` applies extension > shift > vector
+precedence after it completes. `ArmContext::{register_ast, immediate_ast}`
+and the scoped callback view finish concrete callbacks and source-owner
+lookup before additional count/carry reads. No registry borrow crosses a
+callback. LEA base/index reads use this common decorated path, retaining
+ADR-055 force behavior and publication only after complete success.
+
+Register counts use their low eight bits and preserve width errors. RRX
+reads pinned ARM32 carry separately and fails natively on AArch64. ROR
+freezes the evaluated count unless SYMBOLIZE_INDEX_ROTATION expands it.
+Extension uses the stored amount, and vector extraction retains the native
+VAS table (including 1Q=8 bytes) and unsigned index arithmetic. Physical
+source writes cannot alter an already-built constant; retained references
+still observe variable updates. Callback failures leave read suppression set.
+
+The new bridge exactly matches all 4,917 cases recorded before production
+edits. The 4,744 native scenarios and four valid transport variants, plus
+169 malformed requests, still repeat ten times identically. Independent
+integer/state expectations check 6,933 semantic rows per pass and preserve
+13,656 exact three-printer rows. Nonzero decoded fixtures remain helper
+contracts, not instruction execution. Both frozen native DLLs are unchanged.
+Four shadow modes each match all 4,917 calls with zero mismatches. The new
+and thirty retained gates all pass 12/12; all 34,048 retained cases freshly
+match in native and Rust. Workspace fmt, locked offline check, Clippy with
+warnings denied, 614 tests, debug module builds and release compilation pass.
+The benchmark is 173.93 us native versus 21.07 us Rust, 8.26x including the
+bridge, JSON, setup and printing; it does not measure instruction execution.
+
+The baseline preserves 2,201 prior files, eight exact approved before-images
+and all 39 source-lock entries, including the preexisting dirty ADR-055 work.
+Generated wrappers and every old recording stay intact. The only post-record
+manifest addition lists the adapter and both native fixtures for source-size
+accounting with the already audited scoped gate tool. Historical gate copies
+preserve recorded LF/CRLF distinctions and rebind relocated roots in memory.
+The [current measured map](operand-ast-integration/PORT_MAP.md) covers 31
+adapters and 38,965 cases; this is adapter coverage, not complete public API.
+
+Use `python rust/operand-ast-unit/verify.py` with the isolated Python 3.14.6
+PATH setup from the implementation checkpoint. Parts are `workspace`,
+`retained`, `unit`, `gates`, `bench`, and `report`. The full run uses separate
+processes and compiles before loading retained Windows DLLs. Old verifiers
+retain their historical production-preservation boundaries and must not be
+rewritten to accept this delta. The ADR-056 plan and native evidence remain
+frozen; use the new verifier for current production checks.
+
+Stop at this implementation checkpoint and wait for the next unit instruction.
+Segments, instruction read-effect overloads, other symbolic-operation callbacks,
+simplification, callback-list/lifecycle mutation and ARM execution remain
+separate contracts. Invalid enum casts and consuming metadata after a caught
+setter failure are outside this bounded domain. Solver and LLVM decisions
+remain open. Load rust-anything on continuation.
+
+The following ADR-055 notes describe the previous implementation checkpoint.
+
+ADR-055 implements the approved Context LEA initialization and memory-read
+callback refresh unit, claim `codex-context-lea-2026-11-23`.
+[Implementation](context-lea-unit/README.md) |
+[Validation](context-lea-unit/validation.json) |
+[Preservation audit](context-lea-integration/README.md) |
+[Semantic research](research/context-lea-contracts.md)
+
+The existing Context preserves the ignored native `force` parameter:
+both declarations default true, so Context and post-memory-hook refresh
+replace the physical address. Explicit engine false preserves a nonzero
+address. Build each register AST immediately after its own callback-enabled
+read. Refresh after each successful memory hook, while memory suppression
+is active; a register-hook failure leaves both kinds suppressed and retains
+the old LEA/address. The mutable read entry point exposes operand mutation.
+
+The new PyO3 observer matches 471 cases recorded before production edits,
+including all 260 frozen inputs. The independent native expectations still
+run ten times per request. Four shadow modes each pass 471 cases with zero
+mismatches. All 29 retained adapters replay 33,577 exact cases in native and
+freshly built Rust; all thirty gates pass 12/12. Three typed integration tests
+exercise both actual ARM CPUs. The production implementation remains in the
+existing binding-free Context and registry, with no new production dependency.
+Workspace formatting, locked offline check, Clippy, 604 tests and release
+compilation pass. The observer benchmark is 81.26 us native versus 7.39 us
+Rust, 10.99x including the bridge, Python, JSON and fixture setup. It does
+not measure ARM instruction execution or typed LEA construction alone.
+
+Use `python rust/context-lea-unit/verify.py` after setting the isolated Python
+runtime on PATH as described in the implementation README. The verifier
+supports individual parts. Historical verifiers retain their old production
+baseline and should not be changed to accept this implementation's delta.
+ADR-057 above adds decorated operand helpers to this historical boundary.
+Segments, other symbolic callbacks, simplification and ARM instruction
+execution remain separate contracts.
+
+This machine uses an isolated Python 3.14.6 runtime under the new planner's
+ignored `native-build/` folder. Python 3.12 differs on retained fromhex error
+messages. The sibling Triton is now at `3f8f04dc`; keep it untouched and use
+`rust/oracle-native/triton-pinned` at the original `0ff03150` commit.
+`context-lea-planning/rebuild.py --retained` rebuilds the oracle and all native
+observers. Its LF fixture mirrors preserve original generator hash checks.
+The verifier rebinds old binary hash literals only in process-local copies,
+after checking the source pin and recording the rebuilt DLL fingerprint.
+Historical files, expected outputs and source assertions stay intact.
+`context-lea-integration/PORT_MAP.md` and `port-map.json` retain the historical
+thirty-adapter, 34,048-case checkpoint. The current map is linked above. The root `PORT_MAP.md`
+retains historical absolute paths. Rebuild the scoped gate tool with
+`python rust/context-lea-integration/prepare_tool.py`; it preserves all checks
+and records its source patch and current executable fingerprint.
+
 ADR-053 implements the approved Context unit for ARM32 and AArch64.
 `ArmContext` owns the actual CPU, AST, symbolic registry, taint, shared modes
 and four typed callback lists. Callbacks can reenter through a scoped view.

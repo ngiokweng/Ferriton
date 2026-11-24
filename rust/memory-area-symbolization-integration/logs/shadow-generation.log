@@ -1,0 +1,2 @@
+Wrote C:\Users\Administrator\Desktop\A\github\Ferriton\rust\memory-area-symbolization-unit\shadow\ferriton_memory_area_symbolization_shadow.py (scenario)
+Import it in place of the original. RUST_ANYTHING_MODE=old|shadow|new switches at runtime.

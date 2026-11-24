@@ -1,0 +1,1443 @@
+//! ARM Context lifecycle, concrete access and direct solver-free AST simplification.
+#![forbid(unsafe_code)]
+
+mod cpu;
+
+use std::{cell::RefCell, rc::Rc};
+
+use cpu::Cpu;
+use ferriton_architecture_values_core::{
+    Immediate, MemoryState, Register, RegisterSource, RegisterState,
+};
+use ferriton_ast_foundation_core::{
+    AstContext, ContextHandle, ExpressionHandle, Instruction, MemoryAccess, NodeHandle, NodeType,
+    OperandType, OperandWrapper, SymbolicRegistry, TaintEngine, VariableHandle, simplify_ast_with,
+};
+use ferriton_modes_core::{Mode, Modes};
+use num_bigint::BigUint;
+
+const UNCONFIGURED: &str = "Context::checkArchitecture(): You must define an architecture.";
+const NO_SYMBOLIC: &str = "Context::checkSymbolic(): Symbolic engine is undefined, you should define an architecture first.";
+
+/// Shared instruction storage for callback inspection and nested expression creation.
+/// Release borrowed guards before invoking Context methods that publish instruction state.
+pub type InstructionHandle = Rc<RefCell<Instruction>>;
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[repr(u32)]
+pub enum Architecture {
+    Aarch64 = 1,
+    Arm32 = 2,
+}
+
+/// Caller-chosen identity within a callback kind. Registering an identity again
+/// appends a separate entry. Removal always removes its earliest entry.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct CallbackId(pub u64);
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum CallbackKind {
+    MemoryRead,
+    RegisterRead,
+    MemoryWrite,
+    RegisterWrite,
+    SymbolicSimplification,
+}
+
+type MemoryRead = dyn Fn(&mut CallbackContext<'_>, &mut MemoryAccess) -> Result<(), String>;
+type RegisterRead = dyn Fn(&mut CallbackContext<'_>, &Register) -> Result<(), String>;
+type MemoryWrite = dyn Fn(&mut CallbackContext<'_>, &MemoryAccess, &BigUint) -> Result<(), String>;
+type RegisterWrite = dyn Fn(&mut CallbackContext<'_>, &Register, &BigUint) -> Result<(), String>;
+type SymbolicSimplification =
+    dyn Fn(&mut CallbackContext<'_>, Option<&NodeHandle>) -> Result<Option<NodeHandle>, String>;
+type Entries<F> = Vec<(CallbackId, Rc<F>)>;
+
+#[derive(Default)]
+struct Callbacks {
+    memory_read: Entries<MemoryRead>,
+    register_read: Entries<RegisterRead>,
+    memory_write: Entries<MemoryWrite>,
+    register_write: Entries<RegisterWrite>,
+    symbolic_simplification: Entries<SymbolicSimplification>,
+}
+
+impl Callbacks {
+    fn is_defined(&self) -> bool {
+        !self.memory_read.is_empty()
+            || !self.register_read.is_empty()
+            || !self.memory_write.is_empty()
+            || !self.register_write.is_empty()
+            || !self.symbolic_simplification.is_empty()
+    }
+}
+
+fn remove<F: ?Sized>(entries: &mut Entries<F>, id: CallbackId) -> Result<(), String> {
+    let index = entries
+        .iter()
+        .position(|entry| entry.0 == id)
+        .ok_or("Unable to find callback for removal")?;
+    entries.remove(index);
+    Ok(())
+}
+
+struct Configured {
+    cpu: Cpu,
+    symbolic: SymbolicRegistry,
+    taint: TaintEngine,
+}
+
+/// Owns the active CPU and the symbolic, taint, mode and callback state.
+pub struct ArmContext {
+    state: Option<Configured>,
+    modes: Rc<RefCell<Modes>>,
+    ast: ContextHandle,
+    callbacks: Callbacks,
+    suppressed: [bool; 4],
+}
+
+impl Default for ArmContext {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+impl ArmContext {
+    pub fn new() -> Self {
+        let modes = AstContext::default_modes();
+        Self {
+            state: None,
+            ast: AstContext::shared(modes.clone()),
+            modes,
+            callbacks: Callbacks::default(),
+            suppressed: [false; 4],
+        }
+    }
+
+    pub fn architecture(&self) -> Option<Architecture> {
+        self.state.as_ref().map(|state| state.cpu.architecture())
+    }
+
+    pub fn set_architecture(&mut self, arch: Architecture) {
+        self.replace_engines(Cpu::new(arch));
+    }
+
+    /// Select using the pinned Triton architecture discriminant.
+    pub fn set_architecture_id(&mut self, id: u32) -> Result<(), String> {
+        let arch = match id {
+            1 => Architecture::Aarch64,
+            2 => Architecture::Arm32,
+            _ => return Err("Architecture::setArchitecture(): Architecture not supported.".into()),
+        };
+        self.set_architecture(arch);
+        Ok(())
+    }
+
+    pub fn clear_architecture(&mut self) -> Result<(), String> {
+        self.state_mut()?.cpu.clear();
+        Ok(())
+    }
+
+    pub fn reset(&mut self) {
+        if let Some(mut state) = self.state.take() {
+            state.cpu.clear();
+            self.replace_engines(state.cpu);
+            self.clear_callbacks();
+            self.modes.borrow_mut().clear_modes();
+        }
+    }
+
+    fn replace_engines(&mut self, cpu: Cpu) {
+        self.ast = AstContext::shared(self.modes.clone());
+        let symbolic = SymbolicRegistry::new(self.modes.clone(), self.ast.clone());
+        let taint = TaintEngine::new(&symbolic);
+        self.state = Some(Configured {
+            cpu,
+            symbolic,
+            taint,
+        });
+    }
+
+    fn state(&self) -> Result<&Configured, String> {
+        self.state.as_ref().ok_or_else(|| UNCONFIGURED.into())
+    }
+
+    fn state_mut(&mut self) -> Result<&mut Configured, String> {
+        self.state.as_mut().ok_or_else(|| UNCONFIGURED.into())
+    }
+
+    pub fn ast_context(&self) -> ContextHandle {
+        self.ast.clone()
+    }
+
+    pub fn set_mode(&mut self, mode: Mode, enabled: bool) {
+        self.modes.borrow_mut().set_mode(mode, enabled);
+    }
+
+    pub fn is_mode_enabled(&self, mode: Mode) -> bool {
+        self.modes.borrow().is_mode_enabled(mode)
+    }
+
+    pub fn is_thumb(&self) -> bool {
+        self.state
+            .as_ref()
+            .is_some_and(|state| state.cpu.is_thumb())
+    }
+
+    pub fn set_thumb(&mut self, thumb: bool) {
+        if let Some(state) = &mut self.state {
+            state.cpu.set_thumb(thumb);
+        }
+    }
+
+    pub fn gpr_bit_size(&self) -> Result<u32, String> {
+        Ok(self.state()?.cpu.gpr_bit_size())
+    }
+
+    pub fn register(&self, name: &str) -> Result<Register, String> {
+        self.state()?.cpu.register(name)
+    }
+
+    pub fn on_memory_read(
+        &mut self,
+        id: CallbackId,
+        callback: impl Fn(&mut CallbackContext<'_>, &MemoryAccess) -> Result<(), String> + 'static,
+    ) {
+        self.callbacks
+            .memory_read
+            .push((id, Rc::new(move |owner, memory| callback(owner, memory))));
+    }
+
+    /// Append a read callback that can update the live operand before LEA refresh and reading.
+    /// Existing immutable callbacks share the same ordered list and suppression state.
+    pub fn on_memory_read_mut(
+        &mut self,
+        id: CallbackId,
+        callback: impl Fn(&mut CallbackContext<'_>, &mut MemoryAccess) -> Result<(), String> + 'static,
+    ) {
+        self.callbacks.memory_read.push((id, Rc::new(callback)));
+    }
+
+    pub fn on_register_read(
+        &mut self,
+        id: CallbackId,
+        callback: impl Fn(&mut CallbackContext<'_>, &Register) -> Result<(), String> + 'static,
+    ) {
+        self.callbacks.register_read.push((id, Rc::new(callback)));
+    }
+
+    pub fn on_memory_write(
+        &mut self,
+        id: CallbackId,
+        callback: impl Fn(&mut CallbackContext<'_>, &MemoryAccess, &BigUint) -> Result<(), String>
+        + 'static,
+    ) {
+        self.callbacks.memory_write.push((id, Rc::new(callback)));
+    }
+
+    pub fn on_register_write(
+        &mut self,
+        id: CallbackId,
+        callback: impl Fn(&mut CallbackContext<'_>, &Register, &BigUint) -> Result<(), String> + 'static,
+    ) {
+        self.callbacks.register_write.push((id, Rc::new(callback)));
+    }
+
+    /// Append `callback` under `id`; each returned owner feeds the next symbolic callback.
+    /// A null return is an error after that callback. Expression allocation stays callback-free.
+    pub fn on_symbolic_simplification(
+        &mut self,
+        id: CallbackId,
+        callback: impl Fn(
+            &mut CallbackContext<'_>,
+            Option<&NodeHandle>,
+        ) -> Result<Option<NodeHandle>, String>
+        + 'static,
+    ) {
+        self.callbacks
+            .symbolic_simplification
+            .push((id, Rc::new(callback)));
+    }
+
+    /// Simplify a nonnull `root` using this Context's symbolic callback chain.
+    /// Missing symbolic state precedes null validation; earlier graph changes survive errors.
+    /// This direct entry point does not enable callbacks during expression construction.
+    pub fn simplify(&mut self, root: Option<&NodeHandle>) -> Result<NodeHandle, String> {
+        if self.state.is_none() {
+            return Err(NO_SYMBOLIC.into());
+        }
+        let defined = !self.callbacks.symbolic_simplification.is_empty();
+        simplify_ast_with(root, defined, |node| {
+            self.process_ast_callbacks(CallbackKind::SymbolicSimplification, Some(node))?
+                .ok_or_else(|| "Callbacks::processCallbacks(SYMBOLIC_SIMPLIFICATION): You cannot return a nullptr node.".into())
+        })
+    }
+
+    /// Create and publish a volatile expression after symbolic callbacks succeed.
+    ///
+    /// Extension auxiliaries publish first. The outer ID is reserved before
+    /// callback dispatch and remains consumed if a callback returns an error.
+    pub fn new_expression(
+        &mut self,
+        root: Option<&NodeHandle>,
+        comment: String,
+    ) -> Result<ExpressionHandle, String> {
+        self.new_expression_with_callbacks(root, 2, comment)
+    }
+
+    fn new_expression_with_callbacks(
+        &mut self,
+        root: Option<&NodeHandle>,
+        kind: u32,
+        comment: String,
+    ) -> Result<ExpressionHandle, String> {
+        self.state.as_ref().ok_or(NO_SYMBOLIC)?;
+        let mut current = root.cloned();
+        if self.is_mode_enabled(Mode::AstOptimizations) {
+            if current.is_none() {
+                return Err("Null root with AST optimizations enabled".into());
+            }
+            let node = current
+                .as_ref()
+                .ok_or("Null root with AST optimizations enabled")?;
+            if matches!(node.node_type(), NodeType::Sx | NodeType::Zx) {
+                let child = node
+                    .children()
+                    .get(1)
+                    .cloned()
+                    .flatten()
+                    .ok_or("Missing value child in AST extension")?;
+                if !matches!(child.node_type(), NodeType::Reference | NodeType::Variable) {
+                    let inner_comment = format!("Extended part - {comment}");
+                    let inner =
+                        self.new_expression_with_callbacks(Some(&child), 2, inner_comment)?;
+                    let reference = AstContext::reference(&self.ast, inner)?;
+                    node.set_child(1, Some(&reference))?;
+                    current = Some(node.clone());
+                }
+            }
+        }
+
+        let pending = self.state_mut()?.symbolic.reserve_expression(kind, comment);
+        let simplified = self.simplify(current.as_ref())?;
+        Ok(self
+            .state_mut()?
+            .symbolic
+            .publish_expression(pending, simplified))
+    }
+
+    /// Run the AST callback overload for `kind` on `node`, without walking children.
+    /// No architecture is required. With no callbacks of any kind, return the same optional owner.
+    pub fn process_ast_callbacks(
+        &mut self,
+        kind: CallbackKind,
+        node: Option<&NodeHandle>,
+    ) -> Result<Option<NodeHandle>, String> {
+        if !self.callbacks.is_defined() {
+            return Ok(node.cloned());
+        }
+        if kind != CallbackKind::SymbolicSimplification {
+            return Err("Callbacks::processCallbacks(): Invalid kind of callback for this C++ polymorphism.".into());
+        }
+        let mut current = node.cloned();
+        for index in 0..self.callbacks.symbolic_simplification.len() {
+            let callback = self.callbacks.symbolic_simplification[index].1.clone();
+            // Symbolic callbacks have no concrete-kind suppression, including on failure.
+            current = callback(&mut CallbackContext { owner: self }, current.as_ref())?;
+            if current.is_none() {
+                return Err("Callbacks::processCallbacks(SYMBOLIC_SIMPLIFICATION): You cannot return a nullptr node.".into());
+            }
+        }
+        Ok(current)
+    }
+
+    pub fn remove_callback(&mut self, kind: CallbackKind, id: CallbackId) -> Result<(), String> {
+        match kind {
+            CallbackKind::MemoryRead => remove(&mut self.callbacks.memory_read, id),
+            CallbackKind::RegisterRead => remove(&mut self.callbacks.register_read, id),
+            CallbackKind::MemoryWrite => remove(&mut self.callbacks.memory_write, id),
+            CallbackKind::RegisterWrite => remove(&mut self.callbacks.register_write, id),
+            CallbackKind::SymbolicSimplification => {
+                remove(&mut self.callbacks.symbolic_simplification, id)
+            }
+        }
+    }
+
+    pub fn clear_callbacks(&mut self) {
+        self.callbacks = Callbacks::default();
+    }
+
+    fn dispatch<F: ?Sized>(
+        &mut self,
+        enabled: bool,
+        kind: CallbackKind,
+        select: fn(&Callbacks) -> &Entries<F>,
+        call: impl Fn(&F, &mut CallbackContext<'_>) -> Result<(), String>,
+    ) -> Result<(), String> {
+        let slot = match kind {
+            CallbackKind::MemoryRead => 0,
+            CallbackKind::RegisterRead => 1,
+            CallbackKind::MemoryWrite => 2,
+            CallbackKind::RegisterWrite => 3,
+            CallbackKind::SymbolicSimplification => {
+                return Err("Concrete dispatch requires a concrete callback kind.".into());
+            }
+        };
+        if !enabled || self.suppressed[slot] {
+            return Ok(());
+        }
+        self.suppressed[slot] = true;
+        for index in 0..select(&self.callbacks).len() {
+            let callback = select(&self.callbacks)[index].1.clone();
+            // The scoped view cannot change the list while it is being traversed.
+            // Native dispatch leaves this kind suppressed if the callback fails.
+            call(callback.as_ref(), &mut CallbackContext { owner: self })?;
+        }
+        self.suppressed[slot] = false;
+        Ok(())
+    }
+
+    pub fn read_register(
+        &mut self,
+        register: &Register,
+        callbacks: bool,
+    ) -> Result<BigUint, String> {
+        self.state()?;
+        self.dispatch(
+            callbacks,
+            CallbackKind::RegisterRead,
+            |c| &c.register_read,
+            |hook, owner| hook(owner, register),
+        )?;
+        self.state_mut()?
+            .cpu
+            .read_concrete_register_value(register.get_id())
+            .map_err(|error| {
+                error.replace(
+                    "Cpu::getRegister(): Invalid register for this architecture.",
+                    "Cpu::getConcreteRegisterValue(): Invalid register.",
+                )
+            })
+    }
+
+    pub fn write_register(
+        &mut self,
+        register: &Register,
+        value: &BigUint,
+        callbacks: bool,
+    ) -> Result<(), String> {
+        self.state()?
+            .cpu
+            .validate_register_write(register.get_bit_size(), value)?;
+        self.dispatch(
+            callbacks,
+            CallbackKind::RegisterWrite,
+            |c| &c.register_write,
+            |hook, owner| hook(owner, register, value),
+        )?;
+        let state = self.state_mut()?;
+        state
+            .cpu
+            .write_concrete_register_value(register.get_id(), value)?;
+        state.symbolic.concretize_register(&state.cpu, register);
+        Ok(())
+    }
+
+    pub fn read_memory(
+        &mut self,
+        memory: &MemoryAccess,
+        callbacks: bool,
+    ) -> Result<BigUint, String> {
+        self.read_memory_with_lea(&mut memory.clone(), callbacks)
+    }
+
+    /// Read concrete memory, exposing callback-driven LEA and address changes to the caller.
+    /// A callback or refresh error retains the native suppression state for its active kind.
+    pub fn read_memory_with_lea(
+        &mut self,
+        memory: &mut MemoryAccess,
+        callbacks: bool,
+    ) -> Result<BigUint, String> {
+        self.state()?;
+        let slot = CallbackKind::MemoryRead as usize;
+        if callbacks && !self.suppressed[slot] {
+            for index in 0..self.callbacks.memory_read.len() {
+                self.suppressed[slot] = true;
+                let callback = self.callbacks.memory_read[index].1.clone();
+                callback(&mut CallbackContext { owner: self }, memory)?;
+                if memory.lea().is_some() {
+                    self.init_lea_ast(memory, true)?;
+                }
+                // Native dispatch clears suppression only after the LEA refresh succeeds.
+                self.suppressed[slot] = false;
+            }
+        }
+        self.state()?.cpu.read_memory(memory)
+    }
+
+    /// Read a decorated register AST after callbacks have selected its current owner.
+    pub fn register_ast(&mut self, register: &Register) -> Result<NodeHandle, String> {
+        self.state.as_ref().ok_or(NO_SYMBOLIC)?;
+        let value = self.read_register(register, true)?;
+        let state = self.state_mut()?;
+        let node = state
+            .symbolic
+            .register_ast_from_value(&state.cpu, register, value)?;
+        let context = self.ast.clone();
+        SymbolicRegistry::decorate_register_ast_with_reader(&context, register, node, |id| {
+            let extra = self.state()?.cpu.get_register(id)?;
+            self.register_ast(&extra)
+        })
+    }
+
+    /// Build an immediate AST, dispatching any extra count/carry read through Context.
+    pub fn immediate_ast(&mut self, immediate: &Immediate) -> Result<NodeHandle, String> {
+        self.state.as_ref().ok_or(NO_SYMBOLIC)?;
+        let context = self.ast.clone();
+        SymbolicRegistry::immediate_ast_with_reader(&context, immediate, |id| {
+            let register = self.state()?.cpu.get_register(id)?;
+            self.register_ast(&register)
+        })
+    }
+
+    /// Allocate a volatile `root` and return the instruction's final attached expression.
+    /// Conflicting caller-held instruction borrows return an ownership error.
+    pub fn create_volatile_expression(
+        &mut self,
+        instruction: &InstructionHandle,
+        root: Option<&NodeHandle>,
+        comment: String,
+    ) -> Result<ExpressionHandle, String> {
+        self.state.as_ref().ok_or(NO_SYMBOLIC)?;
+        {
+            let instruction = instruction
+                .try_borrow_mut()
+                .map_err(|_| "Instruction is already borrowed during expression creation.")?;
+            drop(instruction);
+        }
+        let first = self.state()?.symbolic.next_expression_id();
+        let _expression = self.new_expression(root, comment)?;
+        let mut instruction = instruction
+            .try_borrow_mut()
+            .map_err(|_| "Instruction is already borrowed during expression creation.")?;
+        self.state_mut()?
+            .symbolic
+            .attach_instruction_expressions(&mut instruction, first)
+    }
+
+    /// Simplify and assign `node`, dispatch the raw parent write, then attach to `instruction`.
+    /// Callbacks run without CPU, registry or instruction borrows and can change the final tail.
+    pub fn create_register_expression(
+        &mut self,
+        instruction: &InstructionHandle,
+        node: &NodeHandle,
+        register: &Register,
+        comment: String,
+    ) -> Result<ExpressionHandle, String> {
+        let state = self.state.as_ref().ok_or(NO_SYMBOLIC)?;
+        let first = state.symbolic.next_expression_id();
+        let parent = state.cpu.get_register(register.get_parent())?;
+        let is_flag = state
+            .cpu
+            .get_register(register.get_id())
+            .is_ok_and(|canonical| canonical.get_bit_size() == 1);
+        let root = SymbolicRegistry::insert_register_ast_with_reader(
+            &self.ast.clone(),
+            register,
+            &parent,
+            is_flag,
+            node,
+            true,
+            |parent| self.register_ast(parent),
+        )?;
+        let expression = self.new_expression_with_callbacks(Some(&root), 1, comment)?;
+        // Native insertion temporaries expire before assignment and cannot retain discarded auxiliaries.
+        drop(root);
+        let state = self.state_mut()?;
+        let parent = state.cpu.get_register(register.get_parent())?;
+        let value =
+            state
+                .symbolic
+                .assign_register_expression(&mut state.cpu, &expression, &parent)?;
+        if let Some(value) = value {
+            self.write_symbolic_register(&parent, &value)?;
+        }
+        let mut instruction = instruction
+            .try_borrow_mut()
+            .map_err(|_| "Instruction is already borrowed during expression creation.")?;
+        instruction.writes_mut().insert(register, Some(node));
+        self.state_mut()?
+            .symbolic
+            .attach_instruction_expressions(&mut instruction, first)
+    }
+
+    /// Create a symbolic store, publishing completed effects before raw write callbacks.
+    /// No CPU, registry, AST or instruction borrow spans callback dispatch.
+    pub fn create_memory_expression(
+        &mut self,
+        instruction: &InstructionHandle,
+        node: &NodeHandle,
+        memory: &MemoryAccess,
+        comment: String,
+    ) -> Result<ExpressionHandle, String> {
+        let state = self.state.as_mut().ok_or(NO_SYMBOLIC)?;
+        let first = state
+            .symbolic
+            .prepare_memory_expression(&state.cpu, node, memory, &comment)?;
+        for register in [memory.segment(), memory.base(), memory.index()] {
+            if self.state()?.cpu.get_register(register.get_id()).is_ok() {
+                let input = self.register_ast(register)?;
+                instruction
+                    .try_borrow_mut()
+                    .map_err(|_| "Instruction is already borrowed during expression creation.")?
+                    .reads_mut()
+                    .insert(register, Some(&input));
+            }
+        }
+        instruction
+            .try_borrow_mut()
+            .map_err(|_| "Instruction is already borrowed during expression creation.")?
+            .stores_mut()
+            .insert(memory, Some(node));
+        // The raw setter captures this value; callbacks may mutate its live source or owners.
+        self.write_physical(memory, &node.evaluate(), true)?;
+        let mut instruction = instruction
+            .try_borrow_mut()
+            .map_err(|_| "Instruction is already borrowed during expression creation.")?;
+        self.state_mut()?.symbolic.finish_memory_expression(
+            &mut instruction,
+            node,
+            memory,
+            comment,
+            first,
+        )
+    }
+
+    /// Dispatch memory/register creation, checking configuration before inspecting `destination`.
+    pub fn create_expression(
+        &mut self,
+        instruction: &InstructionHandle,
+        node: &NodeHandle,
+        destination: &OperandWrapper,
+        comment: String,
+    ) -> Result<ExpressionHandle, String> {
+        self.state.as_ref().ok_or(NO_SYMBOLIC)?;
+        match destination.kind() {
+            OperandType::Memory => {
+                self.create_memory_expression(instruction, node, destination.memory(), comment)
+            }
+            OperandType::Register => {
+                self.create_register_expression(instruction, node, destination.register(), comment)
+            }
+            OperandType::Immediate => {
+                Err("SymbolicEngine::createSymbolicExpression(): Invalid operand.".into())
+            }
+        }
+    }
+
+    /// Read memory once with callbacks, retaining address/LEA mutations in `memory`.
+    /// The registry projects old-address owners over bytes read after callback refresh.
+    pub fn memory_ast(&mut self, memory: &mut MemoryAccess) -> Result<NodeHandle, String> {
+        self.state.as_ref().ok_or(NO_SYMBOLIC)?;
+        let (address, size) = (memory.address(), memory.size());
+        let concrete = self.read_memory_with_lea(memory, true)?;
+        let state = self.state_mut()?;
+        state
+            .symbolic
+            .memory_ast_from_value(&state.cpu, address, size, memory, concrete)
+    }
+
+    /// Read the active payload, exposing memory refresh through the wrapper's own storage.
+    pub fn operand_ast(&mut self, operand: &mut OperandWrapper) -> Result<NodeHandle, String> {
+        self.state.as_ref().ok_or(NO_SYMBOLIC)?;
+        match operand.kind() {
+            OperandType::Immediate => self.immediate_ast(operand.immediate()),
+            OperandType::Memory => self.memory_ast(operand.memory_mut()),
+            OperandType::Register => self.register_ast(operand.register()),
+        }
+    }
+
+    /// Append the original register metadata only after its complete decorated read succeeds.
+    pub fn register_ast_for_instruction(
+        &mut self,
+        instruction: &mut Instruction,
+        register: &Register,
+    ) -> Result<NodeHandle, String> {
+        let node = self.register_ast(register)?;
+        instruction.reads_mut().insert(register, Some(&node));
+        Ok(node)
+    }
+
+    /// Append a completed immediate, keeping count/carry callbacks outside instruction inputs.
+    pub fn immediate_ast_for_instruction(
+        &mut self,
+        instruction: &mut Instruction,
+        immediate: &Immediate,
+    ) -> Result<NodeHandle, String> {
+        let node = self.immediate_ast(immediate)?;
+        instruction.immediates_mut().insert(immediate, Some(&node));
+        Ok(node)
+    }
+
+    /// Publish a load before valid segment/base/index reads; later errors retain earlier inputs.
+    pub fn memory_ast_for_instruction(
+        &mut self,
+        instruction: &mut Instruction,
+        memory: &mut MemoryAccess,
+    ) -> Result<NodeHandle, String> {
+        let node = self.memory_ast(memory)?;
+        instruction.loads_mut().insert(memory, Some(&node));
+        for register in [memory.segment(), memory.base(), memory.index()] {
+            if self.state()?.cpu.get_register(register.get_id()).is_ok() {
+                self.register_ast_for_instruction(instruction, register)?;
+            }
+        }
+        Ok(node)
+    }
+
+    /// Dispatch an instruction input while retaining wrapper-owned memory mutations.
+    pub fn operand_ast_for_instruction(
+        &mut self,
+        instruction: &mut Instruction,
+        operand: &mut OperandWrapper,
+    ) -> Result<NodeHandle, String> {
+        self.state.as_ref().ok_or(NO_SYMBOLIC)?;
+        match operand.kind() {
+            OperandType::Immediate => {
+                self.immediate_ast_for_instruction(instruction, operand.immediate())
+            }
+            OperandType::Memory => {
+                self.memory_ast_for_instruction(instruction, operand.memory_mut())
+            }
+            OperandType::Register => {
+                self.register_ast_for_instruction(instruction, operand.register())
+            }
+        }
+    }
+
+    /// Rebuild an ARM effective address, preserving Context's ignored force flag.
+    pub fn init_lea_ast(&mut self, memory: &mut MemoryAccess, _force: bool) -> Result<(), String> {
+        self.init_lea_ast_engine(memory, true)
+    }
+
+    /// Call the engine's explicit force overload with callback-enabled operand reads.
+    pub fn init_lea_ast_engine(
+        &mut self,
+        memory: &mut MemoryAccess,
+        force: bool,
+    ) -> Result<(), String> {
+        let state = self.state.as_ref().ok_or(NO_SYMBOLIC)?;
+        let width = state.cpu.gpr_bit_size();
+        let context = self.ast.clone();
+        SymbolicRegistry::init_lea_ast_with_reader(&context, memory, width, force, |register| {
+            self.register_ast(register)
+        })
+    }
+
+    pub fn read_byte(&mut self, address: u64, callbacks: bool) -> Result<u8, String> {
+        let value = self.read_memory(&MemoryAccess::new(address, 1)?, callbacks)?;
+        u8::try_from(&value).map_err(|error| error.to_string())
+    }
+
+    pub fn read_memory_area(
+        &mut self,
+        address: u64,
+        size: usize,
+        callbacks: bool,
+    ) -> Result<Vec<u8>, String> {
+        let cpu = &self.state()?.cpu;
+        if !callbacks
+            || self.suppressed[CallbackKind::MemoryRead as usize]
+            || self.callbacks.memory_read.is_empty()
+        {
+            return Ok(cpu.read_concrete_memory_area(address, size));
+        }
+        addresses(address, size)
+            .map(|at| self.read_byte(at, true))
+            .collect()
+    }
+
+    fn write_physical(
+        &mut self,
+        memory: &MemoryAccess,
+        value: &BigUint,
+        callbacks: bool,
+    ) -> Result<(), String> {
+        self.state()?.cpu.validate_memory_write(memory, value)?;
+        self.dispatch(
+            callbacks,
+            CallbackKind::MemoryWrite,
+            |c| &c.memory_write,
+            |hook, owner| hook(owner, memory, value),
+        )?;
+        self.state_mut()?.cpu.write_memory(memory, value)
+    }
+
+    pub fn write_memory(
+        &mut self,
+        memory: &MemoryAccess,
+        value: &BigUint,
+        callbacks: bool,
+    ) -> Result<(), String> {
+        self.write_physical(memory, value, callbacks)?;
+        self.sync_memory(memory.address(), memory.size() as usize)
+    }
+
+    pub fn write_byte(&mut self, address: u64, value: u8, callbacks: bool) -> Result<(), String> {
+        self.write_memory(
+            &MemoryAccess::new(address, 1)?,
+            &BigUint::from(value),
+            callbacks,
+        )
+    }
+
+    pub fn write_memory_area(
+        &mut self,
+        address: u64,
+        bytes: &[u8],
+        callbacks: bool,
+    ) -> Result<(), String> {
+        self.state()?;
+        if callbacks
+            && !self.suppressed[CallbackKind::MemoryWrite as usize]
+            && !self.callbacks.memory_write.is_empty()
+        {
+            for (at, &byte) in addresses(address, bytes.len()).zip(bytes) {
+                self.write_physical(&MemoryAccess::new(at, 1)?, &BigUint::from(byte), true)?;
+            }
+        } else {
+            self.state_mut()?
+                .cpu
+                .write_concrete_memory_area(address, bytes);
+        }
+        self.sync_memory(address, bytes.len())
+    }
+
+    /// Drop `memory`'s symbolic byte owners, importing physical bytes into an active array.
+    pub fn concretize_memory(&mut self, memory: &MemoryAccess) -> Result<(), String> {
+        self.state.as_ref().ok_or(NO_SYMBOLIC)?;
+        self.sync_memory(memory.address(), memory.size() as usize)
+    }
+
+    fn sync_memory(&mut self, address: u64, size: usize) -> Result<(), String> {
+        for at in addresses(address, size) {
+            if self.is_mode_enabled(Mode::MemoryArray) {
+                // The physical pass is complete. The read may reenter Context or
+                // fail before this byte's symbolic state has been changed.
+                let concrete = self.read_memory(&MemoryAccess::new(at, 1)?, true)?;
+                let state = self.state_mut()?;
+                state
+                    .symbolic
+                    .concretize_memory_byte_from_value(&state.cpu, at, concrete)?;
+            } else {
+                let state = self.state_mut()?;
+                state
+                    .symbolic
+                    .concretize_memory_byte_with_array(&state.cpu, at, false)?;
+            }
+        }
+        Ok(())
+    }
+
+    pub fn clear_memory(&mut self, memory: &MemoryAccess) -> Result<(), String> {
+        self.state_mut()?
+            .cpu
+            .clear_concrete_memory(memory.address(), memory.size() as usize);
+        Ok(())
+    }
+
+    pub fn is_memory_defined(&self, memory: &MemoryAccess) -> Result<bool, String> {
+        Ok(self
+            .state()?
+            .cpu
+            .is_concrete_memory_defined(memory.address(), memory.size() as usize))
+    }
+
+    pub fn symbolic_registry(&self) -> Result<&SymbolicRegistry, String> {
+        Ok(&self.state()?.symbolic)
+    }
+
+    /// Resolve canonical CPU metadata for `id` without performing a concrete read.
+    pub fn register_by_id(
+        &self,
+        id: ferriton_architecture_values_core::RegisterId,
+    ) -> Result<Register, String> {
+        self.state()?.cpu.get_register(id)
+    }
+
+    /// Borrow the callback-free registry; release it before requesting callback dispatch.
+    pub fn symbolic_registry_mut(&mut self) -> Result<&mut SymbolicRegistry, String> {
+        Ok(&mut self.state_mut()?.symbolic)
+    }
+
+    /// Remove an expression through its existing kind-specific registry operation.
+    pub fn remove_symbolic_expression(
+        &mut self,
+        expression: &ExpressionHandle,
+    ) -> Result<(), String> {
+        let state = self.state.as_mut().ok_or(NO_SYMBOLIC)?;
+        match expression.kind() {
+            0 => state.symbolic.remove_memory_expression(expression),
+            1 => state
+                .symbolic
+                .remove_register_expression(&state.cpu, expression),
+            _ => state.symbolic.remove_volatile(expression)?,
+        }
+        Ok(())
+    }
+
+    /// Snapshot live expression handles using the registry's existing weak-owner cleanup.
+    pub fn symbolic_expressions(
+        &mut self,
+    ) -> Result<std::collections::HashMap<u64, ExpressionHandle>, String> {
+        Ok(self.state_mut()?.symbolic.expressions())
+    }
+
+    /// Snapshot live variables using the registry's existing weak-owner cleanup.
+    pub fn symbolic_variables(
+        &mut self,
+    ) -> Result<std::collections::BTreeMap<usize, VariableHandle>, String> {
+        Ok(self.state_mut()?.symbolic.variables())
+    }
+
+    /// Seed a volatile expression without invoking symbolic callbacks.
+    pub fn new_expression_without_callbacks(
+        &mut self,
+        root: &NodeHandle,
+        comment: String,
+    ) -> Result<ExpressionHandle, String> {
+        self.state_mut()?
+            .symbolic
+            .new_expression(Some(root), 2, comment)
+    }
+
+    pub fn taint_engine(&self) -> Result<&TaintEngine, String> {
+        Ok(&self.state()?.taint)
+    }
+
+    pub fn set_memory_taint(
+        &mut self,
+        memory: &MemoryAccess,
+        enabled: bool,
+    ) -> Result<bool, String> {
+        Ok(self.state_mut()?.taint.set_memory_taint(memory, enabled))
+    }
+
+    /// Symbolize the pre-read range with `alias`, returning its outer variable.
+    /// Expose callback/LEA operand changes and retain completed stages on failure.
+    pub fn symbolize_memory(
+        &mut self,
+        memory: &mut MemoryAccess,
+        alias: String,
+    ) -> Result<VariableHandle, String> {
+        self.state.as_ref().ok_or(NO_SYMBOLIC)?;
+        let (address, size) = (memory.address(), memory.size());
+        let concrete = self.read_memory_with_lea(memory, true)?;
+        let (variable, node) = self
+            .state_mut()?
+            .symbolic
+            .begin_memory_symbolization(address, size, alias)?;
+        let destination = self
+            .state()?
+            .symbolic
+            .update_memory_variable_value(&variable, &concrete)?;
+        if let Some(destination) = destination {
+            self.write_physical(&destination, &concrete, true)?;
+        }
+        if self.is_mode_enabled(Mode::AlignedMemory) && !self.is_mode_enabled(Mode::MemoryArray) {
+            let aligned =
+                self.new_expression_with_callbacks(Some(&node), 0, "Aligned optimization".into())?;
+            aligned.set_origin_memory(memory);
+            self.state_mut()?
+                .symbolic
+                .install_aligned_memory(address, size, &aligned)?;
+        }
+        for offset in (0..size).rev() {
+            let low = offset * 8;
+            let byte = AstContext::extract(&self.ast, low + 7, low, &node)?;
+            let at = address.wrapping_add(u64::from(offset));
+            let root = if self.is_mode_enabled(Mode::MemoryArray) {
+                let array = match self.state()?.symbolic.current_memory_array() {
+                    Some(array) => array,
+                    None => {
+                        let root = AstContext::array(&self.ast, self.state()?.cpu.gpr_bit_size());
+                        let array =
+                            self.new_expression_with_callbacks(Some(&root), 2, String::new())?;
+                        self.state_mut()?.symbolic.install_memory_array(&array);
+                        array
+                    }
+                };
+                let reference = AstContext::reference(&self.ast, array)?;
+                let root = AstContext::store(&self.ast, &reference, at.into(), &byte)?;
+                // Native's reference argument expires before symbolic callbacks run.
+                drop(reference);
+                root
+            } else {
+                byte.clone()
+            };
+            let expression =
+                self.new_expression_with_callbacks(Some(&root), 0, "Byte reference".into())?;
+            self.state_mut()?
+                .symbolic
+                .install_memory_byte(at, expression)?;
+        }
+        // Keep the original node through every callback, even after all roots replace it.
+        drop(node);
+        Ok(variable)
+    }
+
+    /// Seed symbolic state through the existing callback-free registry operation.
+    pub fn symbolize_memory_without_callbacks(
+        &mut self,
+        memory: &MemoryAccess,
+        alias: String,
+    ) -> Result<VariableHandle, String> {
+        let state = self.state_mut()?;
+        state
+            .symbolic
+            .symbolize_memory(&mut state.cpu, memory, alias)
+    }
+
+    /// Symbolize `register` with `alias`, returning its variable after both raw writes.
+    /// Callback failures retain completed state and consumed variable/expression IDs.
+    pub fn symbolize_register(
+        &mut self,
+        register: &Register,
+        alias: String,
+    ) -> Result<VariableHandle, String> {
+        let state = self.state.as_ref().ok_or(NO_SYMBOLIC)?;
+        let parent = state.cpu.get_register(register.get_parent())?;
+        let concrete = self.read_register(register, true)?;
+        if !register.is_mutable() {
+            return Err("SymbolicEngine::symbolizeRegister(): This register is immutable".into());
+        }
+        let (variable, node) = self
+            .state_mut()?
+            .symbolic
+            .begin_register_symbolization(register, alias)?;
+        let is_flag = self
+            .state()?
+            .cpu
+            .get_register(register.get_id())
+            .is_ok_and(|canonical| canonical.get_bit_size() == 1);
+        let root = SymbolicRegistry::insert_register_ast_with_reader(
+            &self.ast.clone(),
+            register,
+            &parent,
+            is_flag,
+            &node,
+            false,
+            |parent| self.register_ast(parent),
+        )?;
+        // Native's variable-node argument expires after insertion; only the root retains it.
+        drop(node);
+        let origin = self
+            .state()?
+            .symbolic
+            .update_register_variable_value(&variable, &concrete)?;
+        let origin = self.register_by_id(origin)?;
+        self.write_symbolic_register(&origin, &concrete)?;
+        let expression = self.new_expression_with_callbacks(Some(&root), 1, String::new())?;
+        let state = self.state_mut()?;
+        let value =
+            state
+                .symbolic
+                .assign_register_expression(&mut state.cpu, &expression, &parent)?;
+        if let Some(value) = value {
+            self.write_symbolic_register(&parent, &value)?;
+        }
+        // Native binds the insertion temporary through assignment, even after root replacement.
+        drop(root);
+        Ok(variable)
+    }
+
+    fn write_symbolic_register(
+        &mut self,
+        register: &Register,
+        value: &BigUint,
+    ) -> Result<(), String> {
+        // Ordinary Context writes concretize the owner; these native raw writes must retain it.
+        self.state()?
+            .cpu
+            .validate_register_write(register.get_bit_size(), value)?;
+        self.dispatch(
+            true,
+            CallbackKind::RegisterWrite,
+            |c| &c.register_write,
+            |hook, owner| hook(owner, register, value),
+        )?;
+        self.state_mut()?
+            .cpu
+            .write_concrete_register_value(register.get_id(), value)
+    }
+
+    /// Seed symbolic state through the existing callback-free registry operation.
+    pub fn symbolize_register_without_callbacks(
+        &mut self,
+        register: &Register,
+        alias: String,
+    ) -> Result<VariableHandle, String> {
+        let state = self.state_mut()?;
+        state
+            .symbolic
+            .symbolize_register(&mut state.cpu, register, alias)
+    }
+
+    pub fn symbolic_register(
+        &mut self,
+        register: &Register,
+    ) -> Result<Option<ExpressionHandle>, String> {
+        let state = self.state_mut()?;
+        state.symbolic.symbolic_register(&state.cpu, register)
+    }
+
+    pub fn is_register_symbolized(&mut self, register: &Register) -> Result<bool, String> {
+        let state = self.state_mut()?;
+        state.symbolic.is_register_symbolized(&state.cpu, register)
+    }
+
+    /// Remove the register's current symbolic owner while retained references stay live.
+    pub fn concretize_register(&mut self, register: &Register) -> Result<(), String> {
+        let state = self.state_mut()?;
+        state.symbolic.concretize_register(&state.cpu, register);
+        Ok(())
+    }
+
+    /// Update a register variable and its physical register without discarding its owner.
+    pub fn set_concrete_register_variable(
+        &mut self,
+        variable: &VariableHandle,
+        value: BigUint,
+    ) -> Result<(), String> {
+        let state = self.state_mut()?;
+        state
+            .symbolic
+            .set_concrete_register_variable(&mut state.cpu, variable, value)
+    }
+
+    /// Update a retained memory variable and its physical bytes without discarding its owner.
+    pub fn set_concrete_memory_variable(
+        &mut self,
+        variable: &VariableHandle,
+        value: BigUint,
+    ) -> Result<(), String> {
+        let state = self.state_mut()?;
+        state
+            .symbolic
+            .set_concrete_memory_variable(&mut state.cpu, variable, value)
+    }
+}
+
+fn addresses(base: u64, size: usize) -> impl Iterator<Item = u64> {
+    (0..size).map(move |offset| base.wrapping_add(offset as u64))
+}
+
+/// Scoped access to the owning Context during concrete or symbolic callbacks.
+pub struct CallbackContext<'a> {
+    owner: &'a mut ArmContext,
+}
+
+impl CallbackContext<'_> {
+    /// Update a memory variable through the existing callback-free value synchronization API.
+    pub fn set_concrete_memory_variable(
+        &mut self,
+        variable: &VariableHandle,
+        value: BigUint,
+    ) -> Result<(), String> {
+        self.owner.set_concrete_memory_variable(variable, value)
+    }
+
+    /// Symbolize `memory` through the owning Context and return its outer variable.
+    pub fn symbolize_memory(
+        &mut self,
+        memory: &mut MemoryAccess,
+        alias: String,
+    ) -> Result<VariableHandle, String> {
+        self.owner.symbolize_memory(memory, alias)
+    }
+
+    /// Clone the owner's AST context for constructing callback replacement nodes.
+    pub fn ast_context(&self) -> ContextHandle {
+        self.owner.ast_context()
+    }
+
+    /// Simplify `root` through the owning Context, allowing bounded nested symbolic callbacks.
+    pub fn simplify(&mut self, root: Option<&NodeHandle>) -> Result<NodeHandle, String> {
+        self.owner.simplify(root)
+    }
+
+    /// Dispatch `kind` on the optional `node` through the owning Context without a tree walk.
+    pub fn process_ast_callbacks(
+        &mut self,
+        kind: CallbackKind,
+        node: Option<&NodeHandle>,
+    ) -> Result<Option<NodeHandle>, String> {
+        self.owner.process_ast_callbacks(kind, node)
+    }
+
+    /// Allocate a volatile expression through the owner's callback-safe staged path.
+    pub fn new_expression(
+        &mut self,
+        root: Option<&NodeHandle>,
+        comment: String,
+    ) -> Result<ExpressionHandle, String> {
+        self.owner.new_expression(root, comment)
+    }
+
+    /// Create a volatile expression while permitting nested appends to the same instruction.
+    pub fn create_volatile_expression(
+        &mut self,
+        instruction: &InstructionHandle,
+        root: Option<&NodeHandle>,
+        comment: String,
+    ) -> Result<ExpressionHandle, String> {
+        self.owner
+            .create_volatile_expression(instruction, root, comment)
+    }
+
+    /// Create a register expression through the owner's active callback suppression boundary.
+    pub fn create_register_expression(
+        &mut self,
+        instruction: &InstructionHandle,
+        node: &NodeHandle,
+        register: &Register,
+        comment: String,
+    ) -> Result<ExpressionHandle, String> {
+        self.owner
+            .create_register_expression(instruction, node, register, comment)
+    }
+
+    /// Create a memory expression through the owner's active callback suppression boundary.
+    pub fn create_memory_expression(
+        &mut self,
+        instruction: &InstructionHandle,
+        node: &NodeHandle,
+        memory: &MemoryAccess,
+        comment: String,
+    ) -> Result<ExpressionHandle, String> {
+        self.owner
+            .create_memory_expression(instruction, node, memory, comment)
+    }
+
+    /// Dispatch a memory/register destination while allowing nested instruction publication.
+    pub fn create_expression(
+        &mut self,
+        instruction: &InstructionHandle,
+        node: &NodeHandle,
+        destination: &OperandWrapper,
+        comment: String,
+    ) -> Result<ExpressionHandle, String> {
+        self.owner
+            .create_expression(instruction, node, destination, comment)
+    }
+
+    /// Borrow existing callback-free registry state during this scoped callback.
+    pub fn symbolic_registry_mut(&mut self) -> Result<&mut SymbolicRegistry, String> {
+        self.owner.symbolic_registry_mut()
+    }
+
+    /// Snapshot the current symbolic owner without dispatching another concrete read.
+    pub fn symbolic_register(
+        &mut self,
+        register: &Register,
+    ) -> Result<Option<ExpressionHandle>, String> {
+        self.owner.symbolic_register(register)
+    }
+
+    /// Remove an expression while preserving native concretization and registry semantics.
+    pub fn remove_symbolic_expression(
+        &mut self,
+        expression: &ExpressionHandle,
+    ) -> Result<(), String> {
+        self.owner.remove_symbolic_expression(expression)
+    }
+
+    /// Read memory through the owner's suppression boundary, retaining operand refresh.
+    pub fn memory_ast(&mut self, memory: &mut MemoryAccess) -> Result<NodeHandle, String> {
+        self.owner.memory_ast(memory)
+    }
+
+    /// Dispatch the wrapper's active payload through the owning Context.
+    pub fn operand_ast(&mut self, operand: &mut OperandWrapper) -> Result<NodeHandle, String> {
+        self.owner.operand_ast(operand)
+    }
+
+    /// Append a completed decorated register read through the owning Context.
+    pub fn register_ast_for_instruction(
+        &mut self,
+        instruction: &mut Instruction,
+        register: &Register,
+    ) -> Result<NodeHandle, String> {
+        self.owner
+            .register_ast_for_instruction(instruction, register)
+    }
+
+    /// Append a completed immediate read through the owning Context.
+    pub fn immediate_ast_for_instruction(
+        &mut self,
+        instruction: &mut Instruction,
+        immediate: &Immediate,
+    ) -> Result<NodeHandle, String> {
+        self.owner
+            .immediate_ast_for_instruction(instruction, immediate)
+    }
+
+    /// Publish a load and its sequential implicit inputs through the owning Context.
+    pub fn memory_ast_for_instruction(
+        &mut self,
+        instruction: &mut Instruction,
+        memory: &mut MemoryAccess,
+    ) -> Result<NodeHandle, String> {
+        self.owner.memory_ast_for_instruction(instruction, memory)
+    }
+
+    /// Append the active wrapper payload while retaining its memory mutations.
+    pub fn operand_ast_for_instruction(
+        &mut self,
+        instruction: &mut Instruction,
+        operand: &mut OperandWrapper,
+    ) -> Result<NodeHandle, String> {
+        self.owner.operand_ast_for_instruction(instruction, operand)
+    }
+
+    /// Build a register AST through the owner's active callback suppression boundary.
+    pub fn register_ast(&mut self, register: &Register) -> Result<NodeHandle, String> {
+        self.owner.register_ast(register)
+    }
+
+    /// Build an immediate AST with the owner's modes and extra register reads.
+    pub fn immediate_ast(&mut self, immediate: &Immediate) -> Result<NodeHandle, String> {
+        self.owner.immediate_ast(immediate)
+    }
+
+    /// Symbolize `register` through the owner's staged callbacks and return its variable.
+    pub fn symbolize_register(
+        &mut self,
+        register: &Register,
+        alias: String,
+    ) -> Result<VariableHandle, String> {
+        self.owner.symbolize_register(register, alias)
+    }
+
+    /// Change symbolic ownership without recursively dispatching concrete callbacks.
+    pub fn symbolize_register_without_callbacks(
+        &mut self,
+        register: &Register,
+        alias: String,
+    ) -> Result<VariableHandle, String> {
+        self.owner
+            .symbolize_register_without_callbacks(register, alias)
+    }
+
+    /// Concretize memory through the owner without rewriting its physical bytes.
+    pub fn concretize_memory(&mut self, memory: &MemoryAccess) -> Result<(), String> {
+        self.owner.concretize_memory(memory)
+    }
+
+    /// Remove current symbolic ownership through the callback's owning Context.
+    pub fn concretize_register(&mut self, register: &Register) -> Result<(), String> {
+        self.owner.concretize_register(register)
+    }
+
+    /// Update a retained register variable and its concrete state during a callback.
+    pub fn set_concrete_register_variable(
+        &mut self,
+        variable: &VariableHandle,
+        value: BigUint,
+    ) -> Result<(), String> {
+        self.owner.set_concrete_register_variable(variable, value)
+    }
+
+    /// Rebuild the operand through its owning Context, including nested register callbacks.
+    pub fn init_lea_ast(&mut self, memory: &mut MemoryAccess, force: bool) -> Result<(), String> {
+        self.owner.init_lea_ast(memory, force)
+    }
+
+    /// Read through the owning Context and retain the operand's refreshed address and LEA.
+    pub fn read_memory_with_lea(
+        &mut self,
+        memory: &mut MemoryAccess,
+        callbacks: bool,
+    ) -> Result<BigUint, String> {
+        self.owner.read_memory_with_lea(memory, callbacks)
+    }
+    pub fn register(&self, name: &str) -> Result<Register, String> {
+        self.owner.register(name)
+    }
+
+    pub fn read_register(
+        &mut self,
+        register: &Register,
+        callbacks: bool,
+    ) -> Result<BigUint, String> {
+        self.owner.read_register(register, callbacks)
+    }
+
+    pub fn write_register(
+        &mut self,
+        register: &Register,
+        value: &BigUint,
+        callbacks: bool,
+    ) -> Result<(), String> {
+        self.owner.write_register(register, value, callbacks)
+    }
+
+    pub fn read_memory(
+        &mut self,
+        memory: &MemoryAccess,
+        callbacks: bool,
+    ) -> Result<BigUint, String> {
+        self.owner.read_memory(memory, callbacks)
+    }
+
+    pub fn read_byte(&mut self, address: u64, callbacks: bool) -> Result<u8, String> {
+        self.owner.read_byte(address, callbacks)
+    }
+
+    pub fn read_memory_area(
+        &mut self,
+        address: u64,
+        size: usize,
+        callbacks: bool,
+    ) -> Result<Vec<u8>, String> {
+        self.owner.read_memory_area(address, size, callbacks)
+    }
+
+    pub fn write_memory(
+        &mut self,
+        memory: &MemoryAccess,
+        value: &BigUint,
+        callbacks: bool,
+    ) -> Result<(), String> {
+        self.owner.write_memory(memory, value, callbacks)
+    }
+
+    pub fn write_byte(&mut self, address: u64, value: u8, callbacks: bool) -> Result<(), String> {
+        self.owner.write_byte(address, value, callbacks)
+    }
+
+    pub fn write_memory_area(
+        &mut self,
+        address: u64,
+        bytes: &[u8],
+        callbacks: bool,
+    ) -> Result<(), String> {
+        self.owner.write_memory_area(address, bytes, callbacks)
+    }
+
+    pub fn symbolic_registry(&self) -> Result<&SymbolicRegistry, String> {
+        self.owner.symbolic_registry()
+    }
+
+    pub fn is_register_symbolized(&mut self, register: &Register) -> Result<bool, String> {
+        self.owner.is_register_symbolized(register)
+    }
+
+    /// Write through the CPU directly, bypassing dispatch and symbolic synchronization.
+    pub fn write_raw_byte(&mut self, address: u64, value: u8) -> Result<(), String> {
+        self.owner
+            .state_mut()?
+            .cpu
+            .write_concrete_memory_area(address, &[value]);
+        Ok(())
+    }
+}

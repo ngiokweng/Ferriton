@@ -1,0 +1,285 @@
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 3 tests
+test cross_kind_recursion_uses_the_same_physical_state ... ok
+test register_alias_preserves_the_saved_symbol_and_clear_preserves_the_new_owner ... ok
+test write_and_sync_failures_leave_different_commits_at_wrapped_addresses ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 7 tests
+test callback_error_keeps_owner_and_sticky_suppression_without_publication ... ok
+test immutable_parent_skips_write_callbacks_and_parent_read_errors_do_not_publish ... ok
+test reentry_returns_nested_tail_and_publishes_exact_shared_aliases ... ok
+test callback_removal_returns_previous_tail_without_restoring_owner ... ok
+test parent_read_allocations_precede_primary_and_borrow_conflicts_return_errors ... ok
+test assignment_zero_extends_but_symbolization_preserves_upper_bits ... ok
+test callback_owner_replacement_and_prepared_value_survive ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 6 tests
+test custom_ranges_missing_engine_and_wrapper_errors_preserve_precedence ... ok
+test failed_implicit_read_preserves_bytes_and_preceding_read_without_store ... ok
+test failed_write_keeps_store_and_nested_changes_with_sticky_suppression ... ok
+test scoped_memory_and_wrapper_reentry_share_instruction_and_suppress_only_active_kind ... ok
+test late_validation_and_borrow_conflicts_return_errors_with_partial_effects ... ok
+test callbacks_observe_stages_mutate_live_input_and_concretization_survives ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 6 tests
+test undefined_engine_precedes_every_new_dispatch_path ... ok
+test failed_refresh_publishes_nothing_and_keeps_both_read_kinds_suppressed ... ok
+test scoped_callback_dispatch_records_completed_operands_without_count_inputs ... ok
+test implicit_failures_preserve_load_earlier_inputs_and_existing_state ... ok
+test refresh_combines_old_symbolic_byte_and_new_concrete_bytes_once ... ok
+test published_array_load_remains_live_after_a_later_failing_input ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 3 tests
+test refresh_register_error_keeps_the_old_operand_and_both_suppression_flags ... ok
+test operands_materialize_in_read_order_and_force_modes_keep_native_behavior ... ok
+test each_hook_refreshes_before_the_next_hook_and_physical_read ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 10 tests
+test read_failure_precedes_ids_and_leaves_its_kind_suppressed ... ok
+test late_failure_keeps_completed_high_byte_and_consumed_expression_id ... ok
+test oversized_refreshed_read_consumes_variable_without_writing_or_allocating_expression ... ok
+test caller_held_variable_borrow_returns_error_and_configuration_is_checked_first ... ok
+test mutable_and_immutable_reads_share_order_and_preserve_captured_origin ... ok
+test replacement_width_is_accepted_and_variable_handle_can_outlive_its_ast_value ... ok
+test variable_publication_and_one_raw_write_precede_expression_reservation ... ok
+test raw_write_failure_preserves_callback_changes_and_suppresses_retries ... ok
+test callback_variable_mutation_does_not_replace_the_captured_physical_write ... ok
+test array_initialization_failure_retains_consumed_id_without_installing_bytes ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 7 tests
+test undefined_engine_errors_precede_operand_validation ... ok
+test count_callback_failure_keeps_suppression_and_lea_publication_atomic ... ok
+test extension_precedes_shift_and_lane_while_immediates_only_shift ... ok
+test callback_can_select_source_owner_and_later_update_retained_reference ... ok
+test carry_alias_widths_and_vector_arrangement_keep_native_contracts ... ok
+test source_materializes_before_count_callback_and_scoped_reentry_is_suppressed ... ok
+test rotation_modes_distinguish_frozen_and_live_low_byte_counts ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 8 tests
+test conflicting_instruction_borrows_return_an_error_after_prior_assignment_effects ... ok
+test wrong_width_replacement_fails_after_reservation_without_installing_an_owner ... ok
+test write_root_replacement_expires_extension_auxiliaries_before_attachment ... ok
+test nested_allocations_keep_duplicate_attachments_and_return_the_actual_tail ... ok
+test symbolic_failure_keeps_nested_state_and_does_not_suppress_the_next_callback ... ok
+test register_callbacks_run_between_reservation_and_publication ... ok
+test insertion_reads_the_owner_replaced_by_its_implicit_read_callback ... ok
+test write_owner_removal_or_replacement_preserves_the_captured_physical_value ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 12 tests
+test immutable_checks_follow_reads_and_unconfigured_checks_precede_them ... ok
+test caller_held_variable_borrow_is_an_explicit_value_update_error ... ok
+test callback_free_seed_remains_separate_from_the_new_public_operation ... ok
+test oversized_synthetic_register_values_consume_a_variable_before_the_first_write ... ok
+test variable_publication_precedes_both_writes_and_expression_reservation ... ok
+test first_write_failure_consumes_only_the_variable_and_suppresses_retries ... ok
+test read_failures_distinguish_initial_and_preservation_id_consumption ... ok
+test preservation_read_sees_zero_variable_and_selects_callback_replacement_owner ... ok
+test second_write_failure_retains_the_installed_owner_and_variable ... ok
+test symbolic_errors_consume_both_ids_without_installing_an_owner ... ok
+test final_write_callback_owner_changes_do_not_change_returned_variable_or_captured_value ... ok
+test insertion_temporary_retains_value_until_the_final_write_returns ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 5 tests
+test null_engine_precedence_aggregate_guard_and_null_recovery_match_native ... ok
+test direct_simplify_does_not_consume_ids_or_activate_expression_allocation_hooks ... ok
+test failing_symbolic_chain_stops_immediately_and_does_not_stay_suppressed ... ok
+test duplicate_callback_identity_removes_the_earliest_entry_and_clear_removes_all ... ok
+test symbolic_callback_can_enter_concrete_read_and_nested_symbolic_dispatch ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 6 tests
+test null_root_consumes_one_id_after_symbolic_state_validation ... ok
+test instruction_borrow_conflict_is_rejected_before_reserving_an_id ... ok
+test callback_failure_consumes_the_outer_id_but_keeps_successful_nested_state ... ok
+test volatile_nested_allocation_sweeps_live_ids_and_uses_current_instruction_metadata ... ok
+test direct_allocation_reserves_before_nested_callbacks_and_publishes_after_success ... ok
+test extension_auxiliaries_publish_before_outer_callbacks_and_rewrite_the_child ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 3 tests
+test port::tests::selector_flags_preserve_integer_tokens_and_duplicate_keys ... ok
+test port::tests::all_frozen_callback_array_index_widths_match ... ok
+test port::tests::all_frozen_aligned_filter_and_lea_supplements_match ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+warning: profiles for the non root package will be ignored, specify profiles at the workspace root:
+package:   C:\Users\Administrator\Desktop\A\github\Ferriton\rust\aarch64-unit\Cargo.toml
+workspace: C:\Users\Administrator\Desktop\A\github\Ferriton\Cargo.toml
+warning: profiles for the non root package will be ignored, specify profiles at the workspace root:
+package:   C:\Users\Administrator\Desktop\A\github\Ferriton\rust\arm32-unit\Cargo.toml
+workspace: C:\Users\Administrator\Desktop\A\github\Ferriton\Cargo.toml
+warning: profiles for the non root package will be ignored, specify profiles at the workspace root:
+package:   C:\Users\Administrator\Desktop\A\github\Ferriton\rust\arm-operands-unit\Cargo.toml
+workspace: C:\Users\Administrator\Desktop\A\github\Ferriton\Cargo.toml
+warning: profiles for the non root package will be ignored, specify profiles at the workspace root:
+package:   C:\Users\Administrator\Desktop\A\github\Ferriton\rust\symbolic-variable-unit\Cargo.toml
+workspace: C:\Users\Administrator\Desktop\A\github\Ferriton\Cargo.toml
+warning: profiles for the non root package will be ignored, specify profiles at the workspace root:
+package:   C:\Users\Administrator\Desktop\A\github\Ferriton\rust\modes-unit\Cargo.toml
+workspace: C:\Users\Administrator\Desktop\A\github\Ferriton\Cargo.toml
+warning: profiles for the non root package will be ignored, specify profiles at the workspace root:
+package:   C:\Users\Administrator\Desktop\A\github\Ferriton\rust\numeric-unit\Cargo.toml
+workspace: C:\Users\Administrator\Desktop\A\github\Ferriton\Cargo.toml
+warning: profiles for the non root package will be ignored, specify profiles at the workspace root:
+package:   C:\Users\Administrator\Desktop\A\github\Ferriton\rust\architecture-values-unit\Cargo.toml
+workspace: C:\Users\Administrator\Desktop\A\github\Ferriton\Cargo.toml
+warning: profiles for the non root package will be ignored, specify profiles at the workspace root:
+package:   C:\Users\Administrator\Desktop\A\github\Ferriton\rust\concrete-cpu-unit\Cargo.toml
+workspace: C:\Users\Administrator\Desktop\A\github\Ferriton\Cargo.toml
+warning: profiles for the non root package will be ignored, specify profiles at the workspace root:
+package:   C:\Users\Administrator\Desktop\A\github\Ferriton\rust\ast-foundation-unit\Cargo.toml
+workspace: C:\Users\Administrator\Desktop\A\github\Ferriton\Cargo.toml
+warning: profiles for the non root package will be ignored, specify profiles at the workspace root:
+package:   C:\Users\Administrator\Desktop\A\github\Ferriton\rust\ast-bitvector-unit\Cargo.toml
+workspace: C:\Users\Administrator\Desktop\A\github\Ferriton\Cargo.toml
+warning: profiles for the non root package will be ignored, specify profiles at the workspace root:
+package:   C:\Users\Administrator\Desktop\A\github\Ferriton\rust\ast-transform-unit\Cargo.toml
+workspace: C:\Users\Administrator\Desktop\A\github\Ferriton\Cargo.toml
+warning: profiles for the non root package will be ignored, specify profiles at the workspace root:
+package:   C:\Users\Administrator\Desktop\A\github\Ferriton\rust\ast-predicate-unit\Cargo.toml
+workspace: C:\Users\Administrator\Desktop\A\github\Ferriton\Cargo.toml
+warning: profiles for the non root package will be ignored, specify profiles at the workspace root:
+package:   C:\Users\Administrator\Desktop\A\github\Ferriton\rust\ast-statement-unit\Cargo.toml
+workspace: C:\Users\Administrator\Desktop\A\github\Ferriton\Cargo.toml
+warning: profiles for the non root package will be ignored, specify profiles at the workspace root:
+package:   C:\Users\Administrator\Desktop\A\github\Ferriton\rust\ast-array-unit\Cargo.toml
+workspace: C:\Users\Administrator\Desktop\A\github\Ferriton\Cargo.toml
+warning: profiles for the non root package will be ignored, specify profiles at the workspace root:
+package:   C:\Users\Administrator\Desktop\A\github\Ferriton\rust\path-constraint-unit\Cargo.toml
+workspace: C:\Users\Administrator\Desktop\A\github\Ferriton\Cargo.toml
+warning: profiles for the non root package will be ignored, specify profiles at the workspace root:
+package:   C:\Users\Administrator\Desktop\A\github\Ferriton\rust\instruction-unit\Cargo.toml
+workspace: C:\Users\Administrator\Desktop\A\github\Ferriton\Cargo.toml
+warning: profiles for the non root package will be ignored, specify profiles at the workspace root:
+package:   C:\Users\Administrator\Desktop\A\github\Ferriton\rust\path-manager-unit\Cargo.toml
+workspace: C:\Users\Administrator\Desktop\A\github\Ferriton\Cargo.toml
+warning: profiles for the non root package will be ignored, specify profiles at the workspace root:
+package:   C:\Users\Administrator\Desktop\A\github\Ferriton\rust\symbolic-registry-unit\Cargo.toml
+workspace: C:\Users\Administrator\Desktop\A\github\Ferriton\Cargo.toml
+warning: profiles for the non root package will be ignored, specify profiles at the workspace root:
+package:   C:\Users\Administrator\Desktop\A\github\Ferriton\rust\symbolic-register-unit\Cargo.toml
+workspace: C:\Users\Administrator\Desktop\A\github\Ferriton\Cargo.toml
+warning: profiles for the non root package will be ignored, specify profiles at the workspace root:
+package:   C:\Users\Administrator\Desktop\A\github\Ferriton\rust\symbolic-memory-unit\Cargo.toml
+workspace: C:\Users\Administrator\Desktop\A\github\Ferriton\Cargo.toml
+warning: profiles for the non root package will be ignored, specify profiles at the workspace root:
+package:   C:\Users\Administrator\Desktop\A\github\Ferriton\rust\symbolic-array-memory-unit\Cargo.toml
+workspace: C:\Users\Administrator\Desktop\A\github\Ferriton\Cargo.toml
+warning: profiles for the non root package will be ignored, specify profiles at the workspace root:
+package:   C:\Users\Administrator\Desktop\A\github\Ferriton\rust\symbolic-address-unit\Cargo.toml
+workspace: C:\Users\Administrator\Desktop\A\github\Ferriton\Cargo.toml
+warning: profiles for the non root package will be ignored, specify profiles at the workspace root:
+package:   C:\Users\Administrator\Desktop\A\github\Ferriton\rust\symbolic-memory-removal-unit\Cargo.toml
+workspace: C:\Users\Administrator\Desktop\A\github\Ferriton\Cargo.toml
+warning: profiles for the non root package will be ignored, specify profiles at the workspace root:
+package:   C:\Users\Administrator\Desktop\A\github\Ferriton\rust\symbolic-register-removal-unit\Cargo.toml
+workspace: C:\Users\Administrator\Desktop\A\github\Ferriton\Cargo.toml
+warning: profiles for the non root package will be ignored, specify profiles at the workspace root:
+package:   C:\Users\Administrator\Desktop\A\github\Ferriton\rust\symbolic-engine-copy-unit\Cargo.toml
+workspace: C:\Users\Administrator\Desktop\A\github\Ferriton\Cargo.toml
+warning: profiles for the non root package will be ignored, specify profiles at the workspace root:
+package:   C:\Users\Administrator\Desktop\A\github\Ferriton\rust\symbolic-memory-area-unit\Cargo.toml
+workspace: C:\Users\Administrator\Desktop\A\github\Ferriton\Cargo.toml
+warning: profiles for the non root package will be ignored, specify profiles at the workspace root:
+package:   C:\Users\Administrator\Desktop\A\github\Ferriton\rust\taint-engine-unit\Cargo.toml
+workspace: C:\Users\Administrator\Desktop\A\github\Ferriton\Cargo.toml
+warning: profiles for the non root package will be ignored, specify profiles at the workspace root:
+package:   C:\Users\Administrator\Desktop\A\github\Ferriton\rust\taint-engine-copy-unit\Cargo.toml
+workspace: C:\Users\Administrator\Desktop\A\github\Ferriton\Cargo.toml
+warning: profiles for the non root package will be ignored, specify profiles at the workspace root:
+package:   C:\Users\Administrator\Desktop\A\github\Ferriton\rust\context-callback-unit\Cargo.toml
+workspace: C:\Users\Administrator\Desktop\A\github\Ferriton\Cargo.toml
+warning: profiles for the non root package will be ignored, specify profiles at the workspace root:
+package:   C:\Users\Administrator\Desktop\A\github\Ferriton\rust\context-lea-unit\Cargo.toml
+workspace: C:\Users\Administrator\Desktop\A\github\Ferriton\Cargo.toml
+warning: profiles for the non root package will be ignored, specify profiles at the workspace root:
+package:   C:\Users\Administrator\Desktop\A\github\Ferriton\rust\operand-ast-unit\Cargo.toml
+workspace: C:\Users\Administrator\Desktop\A\github\Ferriton\Cargo.toml
+warning: profiles for the non root package will be ignored, specify profiles at the workspace root:
+package:   C:\Users\Administrator\Desktop\A\github\Ferriton\rust\instruction-read-unit\Cargo.toml
+workspace: C:\Users\Administrator\Desktop\A\github\Ferriton\Cargo.toml
+warning: profiles for the non root package will be ignored, specify profiles at the workspace root:
+package:   C:\Users\Administrator\Desktop\A\github\Ferriton\rust\instruction-expression-unit\Cargo.toml
+workspace: C:\Users\Administrator\Desktop\A\github\Ferriton\Cargo.toml
+warning: profiles for the non root package will be ignored, specify profiles at the workspace root:
+package:   C:\Users\Administrator\Desktop\A\github\Ferriton\rust\instruction-memory-write-unit\Cargo.toml
+workspace: C:\Users\Administrator\Desktop\A\github\Ferriton\Cargo.toml
+warning: profiles for the non root package will be ignored, specify profiles at the workspace root:
+package:   C:\Users\Administrator\Desktop\A\github\Ferriton\rust\symbolic-simplification-unit\Cargo.toml
+workspace: C:\Users\Administrator\Desktop\A\github\Ferriton\Cargo.toml
+warning: profiles for the non root package will be ignored, specify profiles at the workspace root:
+package:   C:\Users\Administrator\Desktop\A\github\Ferriton\rust\symbolic-allocation-unit\Cargo.toml
+workspace: C:\Users\Administrator\Desktop\A\github\Ferriton\Cargo.toml
+warning: profiles for the non root package will be ignored, specify profiles at the workspace root:
+package:   C:\Users\Administrator\Desktop\A\github\Ferriton\rust\register-allocation-unit\Cargo.toml
+workspace: C:\Users\Administrator\Desktop\A\github\Ferriton\Cargo.toml
+warning: profiles for the non root package will be ignored, specify profiles at the workspace root:
+package:   C:\Users\Administrator\Desktop\A\github\Ferriton\rust\register-symbolization-unit\Cargo.toml
+workspace: C:\Users\Administrator\Desktop\A\github\Ferriton\Cargo.toml
+warning: profiles for the non root package will be ignored, specify profiles at the workspace root:
+package:   C:\Users\Administrator\Desktop\A\github\Ferriton\rust\memory-symbolization-unit\Cargo.toml
+workspace: C:\Users\Administrator\Desktop\A\github\Ferriton\Cargo.toml
+   Compiling ferriton-arm-context-core v0.1.0 (C:\Users\Administrator\Desktop\A\github\Ferriton\rust\arm-context-core)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.55s
+     Running unittests src\lib.rs (target\debug\build\ferriton-arm-context-core/250c4f8093271e3a\out\ferriton_arm_context_core-250c4f8093271e3a.exe)
+     Running tests\context.rs (target\debug\build\ferriton-arm-context-core/3b5575a8cde2b771\out\context-3b5575a8cde2b771.exe)
+     Running tests\instruction_expression.rs (target\debug\build\ferriton-arm-context-core/032a2f34d278e70a\out\instruction_expression-032a2f34d278e70a.exe)
+     Running tests\instruction_memory_write.rs (target\debug\build\ferriton-arm-context-core/d1888bbb88cd4f43\out\instruction_memory_write-d1888bbb88cd4f43.exe)
+     Running tests\instruction_read.rs (target\debug\build\ferriton-arm-context-core/d5059fa39ed645b3\out\instruction_read-d5059fa39ed645b3.exe)
+     Running tests\lea.rs (target\debug\build\ferriton-arm-context-core/378b7988918ade2c\out\lea-378b7988918ade2c.exe)
+     Running tests\memory_symbolization.rs (target\debug\build\ferriton-arm-context-core/701d3e991dfefa57\out\memory_symbolization-701d3e991dfefa57.exe)
+     Running tests\operand_ast.rs (target\debug\build\ferriton-arm-context-core/6da3ff5e4ef29ee7\out\operand_ast-6da3ff5e4ef29ee7.exe)
+     Running tests\register_allocation.rs (target\debug\build\ferriton-arm-context-core/daf4133aa4f0aa43\out\register_allocation-daf4133aa4f0aa43.exe)
+     Running tests\register_symbolization.rs (target\debug\build\ferriton-arm-context-core/a082ea9bb428892b\out\register_symbolization-a082ea9bb428892b.exe)
+     Running tests\simplification.rs (target\debug\build\ferriton-arm-context-core/6e58c03c2f607135\out\simplification-6e58c03c2f607135.exe)
+     Running tests\symbolic_allocation.rs (target\debug\build\ferriton-arm-context-core/fc57263de1971d48\out\symbolic_allocation-fc57263de1971d48.exe)
+     Running unittests src\lib.rs (target\debug\build\ferriton-memory-symbolization/a24920982ef33fe4\out\ferriton_memory_symbolization-a24920982ef33fe4.exe)
+   Doc-tests ferriton_arm_context_core
+   Doc-tests ferriton_memory_symbolization

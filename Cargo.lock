@@ -308,6 +308,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "ferriton-context-lea"
+version = "0.1.0"
+dependencies = [
+ "ferriton-architecture-values-core",
+ "ferriton-arm-context-core",
+ "ferriton-ast-foundation-core",
+ "num-bigint",
+ "pyo3",
+ "serde_json",
+]
+
+[[package]]
 name = "ferriton-instruction"
 version = "0.1.0"
 dependencies = [
@@ -318,6 +330,75 @@ dependencies = [
  "ferriton-symbolic-variable-core",
  "num-bigint",
  "num-traits",
+ "pyo3",
+ "serde_json",
+]
+
+[[package]]
+name = "ferriton-instruction-expression"
+version = "0.1.0"
+dependencies = [
+ "ferriton-architecture-values-core",
+ "ferriton-arm-context-core",
+ "ferriton-ast-foundation-core",
+ "ferriton-modes-core",
+ "ferriton-symbolic-variable-core",
+ "num-bigint",
+ "pyo3",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "ferriton-instruction-memory-write"
+version = "0.1.0"
+dependencies = [
+ "ferriton-architecture-values-core",
+ "ferriton-arm-context-core",
+ "ferriton-ast-foundation-core",
+ "ferriton-modes-core",
+ "ferriton-symbolic-variable-core",
+ "num-bigint",
+ "pyo3",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "ferriton-instruction-read"
+version = "0.1.0"
+dependencies = [
+ "ferriton-architecture-values-core",
+ "ferriton-arm-context-core",
+ "ferriton-ast-foundation-core",
+ "ferriton-modes-core",
+ "num-bigint",
+ "pyo3",
+ "serde_json",
+]
+
+[[package]]
+name = "ferriton-memory-area-symbolization"
+version = "0.1.0"
+dependencies = [
+ "ferriton-arm-context-core",
+ "ferriton-ast-foundation-core",
+ "ferriton-modes-core",
+ "ferriton-symbolic-variable-core",
+ "num-bigint",
+ "pyo3",
+ "serde_json",
+]
+
+[[package]]
+name = "ferriton-memory-symbolization"
+version = "0.1.0"
+dependencies = [
+ "ferriton-arm-context-core",
+ "ferriton-ast-foundation-core",
+ "ferriton-modes-core",
+ "ferriton-symbolic-variable-core",
+ "num-bigint",
  "pyo3",
  "serde_json",
 ]
@@ -358,6 +439,21 @@ dependencies = [
 ]
 
 [[package]]
+name = "ferriton-operand-ast"
+version = "0.1.0"
+dependencies = [
+ "ferriton-aarch64-core",
+ "ferriton-architecture-values-core",
+ "ferriton-arm-context-core",
+ "ferriton-arm32-core",
+ "ferriton-ast-foundation-core",
+ "ferriton-modes-core",
+ "num-bigint",
+ "pyo3",
+ "serde_json",
+]
+
+[[package]]
 name = "ferriton-path-constraint"
 version = "0.1.0"
 dependencies = [
@@ -388,6 +484,33 @@ dependencies = [
 ]
 
 [[package]]
+name = "ferriton-register-allocation"
+version = "0.1.0"
+dependencies = [
+ "ferriton-architecture-values-core",
+ "ferriton-arm-context-core",
+ "ferriton-ast-foundation-core",
+ "ferriton-modes-core",
+ "num-bigint",
+ "pyo3",
+ "serde_json",
+]
+
+[[package]]
+name = "ferriton-register-symbolization"
+version = "0.1.0"
+dependencies = [
+ "ferriton-architecture-values-core",
+ "ferriton-arm-context-core",
+ "ferriton-ast-foundation-core",
+ "ferriton-modes-core",
+ "ferriton-symbolic-variable-core",
+ "num-bigint",
+ "pyo3",
+ "serde_json",
+]
+
+[[package]]
 name = "ferriton-symbolic-address"
 version = "0.1.0"
 dependencies = [
@@ -399,6 +522,18 @@ dependencies = [
  "ferriton-numeric-core",
  "num-bigint",
  "num-traits",
+ "pyo3",
+ "serde_json",
+]
+
+[[package]]
+name = "ferriton-symbolic-allocation"
+version = "0.1.0"
+dependencies = [
+ "ferriton-arm-context-core",
+ "ferriton-ast-foundation-core",
+ "ferriton-modes-core",
+ "num-bigint",
  "pyo3",
  "serde_json",
 ]
@@ -514,6 +649,20 @@ dependencies = [
  "num-bigint",
  "num-traits",
  "pyo3",
+ "serde_json",
+]
+
+[[package]]
+name = "ferriton-symbolic-simplification"
+version = "0.1.0"
+dependencies = [
+ "ferriton-arm-context-core",
+ "ferriton-ast-foundation-core",
+ "ferriton-numeric-core",
+ "ferriton-symbolic-variable-core",
+ "num-bigint",
+ "pyo3",
+ "serde",
  "serde_json",
 ]
 

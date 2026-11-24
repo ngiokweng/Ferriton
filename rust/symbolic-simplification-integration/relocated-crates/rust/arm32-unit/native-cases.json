@@ -1,0 +1,161 @@
+[
+  {
+    "thumb": false,
+    "address": "0x1002",
+    "code": "04001fe5",
+    "expected": {
+      "operands": [
+        {
+          "reg": {
+            "subtracted": false
+          }
+        },
+        {
+          "mem": {
+            "pc_relative": "0x1008",
+            "index_subtracted": false
+          }
+        }
+      ]
+    }
+  },
+  {
+    "thumb": false,
+    "address": "0x100001002",
+    "code": "04001fe5",
+    "expected": {
+      "operands": [
+        {
+          "reg": {
+            "subtracted": false
+          }
+        },
+        {
+          "mem": {
+            "pc_relative": "0x1008",
+            "index_subtracted": false
+          }
+        }
+      ]
+    }
+  },
+  {
+    "thumb": false,
+    "address": "0x1000",
+    "code": "020011e7",
+    "expected": {
+      "operands": [
+        {
+          "reg": {
+            "subtracted": false
+          }
+        },
+        {
+          "mem": {
+            "pc_relative": "0x0",
+            "index_subtracted": true
+          }
+        }
+      ]
+    }
+  },
+  {
+    "thumb": false,
+    "address": "0x1000",
+    "code": "040011e4",
+    "expected": {
+      "operands": [
+        {
+          "reg": {
+            "subtracted": false
+          }
+        },
+        {
+          "mem": {
+            "pc_relative": "0x0",
+            "index_subtracted": false
+          }
+        },
+        {
+          "imm": {
+            "subtracted": true
+          }
+        }
+      ]
+    }
+  },
+  {
+    "thumb": false,
+    "address": "0x1000",
+    "code": "610020e0",
+    "expected": {
+      "operands": [
+        {
+          "reg": {
+            "subtracted": false
+          }
+        },
+        {
+          "reg": {
+            "subtracted": false
+          }
+        },
+        {
+          "reg": {
+            "subtracted": false
+          }
+        }
+      ]
+    }
+  },
+  {
+    "thumb": true,
+    "address": "0x1002",
+    "code": "0048",
+    "expected": {
+      "operands": [
+        {
+          "reg": {
+            "subtracted": false
+          }
+        },
+        {
+          "mem": {
+            "pc_relative": "0x1004",
+            "index_subtracted": false
+          }
+        }
+      ]
+    }
+  },
+  {
+    "thumb": true,
+    "address": "0x1002",
+    "code": "dfe800f0",
+    "expected": {
+      "operands": [
+        {
+          "mem": {
+            "pc_relative": "0x1006",
+            "index_subtracted": false
+          }
+        }
+      ]
+    }
+  },
+  {
+    "thumb": true,
+    "address": "0x100001002",
+    "code": "dfe810f0",
+    "expected": {
+      "operands": [
+        {
+          "mem": {
+            "pc_relative": "0x100001006",
+            "index_subtracted": false
+          }
+        }
+      ]
+    }
+  }
+]

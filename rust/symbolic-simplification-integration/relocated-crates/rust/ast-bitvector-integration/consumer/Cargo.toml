@@ -1,0 +1,19 @@
+[package]
+name = "ferriton-ast-bitvector-consumer"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.97"
+publish = false
+
+[dependencies]
+ferriton-ast-foundation-core = { path = "../../ast-foundation-core" }
+ferriton-numeric-core = { path = "../../numeric-core" }
+ferriton-modes-core = { path = "../../modes-core" }
+ferriton-symbolic-variable-core = { path = "../../symbolic-variable-core" }
+num-bigint = "0.4"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
+
+[lints.rust]
+unsafe_code = "forbid"

@@ -1,0 +1,39 @@
+﻿{
+  "total": 4917,
+  "passed": 4915,
+  "failed": 2,
+  "missing": [],
+  "mismatches": [
+    {
+      "fn": "scenario",
+      "args": [
+        "{\"a\":4,\"arch\":\"arm32\",\"b\":0,\"c\":0,\"family\":\"boundary\"}"
+      ],
+      "expected": {
+        "ok": "[[\"node\",\"Arm32Cpu::getConcreteRegisterValue(): Invalid register.\"]]"
+      },
+      "actual": {
+        "ok": "[[\"node\",\"Arm32Cpu::getRegister(): Invalid register for this architecture.\"]]"
+      }
+    },
+    {
+      "fn": "scenario",
+      "args": [
+        "{\"a\":4,\"arch\":\"aarch64\",\"b\":0,\"c\":0,\"family\":\"boundary\"}"
+      ],
+      "expected": {
+        "ok": "[[\"node\",\"AArch64Cpu::getConcreteRegisterValue(): Invalid register.\"]]"
+      },
+      "actual": {
+        "ok": "[[\"node\",\"AArch64Cpu::getRegister(): Invalid register for this architecture.\"]]"
+      }
+    }
+  ],
+  "trend": {
+    "passed": [
+      4915
+    ],
+    "total": 4917,
+    "stalled": false
+  }
+}

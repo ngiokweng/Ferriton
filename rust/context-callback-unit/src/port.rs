@@ -104,6 +104,7 @@ macro_rules! operate {
             RW => $ctx
                 .write_register(&$ctx.register(reg)?, &BigUint::from(value), $enabled)
                 .map(|()| json!(0)),
+            CallbackKind::SymbolicSimplification => Err("Invalid concrete fixture kind".into()),
         }
     }};
 }
@@ -147,6 +148,8 @@ impl Fixture {
                 trace.row(json!([label, kind as u32, reg.get_name(), number(value)?]));
                 hook(owner, 0)
             }),
+            // This frozen fixture's parser selects only its four concrete kinds.
+            CallbackKind::SymbolicSimplification => {}
         }
     }
 

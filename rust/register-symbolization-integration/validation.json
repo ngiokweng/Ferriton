@@ -1,0 +1,336 @@
+{
+  "passed": true,
+  "checkpoint": "ADR-071 callback-aware register symbolization implementation",
+  "unit": {
+    "cases": 1659,
+    "frozen_inputs": 1448,
+    "gate_checks": 12,
+    "native": {
+      "scenarios": 1368,
+      "runs_per_scenario": 10,
+      "all_native_cases": 1659,
+      "independent_invariant_assertions_per_pass": 74992,
+      "observation_rows_per_pass": 28928,
+      "model_boundary": "Only the frozen model's explicit assertions are independently derived; intermediate AST traversal and unchecked fields remain native regression evidence."
+    },
+    "supplements": {
+      "scenarios": 6,
+      "runs_per_scenario": 10,
+      "native_calls": 60,
+      "independently_derived_rows_per_pass": 54,
+      "observer_sha256": "bb1caaf086447e787394e6f605f2d9f2b32d1dbe00e6bbb28c5b881bee8775a0",
+      "sources_sha256": {
+        "native/observe.cpp": "d28cdf4175659dfd0844e76c9a632b5ddd58711fdf05329980b2224f259b4985",
+        "native/CMakeLists.txt": "487a530f1628bf0885ba988816a39fdee0a19d1c59eb97bf0931f582e0dd60df",
+        "build.py": "4af0617466ebc40896a246cb3968f8f0f3699f914abd2228183bd18eb63a9fcc"
+      }
+    },
+    "shadows": {
+      "old": {
+        "cases": 1659,
+        "calls": 0,
+        "mismatches": 0
+      },
+      "shadow": {
+        "cases": 1659,
+        "calls": 1659,
+        "mismatches": 0
+      },
+      "new": {
+        "cases": 1659,
+        "calls": 0,
+        "mismatches": 0
+      },
+      "original-override": {
+        "cases": 1659,
+        "calls": 0,
+        "mismatches": 0
+      }
+    }
+  },
+  "retained": {
+    "adapters": 37,
+    "native_cases": 45792,
+    "rust_cases": 45792,
+    "replays": {
+      "aarch64": {
+        "native": 201,
+        "binary_pin_rebindings": 0,
+        "rust": 201
+      },
+      "architecture_values": {
+        "native": 2049,
+        "binary_pin_rebindings": 1,
+        "rust": 2049
+      },
+      "arm_operands": {
+        "native": 1815,
+        "binary_pin_rebindings": 0,
+        "rust": 1815
+      },
+      "arm32": {
+        "native": 802,
+        "binary_pin_rebindings": 0,
+        "rust": 802
+      },
+      "ast_array": {
+        "native": 166,
+        "binary_pin_rebindings": 1,
+        "rust": 166
+      },
+      "ast_bitvector": {
+        "native": 3227,
+        "binary_pin_rebindings": 1,
+        "rust": 3227
+      },
+      "ast_foundation": {
+        "native": 879,
+        "binary_pin_rebindings": 1,
+        "rust": 879
+      },
+      "ast_predicate": {
+        "native": 1554,
+        "binary_pin_rebindings": 1,
+        "rust": 1554
+      },
+      "ast_statement": {
+        "native": 994,
+        "binary_pin_rebindings": 1,
+        "rust": 994
+      },
+      "ast_transform": {
+        "native": 2081,
+        "binary_pin_rebindings": 1,
+        "rust": 2081
+      },
+      "concrete_cpu": {
+        "native": 2131,
+        "binary_pin_rebindings": 1,
+        "rust": 2131
+      },
+      "context_callback": {
+        "native": 453,
+        "binary_pin_rebindings": 0,
+        "rust": 453
+      },
+      "context_lea": {
+        "native": 471,
+        "binary_pin_rebindings": 0,
+        "rust": 471
+      },
+      "instruction_expression": {
+        "native": 1221,
+        "binary_pin_rebindings": 0,
+        "rust": 1221
+      },
+      "instruction_memory_write": {
+        "native": 1641,
+        "binary_pin_rebindings": 0,
+        "rust": 1641
+      },
+      "instruction_read": {
+        "native": 1514,
+        "binary_pin_rebindings": 0,
+        "rust": 1514
+      },
+      "instruction": {
+        "native": 1245,
+        "binary_pin_rebindings": 1,
+        "rust": 1245
+      },
+      "modes": {
+        "native": 4707,
+        "binary_pin_rebindings": 0,
+        "rust": 4707
+      },
+      "numeric": {
+        "native": 3409,
+        "binary_pin_rebindings": 1,
+        "rust": 3409
+      },
+      "operand_ast": {
+        "native": 4917,
+        "binary_pin_rebindings": 0,
+        "rust": 4917
+      },
+      "path_constraint": {
+        "native": 891,
+        "binary_pin_rebindings": 1,
+        "rust": 891
+      },
+      "path_manager": {
+        "native": 278,
+        "binary_pin_rebindings": 1,
+        "rust": 278
+      },
+      "register_allocation": {
+        "native": 1361,
+        "binary_pin_rebindings": 0,
+        "rust": 1361
+      },
+      "symbolic_address": {
+        "native": 219,
+        "binary_pin_rebindings": 1,
+        "rust": 219
+      },
+      "symbolic_allocation": {
+        "native": 325,
+        "binary_pin_rebindings": 0,
+        "rust": 325
+      },
+      "symbolic_array_memory": {
+        "native": 377,
+        "binary_pin_rebindings": 1,
+        "rust": 377
+      },
+      "symbolic_engine_copy": {
+        "native": 254,
+        "binary_pin_rebindings": 0,
+        "rust": 254
+      },
+      "symbolic_memory_area": {
+        "native": 493,
+        "binary_pin_rebindings": 0,
+        "rust": 493
+      },
+      "symbolic_memory_removal": {
+        "native": 246,
+        "binary_pin_rebindings": 0,
+        "rust": 246
+      },
+      "symbolic_memory": {
+        "native": 444,
+        "binary_pin_rebindings": 1,
+        "rust": 444
+      },
+      "symbolic_register_removal": {
+        "native": 224,
+        "binary_pin_rebindings": 0,
+        "rust": 224
+      },
+      "symbolic_register": {
+        "native": 217,
+        "binary_pin_rebindings": 0,
+        "rust": 217
+      },
+      "symbolic_registry": {
+        "native": 739,
+        "binary_pin_rebindings": 1,
+        "rust": 739
+      },
+      "symbolic_simplification": {
+        "native": 765,
+        "binary_pin_rebindings": 0,
+        "rust": 765
+      },
+      "symbolic_variable": {
+        "native": 2392,
+        "binary_pin_rebindings": 0,
+        "rust": 2392
+      },
+      "taint_engine_copy": {
+        "native": 416,
+        "binary_pin_rebindings": 0,
+        "rust": 416
+      },
+      "taint_engine": {
+        "native": 674,
+        "binary_pin_rebindings": 0,
+        "rust": 674
+      }
+    }
+  },
+  "workspace": {
+    "fmt": {
+      "passed": true
+    },
+    "check": {
+      "passed": true
+    },
+    "clippy": {
+      "passed": true
+    },
+    "test": {
+      "passed": true,
+      "tests_passed": 690
+    },
+    "debug": {
+      "passed": true
+    },
+    "release": {
+      "passed": true
+    }
+  },
+  "bench": {
+    "measurements": [
+      {
+        "fn": "scenario",
+        "cases": 1659,
+        "original_ns": 201914.42636330065,
+        "rust_ns": 30920.37070452894,
+        "speedup": 6.530142484149649
+      }
+    ],
+    "verdict": "Ship it: every function is faster in Rust, call included."
+  },
+  "preservation": {
+    "prior_files_preserved_in_place": 3759,
+    "approved_before_images": 7,
+    "source_lock_entries": 39,
+    "frozen_plan_recordings_and_generated_bindings_preserved": true,
+    "only_new_verification_package_in_lockfile": true,
+    "production_dependencies_unchanged": true
+  },
+  "mapped_adapters": 38,
+  "total_recorded_cases": 47451,
+  "production_binding_free": true,
+  "known_behavior_differences": [],
+  "rust_ownership_boundary": "Caller-held mutable variable borrows return an explicit value-update error; no native borrow-equivalence claim.",
+  "gate_tool": {
+    "executable_sha256": "42ff3cdc69f18f2b5f03776dd089681d229a5d7ed7a0e009742c8f36de576d8e",
+    "patch_sha256": "91f5511682d684a153f15ee7830ee27c5eabf75719cdbb37361754d8b68f8ba4",
+    "rustc": "rustc 1.100.0 (0ef1bc386 2026-11-09)",
+    "windows_linker_stack_bytes": 16777216
+  },
+  "sources_and_tests_sha256": {
+    "Cargo.toml": "9285fe1ecce05ddbf129552f439cd30586534a64c9dba928132ec27dc1c6f958",
+    "Cargo.lock": "96de9fb605bf65e6199b958053be77b87a089f60577aca69a5a5b242f15d20f0",
+    "rust/arm-context-core/src/lib.rs": "eb69557bdd306b7181dd13d6d290b31f51be50513eb643c17e0e6f0e85de975c",
+    "rust/ast-foundation-unit/src/port.rs": "84904e81caad95f33b6fc55cd9fae07d66bd636fcf4dfad1b628c325ad35e572",
+    "rust/arm-context-core/tests/register_symbolization.rs": "b92b563c6bd87fce8c64c884ab87ca6040a30c696c65548dc72021042d8a05f0",
+    "rust/register-symbolization-unit/src/port.rs": "955209cbfe4ab839bc15af61d66bb80c84df20c26fff38b57020e0a70e27a777",
+    "rust/register-symbolization-unit/src/lib.rs": "db39b5b23da780db89da8ff83e894a5d96290f950d1124e88ba1af25a19f0b4d",
+    "rust/register-symbolization-unit/Cargo.toml": "4b520f8b4962e76d7683330389e88b1f4f371c30330125cbaebd935b8d48d0dd",
+    "rust/register-symbolization-unit/verify.py": "ff112341ee9ee3d7b4a563edec9b04b550d1773bc435d3104ffa613ced1256cd",
+    "rust/reference/register_symbolization.py": "86ec34d0a1a01aa288246d3480543b52a08000e6f9b452bd114a8db6cbc50ceb",
+    "rust/register-symbolization-unit/shadow/ferriton_register_symbolization_shadow.py": "6cf1bafd61297f0d0233883cd6b69a9ae7d8a04757a719c149dee27a954b5c15"
+  },
+  "documentation_sha256": {
+    "rust/MAP.md": "df7c858f71c453919516a253fdb6f4614c3f073c1a2436357e2e5f9507d840d1",
+    "rust/HANDOFF.md": "61488ca97a93b6f3e54e3388c7a8eb08d6ce2809b6e51ea5f19e7f1f6c0bdcca",
+    "rust/DECISIONS.md": "2a3d10a9cc893d75b2a4aa3ede91102e7c9a37cb0cfc2fc651d109d5be033a46",
+    "rust/register-symbolization-unit/CHECKPOINT.md": "8d1e4571ce49e8c624fb2fb44aad26e74cd79e75dd3b67976ccce7ce3b90a2ae",
+    "rust/register-symbolization-integration/AUDIT.md": "0e12be1910c13c213c5bd1435c942ace8c24c7f1268f2238d8ac70f57be2850a"
+  },
+  "evidence_sha256": {
+    "AUDIT.md": "0e12be1910c13c213c5bd1435c942ace8c24c7f1268f2238d8ac70f57be2850a",
+    "baseline.json": "c66888da9ea5fce152195f0a5454558009d35bd5d576c9069316320a759727ab",
+    "bench.json": "db57f1e6b5fe153fc5985454032d105a0932a281839a0d0fc81b586c050ef169",
+    "build.py": "4af0617466ebc40896a246cb3968f8f0f3699f914abd2228183bd18eb63a9fcc",
+    "diff.json": "9010f47fa17b8fb9f6aa7a0b4dac277372691b64f5df4ce3d3e3506ba79cfc6e",
+    "gate.json": "07e96aaf8598e9fc69170708fd15309c0d17fdc9d1b257ea73547aae05b1f582",
+    "implementation.patch": "4246aaaf7f27d5360bdb12d481b5125c343c4c21b64018d2ed3488a482468b30",
+    "initial-diff.json": "0d652bbc086c6c108f5d271c20e52c09db393bd1d0a1363144c4b9e88bab4239",
+    "map-provenance.json": "0167ef45ea8dbc94dc138738bead948f9b273b7acec88285919fca537f7327ed",
+    "measured-port-map.json": "d6513e2952ab37f029392590dbdfd8efa68cb7b9b0e00764ad8cafb32bede2e0",
+    "native/CMakeLists.txt": "487a530f1628bf0885ba988816a39fdee0a19d1c59eb97bf0931f582e0dd60df",
+    "native/observe.cpp": "d28cdf4175659dfd0844e76c9a632b5ddd58711fdf05329980b2224f259b4985",
+    "PORT_MAP.md": "8610eb8defd3a4c0de73654a3294f29fe5e6886a1f1d2296ca5538a0f4bd1c91",
+    "recorded-manifest.json": "1dc84004e8d54bc1a8959f071c3f292552d5f58abf05abe2295144a41bb8e3ee",
+    "recording.json": "687cf02bfa38f71e65e61223d092c1ca9a4ffe374b0e24d3061b2dcb3fd58c45",
+    "retained.json": "e2fed9d1abe655504fa9c390d16c9d5b8d517cb34b9e4031179922485cb6719f",
+    "supplement-observations.json": "0ab3314dea44ad3fa2c9520fdfa021afa9d6fb88ca93d02434e147b7a3f94764",
+    "unit.json": "b8e5ce86a0dbfd7d73cd23d872c50b2d32d38828166b35e186ace11cdc0cbbce",
+    "workspace.json": "1648ff142ec735631db88e1bc50408129eab4ff2efdb97603a3528cf3948ab36"
+  }
+}

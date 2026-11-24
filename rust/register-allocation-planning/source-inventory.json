@@ -1,0 +1,26 @@
+{
+  "commit": "0ff0315021c416995e169334b25eb84f818caaeb",
+  "python_version": "3.14.6",
+  "sources": {
+    "src/libtriton/context/context.cpp": "be54fe36ef109005a64f0c4e46b571cb1c137cd22428877676afcfd1201e2f8f",
+    "src/libtriton/engines/symbolic/symbolicEngine.cpp": "8f99a1f616880a51c68105b81e56d36acc0100748d96145a29f47171a224db62",
+    "src/libtriton/engines/symbolic/symbolicSimplification.cpp": "be62c61dee37a028d174c6f7aa6a6d2ed2cfeb67814001c96ccc693d399e5c50",
+    "src/libtriton/engines/symbolic/symbolicExpression.cpp": "b8bb156fdf0c0ea81256aa94ca7c43ec1ac561e856cefdd637901758c78c106e",
+    "src/libtriton/callbacks/callbacks.cpp": "0f0b1dc25c12b4b669431de4e988da951bd85b67c21d49e26b7d9df47e7d14d8",
+    "src/libtriton/arch/instruction.cpp": "5ef93f9ae337a633307b042fad79b88236c128929964f93b0940ada0598d31b3",
+    "src/libtriton/includes/triton/callbacks.hpp": "6d12735898b58b2db0116e983e9eb4aca75d2a2e5c7d199f71e32bc93692cf7b",
+    "src/libtriton/includes/triton/context.hpp": "32394b81fc7353d1c7f2279cd6dbebf08f0b23035e93f9b0a9c165c4436665d6",
+    "src/libtriton/includes/triton/symbolicEngine.hpp": "25daad79f0a6fa45f819fe6b04fdcf045763dcace678c12218466f00795eb992"
+  },
+  "source_lock_sha256": "0e143da128d41d64ca8af3d1fcdc966bb17300479246f964b1e2b50cc9f3fd60",
+  "native_dll_sha256": "1aab167d882f40eefcd1d958cc7252453d37d33caaeec07bb766d2a6dc24df62",
+  "capstone_dll_sha256": "46b7c385efe50db4def8aa99aa351c44ea28b1f3c2ccbc4ca41dbb2a02340e39",
+  "observer_dll_sha256": "47edb638f1a4095d9a81994a4e7e7e0f36de76479c9d1a8bc91c139e696dca9b",
+  "fixture_sources_sha256": {
+    "build.py": "67a853dbd1e9c9fa219aa1487fee2886080591ecfbcddb665b5b246c0442d4ca",
+    "corpus.py": "34c8aa083e7ee44c9049c0bc2019c631e57fd454179c66b24aafdd1f8756f925",
+    "native/CMakeLists.txt": "267297797ba0fe6aa16d1e08326eccb424e65bf8dd9e6421b4b9f4a12dcad78a",
+    "native/observe.cpp": "bf9e38bb1692aae1ff6c4abd50f4230ecc2a17058eed813c2efba5ab3c94e47a",
+    "adapter/register_allocation.py": "eee35aec5d560e8d2d7f0049eb8dcc40272826f6f2d40e3592013b3b1ebf3465"
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "cases": 765,
+  "frozen_inputs": 554,
+  "native": {
+    "scenarios": 400,
+    "runs_per_scenario": 10,
+    "independent_invariant_assertions_per_pass": 33678,
+    "semantic_observation_rows_per_pass": 7414,
+    "exact_printer_rows_per_pass": 1014,
+    "all_native_cases": 765,
+    "model_boundary": "Only corpus.validate invariants are independently derived; printer strings and other fields are native regression evidence."
+  },
+  "gate_checks": 12,
+  "shadows": {
+    "old": {
+      "passed": 765,
+      "calls": 0,
+      "mismatches": 0
+    },
+    "shadow": {
+      "passed": 765,
+      "calls": 765,
+      "mismatches": 0
+    },
+    "new": {
+      "passed": 765,
+      "calls": 0,
+      "mismatches": 0
+    },
+    "original-override": {
+      "passed": 765,
+      "calls": 0,
+      "mismatches": 0
+    }
+  }
+}

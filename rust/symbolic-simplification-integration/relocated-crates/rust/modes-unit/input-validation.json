@@ -1,0 +1,36 @@
+{
+  "scenario_count": 4496,
+  "groups": {
+    "initial-state": 7,
+    "all-subsets-and-native-copies": 4096,
+    "queries-and-idempotent-toggles": 12,
+    "pairwise-flag-independence": 144,
+    "seeded-stateful-sequences": 128,
+    "malformed-protocol": 15,
+    "invalid-operation-names": 9,
+    "invalid-mode-ids": 28,
+    "whole-request-prevalidation": 36,
+    "missing-mode": 2,
+    "strict-bool-flags": 8,
+    "missing-flag": 1,
+    "ignored-json-fields": 7,
+    "python-json-negative-zero": 1,
+    "duplicate-json-keys": 1,
+    "deep-ignored-json": 1
+  },
+  "invalid_request_count": 99,
+  "native_operation_count": 62751,
+  "distinct_flag_subsets": 4096,
+  "operations": {
+    "snapshot": 678,
+    "restore": 9024,
+    "save": 4932,
+    "self_assign": 4790,
+    "reset": 4770,
+    "clear": 9048,
+    "set": 27791,
+    "query": 1718
+  },
+  "oracle_runs_per_case": 2,
+  "native_errors": []
+}

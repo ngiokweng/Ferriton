@@ -1,0 +1,29 @@
+{
+  "native_scenarios": 640,
+  "families": {
+    "register": 384,
+    "volatile": 64,
+    "callback": 132,
+    "failure": 28,
+    "sequence": 32
+  },
+  "identical_runs_per_request": 10,
+  "independent_invariant_assertions_per_pass": 20732,
+  "semantic_observation_rows_per_pass": 6820,
+  "exact_printer_rows_per_pass": 4977,
+  "valid_transport_cases": 4,
+  "invalid_requests": 150,
+  "recordable_cases": 794,
+  "reachable_error_messages": {
+    "AArch64Cpu::getRegister(): Invalid register for this architecture.": 20,
+    "Arm32Cpu::getRegister(): Invalid register for this architecture.": 20,
+    "Context::checkSymbolic(): Symbolic engine is undefined, you should define an architecture first.": 8,
+    "SymbolicEngine::assignSymbolicExpressionToRegister(): The size of the symbolic expression is not equal to the target register.": 72,
+    "SymbolicEngine::insertSubRegisterInParent(): Invalid register size.": 4,
+    "SymbolicSimplification::simplify(): node cannot be null.": 4,
+    "parent read failure": 4,
+    "register write failure": 10,
+    "write failure after allocation": 10
+  },
+  "model_boundary": "Arithmetic, effects, identity, selected metadata, callback phases and ID attachment are independently checked. Full printer strings and all other observation fields are frozen native regression evidence."
+}

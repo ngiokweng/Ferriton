@@ -1,0 +1,607 @@
+{
+  "root": "\\\\?\\C:\\Users\\Administrator\\Desktop\\A\\github\\Ferriton\\rust\\memory-area-symbolization-integration\\native-build\\map-reference",
+  "ports": [
+    {
+      "unit": "aarch64.py",
+      "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/memory-area-symbolization-integration/native-build/map-crates/aarch64-unit",
+      "language": "python",
+      "kind": "pyo3",
+      "in_rust": [
+        "scenario"
+      ],
+      "kept_in_original": [],
+      "cases": 201,
+      "last_diff": [
+        201,
+        201
+      ]
+    },
+    {
+      "unit": "architecture_values.py",
+      "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/memory-area-symbolization-integration/native-build/map-crates/architecture-values-unit",
+      "language": "python",
+      "kind": "pyo3",
+      "in_rust": [
+        "scenario"
+      ],
+      "kept_in_original": [],
+      "cases": 2049,
+      "last_diff": [
+        2049,
+        2049
+      ]
+    },
+    {
+      "unit": "arm32.py",
+      "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/memory-area-symbolization-integration/native-build/map-crates/arm32-unit",
+      "language": "python",
+      "kind": "pyo3",
+      "in_rust": [
+        "scenario"
+      ],
+      "kept_in_original": [],
+      "cases": 802,
+      "last_diff": [
+        802,
+        802
+      ]
+    },
+    {
+      "unit": "arm_operands.py",
+      "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/memory-area-symbolization-integration/native-build/map-crates/arm-operands-unit",
+      "language": "python",
+      "kind": "pyo3",
+      "in_rust": [
+        "scenario"
+      ],
+      "kept_in_original": [],
+      "cases": 1815,
+      "last_diff": [
+        1815,
+        1815
+      ]
+    },
+    {
+      "unit": "ast_array.py",
+      "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/memory-area-symbolization-integration/native-build/map-crates/ast-array-unit",
+      "language": "python",
+      "kind": "pyo3",
+      "in_rust": [
+        "scenario"
+      ],
+      "kept_in_original": [],
+      "cases": 166,
+      "last_diff": [
+        166,
+        166
+      ]
+    },
+    {
+      "unit": "ast_bitvector.py",
+      "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/memory-area-symbolization-integration/native-build/map-crates/ast-bitvector-unit",
+      "language": "python",
+      "kind": "pyo3",
+      "in_rust": [
+        "scenario"
+      ],
+      "kept_in_original": [],
+      "cases": 3227,
+      "last_diff": [
+        3227,
+        3227
+      ]
+    },
+    {
+      "unit": "ast_foundation.py",
+      "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/memory-area-symbolization-integration/native-build/map-crates/ast-foundation-unit",
+      "language": "python",
+      "kind": "pyo3",
+      "in_rust": [
+        "scenario"
+      ],
+      "kept_in_original": [],
+      "cases": 879,
+      "last_diff": [
+        879,
+        879
+      ]
+    },
+    {
+      "unit": "ast_predicate.py",
+      "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/memory-area-symbolization-integration/native-build/map-crates/ast-predicate-unit",
+      "language": "python",
+      "kind": "pyo3",
+      "in_rust": [
+        "scenario"
+      ],
+      "kept_in_original": [],
+      "cases": 1554,
+      "last_diff": [
+        1554,
+        1554
+      ]
+    },
+    {
+      "unit": "ast_statement.py",
+      "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/memory-area-symbolization-integration/native-build/map-crates/ast-statement-unit",
+      "language": "python",
+      "kind": "pyo3",
+      "in_rust": [
+        "scenario"
+      ],
+      "kept_in_original": [],
+      "cases": 994,
+      "last_diff": [
+        994,
+        994
+      ]
+    },
+    {
+      "unit": "ast_transform.py",
+      "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/memory-area-symbolization-integration/native-build/map-crates/ast-transform-unit",
+      "language": "python",
+      "kind": "pyo3",
+      "in_rust": [
+        "scenario"
+      ],
+      "kept_in_original": [],
+      "cases": 2081,
+      "last_diff": [
+        2081,
+        2081
+      ]
+    },
+    {
+      "unit": "concrete_cpu.py",
+      "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/memory-area-symbolization-integration/native-build/map-crates/concrete-cpu-unit",
+      "language": "python",
+      "kind": "pyo3",
+      "in_rust": [
+        "scenario"
+      ],
+      "kept_in_original": [],
+      "cases": 2131,
+      "last_diff": [
+        2131,
+        2131
+      ]
+    },
+    {
+      "unit": "context_callback.py",
+      "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/memory-area-symbolization-integration/native-build/map-crates/context-callback-unit",
+      "language": "python",
+      "kind": "pyo3",
+      "in_rust": [
+        "scenario"
+      ],
+      "kept_in_original": [],
+      "cases": 453,
+      "last_diff": [
+        453,
+        453
+      ]
+    },
+    {
+      "unit": "context_lea.py",
+      "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/memory-area-symbolization-integration/native-build/map-crates/context-lea-unit",
+      "language": "python",
+      "kind": "pyo3",
+      "in_rust": [
+        "scenario"
+      ],
+      "kept_in_original": [],
+      "cases": 471,
+      "last_diff": [
+        471,
+        471
+      ]
+    },
+    {
+      "unit": "instruction.py",
+      "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/memory-area-symbolization-integration/native-build/map-crates/instruction-unit",
+      "language": "python",
+      "kind": "pyo3",
+      "in_rust": [
+        "scenario"
+      ],
+      "kept_in_original": [],
+      "cases": 1245,
+      "last_diff": [
+        1245,
+        1245
+      ]
+    },
+    {
+      "unit": "instruction_expression.py",
+      "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/memory-area-symbolization-integration/native-build/map-crates/instruction-expression-unit",
+      "language": "python",
+      "kind": "pyo3",
+      "in_rust": [
+        "scenario"
+      ],
+      "kept_in_original": [],
+      "cases": 1221,
+      "last_diff": [
+        1221,
+        1221
+      ]
+    },
+    {
+      "unit": "instruction_memory_write.py",
+      "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/memory-area-symbolization-integration/native-build/map-crates/instruction-memory-write-unit",
+      "language": "python",
+      "kind": "pyo3",
+      "in_rust": [
+        "scenario"
+      ],
+      "kept_in_original": [],
+      "cases": 1641,
+      "last_diff": [
+        1641,
+        1641
+      ]
+    },
+    {
+      "unit": "instruction_read.py",
+      "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/memory-area-symbolization-integration/native-build/map-crates/instruction-read-unit",
+      "language": "python",
+      "kind": "pyo3",
+      "in_rust": [
+        "scenario"
+      ],
+      "kept_in_original": [],
+      "cases": 1514,
+      "last_diff": [
+        1514,
+        1514
+      ]
+    },
+    {
+      "unit": "memory_area_symbolization.py",
+      "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/memory-area-symbolization-integration/native-build/map-crates/memory-area-symbolization-unit",
+      "language": "python",
+      "kind": "pyo3",
+      "in_rust": [
+        "scenario"
+      ],
+      "kept_in_original": [],
+      "cases": 2940,
+      "last_diff": [
+        2940,
+        2940
+      ]
+    },
+    {
+      "unit": "memory_symbolization.py",
+      "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/memory-area-symbolization-integration/native-build/map-crates/memory-symbolization-unit",
+      "language": "python",
+      "kind": "pyo3",
+      "in_rust": [
+        "scenario"
+      ],
+      "kept_in_original": [],
+      "cases": 3819,
+      "last_diff": [
+        3819,
+        3819
+      ]
+    },
+    {
+      "unit": "modes.py",
+      "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/memory-area-symbolization-integration/native-build/map-crates/modes-unit",
+      "language": "python",
+      "kind": "pyo3",
+      "in_rust": [
+        "scenario"
+      ],
+      "kept_in_original": [],
+      "cases": 4707,
+      "last_diff": [
+        4707,
+        4707
+      ]
+    },
+    {
+      "unit": "numeric.py",
+      "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/memory-area-symbolization-integration/native-build/map-crates/numeric-unit",
+      "language": "python",
+      "kind": "pyo3",
+      "in_rust": [
+        "scenario"
+      ],
+      "kept_in_original": [],
+      "cases": 3409,
+      "last_diff": [
+        3409,
+        3409
+      ]
+    },
+    {
+      "unit": "operand_ast.py",
+      "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/memory-area-symbolization-integration/native-build/map-crates/operand-ast-unit",
+      "language": "python",
+      "kind": "pyo3",
+      "in_rust": [
+        "scenario"
+      ],
+      "kept_in_original": [],
+      "cases": 4917,
+      "last_diff": [
+        4917,
+        4917
+      ]
+    },
+    {
+      "unit": "path_constraint.py",
+      "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/memory-area-symbolization-integration/native-build/map-crates/path-constraint-unit",
+      "language": "python",
+      "kind": "pyo3",
+      "in_rust": [
+        "scenario"
+      ],
+      "kept_in_original": [],
+      "cases": 891,
+      "last_diff": [
+        891,
+        891
+      ]
+    },
+    {
+      "unit": "path_manager.py",
+      "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/memory-area-symbolization-integration/native-build/map-crates/path-manager-unit",
+      "language": "python",
+      "kind": "pyo3",
+      "in_rust": [
+        "scenario"
+      ],
+      "kept_in_original": [],
+      "cases": 278,
+      "last_diff": [
+        278,
+        278
+      ]
+    },
+    {
+      "unit": "register_allocation.py",
+      "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/memory-area-symbolization-integration/native-build/map-crates/register-allocation-unit",
+      "language": "python",
+      "kind": "pyo3",
+      "in_rust": [
+        "scenario"
+      ],
+      "kept_in_original": [],
+      "cases": 1361,
+      "last_diff": [
+        1361,
+        1361
+      ]
+    },
+    {
+      "unit": "register_symbolization.py",
+      "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/memory-area-symbolization-integration/native-build/map-crates/register-symbolization-unit",
+      "language": "python",
+      "kind": "pyo3",
+      "in_rust": [
+        "scenario"
+      ],
+      "kept_in_original": [],
+      "cases": 1659,
+      "last_diff": [
+        1659,
+        1659
+      ]
+    },
+    {
+      "unit": "symbolic_address.py",
+      "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/memory-area-symbolization-integration/native-build/map-crates/symbolic-address-unit",
+      "language": "python",
+      "kind": "pyo3",
+      "in_rust": [
+        "scenario"
+      ],
+      "kept_in_original": [],
+      "cases": 219,
+      "last_diff": [
+        219,
+        219
+      ]
+    },
+    {
+      "unit": "symbolic_allocation.py",
+      "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/memory-area-symbolization-integration/native-build/map-crates/symbolic-allocation-unit",
+      "language": "python",
+      "kind": "pyo3",
+      "in_rust": [
+        "scenario"
+      ],
+      "kept_in_original": [],
+      "cases": 325,
+      "last_diff": [
+        325,
+        325
+      ]
+    },
+    {
+      "unit": "symbolic_array_memory.py",
+      "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/memory-area-symbolization-integration/native-build/map-crates/symbolic-array-memory-unit",
+      "language": "python",
+      "kind": "pyo3",
+      "in_rust": [
+        "scenario"
+      ],
+      "kept_in_original": [],
+      "cases": 377,
+      "last_diff": [
+        377,
+        377
+      ]
+    },
+    {
+      "unit": "symbolic_engine_copy.py",
+      "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/memory-area-symbolization-integration/native-build/map-crates/symbolic-engine-copy-unit",
+      "language": "python",
+      "kind": "pyo3",
+      "in_rust": [
+        "scenario"
+      ],
+      "kept_in_original": [],
+      "cases": 254,
+      "last_diff": [
+        254,
+        254
+      ]
+    },
+    {
+      "unit": "symbolic_memory.py",
+      "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/memory-area-symbolization-integration/native-build/map-crates/symbolic-memory-unit",
+      "language": "python",
+      "kind": "pyo3",
+      "in_rust": [
+        "scenario"
+      ],
+      "kept_in_original": [],
+      "cases": 444,
+      "last_diff": [
+        444,
+        444
+      ]
+    },
+    {
+      "unit": "symbolic_memory_area.py",
+      "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/memory-area-symbolization-integration/native-build/map-crates/symbolic-memory-area-unit",
+      "language": "python",
+      "kind": "pyo3",
+      "in_rust": [
+        "scenario"
+      ],
+      "kept_in_original": [],
+      "cases": 493,
+      "last_diff": [
+        493,
+        493
+      ]
+    },
+    {
+      "unit": "symbolic_memory_removal.py",
+      "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/memory-area-symbolization-integration/native-build/map-crates/symbolic-memory-removal-unit",
+      "language": "python",
+      "kind": "pyo3",
+      "in_rust": [
+        "scenario"
+      ],
+      "kept_in_original": [],
+      "cases": 246,
+      "last_diff": [
+        246,
+        246
+      ]
+    },
+    {
+      "unit": "symbolic_register.py",
+      "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/memory-area-symbolization-integration/native-build/map-crates/symbolic-register-unit",
+      "language": "python",
+      "kind": "pyo3",
+      "in_rust": [
+        "scenario"
+      ],
+      "kept_in_original": [],
+      "cases": 217,
+      "last_diff": [
+        217,
+        217
+      ]
+    },
+    {
+      "unit": "symbolic_register_removal.py",
+      "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/memory-area-symbolization-integration/native-build/map-crates/symbolic-register-removal-unit",
+      "language": "python",
+      "kind": "pyo3",
+      "in_rust": [
+        "scenario"
+      ],
+      "kept_in_original": [],
+      "cases": 224,
+      "last_diff": [
+        224,
+        224
+      ]
+    },
+    {
+      "unit": "symbolic_registry.py",
+      "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/memory-area-symbolization-integration/native-build/map-crates/symbolic-registry-unit",
+      "language": "python",
+      "kind": "pyo3",
+      "in_rust": [
+        "scenario"
+      ],
+      "kept_in_original": [],
+      "cases": 739,
+      "last_diff": [
+        739,
+        739
+      ]
+    },
+    {
+      "unit": "symbolic_simplification.py",
+      "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/memory-area-symbolization-integration/native-build/map-crates/symbolic-simplification-unit",
+      "language": "python",
+      "kind": "pyo3",
+      "in_rust": [
+        "scenario"
+      ],
+      "kept_in_original": [],
+      "cases": 765,
+      "last_diff": [
+        765,
+        765
+      ]
+    },
+    {
+      "unit": "symbolic_variable.py",
+      "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/memory-area-symbolization-integration/native-build/map-crates/symbolic-variable-unit",
+      "language": "python",
+      "kind": "pyo3",
+      "in_rust": [
+        "scenario"
+      ],
+      "kept_in_original": [],
+      "cases": 2392,
+      "last_diff": [
+        2392,
+        2392
+      ]
+    },
+    {
+      "unit": "taint_engine.py",
+      "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/memory-area-symbolization-integration/native-build/map-crates/taint-engine-unit",
+      "language": "python",
+      "kind": "pyo3",
+      "in_rust": [
+        "scenario"
+      ],
+      "kept_in_original": [],
+      "cases": 674,
+      "last_diff": [
+        674,
+        674
+      ]
+    },
+    {
+      "unit": "taint_engine_copy.py",
+      "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/memory-area-symbolization-integration/native-build/map-crates/taint-engine-copy-unit",
+      "language": "python",
+      "kind": "pyo3",
+      "in_rust": [
+        "scenario"
+      ],
+      "kept_in_original": [],
+      "cases": 416,
+      "last_diff": [
+        416,
+        416
+      ]
+    }
+  ],
+  "not_ported": [],
+  "glue": []
+}

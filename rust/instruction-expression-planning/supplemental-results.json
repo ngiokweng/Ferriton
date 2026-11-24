@@ -1,0 +1,22 @@
+{
+  "native_scenarios": 144,
+  "families": {
+    "custom-register": 80,
+    "volatile-node": 32,
+    "callback-metadata": 32
+  },
+  "identical_runs_per_request": 10,
+  "independent_invariant_assertions_per_pass": 2921,
+  "semantic_observation_rows_per_pass": 1454,
+  "exact_printer_rows_per_pass": 1041,
+  "invalid_requests": 72,
+  "recordable_cases": 216,
+  "initial_cases_preserved_by_combined_facade": 794,
+  "observer_dll_sha256": "b00fcab27ddc6f1d105cf89a8b381b33a66c8e9f4ab3934c72a9605be6e4a42e",
+  "fixture_sources": {
+    "native-supplement/observe.cpp": "428d8bda41f2c81788a3359e430e1bb59808745eca2584a5ff8d9ed10804b571",
+    "native-supplement/CMakeLists.txt": "2b353d91093276603f3682be6d87f7e32a25944aae217aff8f191e4817cfa71c",
+    "candidate/instruction_expression.py": "3197e751c012700f8a37842cf1f55da22ad65a6c8e92631dfae97bd8584e295d",
+    "supplemental.py": "afdfd634cde72e6b6d2795ae7cc429a1ce66260228c8ebf243d7410a5d971e6b"
+  }
+}

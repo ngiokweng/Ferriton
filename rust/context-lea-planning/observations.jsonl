@@ -1,0 +1,260 @@
+{"args":["{\"a\":0,\"arch\":\"arm32\",\"b\":0,\"c\":0,\"family\":\"init\"}"],"fn":"scenario","ok":"[[\"initial\",276,276,32,false],[\"second\",540,540,32,false],[\"retained\",276,true]]"}
+{"args":["{\"a\":0,\"arch\":\"arm32\",\"b\":0,\"c\":1,\"family\":\"init\"}"],"fn":"scenario","ok":"[[\"initial\",252,252,32,false],[\"second\",500,500,32,false],[\"retained\",252,true]]"}
+{"args":["{\"a\":0,\"arch\":\"arm32\",\"b\":0,\"c\":2,\"family\":\"init\"}"],"fn":"scenario","ok":"[[\"initial\",1044,1044,32,false],[\"second\",1052,1052,32,false],[\"retained\",1044,true]]"}
+{"args":["{\"a\":0,\"arch\":\"arm32\",\"b\":0,\"c\":3,\"family\":\"init\"}"],"fn":"scenario","ok":"[[\"initial\",1020,1020,32,false],[\"second\",1012,1012,32,false],[\"retained\",1020,true]]"}
+{"args":["{\"a\":0,\"arch\":\"arm32\",\"b\":1,\"c\":0,\"family\":\"init\"}"],"fn":"scenario","ok":"[[\"initial\",276,276,32,false],[\"second\",540,540,32,false],[\"retained\",276,true]]"}
+{"args":["{\"a\":0,\"arch\":\"arm32\",\"b\":1,\"c\":1,\"family\":\"init\"}"],"fn":"scenario","ok":"[[\"initial\",252,252,32,false],[\"second\",500,500,32,false],[\"retained\",252,true]]"}
+{"args":["{\"a\":0,\"arch\":\"arm32\",\"b\":1,\"c\":2,\"family\":\"init\"}"],"fn":"scenario","ok":"[[\"initial\",1044,1044,32,false],[\"second\",1052,1052,32,false],[\"retained\",1044,true]]"}
+{"args":["{\"a\":0,\"arch\":\"arm32\",\"b\":1,\"c\":3,\"family\":\"init\"}"],"fn":"scenario","ok":"[[\"initial\",1020,1020,32,false],[\"second\",1012,1012,32,false],[\"retained\",1020,true]]"}
+{"args":["{\"a\":0,\"arch\":\"arm32\",\"b\":2,\"c\":0,\"family\":\"init\"}"],"fn":"scenario","ok":"[[\"initial\",276,276,32,false],[\"second\",540,540,32,false],[\"retained\",276,true]]"}
+{"args":["{\"a\":0,\"arch\":\"arm32\",\"b\":2,\"c\":1,\"family\":\"init\"}"],"fn":"scenario","ok":"[[\"initial\",252,252,32,false],[\"second\",500,500,32,false],[\"retained\",252,true]]"}
+{"args":["{\"a\":0,\"arch\":\"arm32\",\"b\":2,\"c\":2,\"family\":\"init\"}"],"fn":"scenario","ok":"[[\"initial\",1044,1044,32,false],[\"second\",1052,1052,32,false],[\"retained\",1044,true]]"}
+{"args":["{\"a\":0,\"arch\":\"arm32\",\"b\":2,\"c\":3,\"family\":\"init\"}"],"fn":"scenario","ok":"[[\"initial\",1020,1020,32,false],[\"second\",1012,1012,32,false],[\"retained\",1020,true]]"}
+{"args":["{\"a\":1,\"arch\":\"arm32\",\"b\":0,\"c\":0,\"family\":\"init\"}"],"fn":"scenario","ok":"[[\"initial\",276,276,32,false],[\"second\",540,540,32,false],[\"retained\",276,true]]"}
+{"args":["{\"a\":1,\"arch\":\"arm32\",\"b\":0,\"c\":1,\"family\":\"init\"}"],"fn":"scenario","ok":"[[\"initial\",252,252,32,false],[\"second\",500,500,32,false],[\"retained\",252,true]]"}
+{"args":["{\"a\":1,\"arch\":\"arm32\",\"b\":0,\"c\":2,\"family\":\"init\"}"],"fn":"scenario","ok":"[[\"initial\",1044,1044,32,false],[\"second\",1052,1052,32,false],[\"retained\",1044,true]]"}
+{"args":["{\"a\":1,\"arch\":\"arm32\",\"b\":0,\"c\":3,\"family\":\"init\"}"],"fn":"scenario","ok":"[[\"initial\",1020,1020,32,false],[\"second\",1012,1012,32,false],[\"retained\",1020,true]]"}
+{"args":["{\"a\":1,\"arch\":\"arm32\",\"b\":1,\"c\":0,\"family\":\"init\"}"],"fn":"scenario","ok":"[[\"initial\",276,276,32,false],[\"second\",540,540,32,false],[\"retained\",276,true]]"}
+{"args":["{\"a\":1,\"arch\":\"arm32\",\"b\":1,\"c\":1,\"family\":\"init\"}"],"fn":"scenario","ok":"[[\"initial\",252,252,32,false],[\"second\",500,500,32,false],[\"retained\",252,true]]"}
+{"args":["{\"a\":1,\"arch\":\"arm32\",\"b\":1,\"c\":2,\"family\":\"init\"}"],"fn":"scenario","ok":"[[\"initial\",1044,1044,32,false],[\"second\",1052,1052,32,false],[\"retained\",1044,true]]"}
+{"args":["{\"a\":1,\"arch\":\"arm32\",\"b\":1,\"c\":3,\"family\":\"init\"}"],"fn":"scenario","ok":"[[\"initial\",1020,1020,32,false],[\"second\",1012,1012,32,false],[\"retained\",1020,true]]"}
+{"args":["{\"a\":1,\"arch\":\"arm32\",\"b\":2,\"c\":0,\"family\":\"init\"}"],"fn":"scenario","ok":"[[\"initial\",276,276,32,false],[\"second\",540,540,32,false],[\"retained\",276,true]]"}
+{"args":["{\"a\":1,\"arch\":\"arm32\",\"b\":2,\"c\":1,\"family\":\"init\"}"],"fn":"scenario","ok":"[[\"initial\",252,252,32,false],[\"second\",500,500,32,false],[\"retained\",252,true]]"}
+{"args":["{\"a\":1,\"arch\":\"arm32\",\"b\":2,\"c\":2,\"family\":\"init\"}"],"fn":"scenario","ok":"[[\"initial\",1044,1044,32,false],[\"second\",1052,1052,32,false],[\"retained\",1044,true]]"}
+{"args":["{\"a\":1,\"arch\":\"arm32\",\"b\":2,\"c\":3,\"family\":\"init\"}"],"fn":"scenario","ok":"[[\"initial\",1020,1020,32,false],[\"second\",1012,1012,32,false],[\"retained\",1020,true]]"}
+{"args":["{\"a\":2,\"arch\":\"arm32\",\"b\":0,\"c\":0,\"family\":\"init\"}"],"fn":"scenario","ok":"[[\"initial\",276,276,32,false],[\"second\",276,540,32,false],[\"retained\",276,true]]"}
+{"args":["{\"a\":2,\"arch\":\"arm32\",\"b\":0,\"c\":1,\"family\":\"init\"}"],"fn":"scenario","ok":"[[\"initial\",252,252,32,false],[\"second\",252,500,32,false],[\"retained\",252,true]]"}
+{"args":["{\"a\":2,\"arch\":\"arm32\",\"b\":0,\"c\":2,\"family\":\"init\"}"],"fn":"scenario","ok":"[[\"initial\",1044,1044,32,false],[\"second\",1044,1052,32,false],[\"retained\",1044,true]]"}
+{"args":["{\"a\":2,\"arch\":\"arm32\",\"b\":0,\"c\":3,\"family\":\"init\"}"],"fn":"scenario","ok":"[[\"initial\",1020,1020,32,false],[\"second\",1020,1012,32,false],[\"retained\",1020,true]]"}
+{"args":["{\"a\":2,\"arch\":\"arm32\",\"b\":1,\"c\":0,\"family\":\"init\"}"],"fn":"scenario","ok":"[[\"initial\",8192,276,32,false],[\"second\",8192,540,32,false],[\"retained\",276,true]]"}
+{"args":["{\"a\":2,\"arch\":\"arm32\",\"b\":1,\"c\":1,\"family\":\"init\"}"],"fn":"scenario","ok":"[[\"initial\",8192,252,32,false],[\"second\",8192,500,32,false],[\"retained\",252,true]]"}
+{"args":["{\"a\":2,\"arch\":\"arm32\",\"b\":1,\"c\":2,\"family\":\"init\"}"],"fn":"scenario","ok":"[[\"initial\",8192,1044,32,false],[\"second\",8192,1052,32,false],[\"retained\",1044,true]]"}
+{"args":["{\"a\":2,\"arch\":\"arm32\",\"b\":1,\"c\":3,\"family\":\"init\"}"],"fn":"scenario","ok":"[[\"initial\",8192,1020,32,false],[\"second\",8192,1012,32,false],[\"retained\",1020,true]]"}
+{"args":["{\"a\":2,\"arch\":\"arm32\",\"b\":2,\"c\":0,\"family\":\"init\"}"],"fn":"scenario","ok":"[[\"initial\",18446744073709551615,276,32,false],[\"second\",18446744073709551615,540,32,false],[\"retained\",276,true]]"}
+{"args":["{\"a\":2,\"arch\":\"arm32\",\"b\":2,\"c\":1,\"family\":\"init\"}"],"fn":"scenario","ok":"[[\"initial\",18446744073709551615,252,32,false],[\"second\",18446744073709551615,500,32,false],[\"retained\",252,true]]"}
+{"args":["{\"a\":2,\"arch\":\"arm32\",\"b\":2,\"c\":2,\"family\":\"init\"}"],"fn":"scenario","ok":"[[\"initial\",18446744073709551615,1044,32,false],[\"second\",18446744073709551615,1052,32,false],[\"retained\",1044,true]]"}
+{"args":["{\"a\":2,\"arch\":\"arm32\",\"b\":2,\"c\":3,\"family\":\"init\"}"],"fn":"scenario","ok":"[[\"initial\",18446744073709551615,1020,32,false],[\"second\",18446744073709551615,1012,32,false],[\"retained\",1020,true]]"}
+{"args":["{\"a\":3,\"arch\":\"arm32\",\"b\":0,\"c\":0,\"family\":\"init\"}"],"fn":"scenario","ok":"[[\"initial\",276,276,32,false],[\"second\",540,540,32,false],[\"retained\",276,true]]"}
+{"args":["{\"a\":3,\"arch\":\"arm32\",\"b\":0,\"c\":1,\"family\":\"init\"}"],"fn":"scenario","ok":"[[\"initial\",252,252,32,false],[\"second\",500,500,32,false],[\"retained\",252,true]]"}
+{"args":["{\"a\":3,\"arch\":\"arm32\",\"b\":0,\"c\":2,\"family\":\"init\"}"],"fn":"scenario","ok":"[[\"initial\",1044,1044,32,false],[\"second\",1052,1052,32,false],[\"retained\",1044,true]]"}
+{"args":["{\"a\":3,\"arch\":\"arm32\",\"b\":0,\"c\":3,\"family\":\"init\"}"],"fn":"scenario","ok":"[[\"initial\",1020,1020,32,false],[\"second\",1012,1012,32,false],[\"retained\",1020,true]]"}
+{"args":["{\"a\":3,\"arch\":\"arm32\",\"b\":1,\"c\":0,\"family\":\"init\"}"],"fn":"scenario","ok":"[[\"initial\",276,276,32,false],[\"second\",540,540,32,false],[\"retained\",276,true]]"}
+{"args":["{\"a\":3,\"arch\":\"arm32\",\"b\":1,\"c\":1,\"family\":\"init\"}"],"fn":"scenario","ok":"[[\"initial\",252,252,32,false],[\"second\",500,500,32,false],[\"retained\",252,true]]"}
+{"args":["{\"a\":3,\"arch\":\"arm32\",\"b\":1,\"c\":2,\"family\":\"init\"}"],"fn":"scenario","ok":"[[\"initial\",1044,1044,32,false],[\"second\",1052,1052,32,false],[\"retained\",1044,true]]"}
+{"args":["{\"a\":3,\"arch\":\"arm32\",\"b\":1,\"c\":3,\"family\":\"init\"}"],"fn":"scenario","ok":"[[\"initial\",1020,1020,32,false],[\"second\",1012,1012,32,false],[\"retained\",1020,true]]"}
+{"args":["{\"a\":3,\"arch\":\"arm32\",\"b\":2,\"c\":0,\"family\":\"init\"}"],"fn":"scenario","ok":"[[\"initial\",276,276,32,false],[\"second\",540,540,32,false],[\"retained\",276,true]]"}
+{"args":["{\"a\":3,\"arch\":\"arm32\",\"b\":2,\"c\":1,\"family\":\"init\"}"],"fn":"scenario","ok":"[[\"initial\",252,252,32,false],[\"second\",500,500,32,false],[\"retained\",252,true]]"}
+{"args":["{\"a\":3,\"arch\":\"arm32\",\"b\":2,\"c\":2,\"family\":\"init\"}"],"fn":"scenario","ok":"[[\"initial\",1044,1044,32,false],[\"second\",1052,1052,32,false],[\"retained\",1044,true]]"}
+{"args":["{\"a\":3,\"arch\":\"arm32\",\"b\":2,\"c\":3,\"family\":\"init\"}"],"fn":"scenario","ok":"[[\"initial\",1020,1020,32,false],[\"second\",1012,1012,32,false],[\"retained\",1020,true]]"}
+{"args":["{\"a\":0,\"arch\":\"arm32\",\"b\":0,\"c\":0,\"family\":\"refresh\"}"],"fn":"scenario","ok":"[[\"read\",90],[\"after\",8192,0,0,false],[\"retained\",0,false]]"}
+{"args":["{\"a\":0,\"arch\":\"arm32\",\"b\":0,\"c\":1,\"family\":\"refresh\"}"],"fn":"scenario","ok":"[[\"read\",90],[\"after\",8192,0,0,false],[\"retained\",0,false]]"}
+{"args":["{\"a\":0,\"arch\":\"arm32\",\"b\":0,\"c\":2,\"family\":\"refresh\"}"],"fn":"scenario","ok":"[[\"read\",90],[\"after\",0,0,0,false],[\"retained\",0,false]]"}
+{"args":["{\"a\":0,\"arch\":\"arm32\",\"b\":0,\"c\":3,\"family\":\"refresh\"}"],"fn":"scenario","ok":"[[\"read\",90],[\"after\",0,0,0,false],[\"retained\",0,false]]"}
+{"args":["{\"a\":0,\"arch\":\"arm32\",\"b\":1,\"c\":0,\"family\":\"refresh\"}"],"fn":"scenario","ok":"[[\"read\",90],[\"after\",276,276,32,false],[\"retained\",276,false]]"}
+{"args":["{\"a\":0,\"arch\":\"arm32\",\"b\":1,\"c\":1,\"family\":\"refresh\"}"],"fn":"scenario","ok":"[[\"read\",90],[\"after\",276,276,32,false],[\"retained\",276,false]]"}
+{"args":["{\"a\":0,\"arch\":\"arm32\",\"b\":1,\"c\":2,\"family\":\"refresh\"}"],"fn":"scenario","ok":"[[\"read\",90],[\"after\",276,276,32,false],[\"retained\",276,false]]"}
+{"args":["{\"a\":0,\"arch\":\"arm32\",\"b\":1,\"c\":3,\"family\":\"refresh\"}"],"fn":"scenario","ok":"[[\"read\",90],[\"after\",276,276,32,false],[\"retained\",276,false]]"}
+{"args":["{\"a\":1,\"arch\":\"arm32\",\"b\":0,\"c\":0,\"family\":\"refresh\"}"],"fn":"scenario","ok":"[[\"read\",90],[\"after\",8192,0,0,false],[\"retained\",0,false]]"}
+{"args":["{\"a\":1,\"arch\":\"arm32\",\"b\":0,\"c\":1,\"family\":\"refresh\"}"],"fn":"scenario","ok":"[[\"hook0\",8192,0,0,false],[\"read\",90],[\"after\",8192,0,0,false],[\"retained\",0,false]]"}
+{"args":["{\"a\":1,\"arch\":\"arm32\",\"b\":0,\"c\":2,\"family\":\"refresh\"}"],"fn":"scenario","ok":"[[\"read\",90],[\"after\",0,0,0,false],[\"retained\",0,false]]"}
+{"args":["{\"a\":1,\"arch\":\"arm32\",\"b\":0,\"c\":3,\"family\":\"refresh\"}"],"fn":"scenario","ok":"[[\"hook0\",0,0,0,false],[\"read\",90],[\"after\",0,0,0,false],[\"retained\",0,false]]"}
+{"args":["{\"a\":1,\"arch\":\"arm32\",\"b\":1,\"c\":0,\"family\":\"refresh\"}"],"fn":"scenario","ok":"[[\"read\",90],[\"after\",276,276,32,false],[\"retained\",276,false]]"}
+{"args":["{\"a\":1,\"arch\":\"arm32\",\"b\":1,\"c\":1,\"family\":\"refresh\"}"],"fn":"scenario","ok":"[[\"hook0\",276,276,32,false],[\"register\",\"r0\",512],[\"register\",\"r1\",5],[\"read\",170],[\"after\",540,540,32,false],[\"retained\",276,true]]"}
+{"args":["{\"a\":1,\"arch\":\"arm32\",\"b\":1,\"c\":2,\"family\":\"refresh\"}"],"fn":"scenario","ok":"[[\"read\",90],[\"after\",276,276,32,false],[\"retained\",276,false]]"}
+{"args":["{\"a\":1,\"arch\":\"arm32\",\"b\":1,\"c\":3,\"family\":\"refresh\"}"],"fn":"scenario","ok":"[[\"hook0\",276,276,32,false],[\"register\",\"r0\",512],[\"register\",\"r1\",5],[\"read\",170],[\"after\",540,540,32,false],[\"retained\",276,true]]"}
+{"args":["{\"a\":2,\"arch\":\"arm32\",\"b\":0,\"c\":0,\"family\":\"refresh\"}"],"fn":"scenario","ok":"[[\"read\",90],[\"after\",8192,0,0,false],[\"retained\",0,false]]"}
+{"args":["{\"a\":2,\"arch\":\"arm32\",\"b\":0,\"c\":1,\"family\":\"refresh\"}"],"fn":"scenario","ok":"[[\"hook0\",8192,0,0,false],[\"hook1\",8192,0,0,false],[\"read\",90],[\"after\",8192,0,0,false],[\"retained\",0,false]]"}
+{"args":["{\"a\":2,\"arch\":\"arm32\",\"b\":0,\"c\":2,\"family\":\"refresh\"}"],"fn":"scenario","ok":"[[\"read\",90],[\"after\",0,0,0,false],[\"retained\",0,false]]"}
+{"args":["{\"a\":2,\"arch\":\"arm32\",\"b\":0,\"c\":3,\"family\":\"refresh\"}"],"fn":"scenario","ok":"[[\"hook0\",0,0,0,false],[\"hook1\",0,0,0,false],[\"read\",90],[\"after\",0,0,0,false],[\"retained\",0,false]]"}
+{"args":["{\"a\":2,\"arch\":\"arm32\",\"b\":1,\"c\":0,\"family\":\"refresh\"}"],"fn":"scenario","ok":"[[\"read\",90],[\"after\",276,276,32,false],[\"retained\",276,false]]"}
+{"args":["{\"a\":2,\"arch\":\"arm32\",\"b\":1,\"c\":1,\"family\":\"refresh\"}"],"fn":"scenario","ok":"[[\"hook0\",276,276,32,false],[\"register\",\"r0\",512],[\"register\",\"r1\",5],[\"hook1\",540,540,32,false],[\"register\",\"r0\",768],[\"register\",\"r1\",6],[\"read\",187],[\"after\",800,800,32,false],[\"retained\",276,true]]"}
+{"args":["{\"a\":2,\"arch\":\"arm32\",\"b\":1,\"c\":2,\"family\":\"refresh\"}"],"fn":"scenario","ok":"[[\"read\",90],[\"after\",276,276,32,false],[\"retained\",276,false]]"}
+{"args":["{\"a\":2,\"arch\":\"arm32\",\"b\":1,\"c\":3,\"family\":\"refresh\"}"],"fn":"scenario","ok":"[[\"hook0\",276,276,32,false],[\"register\",\"r0\",512],[\"register\",\"r1\",5],[\"hook1\",540,540,32,false],[\"register\",\"r0\",768],[\"register\",\"r1\",6],[\"read\",187],[\"after\",800,800,32,false],[\"retained\",276,true]]"}
+{"args":["{\"a\":0,\"arch\":\"arm32\",\"b\":0,\"c\":0,\"family\":\"failure\"}"],"fn":"scenario","ok":"[[\"hook0\",276,276,32,false],[\"read\",\"lea memory failure\"],[\"after\",276,276,32,false],[\"retained\",276,false]]"}
+{"args":["{\"a\":0,\"arch\":\"arm32\",\"b\":0,\"c\":1,\"family\":\"failure\"}"],"fn":"scenario","ok":"[[\"hook0\",276,276,32,false],[\"read\",\"lea memory failure\"],[\"after\",276,276,32,false],[\"retry\",90],[\"register\",\"r0\",512],[\"register-retry\",512],[\"retained\",276,false]]"}
+{"args":["{\"a\":0,\"arch\":\"arm32\",\"b\":1,\"c\":0,\"family\":\"failure\"}"],"fn":"scenario","ok":"[[\"hook0\",276,276,32,false],[\"read\",\"lea memory failure\"],[\"after\",276,276,32,false],[\"retained\",276,false]]"}
+{"args":["{\"a\":0,\"arch\":\"arm32\",\"b\":1,\"c\":1,\"family\":\"failure\"}"],"fn":"scenario","ok":"[[\"hook0\",276,276,32,false],[\"read\",\"lea memory failure\"],[\"after\",276,276,32,false],[\"retry\",90],[\"register\",\"r0\",512],[\"register-retry\",512],[\"retained\",276,false]]"}
+{"args":["{\"a\":1,\"arch\":\"arm32\",\"b\":0,\"c\":0,\"family\":\"failure\"}"],"fn":"scenario","ok":"[[\"hook0\",276,276,32,false],[\"register\",\"r0\",512],[\"read\",\"lea register failure\"],[\"after\",276,276,32,false],[\"retained\",276,false]]"}
+{"args":["{\"a\":1,\"arch\":\"arm32\",\"b\":0,\"c\":1,\"family\":\"failure\"}"],"fn":"scenario","ok":"[[\"hook0\",276,276,32,false],[\"register\",\"r0\",512],[\"read\",\"lea register failure\"],[\"after\",276,276,32,false],[\"retry\",90],[\"register-retry\",512],[\"retained\",276,false]]"}
+{"args":["{\"a\":1,\"arch\":\"arm32\",\"b\":1,\"c\":0,\"family\":\"failure\"}"],"fn":"scenario","ok":"[[\"hook0\",276,276,32,false],[\"register\",\"r0\",512],[\"read\",\"lea register failure\"],[\"after\",276,276,32,false],[\"retained\",276,false]]"}
+{"args":["{\"a\":1,\"arch\":\"arm32\",\"b\":1,\"c\":1,\"family\":\"failure\"}"],"fn":"scenario","ok":"[[\"hook0\",276,276,32,false],[\"register\",\"r0\",512],[\"read\",\"lea register failure\"],[\"after\",276,276,32,false],[\"retry\",90],[\"register-retry\",512],[\"retained\",276,false]]"}
+{"args":["{\"a\":0,\"arch\":\"arm32\",\"b\":0,\"c\":0,\"family\":\"symbolic\"}"],"fn":"scenario","ok":"[[\"initial\",276,276,32,true],[\"live\",276,532,32,true],[\"rebuilt\",276,532,32,true],[\"retained\",532,true,true]]"}
+{"args":["{\"a\":0,\"arch\":\"arm32\",\"b\":0,\"c\":1,\"family\":\"symbolic\"}"],"fn":"scenario","ok":"[[\"initial\",276,276,32,true],[\"live\",276,532,32,true],[\"rebuilt\",276,532,32,true],[\"retained\",532,true,true]]"}
+{"args":["{\"a\":0,\"arch\":\"arm32\",\"b\":1,\"c\":0,\"family\":\"symbolic\"}"],"fn":"scenario","ok":"[[\"initial\",276,276,32,true],[\"live\",276,532,32,true],[\"rebuilt\",532,532,32,true],[\"retained\",532,true,true]]"}
+{"args":["{\"a\":0,\"arch\":\"arm32\",\"b\":1,\"c\":1,\"family\":\"symbolic\"}"],"fn":"scenario","ok":"[[\"initial\",276,276,32,true],[\"live\",276,532,32,true],[\"rebuilt\",532,532,32,true],[\"retained\",532,true,true]]"}
+{"args":["{\"a\":1,\"arch\":\"arm32\",\"b\":0,\"c\":0,\"family\":\"symbolic\"}"],"fn":"scenario","ok":"[[\"initial\",276,276,32,true],[\"live\",276,276,32,true],[\"rebuilt\",276,532,32,false],[\"retained\",276,true,true]]"}
+{"args":["{\"a\":1,\"arch\":\"arm32\",\"b\":0,\"c\":1,\"family\":\"symbolic\"}"],"fn":"scenario","ok":"[[\"initial\",276,276,32,true],[\"live\",276,276,32,true],[\"rebuilt\",276,532,32,false],[\"retained\",276,true,true]]"}
+{"args":["{\"a\":1,\"arch\":\"arm32\",\"b\":1,\"c\":0,\"family\":\"symbolic\"}"],"fn":"scenario","ok":"[[\"initial\",276,276,32,true],[\"live\",276,276,32,true],[\"rebuilt\",532,532,32,false],[\"retained\",276,true,true]]"}
+{"args":["{\"a\":1,\"arch\":\"arm32\",\"b\":1,\"c\":1,\"family\":\"symbolic\"}"],"fn":"scenario","ok":"[[\"initial\",276,276,32,true],[\"live\",276,276,32,true],[\"rebuilt\",532,532,32,false],[\"retained\",276,true,true]]"}
+{"args":["{\"a\":0,\"arch\":\"arm32\",\"b\":0,\"c\":0,\"family\":\"boundary\"}"],"fn":"scenario","ok":"[[\"unconfigured\",\"Context::checkSymbolic(): Symbolic engine is undefined, you should define an architecture first.\"],[\"after\",8192,0,0,false]]"}
+{"args":["{\"a\":0,\"arch\":\"arm32\",\"b\":1,\"c\":0,\"family\":\"boundary\"}"],"fn":"scenario","ok":"[[\"unconfigured\",\"Context::checkSymbolic(): Symbolic engine is undefined, you should define an architecture first.\"],[\"after\",8192,0,0,false]]"}
+{"args":["{\"a\":1,\"arch\":\"arm32\",\"b\":0,\"c\":0,\"family\":\"boundary\"}"],"fn":"scenario","ok":"[[\"zero-width\",0,7,8,false],[\"same\",true]]"}
+{"args":["{\"a\":1,\"arch\":\"arm32\",\"b\":1,\"c\":0,\"family\":\"boundary\"}"],"fn":"scenario","ok":"[[\"zero-width\",0,7,8,false],[\"same\",true]]"}
+{"args":["{\"a\":2,\"arch\":\"arm32\",\"b\":0,\"c\":0,\"family\":\"boundary\"}"],"fn":"scenario","ok":"[[\"base-width\",276,276,32,false]]"}
+{"args":["{\"a\":2,\"arch\":\"arm32\",\"b\":1,\"c\":0,\"family\":\"boundary\"}"],"fn":"scenario","ok":"[[\"base-width\",276,276,32,false]]"}
+{"args":["{\"a\":3,\"arch\":\"arm32\",\"b\":0,\"c\":0,\"family\":\"boundary\"}"],"fn":"scenario","ok":"[[\"displacement-width\",255,255,8,false]]"}
+{"args":["{\"a\":3,\"arch\":\"arm32\",\"b\":1,\"c\":0,\"family\":\"boundary\"}"],"fn":"scenario","ok":"[[\"displacement-width\",255,255,8,false]]"}
+{"args":["{\"a\":0,\"arch\":\"arm32\",\"b\":0,\"c\":0,\"family\":\"read-order\"}"],"fn":"scenario","ok":"[[\"register\",\"r0\",256],[\"register\",\"r1\",7],[\"after\",292,292,32,false],[\"physical\",256,7,false]]"}
+{"args":["{\"a\":0,\"arch\":\"arm32\",\"b\":0,\"c\":1,\"family\":\"read-order\"}"],"fn":"scenario","ok":"[[\"register\",\"r0\",256],[\"register\",\"r1\",7],[\"after\",292,292,32,true],[\"physical\",256,7,true]]"}
+{"args":["{\"a\":0,\"arch\":\"arm32\",\"b\":1,\"c\":0,\"family\":\"read-order\"}"],"fn":"scenario","ok":"[[\"register\",\"r1\",3],[\"after\",1044,1044,32,false],[\"physical\",256,3,false]]"}
+{"args":["{\"a\":0,\"arch\":\"arm32\",\"b\":1,\"c\":1,\"family\":\"read-order\"}"],"fn":"scenario","ok":"[[\"register\",\"r1\",3],[\"after\",1044,1044,32,false],[\"physical\",256,3,true]]"}
+{"args":["{\"a\":1,\"arch\":\"arm32\",\"b\":0,\"c\":0,\"family\":\"read-order\"}"],"fn":"scenario","ok":"[[\"register\",\"r0\",256],[\"register\",\"r1\",3],[\"after\",276,276,32,false],[\"physical\",512,3,false]]"}
+{"args":["{\"a\":1,\"arch\":\"arm32\",\"b\":0,\"c\":1,\"family\":\"read-order\"}"],"fn":"scenario","ok":"[[\"register\",\"r0\",256],[\"register\",\"r1\",3],[\"after\",276,276,32,true],[\"physical\",512,3,false]]"}
+{"args":["{\"a\":1,\"arch\":\"arm32\",\"b\":1,\"c\":0,\"family\":\"read-order\"}"],"fn":"scenario","ok":"[[\"register\",\"r1\",3],[\"after\",1044,1044,32,false],[\"physical\",512,3,false]]"}
+{"args":["{\"a\":1,\"arch\":\"arm32\",\"b\":1,\"c\":1,\"family\":\"read-order\"}"],"fn":"scenario","ok":"[[\"register\",\"r1\",3],[\"after\",1044,1044,32,false],[\"physical\",512,3,false]]"}
+{"args":["{\"a\":2,\"arch\":\"arm32\",\"b\":0,\"c\":0,\"family\":\"read-order\"}"],"fn":"scenario","ok":"[[\"register\",\"r0\",256],[\"register\",\"r1\",7],[\"after\",292,292,32,false],[\"physical\",512,7,false]]"}
+{"args":["{\"a\":2,\"arch\":\"arm32\",\"b\":0,\"c\":1,\"family\":\"read-order\"}"],"fn":"scenario","ok":"[[\"register\",\"r0\",256],[\"register\",\"r1\",7],[\"after\",292,292,32,true],[\"physical\",512,7,false]]"}
+{"args":["{\"a\":2,\"arch\":\"arm32\",\"b\":1,\"c\":0,\"family\":\"read-order\"}"],"fn":"scenario","ok":"[[\"register\",\"r1\",3],[\"after\",1044,1044,32,false],[\"physical\",512,3,false]]"}
+{"args":["{\"a\":2,\"arch\":\"arm32\",\"b\":1,\"c\":1,\"family\":\"read-order\"}"],"fn":"scenario","ok":"[[\"register\",\"r1\",3],[\"after\",1044,1044,32,false],[\"physical\",512,3,false]]"}
+{"args":["{\"a\":0,\"arch\":\"aarch64\",\"b\":0,\"c\":0,\"family\":\"init\"}"],"fn":"scenario","ok":"[[\"initial\",276,276,64,false],[\"second\",540,540,64,false],[\"retained\",276,true]]"}
+{"args":["{\"a\":0,\"arch\":\"aarch64\",\"b\":0,\"c\":1,\"family\":\"init\"}"],"fn":"scenario","ok":"[[\"initial\",252,252,64,false],[\"second\",500,500,64,false],[\"retained\",252,true]]"}
+{"args":["{\"a\":0,\"arch\":\"aarch64\",\"b\":0,\"c\":2,\"family\":\"init\"}"],"fn":"scenario","ok":"[[\"initial\",1044,1044,64,false],[\"second\",1052,1052,64,false],[\"retained\",1044,true]]"}
+{"args":["{\"a\":0,\"arch\":\"aarch64\",\"b\":0,\"c\":3,\"family\":\"init\"}"],"fn":"scenario","ok":"[[\"initial\",1020,1020,64,false],[\"second\",1012,1012,64,false],[\"retained\",1020,true]]"}
+{"args":["{\"a\":0,\"arch\":\"aarch64\",\"b\":1,\"c\":0,\"family\":\"init\"}"],"fn":"scenario","ok":"[[\"initial\",276,276,64,false],[\"second\",540,540,64,false],[\"retained\",276,true]]"}
+{"args":["{\"a\":0,\"arch\":\"aarch64\",\"b\":1,\"c\":1,\"family\":\"init\"}"],"fn":"scenario","ok":"[[\"initial\",252,252,64,false],[\"second\",500,500,64,false],[\"retained\",252,true]]"}
+{"args":["{\"a\":0,\"arch\":\"aarch64\",\"b\":1,\"c\":2,\"family\":\"init\"}"],"fn":"scenario","ok":"[[\"initial\",1044,1044,64,false],[\"second\",1052,1052,64,false],[\"retained\",1044,true]]"}
+{"args":["{\"a\":0,\"arch\":\"aarch64\",\"b\":1,\"c\":3,\"family\":\"init\"}"],"fn":"scenario","ok":"[[\"initial\",1020,1020,64,false],[\"second\",1012,1012,64,false],[\"retained\",1020,true]]"}
+{"args":["{\"a\":0,\"arch\":\"aarch64\",\"b\":2,\"c\":0,\"family\":\"init\"}"],"fn":"scenario","ok":"[[\"initial\",276,276,64,false],[\"second\",540,540,64,false],[\"retained\",276,true]]"}
+{"args":["{\"a\":0,\"arch\":\"aarch64\",\"b\":2,\"c\":1,\"family\":\"init\"}"],"fn":"scenario","ok":"[[\"initial\",252,252,64,false],[\"second\",500,500,64,false],[\"retained\",252,true]]"}
+{"args":["{\"a\":0,\"arch\":\"aarch64\",\"b\":2,\"c\":2,\"family\":\"init\"}"],"fn":"scenario","ok":"[[\"initial\",1044,1044,64,false],[\"second\",1052,1052,64,false],[\"retained\",1044,true]]"}
+{"args":["{\"a\":0,\"arch\":\"aarch64\",\"b\":2,\"c\":3,\"family\":\"init\"}"],"fn":"scenario","ok":"[[\"initial\",1020,1020,64,false],[\"second\",1012,1012,64,false],[\"retained\",1020,true]]"}
+{"args":["{\"a\":1,\"arch\":\"aarch64\",\"b\":0,\"c\":0,\"family\":\"init\"}"],"fn":"scenario","ok":"[[\"initial\",276,276,64,false],[\"second\",540,540,64,false],[\"retained\",276,true]]"}
+{"args":["{\"a\":1,\"arch\":\"aarch64\",\"b\":0,\"c\":1,\"family\":\"init\"}"],"fn":"scenario","ok":"[[\"initial\",252,252,64,false],[\"second\",500,500,64,false],[\"retained\",252,true]]"}
+{"args":["{\"a\":1,\"arch\":\"aarch64\",\"b\":0,\"c\":2,\"family\":\"init\"}"],"fn":"scenario","ok":"[[\"initial\",1044,1044,64,false],[\"second\",1052,1052,64,false],[\"retained\",1044,true]]"}
+{"args":["{\"a\":1,\"arch\":\"aarch64\",\"b\":0,\"c\":3,\"family\":\"init\"}"],"fn":"scenario","ok":"[[\"initial\",1020,1020,64,false],[\"second\",1012,1012,64,false],[\"retained\",1020,true]]"}
+{"args":["{\"a\":1,\"arch\":\"aarch64\",\"b\":1,\"c\":0,\"family\":\"init\"}"],"fn":"scenario","ok":"[[\"initial\",276,276,64,false],[\"second\",540,540,64,false],[\"retained\",276,true]]"}
+{"args":["{\"a\":1,\"arch\":\"aarch64\",\"b\":1,\"c\":1,\"family\":\"init\"}"],"fn":"scenario","ok":"[[\"initial\",252,252,64,false],[\"second\",500,500,64,false],[\"retained\",252,true]]"}
+{"args":["{\"a\":1,\"arch\":\"aarch64\",\"b\":1,\"c\":2,\"family\":\"init\"}"],"fn":"scenario","ok":"[[\"initial\",1044,1044,64,false],[\"second\",1052,1052,64,false],[\"retained\",1044,true]]"}
+{"args":["{\"a\":1,\"arch\":\"aarch64\",\"b\":1,\"c\":3,\"family\":\"init\"}"],"fn":"scenario","ok":"[[\"initial\",1020,1020,64,false],[\"second\",1012,1012,64,false],[\"retained\",1020,true]]"}
+{"args":["{\"a\":1,\"arch\":\"aarch64\",\"b\":2,\"c\":0,\"family\":\"init\"}"],"fn":"scenario","ok":"[[\"initial\",276,276,64,false],[\"second\",540,540,64,false],[\"retained\",276,true]]"}
+{"args":["{\"a\":1,\"arch\":\"aarch64\",\"b\":2,\"c\":1,\"family\":\"init\"}"],"fn":"scenario","ok":"[[\"initial\",252,252,64,false],[\"second\",500,500,64,false],[\"retained\",252,true]]"}
+{"args":["{\"a\":1,\"arch\":\"aarch64\",\"b\":2,\"c\":2,\"family\":\"init\"}"],"fn":"scenario","ok":"[[\"initial\",1044,1044,64,false],[\"second\",1052,1052,64,false],[\"retained\",1044,true]]"}
+{"args":["{\"a\":1,\"arch\":\"aarch64\",\"b\":2,\"c\":3,\"family\":\"init\"}"],"fn":"scenario","ok":"[[\"initial\",1020,1020,64,false],[\"second\",1012,1012,64,false],[\"retained\",1020,true]]"}
+{"args":["{\"a\":2,\"arch\":\"aarch64\",\"b\":0,\"c\":0,\"family\":\"init\"}"],"fn":"scenario","ok":"[[\"initial\",276,276,64,false],[\"second\",276,540,64,false],[\"retained\",276,true]]"}
+{"args":["{\"a\":2,\"arch\":\"aarch64\",\"b\":0,\"c\":1,\"family\":\"init\"}"],"fn":"scenario","ok":"[[\"initial\",252,252,64,false],[\"second\",252,500,64,false],[\"retained\",252,true]]"}
+{"args":["{\"a\":2,\"arch\":\"aarch64\",\"b\":0,\"c\":2,\"family\":\"init\"}"],"fn":"scenario","ok":"[[\"initial\",1044,1044,64,false],[\"second\",1044,1052,64,false],[\"retained\",1044,true]]"}
+{"args":["{\"a\":2,\"arch\":\"aarch64\",\"b\":0,\"c\":3,\"family\":\"init\"}"],"fn":"scenario","ok":"[[\"initial\",1020,1020,64,false],[\"second\",1020,1012,64,false],[\"retained\",1020,true]]"}
+{"args":["{\"a\":2,\"arch\":\"aarch64\",\"b\":1,\"c\":0,\"family\":\"init\"}"],"fn":"scenario","ok":"[[\"initial\",8192,276,64,false],[\"second\",8192,540,64,false],[\"retained\",276,true]]"}
+{"args":["{\"a\":2,\"arch\":\"aarch64\",\"b\":1,\"c\":1,\"family\":\"init\"}"],"fn":"scenario","ok":"[[\"initial\",8192,252,64,false],[\"second\",8192,500,64,false],[\"retained\",252,true]]"}
+{"args":["{\"a\":2,\"arch\":\"aarch64\",\"b\":1,\"c\":2,\"family\":\"init\"}"],"fn":"scenario","ok":"[[\"initial\",8192,1044,64,false],[\"second\",8192,1052,64,false],[\"retained\",1044,true]]"}
+{"args":["{\"a\":2,\"arch\":\"aarch64\",\"b\":1,\"c\":3,\"family\":\"init\"}"],"fn":"scenario","ok":"[[\"initial\",8192,1020,64,false],[\"second\",8192,1012,64,false],[\"retained\",1020,true]]"}
+{"args":["{\"a\":2,\"arch\":\"aarch64\",\"b\":2,\"c\":0,\"family\":\"init\"}"],"fn":"scenario","ok":"[[\"initial\",18446744073709551615,276,64,false],[\"second\",18446744073709551615,540,64,false],[\"retained\",276,true]]"}
+{"args":["{\"a\":2,\"arch\":\"aarch64\",\"b\":2,\"c\":1,\"family\":\"init\"}"],"fn":"scenario","ok":"[[\"initial\",18446744073709551615,252,64,false],[\"second\",18446744073709551615,500,64,false],[\"retained\",252,true]]"}
+{"args":["{\"a\":2,\"arch\":\"aarch64\",\"b\":2,\"c\":2,\"family\":\"init\"}"],"fn":"scenario","ok":"[[\"initial\",18446744073709551615,1044,64,false],[\"second\",18446744073709551615,1052,64,false],[\"retained\",1044,true]]"}
+{"args":["{\"a\":2,\"arch\":\"aarch64\",\"b\":2,\"c\":3,\"family\":\"init\"}"],"fn":"scenario","ok":"[[\"initial\",18446744073709551615,1020,64,false],[\"second\",18446744073709551615,1012,64,false],[\"retained\",1020,true]]"}
+{"args":["{\"a\":3,\"arch\":\"aarch64\",\"b\":0,\"c\":0,\"family\":\"init\"}"],"fn":"scenario","ok":"[[\"initial\",276,276,64,false],[\"second\",540,540,64,false],[\"retained\",276,true]]"}
+{"args":["{\"a\":3,\"arch\":\"aarch64\",\"b\":0,\"c\":1,\"family\":\"init\"}"],"fn":"scenario","ok":"[[\"initial\",252,252,64,false],[\"second\",500,500,64,false],[\"retained\",252,true]]"}
+{"args":["{\"a\":3,\"arch\":\"aarch64\",\"b\":0,\"c\":2,\"family\":\"init\"}"],"fn":"scenario","ok":"[[\"initial\",1044,1044,64,false],[\"second\",1052,1052,64,false],[\"retained\",1044,true]]"}
+{"args":["{\"a\":3,\"arch\":\"aarch64\",\"b\":0,\"c\":3,\"family\":\"init\"}"],"fn":"scenario","ok":"[[\"initial\",1020,1020,64,false],[\"second\",1012,1012,64,false],[\"retained\",1020,true]]"}
+{"args":["{\"a\":3,\"arch\":\"aarch64\",\"b\":1,\"c\":0,\"family\":\"init\"}"],"fn":"scenario","ok":"[[\"initial\",276,276,64,false],[\"second\",540,540,64,false],[\"retained\",276,true]]"}
+{"args":["{\"a\":3,\"arch\":\"aarch64\",\"b\":1,\"c\":1,\"family\":\"init\"}"],"fn":"scenario","ok":"[[\"initial\",252,252,64,false],[\"second\",500,500,64,false],[\"retained\",252,true]]"}
+{"args":["{\"a\":3,\"arch\":\"aarch64\",\"b\":1,\"c\":2,\"family\":\"init\"}"],"fn":"scenario","ok":"[[\"initial\",1044,1044,64,false],[\"second\",1052,1052,64,false],[\"retained\",1044,true]]"}
+{"args":["{\"a\":3,\"arch\":\"aarch64\",\"b\":1,\"c\":3,\"family\":\"init\"}"],"fn":"scenario","ok":"[[\"initial\",1020,1020,64,false],[\"second\",1012,1012,64,false],[\"retained\",1020,true]]"}
+{"args":["{\"a\":3,\"arch\":\"aarch64\",\"b\":2,\"c\":0,\"family\":\"init\"}"],"fn":"scenario","ok":"[[\"initial\",276,276,64,false],[\"second\",540,540,64,false],[\"retained\",276,true]]"}
+{"args":["{\"a\":3,\"arch\":\"aarch64\",\"b\":2,\"c\":1,\"family\":\"init\"}"],"fn":"scenario","ok":"[[\"initial\",252,252,64,false],[\"second\",500,500,64,false],[\"retained\",252,true]]"}
+{"args":["{\"a\":3,\"arch\":\"aarch64\",\"b\":2,\"c\":2,\"family\":\"init\"}"],"fn":"scenario","ok":"[[\"initial\",1044,1044,64,false],[\"second\",1052,1052,64,false],[\"retained\",1044,true]]"}
+{"args":["{\"a\":3,\"arch\":\"aarch64\",\"b\":2,\"c\":3,\"family\":\"init\"}"],"fn":"scenario","ok":"[[\"initial\",1020,1020,64,false],[\"second\",1012,1012,64,false],[\"retained\",1020,true]]"}
+{"args":["{\"a\":0,\"arch\":\"aarch64\",\"b\":0,\"c\":0,\"family\":\"refresh\"}"],"fn":"scenario","ok":"[[\"read\",90],[\"after\",8192,0,0,false],[\"retained\",0,false]]"}
+{"args":["{\"a\":0,\"arch\":\"aarch64\",\"b\":0,\"c\":1,\"family\":\"refresh\"}"],"fn":"scenario","ok":"[[\"read\",90],[\"after\",8192,0,0,false],[\"retained\",0,false]]"}
+{"args":["{\"a\":0,\"arch\":\"aarch64\",\"b\":0,\"c\":2,\"family\":\"refresh\"}"],"fn":"scenario","ok":"[[\"read\",90],[\"after\",0,0,0,false],[\"retained\",0,false]]"}
+{"args":["{\"a\":0,\"arch\":\"aarch64\",\"b\":0,\"c\":3,\"family\":\"refresh\"}"],"fn":"scenario","ok":"[[\"read\",90],[\"after\",0,0,0,false],[\"retained\",0,false]]"}
+{"args":["{\"a\":0,\"arch\":\"aarch64\",\"b\":1,\"c\":0,\"family\":\"refresh\"}"],"fn":"scenario","ok":"[[\"read\",90],[\"after\",276,276,64,false],[\"retained\",276,false]]"}
+{"args":["{\"a\":0,\"arch\":\"aarch64\",\"b\":1,\"c\":1,\"family\":\"refresh\"}"],"fn":"scenario","ok":"[[\"read\",90],[\"after\",276,276,64,false],[\"retained\",276,false]]"}
+{"args":["{\"a\":0,\"arch\":\"aarch64\",\"b\":1,\"c\":2,\"family\":\"refresh\"}"],"fn":"scenario","ok":"[[\"read\",90],[\"after\",276,276,64,false],[\"retained\",276,false]]"}
+{"args":["{\"a\":0,\"arch\":\"aarch64\",\"b\":1,\"c\":3,\"family\":\"refresh\"}"],"fn":"scenario","ok":"[[\"read\",90],[\"after\",276,276,64,false],[\"retained\",276,false]]"}
+{"args":["{\"a\":1,\"arch\":\"aarch64\",\"b\":0,\"c\":0,\"family\":\"refresh\"}"],"fn":"scenario","ok":"[[\"read\",90],[\"after\",8192,0,0,false],[\"retained\",0,false]]"}
+{"args":["{\"a\":1,\"arch\":\"aarch64\",\"b\":0,\"c\":1,\"family\":\"refresh\"}"],"fn":"scenario","ok":"[[\"hook0\",8192,0,0,false],[\"read\",90],[\"after\",8192,0,0,false],[\"retained\",0,false]]"}
+{"args":["{\"a\":1,\"arch\":\"aarch64\",\"b\":0,\"c\":2,\"family\":\"refresh\"}"],"fn":"scenario","ok":"[[\"read\",90],[\"after\",0,0,0,false],[\"retained\",0,false]]"}
+{"args":["{\"a\":1,\"arch\":\"aarch64\",\"b\":0,\"c\":3,\"family\":\"refresh\"}"],"fn":"scenario","ok":"[[\"hook0\",0,0,0,false],[\"read\",90],[\"after\",0,0,0,false],[\"retained\",0,false]]"}
+{"args":["{\"a\":1,\"arch\":\"aarch64\",\"b\":1,\"c\":0,\"family\":\"refresh\"}"],"fn":"scenario","ok":"[[\"read\",90],[\"after\",276,276,64,false],[\"retained\",276,false]]"}
+{"args":["{\"a\":1,\"arch\":\"aarch64\",\"b\":1,\"c\":1,\"family\":\"refresh\"}"],"fn":"scenario","ok":"[[\"hook0\",276,276,64,false],[\"register\",\"x0\",512],[\"register\",\"x1\",5],[\"read\",170],[\"after\",540,540,64,false],[\"retained\",276,true]]"}
+{"args":["{\"a\":1,\"arch\":\"aarch64\",\"b\":1,\"c\":2,\"family\":\"refresh\"}"],"fn":"scenario","ok":"[[\"read\",90],[\"after\",276,276,64,false],[\"retained\",276,false]]"}
+{"args":["{\"a\":1,\"arch\":\"aarch64\",\"b\":1,\"c\":3,\"family\":\"refresh\"}"],"fn":"scenario","ok":"[[\"hook0\",276,276,64,false],[\"register\",\"x0\",512],[\"register\",\"x1\",5],[\"read\",170],[\"after\",540,540,64,false],[\"retained\",276,true]]"}
+{"args":["{\"a\":2,\"arch\":\"aarch64\",\"b\":0,\"c\":0,\"family\":\"refresh\"}"],"fn":"scenario","ok":"[[\"read\",90],[\"after\",8192,0,0,false],[\"retained\",0,false]]"}
+{"args":["{\"a\":2,\"arch\":\"aarch64\",\"b\":0,\"c\":1,\"family\":\"refresh\"}"],"fn":"scenario","ok":"[[\"hook0\",8192,0,0,false],[\"hook1\",8192,0,0,false],[\"read\",90],[\"after\",8192,0,0,false],[\"retained\",0,false]]"}
+{"args":["{\"a\":2,\"arch\":\"aarch64\",\"b\":0,\"c\":2,\"family\":\"refresh\"}"],"fn":"scenario","ok":"[[\"read\",90],[\"after\",0,0,0,false],[\"retained\",0,false]]"}
+{"args":["{\"a\":2,\"arch\":\"aarch64\",\"b\":0,\"c\":3,\"family\":\"refresh\"}"],"fn":"scenario","ok":"[[\"hook0\",0,0,0,false],[\"hook1\",0,0,0,false],[\"read\",90],[\"after\",0,0,0,false],[\"retained\",0,false]]"}
+{"args":["{\"a\":2,\"arch\":\"aarch64\",\"b\":1,\"c\":0,\"family\":\"refresh\"}"],"fn":"scenario","ok":"[[\"read\",90],[\"after\",276,276,64,false],[\"retained\",276,false]]"}
+{"args":["{\"a\":2,\"arch\":\"aarch64\",\"b\":1,\"c\":1,\"family\":\"refresh\"}"],"fn":"scenario","ok":"[[\"hook0\",276,276,64,false],[\"register\",\"x0\",512],[\"register\",\"x1\",5],[\"hook1\",540,540,64,false],[\"register\",\"x0\",768],[\"register\",\"x1\",6],[\"read\",187],[\"after\",800,800,64,false],[\"retained\",276,true]]"}
+{"args":["{\"a\":2,\"arch\":\"aarch64\",\"b\":1,\"c\":2,\"family\":\"refresh\"}"],"fn":"scenario","ok":"[[\"read\",90],[\"after\",276,276,64,false],[\"retained\",276,false]]"}
+{"args":["{\"a\":2,\"arch\":\"aarch64\",\"b\":1,\"c\":3,\"family\":\"refresh\"}"],"fn":"scenario","ok":"[[\"hook0\",276,276,64,false],[\"register\",\"x0\",512],[\"register\",\"x1\",5],[\"hook1\",540,540,64,false],[\"register\",\"x0\",768],[\"register\",\"x1\",6],[\"read\",187],[\"after\",800,800,64,false],[\"retained\",276,true]]"}
+{"args":["{\"a\":0,\"arch\":\"aarch64\",\"b\":0,\"c\":0,\"family\":\"failure\"}"],"fn":"scenario","ok":"[[\"hook0\",276,276,64,false],[\"read\",\"lea memory failure\"],[\"after\",276,276,64,false],[\"retained\",276,false]]"}
+{"args":["{\"a\":0,\"arch\":\"aarch64\",\"b\":0,\"c\":1,\"family\":\"failure\"}"],"fn":"scenario","ok":"[[\"hook0\",276,276,64,false],[\"read\",\"lea memory failure\"],[\"after\",276,276,64,false],[\"retry\",90],[\"register\",\"x0\",512],[\"register-retry\",512],[\"retained\",276,false]]"}
+{"args":["{\"a\":0,\"arch\":\"aarch64\",\"b\":1,\"c\":0,\"family\":\"failure\"}"],"fn":"scenario","ok":"[[\"hook0\",276,276,64,false],[\"read\",\"lea memory failure\"],[\"after\",276,276,64,false],[\"retained\",276,false]]"}
+{"args":["{\"a\":0,\"arch\":\"aarch64\",\"b\":1,\"c\":1,\"family\":\"failure\"}"],"fn":"scenario","ok":"[[\"hook0\",276,276,64,false],[\"read\",\"lea memory failure\"],[\"after\",276,276,64,false],[\"retry\",90],[\"register\",\"x0\",512],[\"register-retry\",512],[\"retained\",276,false]]"}
+{"args":["{\"a\":1,\"arch\":\"aarch64\",\"b\":0,\"c\":0,\"family\":\"failure\"}"],"fn":"scenario","ok":"[[\"hook0\",276,276,64,false],[\"register\",\"x0\",512],[\"read\",\"lea register failure\"],[\"after\",276,276,64,false],[\"retained\",276,false]]"}
+{"args":["{\"a\":1,\"arch\":\"aarch64\",\"b\":0,\"c\":1,\"family\":\"failure\"}"],"fn":"scenario","ok":"[[\"hook0\",276,276,64,false],[\"register\",\"x0\",512],[\"read\",\"lea register failure\"],[\"after\",276,276,64,false],[\"retry\",90],[\"register-retry\",512],[\"retained\",276,false]]"}
+{"args":["{\"a\":1,\"arch\":\"aarch64\",\"b\":1,\"c\":0,\"family\":\"failure\"}"],"fn":"scenario","ok":"[[\"hook0\",276,276,64,false],[\"register\",\"x0\",512],[\"read\",\"lea register failure\"],[\"after\",276,276,64,false],[\"retained\",276,false]]"}
+{"args":["{\"a\":1,\"arch\":\"aarch64\",\"b\":1,\"c\":1,\"family\":\"failure\"}"],"fn":"scenario","ok":"[[\"hook0\",276,276,64,false],[\"register\",\"x0\",512],[\"read\",\"lea register failure\"],[\"after\",276,276,64,false],[\"retry\",90],[\"register-retry\",512],[\"retained\",276,false]]"}
+{"args":["{\"a\":0,\"arch\":\"aarch64\",\"b\":0,\"c\":0,\"family\":\"symbolic\"}"],"fn":"scenario","ok":"[[\"initial\",276,276,64,true],[\"live\",276,532,64,true],[\"rebuilt\",276,532,64,true],[\"retained\",532,true,true]]"}
+{"args":["{\"a\":0,\"arch\":\"aarch64\",\"b\":0,\"c\":1,\"family\":\"symbolic\"}"],"fn":"scenario","ok":"[[\"initial\",276,276,64,true],[\"live\",276,532,64,true],[\"rebuilt\",276,532,64,true],[\"retained\",532,true,true]]"}
+{"args":["{\"a\":0,\"arch\":\"aarch64\",\"b\":1,\"c\":0,\"family\":\"symbolic\"}"],"fn":"scenario","ok":"[[\"initial\",276,276,64,true],[\"live\",276,532,64,true],[\"rebuilt\",532,532,64,true],[\"retained\",532,true,true]]"}
+{"args":["{\"a\":0,\"arch\":\"aarch64\",\"b\":1,\"c\":1,\"family\":\"symbolic\"}"],"fn":"scenario","ok":"[[\"initial\",276,276,64,true],[\"live\",276,532,64,true],[\"rebuilt\",532,532,64,true],[\"retained\",532,true,true]]"}
+{"args":["{\"a\":1,\"arch\":\"aarch64\",\"b\":0,\"c\":0,\"family\":\"symbolic\"}"],"fn":"scenario","ok":"[[\"initial\",276,276,64,true],[\"live\",276,276,64,true],[\"rebuilt\",276,532,64,false],[\"retained\",276,true,true]]"}
+{"args":["{\"a\":1,\"arch\":\"aarch64\",\"b\":0,\"c\":1,\"family\":\"symbolic\"}"],"fn":"scenario","ok":"[[\"initial\",276,276,64,true],[\"live\",276,276,64,true],[\"rebuilt\",276,532,64,false],[\"retained\",276,true,true]]"}
+{"args":["{\"a\":1,\"arch\":\"aarch64\",\"b\":1,\"c\":0,\"family\":\"symbolic\"}"],"fn":"scenario","ok":"[[\"initial\",276,276,64,true],[\"live\",276,276,64,true],[\"rebuilt\",532,532,64,false],[\"retained\",276,true,true]]"}
+{"args":["{\"a\":1,\"arch\":\"aarch64\",\"b\":1,\"c\":1,\"family\":\"symbolic\"}"],"fn":"scenario","ok":"[[\"initial\",276,276,64,true],[\"live\",276,276,64,true],[\"rebuilt\",532,532,64,false],[\"retained\",276,true,true]]"}
+{"args":["{\"a\":0,\"arch\":\"aarch64\",\"b\":0,\"c\":0,\"family\":\"boundary\"}"],"fn":"scenario","ok":"[[\"unconfigured\",\"Context::checkSymbolic(): Symbolic engine is undefined, you should define an architecture first.\"],[\"after\",8192,0,0,false]]"}
+{"args":["{\"a\":0,\"arch\":\"aarch64\",\"b\":1,\"c\":0,\"family\":\"boundary\"}"],"fn":"scenario","ok":"[[\"unconfigured\",\"Context::checkSymbolic(): Symbolic engine is undefined, you should define an architecture first.\"],[\"after\",8192,0,0,false]]"}
+{"args":["{\"a\":1,\"arch\":\"aarch64\",\"b\":0,\"c\":0,\"family\":\"boundary\"}"],"fn":"scenario","ok":"[[\"zero-width\",0,7,8,false],[\"same\",true]]"}
+{"args":["{\"a\":1,\"arch\":\"aarch64\",\"b\":1,\"c\":0,\"family\":\"boundary\"}"],"fn":"scenario","ok":"[[\"zero-width\",0,7,8,false],[\"same\",true]]"}
+{"args":["{\"a\":2,\"arch\":\"aarch64\",\"b\":0,\"c\":0,\"family\":\"boundary\"}"],"fn":"scenario","ok":"[[\"base-width\",276,276,64,false]]"}
+{"args":["{\"a\":2,\"arch\":\"aarch64\",\"b\":1,\"c\":0,\"family\":\"boundary\"}"],"fn":"scenario","ok":"[[\"base-width\",276,276,64,false]]"}
+{"args":["{\"a\":3,\"arch\":\"aarch64\",\"b\":0,\"c\":0,\"family\":\"boundary\"}"],"fn":"scenario","ok":"[[\"displacement-width\",255,255,8,false]]"}
+{"args":["{\"a\":3,\"arch\":\"aarch64\",\"b\":1,\"c\":0,\"family\":\"boundary\"}"],"fn":"scenario","ok":"[[\"displacement-width\",255,255,8,false]]"}
+{"args":["{\"a\":0,\"arch\":\"aarch64\",\"b\":0,\"c\":0,\"family\":\"read-order\"}"],"fn":"scenario","ok":"[[\"register\",\"x0\",256],[\"register\",\"x1\",7],[\"after\",292,292,64,false],[\"physical\",256,7,false]]"}
+{"args":["{\"a\":0,\"arch\":\"aarch64\",\"b\":0,\"c\":1,\"family\":\"read-order\"}"],"fn":"scenario","ok":"[[\"register\",\"x0\",256],[\"register\",\"x1\",7],[\"after\",292,292,64,true],[\"physical\",256,7,true]]"}
+{"args":["{\"a\":0,\"arch\":\"aarch64\",\"b\":1,\"c\":0,\"family\":\"read-order\"}"],"fn":"scenario","ok":"[[\"register\",\"x1\",3],[\"after\",1044,1044,64,false],[\"physical\",256,3,false]]"}
+{"args":["{\"a\":0,\"arch\":\"aarch64\",\"b\":1,\"c\":1,\"family\":\"read-order\"}"],"fn":"scenario","ok":"[[\"register\",\"x1\",3],[\"after\",1044,1044,64,false],[\"physical\",256,3,true]]"}
+{"args":["{\"a\":1,\"arch\":\"aarch64\",\"b\":0,\"c\":0,\"family\":\"read-order\"}"],"fn":"scenario","ok":"[[\"register\",\"x0\",256],[\"register\",\"x1\",3],[\"after\",276,276,64,false],[\"physical\",512,3,false]]"}
+{"args":["{\"a\":1,\"arch\":\"aarch64\",\"b\":0,\"c\":1,\"family\":\"read-order\"}"],"fn":"scenario","ok":"[[\"register\",\"x0\",256],[\"register\",\"x1\",3],[\"after\",276,276,64,true],[\"physical\",512,3,false]]"}
+{"args":["{\"a\":1,\"arch\":\"aarch64\",\"b\":1,\"c\":0,\"family\":\"read-order\"}"],"fn":"scenario","ok":"[[\"register\",\"x1\",3],[\"after\",1044,1044,64,false],[\"physical\",512,3,false]]"}
+{"args":["{\"a\":1,\"arch\":\"aarch64\",\"b\":1,\"c\":1,\"family\":\"read-order\"}"],"fn":"scenario","ok":"[[\"register\",\"x1\",3],[\"after\",1044,1044,64,false],[\"physical\",512,3,false]]"}
+{"args":["{\"a\":2,\"arch\":\"aarch64\",\"b\":0,\"c\":0,\"family\":\"read-order\"}"],"fn":"scenario","ok":"[[\"register\",\"x0\",256],[\"register\",\"x1\",7],[\"after\",292,292,64,false],[\"physical\",512,7,false]]"}
+{"args":["{\"a\":2,\"arch\":\"aarch64\",\"b\":0,\"c\":1,\"family\":\"read-order\"}"],"fn":"scenario","ok":"[[\"register\",\"x0\",256],[\"register\",\"x1\",7],[\"after\",292,292,64,true],[\"physical\",512,7,false]]"}
+{"args":["{\"a\":2,\"arch\":\"aarch64\",\"b\":1,\"c\":0,\"family\":\"read-order\"}"],"fn":"scenario","ok":"[[\"register\",\"x1\",3],[\"after\",1044,1044,64,false],[\"physical\",512,3,false]]"}
+{"args":["{\"a\":2,\"arch\":\"aarch64\",\"b\":1,\"c\":1,\"family\":\"read-order\"}"],"fn":"scenario","ok":"[[\"register\",\"x1\",3],[\"after\",1044,1044,64,false],[\"physical\",512,3,false]]"}
+{"args":["{\"a\":-0,\"arch\":\"arm32\",\"b\":0,\"c\":0,\"family\":\"init\"}"],"fn":"scenario","ok":"[[\"initial\",276,276,32,false],[\"second\",540,540,32,false],[\"retained\",276,true]]"}
+{"args":["{\"a\":0,\"\\u0061rch\":\"arm32\",\"b\":0,\"c\":0,\"family\":\"init\"}"],"fn":"scenario","ok":"[[\"initial\",276,276,32,false],[\"second\",540,540,32,false],[\"retained\",276,true]]"}
+{"args":["{\"c\":0,\"b\":0,\"a\":0,\"family\":\"init\",\"arch\":\"arm32\"}"],"fn":"scenario","ok":"[[\"initial\",276,276,32,false],[\"second\",540,540,32,false],[\"retained\",276,true]]"}
+{"args":["{\"a\":999,\"a\":0,\"arch\":\"arm32\",\"b\":0,\"c\":0,\"family\":\"init\"}"],"fn":"scenario","ok":"[[\"initial\",276,276,32,false],[\"second\",540,540,32,false],[\"retained\",276,true]]"}
+{"args":["{\"a\":-0.0,\"arch\":\"arm32\",\"b\":0,\"c\":0,\"family\":\"init\"}"],"fn":"scenario","ok":"\"invalid request\""}
+{"args":["{\"a\":0e0,\"arch\":\"arm32\",\"b\":0,\"c\":0,\"family\":\"init\"}"],"fn":"scenario","ok":"\"invalid request\""}
+{"args":["{\"a\":false,\"arch\":\"arm32\",\"b\":0,\"c\":0,\"family\":\"init\"}"],"fn":"scenario","ok":"\"invalid request\""}
+{"args":["{\"a\":1e9999,\"arch\":\"arm32\",\"b\":0,\"c\":0,\"family\":\"init\"}"],"fn":"scenario","ok":"\"invalid request\""}
+{"args":["{\"a\":0,\"arch\":\"arm\uff13\uff12\",\"b\":0,\"c\":0,\"family\":\"init\"}"],"fn":"scenario","ok":"\"invalid request\""}
+{"args":["{\"a\":0,\"arch\":\"arm32\",\"b\":0,\"c\":0,\"family\":\"\u521d\u59cb\u5316\"}"],"fn":"scenario","ok":"\"invalid request\""}
+{"args":["{\"arch\":\"arm32\",\"family\":\"boundary\",\"a\":0,\"b\":0,\"c\":1}"],"fn":"scenario","ok":"\"invalid request\""}
+{"args":[""],"fn":"scenario","ok":"\"invalid request\""}
+{"args":["null"],"fn":"scenario","ok":"\"invalid request\""}
+{"args":["[]"],"fn":"scenario","ok":"\"invalid request\""}
+{"args":["{}"],"fn":"scenario","ok":"\"invalid request\""}
+{"args":["false"],"fn":"scenario","ok":"\"invalid request\""}
+{"args":["\"text\""],"fn":"scenario","ok":"\"invalid request\""}
+{"args":["{"],"fn":"scenario","ok":"\"invalid request\""}
+{"args":["NaN"],"fn":"scenario","ok":"\"invalid request\""}
+{"args":["{\"arch\": null, \"family\": \"init\", \"a\": 0, \"b\": 0, \"c\": 0}"],"fn":"scenario","ok":"\"invalid request\""}
+{"args":["{\"arch\": \"x86\", \"family\": \"init\", \"a\": 0, \"b\": 0, \"c\": 0}"],"fn":"scenario","ok":"\"invalid request\""}
+{"args":["{\"arch\": 0, \"family\": \"init\", \"a\": 0, \"b\": 0, \"c\": 0}"],"fn":"scenario","ok":"\"invalid request\""}
+{"args":["{\"arch\": [], \"family\": \"init\", \"a\": 0, \"b\": 0, \"c\": 0}"],"fn":"scenario","ok":"\"invalid request\""}
+{"args":["{\"arch\": \"arm32\", \"family\": null, \"a\": 0, \"b\": 0, \"c\": 0}"],"fn":"scenario","ok":"\"invalid request\""}
+{"args":["{\"arch\": \"arm32\", \"family\": \"unknown\", \"a\": 0, \"b\": 0, \"c\": 0}"],"fn":"scenario","ok":"\"invalid request\""}
+{"args":["{\"arch\": \"arm32\", \"family\": 0, \"a\": 0, \"b\": 0, \"c\": 0}"],"fn":"scenario","ok":"\"invalid request\""}
+{"args":["{\"arch\": \"arm32\", \"family\": {}, \"a\": 0, \"b\": 0, \"c\": 0}"],"fn":"scenario","ok":"\"invalid request\""}
+{"args":["{\"arch\": \"arm32\", \"family\": \"init\", \"a\": -1, \"b\": 0, \"c\": 0}"],"fn":"scenario","ok":"\"invalid request\""}
+{"args":["{\"arch\": \"arm32\", \"family\": \"init\", \"a\": 4, \"b\": 0, \"c\": 0}"],"fn":"scenario","ok":"\"invalid request\""}
+{"args":["{\"arch\": \"arm32\", \"family\": \"init\", \"a\": true, \"b\": 0, \"c\": 0}"],"fn":"scenario","ok":"\"invalid request\""}
+{"args":["{\"arch\": \"arm32\", \"family\": \"init\", \"a\": 0.0, \"b\": 0, \"c\": 0}"],"fn":"scenario","ok":"\"invalid request\""}
+{"args":["{\"arch\": \"arm32\", \"family\": \"init\", \"a\": \"0\", \"b\": 0, \"c\": 0}"],"fn":"scenario","ok":"\"invalid request\""}
+{"args":["{\"arch\": \"arm32\", \"family\": \"init\", \"a\": null, \"b\": 0, \"c\": 0}"],"fn":"scenario","ok":"\"invalid request\""}
+{"args":["{\"arch\": \"arm32\", \"family\": \"init\", \"a\": 18446744073709551616, \"b\": 0, \"c\": 0}"],"fn":"scenario","ok":"\"invalid request\""}
+{"args":["{\"arch\": \"arm32\", \"family\": \"init\", \"a\": 0, \"b\": -1, \"c\": 0}"],"fn":"scenario","ok":"\"invalid request\""}
+{"args":["{\"arch\": \"arm32\", \"family\": \"init\", \"a\": 0, \"b\": 3, \"c\": 0}"],"fn":"scenario","ok":"\"invalid request\""}
+{"args":["{\"arch\": \"arm32\", \"family\": \"init\", \"a\": 0, \"b\": false, \"c\": 0}"],"fn":"scenario","ok":"\"invalid request\""}
+{"args":["{\"arch\": \"arm32\", \"family\": \"init\", \"a\": 0, \"b\": 0.0, \"c\": 0}"],"fn":"scenario","ok":"\"invalid request\""}
+{"args":["{\"arch\": \"arm32\", \"family\": \"init\", \"a\": 0, \"b\": 0, \"c\": -1}"],"fn":"scenario","ok":"\"invalid request\""}
+{"args":["{\"arch\": \"arm32\", \"family\": \"init\", \"a\": 0, \"b\": 0, \"c\": 4}"],"fn":"scenario","ok":"\"invalid request\""}
+{"args":["{\"arch\": \"arm32\", \"family\": \"init\", \"a\": 0, \"b\": 0, \"c\": true}"],"fn":"scenario","ok":"\"invalid request\""}
+{"args":["{\"arch\": \"arm32\", \"family\": \"init\", \"a\": 0, \"b\": 0, \"c\": 0.0}"],"fn":"scenario","ok":"\"invalid request\""}
+{"args":["{\"arch\": \"arm32\", \"family\": \"init\", \"a\": 0, \"b\": 0, \"c\": 0, \"extra\": 0}"],"fn":"scenario","ok":"\"invalid request\""}
+{"args":["{\"arch\": \"arm32\", \"family\": \"init\", \"a\": 0, \"b\": 0}"],"fn":"scenario","ok":"\"invalid request\""}

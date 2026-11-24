@@ -1,0 +1,13 @@
+{
+  "scenarios": 2626,
+  "runs_per_scenario": 10,
+  "determinism_comparison_native_calls": 26260,
+  "baseline_native_calls": 2626,
+  "independent_invariant_assertions_per_pass": 323682,
+  "observation_rows_per_pass": 392802,
+  "valid_transport_variants": 4,
+  "invalid_transport_cases": 99,
+  "recordable_cases": 2729,
+  "finite_model_boundary": "Only explicit corpus.validate assertions are independently derived; unchecked AST visits, owner roots and weak memberships remain native regression evidence.",
+  "ordering_boundary": "Registry memberships are sorted; range, callback and trace order remain exact."
+}
