@@ -1616,7 +1616,8 @@ impl SymbolicRegistry {
         Ok(())
     }
 
-    fn erase_memory_byte(&mut self, address: u64) {
+    /// Erase `address`'s byte owner and overlapping aligned cache without reading or allocating.
+    pub fn erase_memory_byte(&mut self, address: u64) {
         self.symbolic_bytes.remove(&address);
         self.remove_aligned_memory(address, 1);
     }

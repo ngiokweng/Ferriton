@@ -1,0 +1,12 @@
+{
+  "recorded_cases": 7461,
+  "frozen_inputs": 7250,
+  "sha256": {
+    "rust/memory-concretization-unit/rust-anything.json": "39d399f9ed484920af106ddbc0f51cf04810e412b74e68ba37befa2fcbdadc94",
+    "rust/memory-concretization-unit/cases.jsonl": "e9bc0bc48969154873f2cf9b6bd50844a05ad942fcfc963df2ef1f715a12a031",
+    "rust/memory-concretization-unit/recorded-from.json": "3360af23816f01933283ec3bea516f7fafb2b3596c0d740083aaff13e42e4536",
+    "rust/memory-concretization-unit/src/lib.rs": "143082b4d69b4016f4d1ca403e16095224d23ce22aab3a2db96310d24b2c22d2",
+    "rust/memory-concretization-unit/build.rs": "619d6658e2e4e542a13fb43d8ccbc9403567002142b21f2bcc84c8d7a41eca50",
+    "rust/memory-concretization-unit/python/ferriton_memory_concretization/__init__.py": "2db9ac84fe139393bb63951cd48ea534e86941f11cab217da98b44098878f40c"
+  }
+}

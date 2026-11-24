@@ -1,5 +1,107 @@
 # Triton Rust port map
 
+ADR-079 completes the user-approved ADR-078 memory concretization unit,
+claim `codex-memory-concretization-2026-11-24` (done).
+[Checkpoint](memory-concretization-unit/CHECKPOINT.md) |
+[Validation](memory-concretization-integration/validation.json) |
+[Preservation audit](memory-concretization-integration/AUDIT.md) |
+[Measured map](memory-concretization-integration/PORT_MAP.md).
+
+Context's direct/scoped concretization and automatic byte/access/area write
+tails now dispatch lazy ARRAY and Concretization allocation callbacks.
+Preserve captured-address GET despite temporary operand edits, LEA refresh,
+current-array numeric index width, install/origin-before-erase order,
+nested state, consumed IDs, failure prefixes, suppression and local STORE
+ownership. Outer SET callbacks=false still permits synchronization callbacks.
+Callback-free registry/seeding and production dependencies remain separate.
+
+All 7,461 new cases match; gate passes 12/12 and four shadow modes have zero
+mismatches. Seven new binding-free integration tests, one full-row lifetime
+test and two bridge tests pass. The native observer repeats 7,136 scenarios
+ten times, checking 155,304 explicit assertions over 243,404 rows per pass;
+1,232 vector/pointer pairs agree. The additive lifetime matrix has 48 scenarios,
+480 comparisons, 520 independently derived complete-row assertions and 3,584
+fields per pass. Rust matches every lifetime row. Only explicit assertions
+are independently derived; finite witnesses do not establish complete API
+or application equivalence or distinguish equivalent callback-free owners.
+
+All 41 retained adapters freshly match 59,653 native/Rust cases. The measured
+map has 42 adapters and 67,114 cases with unchanged recording source pins.
+Workspace fmt, locked offline all-target check, warnings-denied Clippy,
+732 tests, debug and release builds pass. Fixture benchmark including bridge:
+435.74 us native versus 326.85 us Rust, 1.33x. This does not measure ARM
+execution or application speed. Native vector/pointer selectors compare two
+overloads; Rust's area API remains one byte-slice method.
+
+The initial 4,574-file dirty boundary is preserved through 4,567 unchanged
+files and seven exact before-images. Frozen planning, recordings, generated
+bindings, source pins and historical reports retain their bytes. Cargo adds
+only this verification package; production dependencies are unchanged.
+All 39 source-lock entries, 51 researched sources, pinned checkout,
+observer/dependency DLLs and the retained gate executable are checked.
+
+Use memory-concretization-unit/verify.py with the isolated Python 3.14.6 PATH
+in CHECKPOINT.md. Phases: workspace, retained, unit, bench, report. Native
+build and DLL-loaded phases require separate processes. Historical verifiers
+retain their original preservation boundaries; use this checkpoint's verifier
+and do not reseal older reports.
+
+Stop at this completed unit. No original source binding is activated and
+no next unit has started. Register/concretize-all API migration, callback-list/
+mode/Context lifecycle mutation, BasicBlock simplification, segment arithmetic,
+ARM execution/IR, solver and LLVM remain separate. Load rust-anything next time.
+
+The following ADR-078 notes describe the preceding frozen planning checkpoint.
+
+ADR-078 completes the next bounded native plan after ADR-077, claim
+`codex-memory-concretization-plan-2026-11-24` (planning done).
+[Concrete plan](memory-concretization-plan.md) |
+[Research](research/memory-concretization-contracts.md) |
+[Validation](memory-concretization-planning/validation.json) |
+[Measured map](memory-concretization-planning/PORT_MAP.md).
+
+Propose callback-aware explicit memory concretization and the shared automatic
+sync tail of Context memory/byte/area writes, including scoped callbacks.
+Reuse the current staged allocator and short array install/erase operations.
+Preserve original-address byte GET despite temporary operand edits, LEA
+refresh, lazy ARRAY, current-array numeric index width, `Concretization`
+allocation, install-before-erase order, consumed IDs, nested state, weak
+lifetimes and failure prefixes. Outer SET callbacks=false still permits GET
+and symbolic sync callbacks. No new production dependency is needed.
+
+The observer freezes 7,250 future bridge inputs: 7,136 scenarios, four valid
+JSON variants and 110 malformed requests. Each scenario has a baseline and
+ten deterministic comparisons; 1,232 native vector/pointer pairs agree.
+Explicit finite assertions check 155,304 invariants over 243,404 rows per
+pass. Unchecked graph/visit fields remain native regression evidence.
+Focused native/Rust captured-array/variable lifetime witnesses are still
+required during implementation. Vector/pointer selectors compare native
+overloads; the production Rust area API remains a single byte-slice method.
+
+All 41 retained adapters rebuild and freshly match 59,653 native/Rust cases.
+The measured map retains every recording source pin. Workspace fmt, locked
+offline all-target check, warnings-denied Clippy, 722 tests and release
+compilation pass. The initial 4,500-file dirty boundary is preserved through
+4,497 unchanged files and three exact documentation before-images. Production
+Rust, Cargo files, frozen plans, generated bindings, recordings and historical
+evidence are unchanged. All 39 source-lock entries, 51 researched native
+sources, pinned checkout and observer/dependency DLL identities are checked.
+
+Use memory-concretization-planning/build.py, then verify.py with the isolated
+Python 3.14.6 PATH in the plan. Phases: native, workspace, retained, map, report.
+Keep builds and Windows DLL-loading in separate processes. New evidence is
+immutable on rerun; historical reports keep their original hashes/boundaries.
+
+Stop for approval of this concrete unit before bridge generation or production
+implementation. No new Rust diff/gate, benchmark, shadow or source activation
+is claimed. Callback-free registry/seeding stays separate. Register and
+concretize-all API migration, callback-list/mode/Context lifecycle mutation,
+BasicBlock simplification, segment arithmetic, ARM execution/IR, solver and
+LLVM remain separate. Load rust-anything on continuation; approval permits
+implementation of this one unit only.
+
+The following ADR-077 notes describe the preceding implementation checkpoint.
+
 ADR-077 completes the user-approved ADR-076 instruction memory allocation
 unit, claim `codex-memory-allocation-2026-11-24` (done).
 [Checkpoint](memory-allocation-unit/CHECKPOINT.md) |
@@ -525,6 +627,8 @@ the user's rust-anything continuation approves the [sixteen-kind plan](ast-predi
 
 | Unit | State | Evidence | Next step |
 | --- | --- | --- | --- |
+| Memory concretization allocation implementation | Done (2026-11-24), ADR-079; claim `codex-memory-concretization-2026-11-24` | [Checkpoint](memory-concretization-unit/CHECKPOINT.md), [validation](memory-concretization-integration/validation.json): 7,461 exact cases, gate 12/12, four shadow modes, 520 lifetime rows, 59,653 retained cases, 732 tests, fixture bench 1.33x | Stop at implementation checkpoint |
+| Memory concretization allocation native plan | Planning complete (2026-11-24), ADR-078; claim `codex-memory-concretization-plan-2026-11-24` | [Concrete plan](memory-concretization-plan.md), [validation](memory-concretization-planning/validation.json): 7,136 native scenarios, ten comparisons each, 155,304 explicit assertions/pass, 7,250 frozen inputs, 59,653 retained native/Rust cases | Approval before bridge generation and production implementation |
 | AArch64 CPU, registers, disassembler | Done; shared properties integrated (2026-11-21) | [aarch64-unit](aarch64-unit/README.md), 201/201 scenarios, 10 Rust tests, gate 12/12 | Integration checkpoint |
 | ARM32 CPU, registers, disassembler | Done; shared properties integrated (2026-11-21) | [arm32-unit](arm32-unit/README.md), 802/802 scenarios, 8 native cases, 11 Rust tests, gate 12/12 | Integration checkpoint |
 | Shared ARM operand properties | Done (2026-11-21). All 12 gate checks pass | [arm-operands-unit](arm-operands-unit/README.md), 1,815/1,815 scenarios, 8 Rust tests | Reused through the binding-free [core target](arm-operands-core/README.md) |

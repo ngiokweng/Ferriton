@@ -2956,3 +2956,137 @@ native allocation failure, ID wraparound, unsupported forged metadata,
 inconsistent private state, invalidated raw references, cyclic graphs and
 unbounded callback recursion retain prior exclusions. Finite witnesses do
 not establish complete public API or application equivalence.
+
+## ADR-078: Plan callback-aware memory concretization allocation
+
+Status: native planning complete (2026-11-24), claim
+`codex-memory-concretization-plan-2026-11-24`. Production implementation
+awaits approval of this concrete unit.
+
+Context: The user requested rust-anything continuation after ADR-077.
+Instruction memory allocation now dispatches staged callbacks, but Context's
+explicit/automatic array concretization still allocates through callback-free
+registry code. Its shared GET path also adopts edits to an access operand,
+whereas native concretization reads the original address after a temporary
+one-byte operand has been exposed to callbacks.
+
+Decision: Propose one shared callback-aware concretization unit for
+`ArmContext::concretize_memory`, its scoped CallbackContext counterpart and
+`sync_memory`, the tail of memory/byte/area writes. Preserve captured-address
+GET with LEA refresh, lazy ARRAY allocation, current-array numeric STORE index
+width, `Concretization` allocation, successful array install/origin before
+byte-owner erase, reentry, consumed IDs, weak local ownership and failure
+prefixes. Outer SET callbacks=false does not disable synchronization callbacks.
+Keep the entire physical write pass before sync. No instruction attachment,
+ONLY_ON_SYMBOLIZED install filter or new production dependency is introduced.
+Standalone callback-free registry operations and seeding stay separate.
+[Plan](memory-concretization-plan.md) |
+[Primary-source research](research/memory-concretization-contracts.md).
+
+Evidence: A source-pinned observer freezes 7,136 scenarios with a baseline
+and ten deterministic comparisons each. All 1,232 native vector/pointer
+pairs agree exactly. Four valid transport variants and 110 malformed requests
+produce 7,250 future bridge inputs. The finite model checks 155,304 explicit
+assertions across 243,404 rows per pass, including physical/read order,
+selected failure/owner prefixes, IDs, callback-independent sync, operand edits,
+LEA failure and sticky suppression, replacement index truncation and dropped
+nested-expression expiry. Unchecked graph visits/states remain exact native
+regression evidence. Focused native/Rust captured prior-array/variable lifetime
+witnesses remain an implementation requirement. Vector/pointer selectors
+compare native overloads; Rust has one slice-based area API. No known-difference
+waiver or float tolerance is introduced.
+[Validation](memory-concretization-planning/validation.json) |
+[Measured map](memory-concretization-planning/PORT_MAP.md).
+
+All 41 retained adapters rebuild and freshly match 59,653 native/Rust cases,
+with every recording source pin preserved. Workspace fmt, locked offline
+all-target check, warnings-denied Clippy, 722 tests and release compilation
+pass. All 39 source-lock entries, 51 researched source fingerprints, pinned
+checkout and observer/dependency DLL identities are checked.
+
+Preservation: The initial 4,500-file dirty boundary is preserved through
+4,497 unchanged files and three exact documentation before-images. Production
+Rust, Cargo files, frozen plans, historical evidence, recordings, generated
+bindings and source locks retain their bytes. New evidence rejects changes
+on rerun; historical reports retain their original hashes and boundaries.
+
+Consequences: Stop for approval of this concrete unit before bridge generation
+or production implementation. No new Rust diff/gate, benchmark, shadow, source
+activation or application lift is claimed. Register concretization,
+concretize-all API migration, callback-list/mode/Context lifecycle mutation,
+BasicBlock simplification, segment arithmetic, ARM execution/IR, solver and
+LLVM remain separate. Existing Rust borrow errors remain explicit and outside
+native-equivalence claims. Prior exclusions for allocation failure, ID
+wraparound, unsupported forged metadata, inconsistent private state,
+invalidated raw references, cyclic graphs and unbounded callback recursion
+remain. SET const-operand mutation is outside the existing Rust callback API.
+Finite witnesses do not establish complete public API or application equivalence.
+
+## ADR-079: Implement callback-aware memory concretization allocation
+
+Status: completed (2026-11-24), claim
+`codex-memory-concretization-2026-11-24`.
+
+Context: The user approved the concrete ADR-078 plan with "??". The frozen
+observer/model/reference behavior must be preserved while replacing the
+callback-free allocation tail in Context.
+
+Decision: Route direct/scoped memory concretization and automatic byte/access/
+area write synchronization through Context's staged allocator. Share GET
+callback dispatch/LEA refresh with access reads, then read the captured
+original byte address through a private seam. Allocate lazy ARRAY only after
+GET, use the current array's numeric STORE index width, allocate Concretization
+with reserved IDs before callbacks, install array/origin before erasing the
+byte owner, and keep the original STORE alive through that byte's callback
+boundary. Keep nested success/failure state, weak ownership, consumed IDs,
+sticky suppression, scalar replacement behavior, physical-write ordering and
+synchronization callbacks despite outer SET callbacks=false. Expose the
+registry's existing erase-only operation; keep callback-free registry/seeding
+paths and production dependencies unchanged. No original binding is activated.
+
+Evidence: All 7,461 new cases match exactly, including the 7,250 frozen inputs.
+The source-aware gate passes 12/12; four generated shadow modes each replay
+the complete corpus without mismatches, including checked per-unit original
+override. Seven new binding-free integration tests, one full-row lifetime
+test and two bridge tests pass. The native observer repeats 7,136 scenarios
+ten times with 155,304 explicit assertions over 243,404 rows per pass and
+1,232 exact vector/pointer pairs. The additive native lifetime matrix repeats
+48 scenarios ten times, checking 520 independently derived complete rows and
+3,584 fields per pass; Rust matches every row. It covers discarded STORE
+capture, prior-array/variable retention, byte-owner erasure, next-byte/return
+expiry and a reachable-chain control. Unasserted graph/state fields remain
+native regression evidence; equivalent owners in callback-free gaps are not
+distinguished. Vector/pointer selectors compare native overloads against one
+Rust slice API. The single possible aligned fixture key is observed through
+the public cache-aware reader and seed-root identity.
+
+All 41 retained adapters rebuild and freshly match 59,653 native/Rust cases.
+The measured map has 42 adapters and 67,114 cases with unchanged source pins.
+Workspace fmt, locked offline all-target check, warnings-denied Clippy,
+732 tests, debug and release builds pass. Fixture calls including the bridge
+measure 435.74 us native versus 326.85 us Rust, 1.33x; this does not measure
+ARM execution or application speed. No known-difference waiver or float
+tolerance is introduced.
+[Checkpoint](memory-concretization-unit/CHECKPOINT.md) |
+[Validation](memory-concretization-integration/validation.json) |
+[Audit](memory-concretization-integration/AUDIT.md).
+
+Preservation: The initial 4,574-file dirty boundary is preserved through
+4,567 unchanged files and seven exact approved before-images. Frozen plans,
+recordings, generated wrappers, historical evidence and source locks retain
+their bytes. Cargo adds only the verification package; previous dependency
+entries and production dependencies are unchanged. All 39 source-lock entries,
+51 researched source fingerprints, pinned checkout, observer/dependency DLL
+identities and the retained source-aware gate executable are checked. New
+receipts seal the implementation; historical reports are not resealed.
+
+Consequences: Stop at this implementation checkpoint. No subsequent unit or
+source activation is started. Register/concretize-all API migration,
+callback-list/mode/Context lifecycle mutation, BasicBlock simplification,
+segment arithmetic, ARM execution/IR, solver and LLVM remain separate.
+SET const-operand mutation remains outside the existing Rust callback API.
+Caller-held Rust borrow conflicts remain explicit errors, outside native
+borrow-equivalence claims. Prior native-allocation-failure, ID-wraparound,
+unsupported-forged-metadata, inconsistent-private-state, invalidated-reference,
+cyclic-graph and unbounded-recursion exclusions remain. Finite witnesses do
+not establish complete API or application equivalence.

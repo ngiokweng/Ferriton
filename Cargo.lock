@@ -406,6 +406,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "ferriton-memory-concretization"
+version = "0.1.0"
+dependencies = [
+ "ferriton-architecture-values-core",
+ "ferriton-arm-context-core",
+ "ferriton-ast-foundation-core",
+ "ferriton-modes-core",
+ "num-bigint",
+ "pyo3",
+ "serde_json",
+]
+
+[[package]]
 name = "ferriton-memory-symbolization"
 version = "0.1.0"
 dependencies = [

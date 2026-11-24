@@ -458,6 +458,15 @@ impl ArmContext {
         callbacks: bool,
     ) -> Result<BigUint, String> {
         self.state()?;
+        self.dispatch_memory_read(memory, callbacks)?;
+        self.state()?.cpu.read_memory(memory)
+    }
+
+    fn dispatch_memory_read(
+        &mut self,
+        memory: &mut MemoryAccess,
+        callbacks: bool,
+    ) -> Result<(), String> {
         let slot = CallbackKind::MemoryRead as usize;
         if callbacks && !self.suppressed[slot] {
             for index in 0..self.callbacks.memory_read.len() {
@@ -471,7 +480,15 @@ impl ArmContext {
                 self.suppressed[slot] = false;
             }
         }
-        self.state()?.cpu.read_memory(memory)
+        Ok(())
+    }
+
+    fn read_concretization_byte(&mut self, address: u64) -> Result<BigUint, String> {
+        let mut temporary = MemoryAccess::new(address, 1)?;
+        self.dispatch_memory_read(&mut temporary, true)?;
+        // Native's address overload refreshes the temporary LEA but looks up
+        // its captured address, independently of edits to that operand.
+        self.state()?.cpu.read_concrete_memory_value(address, 1)
     }
 
     /// Read a decorated register AST after callbacks have selected its current owner.
@@ -892,16 +909,30 @@ impl ArmContext {
             if self.is_mode_enabled(Mode::MemoryArray) {
                 // The physical pass is complete. The read may reenter Context or
                 // fail before this byte's symbolic state has been changed.
-                let concrete = self.read_memory(&MemoryAccess::new(at, 1)?, true)?;
-                let state = self.state_mut()?;
-                state
-                    .symbolic
-                    .concretize_memory_byte_from_value(&state.cpu, at, concrete)?;
+                let concrete = self.read_concretization_byte(at)?;
+                let array = match self.state()?.symbolic.current_memory_array() {
+                    Some(array) => array,
+                    None => {
+                        let width = self.state()?.cpu.gpr_bit_size();
+                        let root = AstContext::array(&self.ast, width);
+                        let array =
+                            self.new_expression_with_callbacks(Some(&root), 2, String::new())?;
+                        self.state_mut()?.symbolic.install_memory_array(&array);
+                        array
+                    }
+                };
+                let reference = AstContext::reference(&self.ast, array)?;
+                let value = AstContext::bitvector(&self.ast, concrete, 8)?;
+                let cell = AstContext::store(&self.ast, &reference, BigUint::from(at), &value)?;
+                let expression =
+                    self.new_expression_with_callbacks(Some(&cell), 0, "Concretization".into())?;
+                self.state_mut()?.symbolic.install_memory_array(&expression);
+                expression.set_origin_memory(&MemoryAccess::new(at, 1)?);
+                // The original STORE retains its prior array until this byte
+                // returns, even if simplification replaced the entire graph.
+                self.state_mut()?.symbolic.erase_memory_byte(at);
             } else {
-                let state = self.state_mut()?;
-                state
-                    .symbolic
-                    .concretize_memory_byte_with_array(&state.cpu, at, false)?;
+                self.state_mut()?.symbolic.erase_memory_byte(at);
             }
         }
         Ok(())
