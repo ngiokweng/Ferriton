@@ -1,0 +1,37 @@
+{
+  "cases": 3718,
+  "frozen_inputs": 3507,
+  "gate_checks": 12,
+  "native": {
+    "scenarios": 3423,
+    "deterministic_comparisons": 34230,
+    "complete_defined_rows_per_pass": 155597,
+    "source_derived_checks_per_pass": 341871,
+    "full_native_compositions": 3423,
+    "all_native_cases": 3718,
+    "model_boundary": "Complete native outputs and ten further repeats share decoder/filter/serializers. Python checks full defined vector transitions, cursor isolation, polarity/errors, live memory/PC/mode, sticky suppression and 16/0 outer-fetch callback dispatch per successful filter; captured-byte timing/address ordering has extra checks for filter3/routes0-2. General captured buffers, late incomplete failures and nested decoder/IT remain exact native regression observations. Copied native Thumb is never read."
+  },
+  "shadows": {
+    "old": {
+      "cases": 3718,
+      "calls": 0,
+      "mismatches": 0
+    },
+    "shadow": {
+      "cases": 3718,
+      "calls": 3718,
+      "mismatches": 0
+    },
+    "new": {
+      "cases": 3718,
+      "calls": 0,
+      "mismatches": 0
+    },
+    "original-override": {
+      "cases": 3718,
+      "calls": 0,
+      "mismatches": 0
+    }
+  },
+  "additional_native_rust_transport_cases": 24
+}

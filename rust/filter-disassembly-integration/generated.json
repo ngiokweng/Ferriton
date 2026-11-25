@@ -1,0 +1,8 @@
+{
+  "rust/filter-disassembly-unit/.gitignore": "9d645029f3fb432ef0ca5ac90f5554644488b7e486f6c3e8578a100b9085ca02",
+  "rust/filter-disassembly-unit/build.rs": "619d6658e2e4e542a13fb43d8ccbc9403567002142b21f2bcc84c8d7a41eca50",
+  "rust/filter-disassembly-unit/README.md": "f9c372a3464419199c336d5cbe6857b6d36889638156dca4895e691623167209",
+  "rust/filter-disassembly-unit/src/lib.rs": "67b246a92cad4c39033e2241e13bfb6f75d4903c0b24ced5d7ed7af9d4b65dcd",
+  "rust/filter-disassembly-unit/python/ferriton_filter_disassembly/__init__.py": "0641e2ad7eb7f9ab31d1380576a06588d7b4b039f42767d605b5ffe88d3ae53a",
+  "rust/filter-disassembly-unit/shadow/ferriton_filter_disassembly_shadow.py": "2201cae223b7bcd1cfc479e19e5d8d4a909bea3d85e0c89de5de0704f38ad1cf"
+}

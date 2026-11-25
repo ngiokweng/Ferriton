@@ -1,0 +1,108 @@
+--- before/Cargo.toml
++++ Cargo.toml
+@@ -1,5 +1,5 @@
+ [workspace]
+-members = ["rust/control-flow-disassembly-unit", "rust/block-disassembly-unit", "rust/basic-block-unit", "rust/memory-disassembly-unit", "rust/context-disassembly-unit", "rust/lea-register-validity-unit", "rust/lea-segment-unit", "rust/callback-thumb-unit", "rust/callback-architecture-clear-unit", "rust/callback-clear-unit", "rust/callback-removal-unit", "rust/callback-registration-unit", "rust/callback-mode-unit", "rust/concretization-controls-unit", "rust/memory-concretization-unit", "rust/memory-allocation-unit", "rust/memory-area-symbolization-unit", "rust/aarch64-unit", "rust/arm32-unit", "rust/arm-operands-unit", "rust/arm-operands-core", "rust/symbolic-variable-unit", "rust/modes-unit", "rust/numeric-unit", "rust/aarch64-core", "rust/arm32-core", "rust/architecture-values-unit", "rust/architecture-values-core", "rust/concrete-cpu-unit", "rust/concrete-cpu-core", "rust/numeric-core", "rust/modes-core", "rust/symbolic-variable-core", "rust/ast-foundation-unit", "rust/ast-foundation-core", "rust/ast-foundation-observer", "rust/ast-bitvector-unit", "rust/ast-transform-unit", "rust/ast-predicate-unit", "rust/ast-statement-unit", "rust/ast-array-unit", "rust/path-constraint-unit", "rust/instruction-unit", "rust/path-manager-unit", "rust/symbolic-registry-unit", "rust/symbolic-register-unit", "rust/symbolic-memory-unit", "rust/symbolic-array-memory-unit", "rust/symbolic-address-unit", "rust/symbolic-memory-removal-unit", "rust/symbolic-register-removal-unit", "rust/symbolic-engine-copy-unit", "rust/symbolic-memory-area-unit", "rust/taint-engine-unit", "rust/taint-engine-copy-unit", "rust/arm-context-core", "rust/context-callback-unit", "rust/context-lea-unit", "rust/operand-ast-unit", "rust/instruction-read-unit", "rust/instruction-expression-unit", "rust/instruction-memory-write-unit", "rust/symbolic-simplification-unit", "rust/symbolic-allocation-unit", "rust/register-allocation-unit", "rust/register-symbolization-unit", "rust/memory-symbolization-unit", "rust/ast-bitvector-integration/consumer"]
++members = ["rust/filter-disassembly-unit", "rust/control-flow-disassembly-unit", "rust/block-disassembly-unit", "rust/basic-block-unit", "rust/memory-disassembly-unit", "rust/context-disassembly-unit", "rust/lea-register-validity-unit", "rust/lea-segment-unit", "rust/callback-thumb-unit", "rust/callback-architecture-clear-unit", "rust/callback-clear-unit", "rust/callback-removal-unit", "rust/callback-registration-unit", "rust/callback-mode-unit", "rust/concretization-controls-unit", "rust/memory-concretization-unit", "rust/memory-allocation-unit", "rust/memory-area-symbolization-unit", "rust/aarch64-unit", "rust/arm32-unit", "rust/arm-operands-unit", "rust/arm-operands-core", "rust/symbolic-variable-unit", "rust/modes-unit", "rust/numeric-unit", "rust/aarch64-core", "rust/arm32-core", "rust/architecture-values-unit", "rust/architecture-values-core", "rust/concrete-cpu-unit", "rust/concrete-cpu-core", "rust/numeric-core", "rust/modes-core", "rust/symbolic-variable-core", "rust/ast-foundation-unit", "rust/ast-foundation-core", "rust/ast-foundation-observer", "rust/ast-bitvector-unit", "rust/ast-transform-unit", "rust/ast-predicate-unit", "rust/ast-statement-unit", "rust/ast-array-unit", "rust/path-constraint-unit", "rust/instruction-unit", "rust/path-manager-unit", "rust/symbolic-registry-unit", "rust/symbolic-register-unit", "rust/symbolic-memory-unit", "rust/symbolic-array-memory-unit", "rust/symbolic-address-unit", "rust/symbolic-memory-removal-unit", "rust/symbolic-register-removal-unit", "rust/symbolic-engine-copy-unit", "rust/symbolic-memory-area-unit", "rust/taint-engine-unit", "rust/taint-engine-copy-unit", "rust/arm-context-core", "rust/context-callback-unit", "rust/context-lea-unit", "rust/operand-ast-unit", "rust/instruction-read-unit", "rust/instruction-expression-unit", "rust/instruction-memory-write-unit", "rust/symbolic-simplification-unit", "rust/symbolic-allocation-unit", "rust/register-allocation-unit", "rust/register-symbolization-unit", "rust/memory-symbolization-unit", "rust/ast-bitvector-integration/consumer"]
+ resolver = "2"
+ 
+ [patch.crates-io]
+--- before/Cargo.lock
++++ Cargo.lock
+@@ -456,6 +456,19 @@
+ 
+ [[package]]
+ name = "ferriton-control-flow-disassembly"
++version = "0.1.0"
++dependencies = [
++ "ferriton-architecture-values-core",
++ "ferriton-arm-context-core",
++ "ferriton-arm-operands-core",
++ "ferriton-ast-foundation-core",
++ "pyo3",
++ "serde",
++ "serde_json",
++]
++
++[[package]]
++name = "ferriton-filter-disassembly"
+ version = "0.1.0"
+ dependencies = [
+  "ferriton-architecture-values-core",
+--- before/rust/arm-context-core/src/lib.rs
++++ rust/arm-context-core/src/lib.rs
+@@ -172,6 +172,54 @@
+ }
+ 
+ impl ArmContext {
++    /// Decode concrete `address`, passing each appended copy to the live vector `filter`.
++    /// True stops; edits do not change the already advanced cursor. Errors discard the block
++    /// while retaining Context/filter mutations. Architecture errors precede a null filter.
++    /// Both copy stages reset Thumb false; top-level reservation failures return
++    /// `Context::disassemble_with_filter(): Unable to reserve instruction capacity.`
++    pub fn disassemble_with_filter<F>(
++        &mut self,
++        mut address: u64,
++        filter: Option<&mut F>,
++    ) -> Result<BasicBlock, String>
++    where
++        F: FnMut(&mut CallbackContext<'_>, &mut Vec<Instruction>) -> Result<bool, String> + ?Sized,
++    {
++        self.state()?;
++        let filter = filter.ok_or("Architecture::disassembly(): Incorrect filterCallback.")?;
++        let capacity_error = || {
++            "Context::disassemble_with_filter(): Unable to reserve instruction capacity."
++                .to_string()
++        };
++        let mut values = Vec::new();
++        while self.state()?.cpu.is_concrete_memory_defined(address, 1) {
++            let mut opcode = [0; 16];
++            for (offset, byte) in opcode.iter_mut().enumerate() {
++                *byte = u8::try_from(
++                    self.read_concretization_byte(address.wrapping_add(offset as u64))?,
++                )
++                .map_err(|error| error.to_string())?;
++            }
++            let mut instruction = Instruction::at(address, &opcode)?;
++            self.disassemble(&mut instruction)?;
++            values.try_reserve(1).map_err(|_| capacity_error())?;
++            values.push(instruction.clone());
++            // Filter edits target the copy, never the temporary that advances the cursor.
++            address = address.wrapping_add(u64::from(instruction.size()));
++            if filter(&mut CallbackContext { owner: self }, &mut values)? {
++                break;
++            }
++        }
++        let mut block = BasicBlock::new();
++        let result = block.instructions_mut();
++        result
++            .try_reserve_exact(values.len())
++            .map_err(|_| capacity_error())?;
++        // Native BasicBlock(vector) copies again, including after explicit filter Thumb writes.
++        result.extend(values.iter().cloned());
++        Ok(block)
++    }
++
+     /// Decode concrete `address` into a block, including the first control-flow instruction.
+     /// Stop at an undefined start byte; errors discard the block but retain Context mutations.
+     /// Returned copies have Thumb false. Fallible growth after decoding returns
+@@ -1518,6 +1566,19 @@
+ }
+ 
+ impl CallbackContext<'_> {
++    /// Decode `address` through the owner with its live mutable `filter` and current CPU.
++    /// Return a block or error with the owner's cursor, copy, capacity and retained-state rules.
++    pub fn disassemble_with_filter<F>(
++        &mut self,
++        address: u64,
++        filter: Option<&mut F>,
++    ) -> Result<BasicBlock, String>
++    where
++        F: FnMut(&mut CallbackContext<'_>, &mut Vec<Instruction>) -> Result<bool, String> + ?Sized,
++    {
++        self.owner.disassemble_with_filter(address, filter)
++    }
++
+     /// Decode from `address` through the owner, including its first control-flow instruction.
+     /// Return its block or error with the same copy, capacity and retained-state rules.
+     pub fn disassemble_until_control_flow(&mut self, address: u64) -> Result<BasicBlock, String> {

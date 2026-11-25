@@ -1,0 +1,160 @@
+{
+  "passed": true,
+  "checkpoint": "ADR-108 native Context mutable-filter memory disassembly planning",
+  "native": {
+    "scenarios": 3423,
+    "families": {
+      "aarch64": 989,
+      "arm32": 989,
+      "thumb": 989,
+      "unconfigured": 456
+    },
+    "outcomes": {
+      "success": 3729,
+      "filter-stop": 415,
+      "Architecture::disassembly(): Incorrect filterCallback.": 252,
+      "later-filter-stop": 492,
+      "fetch-stop": 144,
+      "later-fetch-stop": 42,
+      "AArch64Cpu::disassembly(): Failed to disassemble the given code.": 250,
+      "pc-stop": 84,
+      "Arm32Cpu::disassembly(): Failed to disassemble the given code.": 408,
+      "Arm32Cpu::disassembly(): Invalid operand.": 26,
+      "Arm32Cpu::disassembly(): Nested IT instructions are not allowed.": 92,
+      "Context::checkArchitecture(): You must define an architecture.": 912
+    },
+    "full_output_single_decoder_compositions": 3423,
+    "additional_runs_per_scenario": 10,
+    "deterministic_comparisons": 34230,
+    "complete_defined_rows_per_pass": 155597,
+    "source_derived_checks_per_pass": 341871,
+    "dimension_coverage": {
+      "arch": [
+        "aarch64",
+        "arm32",
+        "thumb",
+        "unconfigured"
+      ],
+      "program": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16
+      ],
+      "address": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "callback": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "entry": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "filter": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23
+      ]
+    },
+    "valid_transport_variants": 6,
+    "invalid_transport_cases": 78,
+    "recordable_cases": 3507,
+    "model_boundary": "Every complete native filtered-overload output equals a separately written outer loop using the same native CPU decoder and filter fixture. Python independently models full defined vector edits, cursor isolation from edited labels/sizes, true-stop polarity, null-filter precedence, display/endpoints, error results, sparse memory and live PC/mode persistence. The retained stop-filter checker additionally covers captured fetch timing for filter 3. Decoded payloads, IT and nested decoder results remain native regression evidence. No complete comparison or recorded row is masked.",
+    "unmeasured": "No production Rust/scoped API, copied-false Thumb equivalence for undefined native fields, allocator exhaustion, arbitrary opcodes/graphs, alias mutation, active lifecycle/donor replacement, ARM execution/IR, solver or LLVM claim."
+  },
+  "preservation": {
+    "initial_files": 7180,
+    "unchanged_in_place": 7177,
+    "documentation_before_images": 3,
+    "production_cargo_recordings_generated_bindings_and_historical_evidence_unchanged": true
+  },
+  "retained_map": {
+    "adapters": 56,
+    "cases": 106090,
+    "unchanged_recording_pins": true
+  },
+  "validation_scope": "New native observer, full native single-decoder decomposition, Python invariants, analyzer, retained map-pin check and preservation audit only. Previous Rust diffs/gates/workspace tests/benchmarks remain historical ADR-107 evidence; unchanged production/Cargo does not justify repeating them.",
+  "production_rust_changed": false,
+  "new_bridge_generated": false,
+  "new_rust_diff_gate_benchmark_shadow_or_activation_claimed": false,
+  "documentation_sha256": {
+    "rust/MAP.md": "efdc249f631e907c89a4ad99e762c8feadada2f29103a91a95efdf076dd14c6f",
+    "rust/HANDOFF.md": "9679403609548cf3b314fe7b0a73f0a418946bda572466800cc761f4b86776e0",
+    "rust/DECISIONS.md": "366d434eb65eba0c60a207255b0eeb33ffd53407d9c021c012ca659d21d4292b",
+    "rust/filter-disassembly-plan.md": "8a1bd89c5d8feef7aec89a164e8fecffa593ad1d9c6ad0f84af919b8ad25443c",
+    "rust/research/filter-disassembly-contracts.md": "0c5faf733df6d4ba61e9381e9b60c1eef39871f8d7e512fc78ef073cd248c983"
+  },
+  "artifacts_sha256": {
+    "adapter/filter_disassembly.py": "5bc4aa931d19177cf5874f547b5a4bc817d099076c8e78294f126a01878b4d23",
+    "analysis.json": "ea39489722f377a87c19a49721af06a8044dfc2f80fcbb84ee6957353cfa018d",
+    "AUDIT.md": "afaafa39c502df67780c775aeb9c81564127163c9b7d836c338a5d95359874d8",
+    "baseline.json": "dd16cb0d42fccc68ee51c632d53b9ee321f0001fc6963df9df4e02a00f6ff2b4",
+    "bootstrap.py": "2d99febbc6bcf3ed41d7d820339f7fe59b9e1bb4f4f6ff54a9afd13fd8b9b9fd",
+    "build.py": "619de23fdd4dffe4efa97ceeaaacf5d8d334dc59b0b3c0b62586ade106f3ea8f",
+    "corpus.py": "c11423522446579b963f81c58a198745a2d1b774193a64dbd997a166316eeb77",
+    "inputs.jsonl": "a98b10692ca63a13a9989319332d3db52a2fe0f95bd0529ab09ca6695f9e587b",
+    "measured-port-map.json": "a1a2ad62a539fbd31e442ad538b7073720113919f8da4ef375f6a93d4517eea0",
+    "MODEL-REVIEW.md": "95d4ff9bd5ff12a30d380ea16511730b77df58abaf8f0698bd5713d481a65fbe",
+    "native/CMakeLists.txt": "94aade0225a063ecf320f8358a83a31ca07a30899c980ce5ca6fd8de8616cb65",
+    "native/observe.cpp": "97e8f9b008a6a6093bd0fcaa4e335ca1600b4004a890c822b6986784bcf43ffb",
+    "native-results.json": "96f00c6cf37fc0c80efa0011e4e778910a76cf5110711e1e91eed5ba309a76f2",
+    "observations.jsonl": "783faa610d11335becf60c51d7f79274ef09c013b6b97b9fa2cba946f624f308",
+    "PORT_MAP.md": "be352752f3e1ec88d508f4d6efd104fc93baaadd4c6e92405b161d2b24e9a60a",
+    "source-inventory.json": "3399c063eb494b1f4324e635a91bc03ee79997147ba17dbb46da69def2e899dd",
+    "verify.py": "0eb57e0f06c52e197d1b30f3aba628ce9bf57b6647e0b3964b48a08205fa2873"
+  }
+}

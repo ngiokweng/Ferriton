@@ -1,5 +1,126 @@
 # Handoff
 
+ADR-109 completes the approved ADR-108 mutable-filter memory disassembly
+unit (2026-11-25), claim `codex-filter-disassembly-2026-11-25` (done).
+
+[Checkpoint](filter-disassembly-unit/CHECKPOINT.md) |
+[Validation](filter-disassembly-integration/validation.json) |
+[Preservation](filter-disassembly-integration/AUDIT.md) |
+[Measured map](filter-disassembly-integration/PORT_MAP.md).
+
+Owner/scoped disassemble_with_filter(address, Option<&mut F>) passes the
+live working vector and actual scoped Context to a stateful filter. Guard
+architecture before nullable-filter rejection. Fetch all sixteen captured
+bytes, decode, append a clone and advance the independent wrapping cursor,
+then invoke filter: true stops, false continues regardless control flow.
+Vector edits including zero/full-u32 sizes never change the advanced cursor.
+Final block construction copies again without rebasing labels. Both clone
+stages follow ADR-029 false Thumb; copied native Thumb is never read.
+Top-level working/final-vector reservations use the approved Rust capacity
+diagnostic, with no count cap or native exhaustion claim. Errors return no
+partial block but retain Context/filter/IT state. Direct filter errors do
+not suppress callbacks; errors escaping an ordinary entry leave that kind
+sticky, while caught errors allow normal cleanup. Separate nested filtered
+calls use the same actual CPU without unsafe or production dependencies.
+
+All 3,718 recorded cases match, including all 3,507 frozen inputs. Gate
+passes 12/12, four shadow modes have zero mismatches, 20 binding-free tests,
+three bridge tests and 24 extra transport traps pass. The unchanged native
+matrix rechecks 3,423 complete compositions and ten further repeats (34,230
+comparisons), retaining 155,597 ordered rows and 341,871 Python assertions/pass.
+Python independently models full vector/cursor/polarity/error/live-state
+and suppression rules, including 16/0 outer-fetch callbacks per successful
+filter. Captured-byte/address checks additionally cover filter3/routes0-2.
+Both native paths share decoder/filter/serializers; general buffers, late
+incomplete failures and nested decoder/IT outputs remain regression data.
+
+All 56 retained adapters freshly match 106,090 native/Rust cases. The
+measured map has 57 adapters/109,808 cases and unchanged recording pins.
+Workspace fmt, locked offline all-target check, warnings-denied Clippy,
+938 tests and debug/release builds pass.
+
+Isolated scenario timing is 394.606 us native
+versus 285.517 us Rust (1.38x),
+including fixture setup, JSON, observations and bridge. No direct API or
+application-speed improvement is inferred.
+Benchmark verdict: Ship it: every function is faster in Rust, call included.
+
+The 7,206-file dirty entry boundary retains 7,199 unchanged in-place files
+and seven exact before-images. Cargo adds only the verification package;
+production stays binding-free with unchanged dependencies. Frozen planning,
+prior cases/generated bindings, original C++, source/dependency pins and
+historical verifier boundaries retain bytes. No tolerance, waiver or source
+activation occurs. An initial recording under the wrong system Python was
+rejected and archived as diagnostics; the accepted isolated-Python recording
+was sealed before production edits and remains unchanged.
+
+Use filter-disassembly-unit/verify.py with isolated Python 3.14.6 as in
+the checkpoint. Phases are workspace, retained, unit, bench and report.
+Keep compilation and DLL-loaded verification separate. Ordinary reproduction
+runs fresh build/diff/gate. Native/tool rebuilds need separately audited
+artifacts; do not reseal old verifiers or receipts.
+
+Stop at this completed approved unit; no next-unit work has started.
+Suspended-vector/same-active-filter aliases, active CPU lifecycle/donor
+routing, arbitrary registered-callback opcode/LEA/size edits, full graph/
+destructor lifetimes, arbitrary opcodes, ARM execution/IR, solver and LLVM
+remain separate. Load rust-anything next; whole-library migration is incomplete.
+
+The following ADR-108 and older notes are historical; ADR-108 approval
+and implementation are complete under ADR-109.
+
+ADR-108 completes native mutable-filter memory disassembly planning
+(2026-11-25), claim `codex-filter-disassembly-plan-2026-11-25` (planning done).
+[Concrete plan](filter-disassembly-plan.md) |
+[Primary-source research](research/filter-disassembly-contracts.md) |
+[Validation](filter-disassembly-planning/validation.json) |
+[Preservation](filter-disassembly-planning/AUDIT.md).
+
+Next action is approval of this single implementation unit and its explicit
+nullable-filter, double-copy and fallible-capacity boundaries. Propose
+owner/scoped disassemble_with_filter(address, Option<&mut F>) with a mutable
+FnMut(scoped Context, live Vec<Instruction>) -> Result<bool, String>.
+Architecture guards before null-filter rejection; true stops. Append a
+decoded copy, advance the independent wrapping cursor, then invoke filter.
+Edits/erase/clear/insert affect the vector, never the already advanced cursor.
+Branches do not implicitly stop. Final BasicBlock construction copies again
+without rebasing. Apply ADR-029 clone(false) at both boundaries; native
+copied Thumb is never read. Propose top-level fallible capacity reservation
+for working append and final copy, with the documented Rust diagnostic.
+
+Native evidence checks 3,423 complete source-derived compositions and ten
+further repeats (34,230 comparisons), retaining 155,597 complete ordered
+rows and 341,871 Python assertions/pass. Six equivalent transport variants
+and 78 invalid requests freeze 3,507 future bridge inputs. Two calls and
+follow-up probes preserve live state, escaping callback errors and retries.
+Both native paths share decoder/filter/serializers. Python checks full
+vector transitions, cursor/polarity/errors, live memory/PC/mode and sticky
+suppression, plus 16/0 outer-fetch callback rows per successful filter.
+Captured-byte timing/address rules have extra independent checks for the
+control-flow-filter subset; general late/nested/IT payloads remain native
+regression evidence. No final row is masked.
+
+The 7,180-file dirty entry boundary retains 7,177 unchanged files and three
+exact tracking-document before-images. A fresh retained map-pin check keeps
+56 adapters/106,090 cases with no source-pin changes. Production/Cargo,
+prior cases/generated bindings, original C++ and historical verifiers retain
+bytes. Previous Rust diffs/gates/workspace/benchmarks remain historical
+ADR-107 evidence. No new Rust bridge/recording/diff/gate/bench/shadow or
+source activation occurs in this planning checkpoint.
+
+Reproduce with filter-disassembly-planning/build.py, then verify.py, using
+isolated Python 3.14.6 as in the plan. Phases are native, map and report.
+Keep compilation and DLL-loaded verification separate; do not reseal old
+receipts. After approval, record all frozen inputs before production edits,
+run exact diff/gate/shadow and meaningful binding-free tests, then stop at
+this one unit. Suspended-vector/same-filter alias recursion, active lifecycle/
+donor replacement, arbitrary callback opcode/LEA/size edits, full graph/
+destructor lifetimes, arbitrary opcodes, ARM execution/IR, solver and LLVM
+remain separate. Load rust-anything next; whole-library migration is incomplete.
+
+The following ADR-107 and older notes are historical.
+
+
 ADR-107 completes the approved ADR-106 memory disassembly through control
 flow unit (2026-11-25), claim
 `codex-control-flow-disassembly-2026-11-25` (done).

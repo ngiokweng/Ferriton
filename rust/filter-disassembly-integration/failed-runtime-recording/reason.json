@@ -1,0 +1,3 @@
+{
+  "reason": "Initial CLI selected system Python 3.12.9; pinned native observer requires isolated Python 3.14.6. Not accepted as characterization evidence; rerun before production edits with retained venv/Python PATH."
+}

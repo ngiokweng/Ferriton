@@ -5015,3 +5015,149 @@ result/current-instruction alias mutation, active lifecycle/donor routing,
 custom callback opcode/LEA/size edits, full graph/destructor lifetimes,
 arbitrary opcodes, ARM execution/IR, solver and LLVM remain separate.
 Load rust-anything next; whole-library migration remains incomplete.
+
+
+## ADR-108: Characterize mutable-filter memory disassembly
+
+Status: native planning complete (2026-11-25); implementation and explicit
+nullable-filter/copy/capacity boundaries await approval.
+
+Context: The user requested rust-anything continuation after completed
+ADR-107. Verified memory reads, in-place single decoding, BasicBlock and
+scoped Context cover the native mutable-vector overload's dependencies.
+Primary-source code contradicts the header's filter-polarity wording.
+
+Decision: Prepare [one concrete unit](filter-disassembly-plan.md), claim
+`codex-filter-disassembly-plan-2026-11-25` (planning done). Propose documented
+owner/scoped disassemble_with_filter(address, Option<&mut F>), with
+F: FnMut(&mut CallbackContext, &mut Vec<Instruction>) -> Result<bool, String>.
+Validate architecture before nullable-filter rejection; preserve exact
+native diagnostics. Fetch sixteen captured bytes at each defined cursor,
+decode through actual CPU, append a clone, advance the independent wrapping
+cursor by the temporary decoded size, then invoke the live vector filter.
+True stops; false continues regardless branch/control flags. Vector edits
+including zero/full-u32 size do not redirect that cursor or invoke decoding.
+Final BasicBlock construction copies all filtered values without rebasing.
+
+Preserve both copy boundaries with ADR-029 clone(false), including when
+filter explicitly initializes a working Thumb flag. Native copied Thumb
+remains undefined and is never read. Rust raw Vec edits retain existing
+move/allocation semantics. Propose fallible top-level reservations for both
+working append and final return-vector copy, with exactly
+`Context::disassemble_with_filter(): Unable to reserve instruction capacity.`
+Nested clone allocations/filter Vec requests retain standard behavior;
+capacity/allocation counts and native exhaustion diagnostics are not claimed.
+There is no cap, timeout or successful truncation.
+
+Errors return no partial block, retaining memory/PC/mode/IT, filter external
+state and callback suppression. Direct filter calls create no callback
+suppression scope. Caught errors permit entry cleanup; escaping memory/
+register callback errors leave that kind sticky. Separate-vector nested
+count/stop/filtered decoding uses the actual owner without unsafe.
+
+Evidence: All 3,423 native scenarios equal complete separately written
+outer-loop compositions. Ten further repeats yield 34,230 comparisons;
+one pass retains 155,597 ordered defined rows and performs 341,871 Python
+assertions. Six equivalent transports and 78 invalid requests freeze 3,507
+future inputs. Coverage selects seventeen programs, five cursor boundaries,
+thirteen callback modes, five entry routes and twenty-four filter modes,
+with two calls and probes. The matrix is not fully Cartesian.
+
+Python models complete defined vector transitions, cursor isolation,
+true-stop polarity, nullable/error precedence, display/endpoints, sparse
+memory, live PC/mode and sticky suppression/escaping diagnostics. It checks
+16 enabled or 0 suppressed outer-fetch callback rows before each successful
+filter invocation. Filter 3/routes 0-2 additionally use the retained captured-
+byte/address checker. General captured bytes, late incomplete failures and
+nested decoder/IT outputs remain full native regression evidence. Both
+native compositions share decoder/filter/serializers; no final row is masked.
+[Model review](filter-disassembly-planning/MODEL-REVIEW.md).
+
+Analyzer selects filter_disassembly.py as start_here: one ready wave-0 PyO3
+adapter, readiness 87/priority 66, no keep/blocked/external dependencies.
+Risk sites were read. Current binding-free cores/std suffice. Capstone
+remains partial (Rust 5.0.6/native 5.0.7); exact finite replay is required.
+[Primary-source research](research/filter-disassembly-contracts.md).
+
+Preservation: 7,180 entry files are retained through 7,177 unchanged files
+and three exact document before-images. A fresh retained map-pin check
+keeps 56 adapters/106,090 cases using ADR-107 mirrors without source-pin
+changes. Previous dirty production/Cargo, cases/generated bindings, source/
+dependency locks, original C++ and historical verifiers retain bytes. Prior
+Rust diffs/gates/tests/builds/benchmarks remain historical ADR-107 evidence.
+Only new native characterization, analyzer, map-pin check and preservation
+checks ran. [Validation](filter-disassembly-planning/validation.json) |
+[Audit](filter-disassembly-planning/AUDIT.md).
+
+Consequences: Await approval of this concrete implementation unit and its
+nullable/copy/capacity boundaries before bridge generation, recording or
+production changes. No new Rust diff/gate/benchmark/shadow/activation is
+claimed. Suspended-vector or same-active-filter aliases, lifecycle/donor
+routing, arbitrary registered-callback opcode/LEA/size edits, full graph/
+destructor lifetimes, arbitrary opcodes, ARM execution/IR, solver and LLVM
+remain separate. Whole-library migration remains incomplete.
+
+
+## ADR-109: Implement mutable-filter memory disassembly
+
+Status: accepted and implemented (2026-11-25).
+
+Context: The user explicitly approved ADR-108's concrete unit and nullable-
+filter, double-copy and fallible-capacity boundaries.
+
+Decision: Owner/scoped disassemble_with_filter(address, Option<&mut F>) passes the
+live working vector and actual scoped Context to a stateful filter. Guard
+architecture before nullable-filter rejection. Fetch all sixteen captured
+bytes, decode, append a clone and advance the independent wrapping cursor,
+then invoke filter: true stops, false continues regardless control flow.
+Vector edits including zero/full-u32 sizes never change the advanced cursor.
+Final block construction copies again without rebasing labels. Both clone
+stages follow ADR-029 false Thumb; copied native Thumb is never read.
+Top-level working/final-vector reservations use the approved Rust capacity
+diagnostic, with no count cap or native exhaustion claim. Errors return no
+partial block but retain Context/filter/IT state. Direct filter errors do
+not suppress callbacks; errors escaping an ordinary entry leave that kind
+sticky, while caught errors allow normal cleanup. Separate nested filtered
+calls use the same actual CPU without unsafe or production dependencies.
+
+Evidence: All 3,718 recorded cases match, including all 3,507 frozen inputs. Gate
+passes 12/12, four shadow modes have zero mismatches, 20 binding-free tests,
+three bridge tests and 24 extra transport traps pass. The unchanged native
+matrix rechecks 3,423 complete compositions and ten further repeats (34,230
+comparisons), retaining 155,597 ordered rows and 341,871 Python assertions/pass.
+Python independently models full vector/cursor/polarity/error/live-state
+and suppression rules, including 16/0 outer-fetch callbacks per successful
+filter. Captured-byte/address checks additionally cover filter3/routes0-2.
+Both native paths share decoder/filter/serializers; general buffers, late
+incomplete failures and nested decoder/IT outputs remain regression data.
+
+All 56 retained adapters freshly match 106,090 native/Rust cases. The
+measured map has 57 adapters/109,808 cases and unchanged recording pins.
+Workspace fmt, locked offline all-target check, warnings-denied Clippy,
+938 tests and debug/release builds pass.
+
+Isolated scenario timing is 394.606 us native
+versus 285.517 us Rust (1.38x),
+including fixture setup, JSON, observations and bridge. No direct API or
+application-speed improvement is inferred.
+Benchmark verdict: Ship it: every function is faster in Rust, call included.
+
+[Checkpoint](filter-disassembly-unit/CHECKPOINT.md) |
+[Validation](filter-disassembly-integration/validation.json) |
+[Preservation](filter-disassembly-integration/AUDIT.md) |
+[Measured map](filter-disassembly-integration/PORT_MAP.md).
+
+Preservation: The 7,206-file dirty entry boundary retains 7,199 unchanged in-place files
+and seven exact before-images. Cargo adds only the verification package;
+production stays binding-free with unchanged dependencies. Frozen planning,
+prior cases/generated bindings, original C++, source/dependency pins and
+historical verifier boundaries retain bytes. No tolerance, waiver or source
+activation occurs. An initial recording under the wrong system Python was
+rejected and archived as diagnostics; the accepted isolated-Python recording
+was sealed before production edits and remains unchanged.
+
+Consequences: Stop at this completed approved unit; no next-unit work has started.
+Suspended-vector/same-active-filter aliases, active CPU lifecycle/donor
+routing, arbitrary registered-callback opcode/LEA/size edits, full graph/
+destructor lifetimes, arbitrary opcodes, ARM execution/IR, solver and LLVM
+remain separate. Load rust-anything next; whole-library migration is incomplete.

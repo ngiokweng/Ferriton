@@ -1,0 +1,432 @@
+{
+  "passed": true,
+  "checkpoint": "ADR-109 Context mutable-filter memory disassembly implementation",
+  "unit": {
+    "cases": 3718,
+    "frozen_inputs": 3507,
+    "gate_checks": 12,
+    "native": {
+      "scenarios": 3423,
+      "deterministic_comparisons": 34230,
+      "complete_defined_rows_per_pass": 155597,
+      "source_derived_checks_per_pass": 341871,
+      "full_native_compositions": 3423,
+      "all_native_cases": 3718,
+      "model_boundary": "Complete native outputs and ten further repeats share decoder/filter/serializers. Python checks full defined vector transitions, cursor isolation, polarity/errors, live memory/PC/mode, sticky suppression and 16/0 outer-fetch callback dispatch per successful filter; captured-byte timing/address ordering has extra checks for filter3/routes0-2. General captured buffers, late incomplete failures and nested decoder/IT remain exact native regression observations. Copied native Thumb is never read."
+    },
+    "shadows": {
+      "old": {
+        "cases": 3718,
+        "calls": 0,
+        "mismatches": 0
+      },
+      "shadow": {
+        "cases": 3718,
+        "calls": 3718,
+        "mismatches": 0
+      },
+      "new": {
+        "cases": 3718,
+        "calls": 0,
+        "mismatches": 0
+      },
+      "original-override": {
+        "cases": 3718,
+        "calls": 0,
+        "mismatches": 0
+      }
+    },
+    "additional_native_rust_transport_cases": 24
+  },
+  "retained": {
+    "adapters": 56,
+    "native_cases": 106090,
+    "rust_cases": 106090,
+    "replays": {
+      "aarch64": {
+        "native": 201,
+        "binary_pin_rebindings": 0,
+        "rust": 201
+      },
+      "architecture_values": {
+        "native": 2049,
+        "binary_pin_rebindings": 1,
+        "rust": 2049
+      },
+      "arm_operands": {
+        "native": 1815,
+        "binary_pin_rebindings": 0,
+        "rust": 1815
+      },
+      "arm32": {
+        "native": 802,
+        "binary_pin_rebindings": 0,
+        "rust": 802
+      },
+      "ast_array": {
+        "native": 166,
+        "binary_pin_rebindings": 1,
+        "rust": 166
+      },
+      "ast_bitvector": {
+        "native": 3227,
+        "binary_pin_rebindings": 1,
+        "rust": 3227
+      },
+      "ast_foundation": {
+        "native": 879,
+        "binary_pin_rebindings": 1,
+        "rust": 879
+      },
+      "ast_predicate": {
+        "native": 1554,
+        "binary_pin_rebindings": 1,
+        "rust": 1554
+      },
+      "ast_statement": {
+        "native": 994,
+        "binary_pin_rebindings": 1,
+        "rust": 994
+      },
+      "ast_transform": {
+        "native": 2081,
+        "binary_pin_rebindings": 1,
+        "rust": 2081
+      },
+      "basic_block": {
+        "native": 1431,
+        "binary_pin_rebindings": 0,
+        "rust": 1431
+      },
+      "block_disassembly": {
+        "native": 1688,
+        "binary_pin_rebindings": 0,
+        "rust": 1688
+      },
+      "callback_architecture_clear": {
+        "native": 809,
+        "binary_pin_rebindings": 0,
+        "rust": 809
+      },
+      "callback_clear": {
+        "native": 3500,
+        "binary_pin_rebindings": 0,
+        "rust": 3500
+      },
+      "callback_mode": {
+        "native": 2783,
+        "binary_pin_rebindings": 0,
+        "rust": 2783
+      },
+      "callback_registration": {
+        "native": 3415,
+        "rust": 3415
+      },
+      "callback_removal": {
+        "native": 4685,
+        "rust": 4685
+      },
+      "callback_thumb": {
+        "native": 1412,
+        "binary_pin_rebindings": 0,
+        "rust": 1412
+      },
+      "concrete_cpu": {
+        "native": 2131,
+        "binary_pin_rebindings": 1,
+        "rust": 2131
+      },
+      "concretization_controls": {
+        "native": 2448,
+        "binary_pin_rebindings": 0,
+        "rust": 2448
+      },
+      "context_callback": {
+        "native": 453,
+        "binary_pin_rebindings": 0,
+        "rust": 453
+      },
+      "context_disassembly": {
+        "native": 2805,
+        "binary_pin_rebindings": 0,
+        "rust": 2805
+      },
+      "context_lea": {
+        "native": 471,
+        "binary_pin_rebindings": 0,
+        "rust": 471
+      },
+      "control_flow_disassembly": {
+        "native": 4590,
+        "binary_pin_rebindings": 0,
+        "rust": 4590
+      },
+      "instruction_expression": {
+        "native": 1221,
+        "binary_pin_rebindings": 0,
+        "rust": 1221
+      },
+      "instruction_memory_write": {
+        "native": 1641,
+        "binary_pin_rebindings": 0,
+        "rust": 1641
+      },
+      "instruction_read": {
+        "native": 1514,
+        "binary_pin_rebindings": 0,
+        "rust": 1514
+      },
+      "instruction": {
+        "native": 1245,
+        "binary_pin_rebindings": 1,
+        "rust": 1245
+      },
+      "lea_register_validity": {
+        "native": 3064,
+        "binary_pin_rebindings": 0,
+        "rust": 3064
+      },
+      "lea_segment": {
+        "native": 2573,
+        "binary_pin_rebindings": 0,
+        "rust": 2573
+      },
+      "memory_allocation": {
+        "native": 5443,
+        "binary_pin_rebindings": 0,
+        "rust": 5443
+      },
+      "memory_area_symbolization": {
+        "native": 2940,
+        "binary_pin_rebindings": 0,
+        "rust": 2940
+      },
+      "memory_concretization": {
+        "native": 7461,
+        "binary_pin_rebindings": 0,
+        "rust": 7461
+      },
+      "memory_disassembly": {
+        "native": 3773,
+        "binary_pin_rebindings": 0,
+        "rust": 3773
+      },
+      "memory_symbolization": {
+        "native": 3819,
+        "binary_pin_rebindings": 0,
+        "rust": 3819
+      },
+      "modes": {
+        "native": 4707,
+        "binary_pin_rebindings": 0,
+        "rust": 4707
+      },
+      "numeric": {
+        "native": 3409,
+        "binary_pin_rebindings": 1,
+        "rust": 3409
+      },
+      "operand_ast": {
+        "native": 4917,
+        "binary_pin_rebindings": 0,
+        "rust": 4917
+      },
+      "path_constraint": {
+        "native": 891,
+        "binary_pin_rebindings": 1,
+        "rust": 891
+      },
+      "path_manager": {
+        "native": 278,
+        "binary_pin_rebindings": 1,
+        "rust": 278
+      },
+      "register_allocation": {
+        "native": 1361,
+        "binary_pin_rebindings": 0,
+        "rust": 1361
+      },
+      "register_symbolization": {
+        "native": 1659,
+        "binary_pin_rebindings": 0,
+        "rust": 1659
+      },
+      "symbolic_address": {
+        "native": 219,
+        "binary_pin_rebindings": 1,
+        "rust": 219
+      },
+      "symbolic_allocation": {
+        "native": 325,
+        "binary_pin_rebindings": 0,
+        "rust": 325
+      },
+      "symbolic_array_memory": {
+        "native": 377,
+        "binary_pin_rebindings": 1,
+        "rust": 377
+      },
+      "symbolic_engine_copy": {
+        "native": 254,
+        "binary_pin_rebindings": 0,
+        "rust": 254
+      },
+      "symbolic_memory_area": {
+        "native": 493,
+        "binary_pin_rebindings": 0,
+        "rust": 493
+      },
+      "symbolic_memory_removal": {
+        "native": 246,
+        "binary_pin_rebindings": 0,
+        "rust": 246
+      },
+      "symbolic_memory": {
+        "native": 444,
+        "binary_pin_rebindings": 1,
+        "rust": 444
+      },
+      "symbolic_register_removal": {
+        "native": 224,
+        "binary_pin_rebindings": 0,
+        "rust": 224
+      },
+      "symbolic_register": {
+        "native": 217,
+        "binary_pin_rebindings": 0,
+        "rust": 217
+      },
+      "symbolic_registry": {
+        "native": 739,
+        "binary_pin_rebindings": 1,
+        "rust": 739
+      },
+      "symbolic_simplification": {
+        "native": 765,
+        "binary_pin_rebindings": 0,
+        "rust": 765
+      },
+      "symbolic_variable": {
+        "native": 2392,
+        "binary_pin_rebindings": 0,
+        "rust": 2392
+      },
+      "taint_engine_copy": {
+        "native": 416,
+        "binary_pin_rebindings": 0,
+        "rust": 416
+      },
+      "taint_engine": {
+        "native": 674,
+        "binary_pin_rebindings": 0,
+        "rust": 674
+      }
+    }
+  },
+  "workspace": {
+    "fmt": {
+      "passed": true
+    },
+    "check": {
+      "passed": true
+    },
+    "clippy": {
+      "passed": true
+    },
+    "test": {
+      "passed": true,
+      "tests_passed": 938
+    },
+    "debug": {
+      "passed": true
+    },
+    "release": {
+      "passed": true
+    }
+  },
+  "bench": {
+    "measurements": [
+      {
+        "fn": "scenario",
+        "cases": 3718,
+        "original_ns": 394606.0785343843,
+        "rust_ns": 285517.13286444015,
+        "speedup": 1.382074954926569
+      }
+    ],
+    "verdict": "Ship it: every function is faster in Rust, call included."
+  },
+  "preservation": {
+    "initial_files": 7206,
+    "unchanged_in_place": 7199,
+    "approved_before_images": 7,
+    "immutable_planning_recordings_bindings_and_historical_evidence": true,
+    "only_new_verification_package_in_lockfile": true,
+    "production_dependencies_unchanged": true
+  },
+  "mapped_adapters": 57,
+  "total_recorded_cases": 109808,
+  "production_binding_free": true,
+  "known_behavior_differences_within_compared_contract": [],
+  "approved_behavior_boundaries": [
+    "Both Instruction clone boundaries use ADR-029 false Thumb; copied native Thumb is undefined and never read.",
+    "Fallible top-level working/final-vector reservations use the approved Rust capacity error; nested clone/filter Vec allocations retain standard behavior, without exhaustion parity or a hard cap.",
+    "Final vector copy preserves filtered labels and values; Rust Vec edits follow approved move semantics. Suspended-vector/same-filter aliases and active lifecycle/donor routing remain separate."
+  ],
+  "verification_scope": "Complete native composition/repeats and Python full-vector, cursor/polarity/error, live state and suppression models; both native paths share decoder/filter/serializers. Python checks 16/0 outer-fetch callback rows before each successful filter invocation and captured-byte timing/address order for filter3/routes0-2. General buffers, incomplete late failures and nested decoder/IT payloads remain full native regression evidence. Binding-free and bridge tests plus 24 extra transport traps. Gate scans the catching adapter; direct tests/frozen cases reach native core errors. Locked offline workspace checks validate root Cargo.lock despite the unit-local gate warning. No arbitrary opcode/graph-lifetime, allocator-exhaustion, execution/IR, activation or application-speed claim.",
+  "binding_free_tests": 20,
+  "bridge_tests": 3,
+  "gate_tool": {
+    "executable_sha256": "42ff3cdc69f18f2b5f03776dd089681d229a5d7ed7a0e009742c8f36de576d8e",
+    "patch_sha256": "91f5511682d684a153f15ee7830ee27c5eabf75719cdbb37361754d8b68f8ba4",
+    "rustc": "rustc 1.100.0 (0ef1bc386 2026-11-09)",
+    "windows_linker_stack_bytes": 16777216
+  },
+  "sources_and_tests_sha256": {
+    "Cargo.toml": "2450b6d90a332514611cccd43bba4a482bb13dd2c70cf9b2750c194a4b227f74",
+    "Cargo.lock": "f37f1b6ea577b2b361715a62e81e1df8a71f1cb3d24032de0f916ad5d277a47f",
+    "rust/arm-context-core/src/lib.rs": "9f43d4c33135abd71f860015c2d05f4f79d46aeb62f9dc0591f8cb4f94e416d5",
+    "rust/arm-context-core/tests/filter_disassembly.rs": "3e3c5f36d4506a630fde9f4886ec7af77a670488b8dfdb015e3b8ac21d9da42d",
+    "rust/filter-disassembly-unit/src/port.rs": "ab73fe5c3787b08d6290a9f031449b8d7eaa4164c60cdf80be40502054a1ed93",
+    "rust/filter-disassembly-unit/src/lib.rs": "67b246a92cad4c39033e2241e13bfb6f75d4903c0b24ced5d7ed7af9d4b65dcd",
+    "rust/filter-disassembly-unit/Cargo.toml": "4349a46b44ecaa72d65f89b3ddfab1acc455554830e5decf3c3f1aead90e651e",
+    "rust/filter-disassembly-unit/verify.py": "0405d59427ee6c196c2457bbaa4f59497fc74d197e44fc6d6e4afcdf2704fcdb",
+    "rust/reference/filter_disassembly.py": "945d7f12063a967d4c2fe8f74106b4ba2452c10716042083af9c508764d5f9eb",
+    "rust/filter-disassembly-unit/shadow/ferriton_filter_disassembly_shadow.py": "2201cae223b7bcd1cfc479e19e5d8d4a909bea3d85e0c89de5de0704f38ad1cf"
+  },
+  "documentation_sha256": {
+    "rust/MAP.md": "901932f1b77ad4cbe1076582a87f1c1250e5d0373bd0f9b9d67be19935d419dc",
+    "rust/HANDOFF.md": "05568ef1780c380f0fd3e2458914caaa4832743ffaf1b00a309a3ea3b38b4871",
+    "rust/DECISIONS.md": "72fed03ba252eedf7675aa26c2fbd8c85ca15132ccf0383197330830df878cd2",
+    "rust/GLOSSARY.md": "2cf44211f658d82a6ec4cb60259ab13d9cc8484cb10a2af2ffbd8056f291e3dc",
+    "rust/filter-disassembly-unit/CHECKPOINT.md": "6f4c1f8ce2804fcd43cc32ef166041811073f4286c1fd1eb3c7e8eeadb3920a8",
+    "rust/filter-disassembly-integration/AUDIT.md": "2b5897279b110542f834f1318e152c4ff259d7fb15757b2546a7da79136851a3"
+  },
+  "artifacts_sha256": {
+    "AUDIT.md": "2b5897279b110542f834f1318e152c4ff259d7fb15757b2546a7da79136851a3",
+    "baseline.json": "80a63c79eb79517c3580c9561fea0670720db23211dec07a6504a80c86396360",
+    "bench.json": "8e7649f96fb610d5f7700a0c99f7d8044303a8e3168fe428fbf5c015ff336621",
+    "bootstrap.py": "f6e63e8e53c0d7c7e2b48675f974baa26f8063615bb171ee1c9d175f148c8624",
+    "diff-initial.json": "894bd4402fdf21524af301fd426e6a6138832644372f8f642f2fc5661c36f4bd",
+    "diff.json": "815d8b9863c2ae9b3a3009b949ba0664e37f57919135912ffd8f633e3b38bdd2",
+    "failed-runtime-recording/cases.jsonl": "cb6bd9c130919e87a464371570d7454fee5187409ffaad1d9ac40de33d3b3dba",
+    "failed-runtime-recording/reason.json": "5cd1407750a640afb2b66dcc6b1dc9bc506b8d74b662ada7a38fc82a56ae9cc9",
+    "failed-runtime-recording/recorded-from.json": "0b3cf358a3b7999a18c9d294b66a1e49904a58c395495343115368baecd78289",
+    "finalize.py": "3ef6762c54b340c9d0b7f3d9949fcff3e75465fb9829b588e6516eda9fe25746",
+    "gate-initial.json": "f80ca4c210c1ad3475e9b7902e2765556fd4bb09df03b36b9dcb8a23cad59687",
+    "gate.json": "e4b7f08f9096da16ad9c36e8e9c0c456e2cd796e31ddba28f660a2fa6593ec8a",
+    "generated.json": "101e3603cc88d453b7cd876a1d9a16f96096d52aa32866117616cec842ff98a6",
+    "implementation.patch": "789bacc7fe2aa8f8218684b1a8227bfce1835841efb29c48870bd72fa5cde2ab",
+    "map-provenance.json": "379d8ebfb4987783a41875fe1af12657672bb0e2ef50f1bd3286707891cc0bdf",
+    "measured-port-map.json": "1d6e5f3724a4d18f1b03ddb41048c103675f917e6fc6cae2ab0e7e82e15c1670",
+    "PORT_MAP.md": "b55dab00cf9539cfc958668477d896b18a310c47690993c239b4c58284ddc77d",
+    "prepare.py": "730b91fab93fe6ca47ce59674a8c57b342522867b4a3cc3ff0c656a766222b83",
+    "recorded-manifest.json": "e8269a99a1217f6e951218424fa9b8064af2558dda763293d9eb2bcdea2efc8e",
+    "recording.json": "30d5b0ef52a7418a67c97b93d7e61e329a2bf095dfbe3237e7ed8a17c2dd48b5",
+    "retained.json": "3e9fd68efb88404071aa13e443a0df5466030047c080908984501f1ce7747c17",
+    "tool-proof-sources.json": "97260b988b4aa3358f6ea28132bde91230012482ea6b2d98d2c39a51fdf71ef5",
+    "transport-observations.jsonl": "f5b4aa4ea658793bf56d10bac3864134a739ce2538ebd91855a74f64b14ec3e5",
+    "unit.json": "527235419cb51a6da5861b09b88eef72a16dca9463250b60904c3cf359821656",
+    "workspace.json": "e96ddb575b654e4c1f5b10b46a2ee00802da9151cc94bb30d5f98d208af0ed81"
+  }
+}

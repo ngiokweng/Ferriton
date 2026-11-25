@@ -468,6 +468,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "ferriton-filter-disassembly"
+version = "0.1.0"
+dependencies = [
+ "ferriton-architecture-values-core",
+ "ferriton-arm-context-core",
+ "ferriton-arm-operands-core",
+ "ferriton-ast-foundation-core",
+ "pyo3",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "ferriton-instruction"
 version = "0.1.0"
 dependencies = [

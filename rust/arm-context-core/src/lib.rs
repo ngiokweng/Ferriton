@@ -172,6 +172,54 @@ impl Default for ArmContext {
 }
 
 impl ArmContext {
+    /// Decode concrete `address`, passing each appended copy to the live vector `filter`.
+    /// True stops; edits do not change the already advanced cursor. Errors discard the block
+    /// while retaining Context/filter mutations. Architecture errors precede a null filter.
+    /// Both copy stages reset Thumb false; top-level reservation failures return
+    /// `Context::disassemble_with_filter(): Unable to reserve instruction capacity.`
+    pub fn disassemble_with_filter<F>(
+        &mut self,
+        mut address: u64,
+        filter: Option<&mut F>,
+    ) -> Result<BasicBlock, String>
+    where
+        F: FnMut(&mut CallbackContext<'_>, &mut Vec<Instruction>) -> Result<bool, String> + ?Sized,
+    {
+        self.state()?;
+        let filter = filter.ok_or("Architecture::disassembly(): Incorrect filterCallback.")?;
+        let capacity_error = || {
+            "Context::disassemble_with_filter(): Unable to reserve instruction capacity."
+                .to_string()
+        };
+        let mut values = Vec::new();
+        while self.state()?.cpu.is_concrete_memory_defined(address, 1) {
+            let mut opcode = [0; 16];
+            for (offset, byte) in opcode.iter_mut().enumerate() {
+                *byte = u8::try_from(
+                    self.read_concretization_byte(address.wrapping_add(offset as u64))?,
+                )
+                .map_err(|error| error.to_string())?;
+            }
+            let mut instruction = Instruction::at(address, &opcode)?;
+            self.disassemble(&mut instruction)?;
+            values.try_reserve(1).map_err(|_| capacity_error())?;
+            values.push(instruction.clone());
+            // Filter edits target the copy, never the temporary that advances the cursor.
+            address = address.wrapping_add(u64::from(instruction.size()));
+            if filter(&mut CallbackContext { owner: self }, &mut values)? {
+                break;
+            }
+        }
+        let mut block = BasicBlock::new();
+        let result = block.instructions_mut();
+        result
+            .try_reserve_exact(values.len())
+            .map_err(|_| capacity_error())?;
+        // Native BasicBlock(vector) copies again, including after explicit filter Thumb writes.
+        result.extend(values.iter().cloned());
+        Ok(block)
+    }
+
     /// Decode concrete `address` into a block, including the first control-flow instruction.
     /// Stop at an undefined start byte; errors discard the block but retain Context mutations.
     /// Returned copies have Thumb false. Fallible growth after decoding returns
@@ -1518,6 +1566,19 @@ pub struct CallbackContext<'a> {
 }
 
 impl CallbackContext<'_> {
+    /// Decode `address` through the owner with its live mutable `filter` and current CPU.
+    /// Return a block or error with the owner's cursor, copy, capacity and retained-state rules.
+    pub fn disassemble_with_filter<F>(
+        &mut self,
+        address: u64,
+        filter: Option<&mut F>,
+    ) -> Result<BasicBlock, String>
+    where
+        F: FnMut(&mut CallbackContext<'_>, &mut Vec<Instruction>) -> Result<bool, String> + ?Sized,
+    {
+        self.owner.disassemble_with_filter(address, filter)
+    }
+
     /// Decode from `address` through the owner, including its first control-flow instruction.
     /// Return its block or error with the same copy, capacity and retained-state rules.
     pub fn disassemble_until_control_flow(&mut self, address: u64) -> Result<BasicBlock, String> {
