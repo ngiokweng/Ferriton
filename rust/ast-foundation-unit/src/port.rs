@@ -3532,6 +3532,14 @@ impl<T: EffectValue> EffectSet<T> {
         self.groups.clear();
     }
 
+    /// Retain entries whose optional node satisfies `keep`, preserving key order and identity.
+    pub fn retain_nodes(&mut self, mut keep: impl FnMut(Option<&NodeHandle>) -> bool) {
+        self.groups.retain(|_, group| {
+            group.members.retain(|_, entry| keep(entry.node.as_ref()));
+            !group.is_empty()
+        });
+    }
+
     pub fn insert(&mut self, value: &T, node: Option<&NodeHandle>) {
         let group = self
             .groups

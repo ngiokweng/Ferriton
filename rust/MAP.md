@@ -1,5 +1,100 @@
 # Triton Rust port map
 
+ADR-111 completes the approved ADR-110 NOP/common IR implementation
+(2026-11-25), claim `codex-ir-nop-2026-11-25` (done).
+
+[Checkpoint](ir-nop-unit/CHECKPOINT.md) |
+[Validation](ir-nop-integration/validation.json) |
+[Preservation](ir-nop-integration/AUDIT.md) |
+[Measured map](ir-nop-integration/PORT_MAP.md).
+
+Owner process_nop/build_nop_semantics execute real ARM32/Thumb/AArch64
+NOP with symbolic PC creation/assignment, physical writes, taint and common
+pre/post IR. Live decoding shares existing stages; LEAs initialize before
+old effects clear. Sticky instruction taint, ONLY_ON_SYMBOLIZED priority,
+per-node effect filtering and registry removal/concretization retain native
+ordering. Prepared type 0 returns FAULT_UD=3 and still postprocesses.
+Other types use the approved explicit migration-unit error before IR
+mutations. Short handle borrows and the prior processing buffer guard
+implement the approved Rust boundaries; no whole Instruction/Context clone
+or new production dependency is introduced.
+
+All 3,087 recorded cases match, including 2,876 frozen inputs. Gate passes
+12/12, four shadow modes have zero mismatches, and 21 binding-free tests,
+three bridge tests and 24 extra transport cases pass. The fresh native
+matrix checks 2,780 complete compositions and 27,800 repeat comparisons,
+retaining 86,974 ordered rows and 113,372 Python assertions/pass. Shared
+native primitives limit independent modeling as documented in MODEL-REVIEW.
+
+All 57 retained adapters freshly match 109,808 native/Rust cases. The map
+now has 58 adapters/112,895 cases with unchanged recording pins. Workspace
+fmt, locked offline all-target check, warnings-denied Clippy, 962 tests and
+debug/release builds pass. Fixture timing is 255.013 us native versus
+119.108 us Rust (2.14x), including JSON/observations/bridge; no application
+speed claim follows.
+
+The 7,351-file entry boundary retains 7,343 unchanged in-place files and
+eight exact before-images. Recordings/bindings were sealed before production
+edits; original C++, frozen planning and historical verifiers retain bytes.
+No tolerance, known difference, waiver or source activation occurs.
+
+| Current bounded unit | State | Next action |
+| --- | --- | --- |
+| NOP execution and common IR lifecycle | Done, ADR-111 | Stop; later units require separate plans |
+
+General ISA dispatch, HINT, scoped/block/nested execution, active lifecycle,
+suspended aliases, full graph/destructor lifetimes, allocator exhaustion,
+solver and LLVM remain separate. Whole-library migration is incomplete.
+
+The following ADR-110 and older notes are historical; the approval and
+implementation proposed in ADR-110 are complete under ADR-111.
+
+ADR-110 completes native NOP/common IR planning (2026-11-25), claim
+`codex-ir-nop-plan-2026-11-25` (planning done).
+[Concrete plan](ir-nop-plan.md) |
+[Primary-source research](research/ir-nop-contracts.md) |
+[Validation](ir-nop-planning/validation.json) |
+[Preservation](ir-nop-planning/AUDIT.md).
+
+Propose owner process_nop/build_nop_semantics over live InstructionHandles,
+reusing real decode, symbolic PC creation/assignment, taint and common IR.
+LEA initializes before old effects clear; retain native guards, PC width/
+odd-bit behavior, sticky taint, mode priority and callback failure ordering.
+Explicit prepared type 0 returns native FAULT_UD and still postprocesses.
+Known non-NOP types need the proposed explicit Rust migration-boundary error,
+never false success or a fabricated native fault. Safe handle-borrow errors
+and the existing processing buffer guard are explicit Rust boundaries.
+
+All 2,780 finite native scenarios match complete source-derived IR/NOP
+decompositions; ten further repeats yield 27,800 exact comparisons.
+One pass retains 86,974 complete ordered rows and checks 113,372 explicit
+Python invariants. Five equivalent transports and 91 invalid requests
+freeze 2,876 future bridge inputs. Both native paths share decoder/LEA/
+symbolic/CPU/AST primitives and serializers. Callback-error partial states
+and graph/decoder payloads remain native regression evidence; Python's
+independent checks have the exact bounds in MODEL-REVIEW.md.
+
+All 7,325 pre-existing files are preserved by 7,322 unchanged in-place bytes
+and three exact tracking-document before-images. Fresh retained map-pin
+checks keep 57 adapters/109,808 cases and unchanged recording sources.
+Production/Cargo, previous cases/bindings, original C++ and historical
+verifiers retain bytes. Earlier Rust gate/diff/workspace/benchmark results
+remain ADR-109 historical evidence. No new Rust port is claimed here.
+
+| Current bounded unit | State | Next action |
+| --- | --- | --- |
+| NOP execution and common IR lifecycle | Native planning done, ADR-110 | Approve this concrete unit and explicit Rust API boundaries before implementation |
+
+HINT, general ISA dispatch, scoped/block/nested execution, suspended aliases,
+active lifecycle/donor replacement, full graph/destructor lifetimes,
+allocator exhaustion, solver and LLVM remain separate. Whole-library
+migration is incomplete. Load rust-anything next.
+
+The following ADR-109 and older notes are historical. ADR-109 remains
+complete; its statement that no next-unit work had started was true at
+that earlier checkpoint.
+
+
 ADR-109 completes the approved ADR-108 mutable-filter memory disassembly
 unit (2026-11-25), claim `codex-filter-disassembly-2026-11-25` (done).
 

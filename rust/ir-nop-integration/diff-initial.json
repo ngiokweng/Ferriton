@@ -1,0 +1,14 @@
+{
+  "total": 3087,
+  "passed": 3087,
+  "failed": 0,
+  "missing": [],
+  "mismatches": [],
+  "trend": {
+    "passed": [
+      3087
+    ],
+    "total": 3087,
+    "stalled": false
+  }
+}

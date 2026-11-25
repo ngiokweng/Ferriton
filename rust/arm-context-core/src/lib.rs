@@ -25,6 +25,45 @@ const NO_SYMBOLIC: &str = "Context::checkSymbolic(): Symbolic engine is undefine
 /// Release borrowed guards before invoking Context methods that publish instruction state.
 pub type InstructionHandle = Rc<RefCell<Instruction>>;
 
+/// Native fault values returned by the bounded NOP/invalid-type execution unit.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[repr(u32)]
+pub enum NopFault {
+    NoFault = 0,
+    UndefinedInstruction = 3,
+}
+
+const NOP_BORROW: &str = "Instruction is already borrowed during NOP semantics.";
+const NO_IR: &str =
+    "Context::checkIrBuilder(): IR builder is undefined, you should define an architecture first.";
+const NON_NOP: &str =
+    "Context::build_nop_semantics(): Instruction type is outside the NOP migration unit.";
+
+enum LiveInstruction<'a> {
+    Exclusive(&'a mut Instruction),
+    Shared(&'a InstructionHandle),
+}
+
+impl LiveInstruction<'_> {
+    fn edit<T>(&mut self, operation: impl FnOnce(&mut Instruction) -> T) -> Result<T, String> {
+        match self {
+            Self::Exclusive(instruction) => Ok(operation(instruction)),
+            Self::Shared(instruction) => {
+                let mut value = instruction.try_borrow_mut().map_err(|_| NOP_BORROW)?;
+                Ok(operation(&mut value))
+            }
+        }
+    }
+}
+
+fn clear_instruction_effects(instruction: &mut Instruction) {
+    instruction.loads_mut().clear();
+    instruction.stores_mut().clear();
+    instruction.reads_mut().clear();
+    instruction.writes_mut().clear();
+    instruction.immediates_mut().clear();
+}
+
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 #[repr(u32)]
 pub enum Architecture {
@@ -172,6 +211,114 @@ impl Default for ArmContext {
 }
 
 impl ArmContext {
+    /// Decode the live `instruction`, then execute NOP or native invalid type 0.
+    /// Return its fault or decoder/callback error, retaining completed mutations.
+    /// Other decoded types return the explicit migration-unit error before IR mutations.
+    /// Borrow conflicts return `Instruction is already borrowed during NOP semantics.`
+    pub fn process_nop(&mut self, instruction: &InstructionHandle) -> Result<NopFault, String> {
+        self.disassemble_live(LiveInstruction::Shared(instruction))?;
+        self.build_nop_semantics(instruction)
+    }
+
+    /// Build real NOP/invalid-type IR from prepared `instruction` without decoding.
+    /// Return the native fault or an error with completed Context/instruction effects retained.
+    /// Non-NOP types are rejected before LEA/clearing; handle conflicts use the NOP borrow error.
+    pub fn build_nop_semantics(
+        &mut self,
+        instruction: &InstructionHandle,
+    ) -> Result<NopFault, String> {
+        let arch = self.state.as_ref().ok_or(NO_IR)?.cpu.architecture();
+        let mut live = LiveInstruction::Shared(instruction);
+        let kind = live.edit(|value| value.instruction_type())?;
+        let nop = match arch {
+            Architecture::Arm32 => 42,
+            Architecture::Aarch64 => 458,
+        };
+        if kind != 0 && kind != nop {
+            return Err(NON_NOP.into());
+        }
+        let count = live.edit(|value| value.operands().len())?;
+        for index in 0..count {
+            let memory = live.edit(|value| {
+                value.operands().get(index).and_then(|operand| {
+                    (operand.kind() == OperandType::Memory).then(|| operand.memory().clone())
+                })
+            })?;
+            if let Some(mut memory) = memory {
+                // LEA builders publish only after all reads/factories succeed. Keep the live
+                // operand visible during callbacks and commit just its published fields.
+                self.init_lea_ast_engine(&mut memory, true)?;
+                live.edit(|value| {
+                    let operand = value.operands_mut().get_mut(index).ok_or(NOP_BORROW)?;
+                    operand.memory_mut().set_lea(memory.lea().as_ref());
+                    operand.memory_mut().set_address(memory.address());
+                    Ok::<_, String>(())
+                })??;
+            }
+        }
+        let zero_address = live.edit(|value| {
+            value.expressions_mut().clear();
+            clear_instruction_effects(value);
+            value.address() == 0
+        })?;
+        if zero_address {
+            let pc = self.register("pc")?;
+            let address = self.read_register(&pc, true)?;
+            live.edit(|value| value.set_address(address.iter_u64_digits().next().unwrap_or(0)))?;
+        }
+        let fault = if kind == 0 {
+            NopFault::UndefinedInstruction
+        } else {
+            let pc = self.register("pc")?;
+            let next = live.edit(|value| value.next_address())?;
+            let node = AstContext::bitvector(&self.ast, next.into(), pc.get_bit_size())?;
+            let expression =
+                self.create_register_expression(instruction, &node, &pc, "Program Counter".into())?;
+            expression.set_tainted(self.set_register_taint(&pc, false)?);
+            NopFault::NoFault
+        };
+        self.post_nop_ir(instruction)?;
+        Ok(fault)
+    }
+
+    fn post_nop_ir(&mut self, instruction: &InstructionHandle) -> Result<(), String> {
+        let mut value = instruction.try_borrow_mut().map_err(|_| NOP_BORROW)?;
+        value.recompute_taint();
+        let symbolized = self.is_mode_enabled(Mode::OnlyOnSymbolized);
+        if symbolized || (self.is_mode_enabled(Mode::OnlyOnTainted) && !value.is_tainted()) {
+            for operand in value.operands_mut() {
+                if operand.kind() == OperandType::Memory {
+                    let memory = operand.memory_mut();
+                    if !symbolized || memory.lea().is_some_and(|node| !node.is_symbolized()) {
+                        memory.set_lea(None);
+                    }
+                }
+            }
+            if symbolized {
+                let keep = |node: Option<&NodeHandle>| node.is_some_and(NodeHandle::is_symbolized);
+                value.loads_mut().retain_nodes(keep);
+                value.stores_mut().retain_nodes(keep);
+                value.reads_mut().retain_nodes(keep);
+                value.writes_mut().retain_nodes(keep);
+                value.immediates_mut().retain_nodes(keep);
+            } else {
+                clear_instruction_effects(&mut value);
+            }
+            // Registry removal concretizes the origin; merely dropping the vector does not.
+            for expression in value.expressions() {
+                if !symbolized || !expression.is_symbolized() {
+                    self.remove_symbolic_expression(expression)?;
+                }
+            }
+            value
+                .expressions_mut()
+                .retain(|expression| symbolized && expression.is_symbolized());
+        }
+        drop(value);
+        self.ast.borrow_mut().garbage();
+        Ok(())
+    }
+
     /// Decode concrete `address`, passing each appended copy to the live vector `filter`.
     /// True stops; edits do not change the already advanced cursor. Errors discard the block
     /// while retaining Context/filter mutations. Architecture errors precede a null filter.
@@ -313,9 +460,13 @@ impl ArmContext {
     /// Decode `instruction` in place with this CPU, preserving writes made before errors.
     /// Return native architecture/decoder/callback errors; reject sizes beyond its 16-byte buffer.
     pub fn disassemble(&mut self, instruction: &mut Instruction) -> Result<(), String> {
+        self.disassemble_live(LiveInstruction::Exclusive(instruction))
+    }
+
+    fn disassemble_live(&mut self, mut instruction: LiveInstruction<'_>) -> Result<(), String> {
         self.state()?;
-        let size = instruction.size() as usize;
-        if size > instruction.opcode_buffer().len() {
+        let size = instruction.edit(|value| value.size() as usize)?;
+        if size > 16 {
             return Err(
                 "Instruction::disassemble(): Opcode size exceeds the 16-byte buffer.".into(),
             );
@@ -332,19 +483,24 @@ impl ArmContext {
         }
         // Native selects its ARM/Thumb handle before the PC read can mutate live mode.
         let selected_thumb = self.is_thumb();
-        instruction.operands_mut().clear();
-        if instruction.address() == 0 {
+        let zero_address = instruction.edit(|value| {
+            value.operands_mut().clear();
+            value.address() == 0
+        })?;
+        if zero_address {
             let pc = self.register("pc")?;
             let value = self.read_register(&pc, true)?;
-            instruction.set_address(value.iter_u64_digits().next().unwrap_or(0));
+            instruction.edit(|instruction| {
+                instruction.set_address(value.iter_u64_digits().next().unwrap_or(0))
+            })?;
         }
-        let code = *instruction.opcode_buffer();
-        let address = instruction.address();
+        let (code, address) =
+            instruction.edit(|value| (*value.opcode_buffer(), value.address()))?;
         self.state_mut()?.cpu.disassemble_updates(
             &code[..size],
             address,
             selected_thumb,
-            |update| apply_instruction_update(instruction, update),
+            |update| instruction.edit(|value| apply_instruction_update(value, update))?,
         )
     }
 

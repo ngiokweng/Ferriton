@@ -1,0 +1,5 @@
+function                  cases orig ns/call Rust ns/call   speedup
+scenario                   3087       255013       119108     2.14x
+
+Timed as callers call it, crossing included. Overall 2.14x (geometric mean); 1 of 1 functions at least 1.1x faster.
+Ship it: every function is faster in Rust, call included.

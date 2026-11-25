@@ -1,0 +1,92 @@
+{
+  "scenarios": 2780,
+  "families": {
+    "aarch64": 852,
+    "arm32": 852,
+    "thumb": 852,
+    "unconfigured": 224
+  },
+  "outcomes": {
+    "0": 2808,
+    "AArch64Cpu::disassembly(): Failed to disassemble the given code.": 28,
+    "AArch64Cpu::disassembly(): Opcode and opcodeSize must be definied.": 32,
+    "nop-read-stop": 120,
+    "nop-write-stop": 96,
+    "nop-simplify-stop": 114,
+    "3": 1794,
+    "Arm32Cpu::disassembly(): Failed to disassemble the given code.": 56,
+    "Arm32Cpu::disassembly(): Opcode and opcodeSize must be definied.": 64,
+    "Context::checkArchitecture(): You must define an architecture.": 192,
+    "Context::checkIrBuilder(): IR builder is undefined, you should define an architecture first.": 256
+  },
+  "full_native_decompositions": 2780,
+  "additional_runs_per_scenario": 10,
+  "deterministic_comparisons": 27800,
+  "complete_defined_rows_per_pass": 86974,
+  "source_derived_checks_per_pass": 113372,
+  "dimension_coverage": {
+    "arch": [
+      "aarch64",
+      "arm32",
+      "thumb",
+      "unconfigured"
+    ],
+    "entry": [
+      0,
+      1,
+      2
+    ],
+    "modes": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "seed": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "address": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "callback": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "shape": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ]
+  },
+  "valid_transport_variants": 5,
+  "invalid_transport_cases": 91,
+  "recordable_cases": 2876,
+  "model_boundary": "Full complete native outputs equal a source-derived IR/NOP decomposition sharing native decode, LEA, expression allocation, CPU/AST primitives and serializers. Python checks every complete attempt, guard distinction, wrapping next labels and path absence; successful attempts check fault values, effect clearing, preserved metadata and sticky instruction taint. Hook-free NOP cases additionally check physical/symbolic PC arithmetic, mode switch, taint clearing and cleanup/concretization. Callback-error partial states, decoded payloads, LEA AST and graph serialization remain native regression evidence. No row is masked.",
+  "unmeasured": "No Rust implementation, bridge recording, gate, benchmark, nested execution, full ISA dispatch, allocator exhaustion or whole-library completion claim."
+}

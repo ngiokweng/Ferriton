@@ -5161,3 +5161,147 @@ Suspended-vector/same-active-filter aliases, active CPU lifecycle/donor
 routing, arbitrary registered-callback opcode/LEA/size edits, full graph/
 destructor lifetimes, arbitrary opcodes, ARM execution/IR, solver and LLVM
 remain separate. Load rust-anything next; whole-library migration is incomplete.
+
+
+## ADR-110: Plan NOP execution and common IR lifecycle
+
+Status: native planning complete (2026-11-25); implementation awaits approval.
+
+Context: The user requested the next rust-anything step after ADR-109.
+The accepted execution plan starts with NOP/PC once engine dependencies
+are present. Native NOP requires real symbolic PC creation/assignment,
+physical writes, taint and common IR cleanup; a concrete increment is
+insufficient.
+
+Proposal: Take only ARM32/Thumb/AArch64 NOP and native prepared invalid
+type 0, with owner process_nop/build_nop_semantics over InstructionHandle.
+Preserve distinct entry guards, decoding, force=true LEA before old-effect
+clearing, zero-label reads, canonical PC width/odd-bit behavior, real
+expression callbacks/ID consumption/attachment, PC untaint and sticky
+instruction taint. Postprocessing follows ONLY_ON_SYMBOLIZED priority
+over ONLY_ON_TAINTED and runs after native FAULT_UD. Exceptions retain
+partial state without unconditional cleanup.
+
+Propose explicit Rust errors for known non-NOP types and handle borrow
+conflicts, with exact text/timing in the concrete plan. These are safe
+incomplete-migration boundaries, not native fault/alias equivalence.
+Retain the existing safe processing buffer guard. Do not expose a general
+processing API that silently returns success or FAULT_UD for unported
+handlers. HINT, scoped/block/nested execution remain separate.
+
+Evidence: 2,780 complete native direct/decomposed scenarios match, with
+ten further repeats (27,800 comparisons), 86,974 complete ordered rows
+and 113,372 Python source-derived assertions/pass. Five valid transports
+and 91 invalid requests freeze 2,876 future bridge inputs. Shared native
+decode/LEA/symbolic/CPU/AST primitives and serializers limit independence;
+callback-error partial states and graph/decoder payloads are retained
+regression evidence. No final row is masked.
+
+Analyzer start_here is ir_nop.py: one wave-0 ready PyO3 adapter, readiness
+87, priority 65, no keep/blocked/external dependencies in this seam.
+Read the listed JSON-domain risk sites. Production needs existing cores
+and a small EffectSet node-retention helper, with no new external crate.
+Capstone remains partial version fit; solver/LLVM remain separate.
+
+[Concrete plan](ir-nop-plan.md) |
+[Research](research/ir-nop-contracts.md) |
+[Model review](ir-nop-planning/MODEL-REVIEW.md) |
+[Validation](ir-nop-planning/validation.json) |
+[Audit](ir-nop-planning/AUDIT.md).
+
+Preservation: All 7,325 pre-existing nonignored files retain their bytes
+through 7,322 unchanged files and three exact document before-images.
+Fresh retained map-pin checks keep 57 adapters/109,808 cases and unchanged
+sources. Production/Cargo, old recordings/bindings, original C++ and
+historical verifiers remain unchanged. Earlier Rust diff/gate/workspace/
+benchmark results remain historical ADR-109 evidence. No new Rust bridge,
+recording, diff, gate, benchmark, shadow, source activation, tolerance or
+waiver is introduced.
+
+Consequences: Await approval of this one concrete implementation unit
+and explicit Rust boundaries before bridging/recording/production edits.
+General ISA dispatch, active lifecycle/donor replacement, suspended aliases,
+full graph/destructor lifetimes, allocator exhaustion, solver and LLVM
+remain separate. Whole-library migration remains incomplete.
+
+
+## ADR-111: Implement NOP execution and common IR lifecycle
+
+Status: accepted and implemented (2026-11-25).
+
+Context: The user explicitly approved ADR-110's concrete implementation
+unit and safe Rust non-NOP, handle-borrow and processing-buffer boundaries.
+The original recording was sealed before production implementation.
+
+Decision: Add owner process_nop/build_nop_semantics over InstructionHandle
+to the existing binding-free ArmContext, with NopFault values 0/3. Share
+the existing decoder stages through short exclusive/shared instruction
+edits. Dispatch by the active CPU, accepting ARM32/Thumb NOP type 42,
+AArch64 NOP type 458 and explicit invalid type 0. Keep distinct native
+unconfigured guards. Known non-NOP types return
+`Context::build_nop_semantics(): Instruction type is outside the NOP migration unit.`
+after entry validation/processing decode and before common IR mutation.
+Fallible handle conflicts return
+`Instruction is already borrowed during NOP semantics.`; retain the existing
+16-byte processing bound. These are approved incomplete-migration/safe
+borrowing boundaries, not native non-NOP or suspended-alias equivalence.
+
+Initialize memory LEAs with force=true before clearing old effects. Publish
+each completed operand's address/LEA without copying a whole Instruction or
+Context or holding guards across callbacks. Pre-IR clears expressions and
+five effect sets, then reads physical PC for a zero address. Preserve other
+metadata and sticky taint. NOP uses the real symbolic register factory for
+the wrapping canonical-width next PC, retaining callbacks, ID allocation,
+owner/physical-write/attachment order and the factory's actual returned
+expression tail. Clear PC and returned-expression taint. Retain ARM32's
+odd symbolic versus even physical PC and one-way odd-write Thumb switch.
+
+Post-IR ORs expression taint into existing instruction taint. Apply
+ONLY_ON_SYMBOLIZED before ONLY_ON_TAINTED; filter each effect's own node
+with the small EffectSet::retain_nodes API, preserving groups/identity/
+owners. Independently remove concrete expression roots through the registry
+and concretize their origins, then collect AST garbage. Type-0 faults still
+postprocess; exceptions retain completed state and suppression without
+rollback or unconditional later cleanup. Production adds no dependency,
+alternate graph, execution engine or unsafe code.
+
+Evidence: All 3,087 recorded cases match, including all 2,876 frozen inputs.
+Gate passes 12/12; four shadow modes have zero mismatches, 21 binding-free
+tests, three bridge tests and 24 extra transport cases pass. Fresh native
+rechecks cover 2,780 complete direct/decomposed scenarios, 27,800 repeat
+comparisons, 86,974 complete ordered rows and 113,372 explicit Python
+assertions/pass. Both native paths share decode/LEA/symbolic/CPU/AST
+primitives and serializers. Callback-error partial states and graph/decoder
+payloads remain regression evidence; the frozen MODEL-REVIEW defines
+Python's independent bounded checks. No defined row is masked.
+
+All 57 retained adapters freshly match 109,808 native/Rust cases. The
+measured map has 58 adapters/112,895 recorded cases with unchanged source
+pins. Workspace fmt, locked offline all-target check, warnings-denied
+Clippy, 962 tests and debug/release builds pass. Isolated fixture timing
+is 255.013 us native versus 119.108 us Rust (2.14x), including setup,
+JSON, observations and bridge; no direct API or application-speed claim
+follows. Benchmark verdict: Ship it: every function is faster in Rust,
+call included. Locked workspace checks validate the root Cargo.lock
+despite the unit-local gate warning; gate scans the catching adapter,
+with core errors additionally covered by frozen cases and direct tests.
+
+[Checkpoint](ir-nop-unit/CHECKPOINT.md) |
+[Validation](ir-nop-integration/validation.json) |
+[Preservation](ir-nop-integration/AUDIT.md) |
+[Measured map](ir-nop-integration/PORT_MAP.md).
+
+Preservation: The 7,351-file dirty entry boundary retains 7,343 unchanged
+in-place files and eight exact before-images. Recordings/generated bindings
+were sealed before production edits. Cargo adds only the verification
+package, reusing existing dependencies. Frozen planning, original C++,
+source/dependency pins, old cases/bindings and historical verifier boundaries
+retain bytes. New replay/map helpers rebind historical modules in memory
+without rewriting them. No tolerance, known difference, waiver or source
+activation occurs.
+
+Consequences: Stop at this completed approved unit; no next-unit work has
+started. HINT, general ISA dispatch, scoped/block/nested execution, active
+lifecycle/donor replacement, suspended aliases, arbitrary opcodes, full
+graph/destructor lifetimes, allocator exhaustion, solver and LLVM remain
+separate. Whole-library migration remains incomplete.
