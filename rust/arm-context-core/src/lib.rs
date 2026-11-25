@@ -11,8 +11,8 @@ use ferriton_architecture_values_core::{
     RegisterState,
 };
 use ferriton_ast_foundation_core::{
-    AstContext, ContextHandle, ExpressionHandle, Instruction, LeaRegisterValidity, MemoryAccess,
-    NodeHandle, NodeType, OperandType, OperandWrapper, SymbolicRegistry, TaintEngine,
+    AstContext, BasicBlock, ContextHandle, ExpressionHandle, Instruction, LeaRegisterValidity,
+    MemoryAccess, NodeHandle, NodeType, OperandType, OperandWrapper, SymbolicRegistry, TaintEngine,
     VariableHandle, simplify_ast_with,
 };
 use ferriton_modes_core::{Mode, Modes};
@@ -172,6 +172,24 @@ impl Default for ArmContext {
 }
 
 impl ArmContext {
+    /// Decode live `block` instructions starting at `address`; zero uses each CPU's PC fallback.
+    /// Advance the caller cursor by decoded sizes, wrapping u64, independently of fallback labels.
+    /// Return the first error while retaining earlier writes, the failing cursor and CPU state.
+    pub fn disassemble_block(
+        &mut self,
+        block: &mut BasicBlock,
+        mut address: u64,
+    ) -> Result<(), String> {
+        self.state()?;
+        for instruction in block.instructions_mut() {
+            instruction.set_address(address);
+            self.disassemble(instruction)?;
+            // PC fallback labels do not replace the native block loop's local cursor.
+            address = address.wrapping_add(u64::from(instruction.size()));
+        }
+        Ok(())
+    }
+
     /// Decode at most `count` consecutive instructions from concrete `address`.
     /// Stop at an undefined start byte; errors discard the vector but retain Context mutations.
     /// Copied Thumb is false under the shared Instruction clone policy. Capacity failures return
@@ -1463,6 +1481,16 @@ pub struct CallbackContext<'a> {
 }
 
 impl CallbackContext<'_> {
+    /// Decode live `block` values from `address` through the owning Context and its current CPU.
+    /// Return its first error with the same cursor, partial writes and retained-state rules.
+    pub fn disassemble_block(
+        &mut self,
+        block: &mut BasicBlock,
+        address: u64,
+    ) -> Result<(), String> {
+        self.owner.disassemble_block(block, address)
+    }
+
     /// Decode up to `count` instructions from `address` through the owning Context.
     /// Return its vector or error with the same copy, capacity and retained-state rules.
     pub fn disassemble_memory(

@@ -1,0 +1,123 @@
+{
+  "passed": true,
+  "checkpoint": "ADR-104 native Context in-place BasicBlock disassembly planning",
+  "native": {
+    "scenarios": 1383,
+    "families": {
+      "aarch64": 406,
+      "arm32": 406,
+      "thumb": 406,
+      "unconfigured": 165
+    },
+    "outcomes": {
+      "success": 1497,
+      "AArch64Cpu::disassembly(): Opcode and opcodeSize must be definied.": 146,
+      "AArch64Cpu::disassembly(): Failed to disassemble the given code.": 72,
+      "pc-stop": 109,
+      "Arm32Cpu::disassembly(): Opcode and opcodeSize must be definied.": 286,
+      "Arm32Cpu::disassembly(): Failed to disassemble the given code.": 199,
+      "Arm32Cpu::disassembly(): Invalid operand.": 68,
+      "Arm32Cpu::disassembly(): Nested IT instructions are not allowed.": 59,
+      "Context::checkArchitecture(): You must define an architecture.": 330
+    },
+    "full_output_single_decoder_compositions": 1383,
+    "additional_runs_per_scenario": 10,
+    "deterministic_comparisons": 13830,
+    "complete_defined_rows_per_pass": 36213,
+    "source_derived_checks_per_pass": 101766,
+    "dimension_coverage": {
+      "arch": [
+        "aarch64",
+        "arm32",
+        "thumb",
+        "unconfigured"
+      ],
+      "program": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "address": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "callback": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "entry": [
+        0,
+        1,
+        2
+      ],
+      "seed": [
+        0,
+        1
+      ],
+      "explicit": [
+        0,
+        1
+      ]
+    },
+    "valid_transport_variants": 6,
+    "invalid_transport_cases": 88,
+    "recordable_cases": 1477,
+    "model_boundary": "Complete native block-overload observations equal a source-derived outer-loop composition of native single-instruction decoding. Python independently checks cursor/PC separation on successes, wrapping, empty/architecture/first-size guards, retry persistence, vector shape, retained effects/identities and initialized Thumb. Both paths share the native decoder; decoded operands/IDs/text, late failures and hidden IT are complete native regression data, not an independent decoder implementation.",
+    "unmeasured": "Production Rust/scoped entry and per-visited oversized metadata rejection require implementation approval and direct Rust tests. No same-suspended-block mutation, lifecycle/donor routing, arbitrary opcodes/graphs, allocator exhaustion, ARM execution/IR, memory filter/stop decoding, solver or LLVM claim."
+  },
+  "preservation": {
+    "initial_files": 6897,
+    "unchanged_in_place": 6894,
+    "documentation_before_images": 3,
+    "production_cargo_recordings_generated_bindings_and_historical_evidence_unchanged": true
+  },
+  "retained_map": {
+    "adapters": 54,
+    "cases": 99812,
+    "unchanged_recording_pins": true
+  },
+  "validation_scope": "New native observer, full native single-decoder decomposition, Python invariants, analyzer, retained map-pin check and preservation audit only. Previous Rust diffs/gates/workspace tests/benchmarks remain historical ADR-103 evidence; unchanged production/Cargo does not justify repeating them.",
+  "production_rust_changed": false,
+  "new_bridge_generated": false,
+  "new_rust_diff_gate_benchmark_shadow_or_activation_claimed": false,
+  "documentation_sha256": {
+    "rust/MAP.md": "8a78472d52b77c0755a2bf63088c55de7c70c3d294942a60f7249379cdb0d680",
+    "rust/HANDOFF.md": "6ef933c39ef2e19de8ecb3617c0598694c02cabf53bb4417201678adb7a37503",
+    "rust/DECISIONS.md": "b4ea46d0b92c47fa808c8dc72c85d9ff9b9615120355e63f6d5cc12ee73fe846",
+    "rust/block-disassembly-plan.md": "ea2cf9427d43af414a3fa9443dbdc8cb788f8181f9a84408fc66ea51cac15bf4",
+    "rust/research/block-disassembly-contracts.md": "187f0edb969d9e18bb9f39c21a5db97a1896fc7614f53a9e9cd660ce61d8d71b"
+  },
+  "artifacts_sha256": {
+    "adapter/block_disassembly.py": "5356b4058322918d3a12cfcdbcf832a580f073f96077fa98bdc90632b3763270",
+    "analysis.json": "2281e7560dd8cdf98f64800c74c45c0456c7e9e85acab253967c134275e5f51b",
+    "AUDIT.md": "f5216507c0399e0ffce5bab381456491db3cd3e6155bb917246914cc58da6e88",
+    "baseline.json": "8c526a8c825f1066b784aed72e46b75d7e893ff98007bf11e88979e726cbca30",
+    "bootstrap.py": "bfd011c189d56515fe5bdbec62313935bc20714aa40d621321239ad85c31ea3c",
+    "build.py": "8e629dcb364479d722681142aea6c2653b08618f09e752e13214a935b2310756",
+    "corpus.py": "9494885dd6b631d980ca15cd88d8f0c744a7373737e58fc26d2c87ed43a86527",
+    "inputs.jsonl": "ad21fe01ffb1bc245280ab7e825ff6a9fec28c30cf8d56457a6ca4002a8b46b4",
+    "measured-port-map.json": "3fb8cfaf52f6b621908027c67f2c2e90a77d4cd77ae8a7f01128665e9162311f",
+    "native/CMakeLists.txt": "ec469ade0432735e67a2551d9801395312a830c2b3bc9c012a521e83e7d657ec",
+    "native/observe.cpp": "d80b9f8360d349b72e7f444451d4bb9166bebf140c7d9aff5c6f30fd909a653d",
+    "native-results.json": "80ad0c8a6879e56394093e9349231fa399be23387c743590ff61ad2455652b5b",
+    "observations.jsonl": "cb282dd4060bd607633af163ed99aca844fc8a8aa07e766d80dc3c27848589d6",
+    "PORT_MAP.md": "48f50b55e6b4633e754822a71b76dd073701ee686b76cd1689497f088f01bd6d",
+    "source-inventory.json": "5b4975bcdaa677decfb1a29d9fd2b63db5c58a395d3e34f0ac51ab279e7c5ace",
+    "verify.py": "2543a5093fa06667090c06e0f0223be54cb33ea7c8100e585b631d813f963c5e"
+  }
+}

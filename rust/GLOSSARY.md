@@ -2,6 +2,7 @@
 
 | Triton term | Meaning | Rust name |
 | --- | --- | --- |
+| Context in-place block disassembly | Decode existing live Instructions in order; assign and advance a separate wrapping caller cursor, preserving partial writes and CPU/callback state on error | `ArmContext::disassemble_block` and scoped `CallbackContext::disassemble_block`, ADR-105; zero-cursor PC fallback changes only the current instruction label |
 | BasicBlock | Ordered instruction value container: vector construction retains supplied addresses; add rebases only a new non-first instruction; erase preserves destination-slot Thumb and does not rebase survivors | `ferriton_ast_foundation_core::BasicBlock`, ADR-103; copied Thumb follows ADR-029 false, and external `instructions_mut` Vec edits use Rust move/allocation semantics |
 | Concrete Context callback | Hook for a direct register or memory read or write. The active kind skips reentry and remains suppressed if a hook returns an error. | `ArmContext`, `CallbackContext`, `CallbackId` and `CallbackKind` in [the Context unit](context-callback-unit/README.md) |
 | Array write synchronization | After the physical write pass, read each actual byte and use it to update the symbolic array before erasing the byte owner. | `ArmContext::write_memory` and `write_memory_area` use `SymbolicRegistry::concretize_memory_byte_from_value`. |

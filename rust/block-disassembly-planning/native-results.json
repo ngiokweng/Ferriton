@@ -1,0 +1,79 @@
+{
+  "scenarios": 1383,
+  "families": {
+    "aarch64": 406,
+    "arm32": 406,
+    "thumb": 406,
+    "unconfigured": 165
+  },
+  "outcomes": {
+    "success": 1497,
+    "AArch64Cpu::disassembly(): Opcode and opcodeSize must be definied.": 146,
+    "AArch64Cpu::disassembly(): Failed to disassemble the given code.": 72,
+    "pc-stop": 109,
+    "Arm32Cpu::disassembly(): Opcode and opcodeSize must be definied.": 286,
+    "Arm32Cpu::disassembly(): Failed to disassemble the given code.": 199,
+    "Arm32Cpu::disassembly(): Invalid operand.": 68,
+    "Arm32Cpu::disassembly(): Nested IT instructions are not allowed.": 59,
+    "Context::checkArchitecture(): You must define an architecture.": 330
+  },
+  "full_output_single_decoder_compositions": 1383,
+  "additional_runs_per_scenario": 10,
+  "deterministic_comparisons": 13830,
+  "complete_defined_rows_per_pass": 36213,
+  "source_derived_checks_per_pass": 101766,
+  "dimension_coverage": {
+    "arch": [
+      "aarch64",
+      "arm32",
+      "thumb",
+      "unconfigured"
+    ],
+    "program": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "address": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "callback": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "entry": [
+      0,
+      1,
+      2
+    ],
+    "seed": [
+      0,
+      1
+    ],
+    "explicit": [
+      0,
+      1
+    ]
+  },
+  "valid_transport_variants": 6,
+  "invalid_transport_cases": 88,
+  "recordable_cases": 1477,
+  "model_boundary": "Complete native block-overload observations equal a source-derived outer-loop composition of native single-instruction decoding. Python independently checks cursor/PC separation on successes, wrapping, empty/architecture/first-size guards, retry persistence, vector shape, retained effects/identities and initialized Thumb. Both paths share the native decoder; decoded operands/IDs/text, late failures and hidden IT are complete native regression data, not an independent decoder implementation.",
+  "unmeasured": "Production Rust/scoped entry and per-visited oversized metadata rejection require implementation approval and direct Rust tests. No same-suspended-block mutation, lifecycle/donor routing, arbitrary opcodes/graphs, allocator exhaustion, ARM execution/IR, memory filter/stop decoding, solver or LLVM claim."
+}

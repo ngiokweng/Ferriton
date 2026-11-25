@@ -1,5 +1,114 @@
 # Handoff
 
+ADR-105 completes the approved ADR-104 Context in-place BasicBlock
+disassembly implementation (2026-11-25), claim
+`codex-block-disassembly-2026-11-25` (done).
+[Behavior/reproduction](block-disassembly-unit/CHECKPOINT.md) |
+[Validation](block-disassembly-integration/validation.json) |
+[Preservation](block-disassembly-integration/AUDIT.md) |
+[Measured map](block-disassembly-integration/PORT_MAP.md).
+
+ArmContext and CallbackContext expose disassemble_block(&mut BasicBlock,
+u64), using live slots and the actual CPU. Guard architecture even for an
+empty block; assign each local cursor before decoding, then wrapping-add
+decoded size to that cursor. Do not use next_address for advancement: zero
+PC fallback changes only the current label. Errors retain prefix/current
+writes, untouched suffixes, callback suppression, physical PC/mode and IT.
+Branches/returns continue; this overload never fetches opcode memory.
+
+Existing slot Thumb, opcode tails and graph/effect owners are preserved.
+Native observed Thumb is explicitly initialized after vector growth; copied
+uninitialized flags are never read. Rust copied-false policy does not reset
+live values. The existing safe size guard is per visited element, after its
+cursor assignment; prevalidating all elements changes mutation order.
+Same suspended block/element alias mutation, active lifecycle/donor routing
+and custom callback opcode/LEA/size edits remain outside this unit.
+
+All 1,688 recorded cases match, including 1,477 frozen inputs. Gate 12/12,
+four clean shadows, 16 binding-free tests, two bridge tests and 24 extra
+transport traps pass. The unchanged native matrix repeats 1,383 scenarios
+ten times (13,830 comparisons), retaining 36,213 complete ordered rows and
+101,766 source-derived checks/pass. Both native compositions share the CPU
+decoder; decoded fields, late failures and hidden IT remain regression data.
+
+All 54 retained adapters freshly match 99,812 native/Rust cases. The measured
+map has 55 adapters/101,500 cases and unchanged recording pins. Workspace
+fmt, locked offline all-target check, warnings-denied Clippy, 894 tests and
+debug/release builds pass. Isolated scenario timing is 686.954 us native
+versus 582.097 us Rust (1.18x), including setup/JSON/observations/bridge;
+no direct API or application-speed improvement is inferred.
+
+The 6,922-file entry dirty boundary is retained through 6,915 unchanged
+files and seven exact before-images. Cargo adds only the verification
+package; production dependencies remain unchanged and binding-free.
+Frozen planning, prior cases/generated bindings, source/dependency pins,
+original C++ and historical verifier boundaries retain bytes. No tolerance,
+waiver or activation occurs.
+
+Use block-disassembly-unit/verify.py with isolated Python 3.14.6 as in the
+checkpoint. Keep compilation and DLL-loaded verification separate. The
+first cached tool proof uses actual captured results with compiled-source
+fingerprints; ordinary reproduction runs fresh build/diff/gate. Native
+toolchain/observer rebuilds require separately audited artifacts.
+
+Stop at this completed approved unit. No next-unit work has started.
+Next proposed work is a separate plan for memory disassembly stopping after
+control flow, followed later by mutable filters. Full graph/destructor
+lifetimes, active lifecycle/donor routing, ARM execution/IR, solver and LLVM
+remain separate. Load rust-anything next; whole-library migration is incomplete.
+
+The following ADR-104 planning notes are historical; approval and
+implementation are complete under ADR-105.
+
+ADR-104 completes native Context in-place BasicBlock disassembly planning
+(2026-11-25), claim `codex-block-disassembly-plan-2026-11-25`
+(planning done). [Concrete plan](block-disassembly-plan.md) |
+[Primary-source contracts](research/block-disassembly-contracts.md) |
+[Validation](block-disassembly-planning/validation.json) |
+[Preservation](block-disassembly-planning/AUDIT.md).
+
+Next action is approval of this one concrete implementation unit and its
+explicit boundaries before bridge/record/production edits. Propose owning
+and scoped disassemble_block(&mut BasicBlock, u64) in the existing
+binding-free Context, using live Instructions and the actual CPU.
+Do not derive the cursor from next_address: PC fallback changes only the
+instruction label. Assign caller cursor, decode, then wrapping-add decoded
+size to the original cursor. Empty configured blocks succeed, unconfigured
+blocks fail before mutation, and errors retain partial writes and CPU state.
+
+Keep existing slot Thumb, effect/root identities, callback suppression,
+scoped reentry and IT progression. The native observer initializes each
+slot after vector growth and reads no copied native uninitialized Thumb.
+Existing safe oversized-metadata rejection must occur per visited element
+after assigning its cursor; whole-block prevalidation would change ordering.
+Same suspended block/element alias mutation, active lifecycle/donor routing
+and custom opcode/LEA/size callback edits remain outside the bounded unit.
+
+Native evidence: 1,383 scenarios equal complete source-derived compositions
+of native single-instruction decoding; ten further repeats yield 13,830
+exact comparisons. One pass retains 36,213 complete ordered rows and
+101,766 explicit Python source-derived checks. Six equivalent variants and
+88 invalid requests freeze 1,477 future bridge inputs. Complete decoded
+metadata, late failures and hidden IT remain native regression data; the
+composition shares the native decoder. No independent decoder is claimed.
+
+The 6,897-file entry dirty boundary is retained through 6,894 unchanged
+files and three document before-images. A fresh recording-pin map check
+retains 54 adapters/99,812 cases with no upstream change. Previous Rust
+diff/gate/workspace/benchmark results remain historical ADR-103 evidence.
+No production Rust/Cargo edit, new bridge, rust-anything recording, Rust
+diff/gate/benchmark/shadow or activation occurs in this planning checkpoint.
+
+Reproduce with block-disassembly-planning/build.py then verify.py using
+isolated Python 3.14.6 as in the plan; phases are native, map and report.
+Keep builds and DLL-loaded phases separate and do not reseal old verifiers.
+Load rust-anything next. Await approval before implementing this unit.
+Memory filter/control-flow-stop overloads, full graph/destructor lifetimes,
+ARM execution/IR, solver and LLVM remain later work. Whole-library migration
+is incomplete.
+
+The following ADR-103 and older checkpoint notes are historical.
+
 ADR-103 completes the approved ADR-102 standalone BasicBlock implementation
 (2026-11-24), claim `codex-basic-block-2026-11-24` (done).
 [Behavior/reproduction](basic-block-unit/CHECKPOINT.md) |

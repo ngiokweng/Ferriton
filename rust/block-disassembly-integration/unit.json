@@ -1,0 +1,37 @@
+{
+  "cases": 1688,
+  "frozen_inputs": 1477,
+  "gate_checks": 12,
+  "native": {
+    "scenarios": 1383,
+    "deterministic_comparisons": 13830,
+    "complete_defined_rows_per_pass": 36213,
+    "source_derived_checks_per_pass": 101766,
+    "full_native_compositions": 1383,
+    "all_native_cases": 1688,
+    "model_boundary": "Both native compositions use the same CPU decoder; complete decoded metadata, late errors and IT effects remain native regression evidence. Queried Thumb belongs only to explicitly initialized live slots."
+  },
+  "shadows": {
+    "old": {
+      "cases": 1688,
+      "calls": 0,
+      "mismatches": 0
+    },
+    "shadow": {
+      "cases": 1688,
+      "calls": 1688,
+      "mismatches": 0
+    },
+    "new": {
+      "cases": 1688,
+      "calls": 0,
+      "mismatches": 0
+    },
+    "original-override": {
+      "cases": 1688,
+      "calls": 0,
+      "mismatches": 0
+    }
+  },
+  "additional_native_rust_transport_cases": 24
+}

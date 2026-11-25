@@ -286,6 +286,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "ferriton-block-disassembly"
+version = "0.1.0"
+dependencies = [
+ "ferriton-architecture-values-core",
+ "ferriton-arm-context-core",
+ "ferriton-arm-operands-core",
+ "ferriton-ast-foundation-core",
+ "pyo3",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "ferriton-callback-architecture-clear"
 version = "0.1.0"
 dependencies = [

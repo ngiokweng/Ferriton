@@ -1,0 +1,14 @@
+{
+  "cases": 1688,
+  "frozen_inputs": 1477,
+  "sha256": {
+    "rust/block-disassembly-unit/cases.jsonl": "e203ff8338d50480a740ea2fff4679cbf538152331482ad040f5245f77521c59",
+    "rust/block-disassembly-unit/recorded-from.json": "0563cc4f0cead95144066516b50a71d32ac788b29c2291ff21ef6c61ec317dfe",
+    "rust/block-disassembly-unit/rust-anything.json": "26b7ee035f4fbcdbf46583c622950906fc04a55f633b17425c6f927ad1cb5ad9",
+    "rust/block-disassembly-unit/src/lib.rs": "f15c3114947fe1d7a57621be8ed7d5382fb2dd098d897f1aae9c62f9a98a0350",
+    "rust/block-disassembly-unit/build.rs": "619d6658e2e4e542a13fb43d8ccbc9403567002142b21f2bcc84c8d7a41eca50",
+    "rust/block-disassembly-unit/python/ferriton_block_disassembly/__init__.py": "5277003e2248dcc04669b713fb7fe6758f8cec790d44635dfd5a253a428bec6e"
+  },
+  "reference_sha256": "10efed677752b2e69730107207a2877c6275a84b31b7f75784181caf8a72c04b",
+  "production_sha256_at_recording": "7cc0b2626e710cb0c306df28c96f40739a166dbf66bab8abea917c164ce66fd9"
+}

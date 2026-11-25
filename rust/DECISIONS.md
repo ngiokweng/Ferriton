@@ -4731,3 +4731,149 @@ allocation-exhaustion/message, stream formatting-state/flush, null stream
 pointer or arbitrary graph-lifetime parity is inferred. Existing Capstone
 remains partial but is not used by this container. Whole-library migration
 remains incomplete.
+
+## ADR-104: Characterize Context in-place BasicBlock disassembly
+
+Status: native planning complete (2026-11-25); concrete implementation
+awaits approval.
+
+Context: The user requested continuing with rust-anything after completed
+ADR-103. Verified BasicBlock and single-instruction Context decoding now
+cover the dependencies of the native in-place block overload. Its cursor
+and error order differ from rebuilding a block from memory or advancing
+using a decoded instruction's final PC-fallback label.
+
+Decision: Prepare [one concrete unit](block-disassembly-plan.md), claim
+`codex-block-disassembly-plan-2026-11-25` (planning done). Propose documented
+owning/scoped disassemble_block(&mut BasicBlock, u64) methods in the existing
+binding-free Context. Guard architecture before examining an empty block.
+Iterate live instructions, assign the caller cursor, use the current CPU's
+existing in-place decoder, and wrapping-add decoded size to the local cursor.
+Do not derive it from next_address, stop at control flow or fetch opcodes
+from concrete memory. Preserve partial failures, untouched suffixes, retry,
+effects/graph identities, initialized Thumb and live CPU/callback/IT state.
+No new external production dependency or unsafe is proposed.
+
+Retain the existing per-visited safe size guard after the current element's
+cursor assignment; do not prevalidate an entire block. Native overreads are
+not inputs. Explicitly initialized native live slots make Thumb observable
+without reading copied uninitialized fields; in-place Rust decoding must
+not apply clone(false) to existing slots. Scoped callbacks may decode a
+separate block. Same suspended block/element alias mutation, active CPU
+lifecycle/donor routing and arbitrary callback opcode/LEA/size edits remain
+outside this proposed bounded unit. Existing Vec, graph/borrow and dependency
+boundaries retain their accepted scope.
+
+Evidence: All 1,383 native scenarios equal complete source-derived outer-loop
+compositions of native single-instruction decoding. Ten further repeats give
+13,830 exact comparisons. One pass retains 36,213 complete ordered rows and
+performs 101,766 explicit Python source-derived checks. Six equivalent JSON
+variants and 88 invalid requests freeze 1,477 future bridge inputs. Coverage
+spans four architecture states, eleven program shapes, six cursor starts,
+five callback actions, three entry routes, seeded/bare payloads and
+explicit/default native arguments. It is coverage-selected rather than
+fully Cartesian. Full decoded operands/IDs/text, late failures and hidden IT
+remain native regression observations; both decomposition paths share the
+native decoder. No row is projected or masked.
+
+Analyzer selects block_disassembly.py as start_here, one ready wave-0
+adapter with PyO3, readiness 87 and priority 66. Its listed tuple-index,
+key-set and strict-type risks were inspected. There are no keep/blocked or
+external dependency entries in this seam. Production uses existing core
+types/std. Existing Capstone remains partial (Rust 5.0.6/native 5.0.7), so
+bounded exact replay is required rather than an arbitrary-byte promise.
+[Primary-source research](research/block-disassembly-contracts.md).
+
+Preservation: The 6,897-file entry dirty boundary is retained through 6,894
+unchanged in-place files and three exact document before-images. Existing
+ADR-101/ADR-103 Rust/Cargo changes remain untouched. A fresh recording-pin
+map check retains 54 adapters/99,812 cases using ADR-103 mirrors without
+altering receipts or historical verifiers. Prior diffs, gates, workspace
+tests and benchmarks remain historical. Only the new native composition/
+repeats/invariants, analyzer, map-pin check and preservation audit ran.
+[Validation](block-disassembly-planning/validation.json) |
+[Audit](block-disassembly-planning/AUDIT.md).
+
+Consequences: Await approval of this concrete implementation unit and its
+explicit boundaries before bridge/record/production changes. No new Rust
+diff, gate, benchmark, shadow or source activation is claimed. Memory
+filter/control-flow-stop overloads, full graph/destructor lifetimes, ARM
+execution/IR, solver and LLVM remain separate. Whole-library migration
+remains incomplete.
+
+## ADR-105: Implement Context in-place BasicBlock disassembly
+
+Status: accepted and implemented (2026-11-25).
+
+Context: The user explicitly approved ADR-104's concrete plan and explicit
+boundaries. Claim `codex-block-disassembly-2026-11-25` is done. BasicBlock
+and single-instruction decoding already exist; this unit adds their native
+in-place orchestration without memory fetch or instruction execution.
+
+Decision: Add documented owning/scoped disassemble_block(&mut BasicBlock,
+u64) methods to the shared binding-free Context. Validate architecture before
+an empty block, iterate live stored values, assign the caller cursor before
+decoding through the actual existing CPU, then wrapping-add decoded size to
+the local cursor. Preserve zero-cursor PC fallback as an instruction-label
+change, independent of subsequent cursor advancement. Branch/return/control
+flow does not stop the loop, and physical PC does not advance automatically.
+
+Preserve successful prefix writes, current partial mutations and assigned
+cursor, untouched suffixes and retry, actual CPU IT/PC/live mode, callback
+effects/reentry/sticky suppression, initialized slot Thumb, opcode tails,
+retained effects and graph owners. Do not clone/replace Instructions or a
+Context. Apply the existing safe oversized-metadata guard only when an
+element is visited, after its cursor assignment. Native overreads remain
+excluded; no whole-block prevalidation is introduced. Native queried Thumb
+belongs to explicitly initialized live slots after vector growth, without
+subsequent copies/reallocation. Existing copied-false policy does not clear
+in-place values. Scoped callbacks may decode separate blocks; alias mutation
+of the same suspended block/element and active lifecycle/donor replacement
+remain outside this unit. No production dependency or unsafe is added.
+
+Evidence: All 1,688 cases were recorded before production edits and include
+all 1,477 frozen ADR-104 inputs. Exact diff passes 1,688/1,688, gate 12/12,
+four clean shadows and 24 additional transport traps. Sixteen binding-free
+tests establish cursor/fallback/wrapping, architecture/empty/error precedence,
+partial mutation and suffixes, per-visited size safety, live mode and Thumb,
+effect/root identities, direct/scoped suppression and shared IT/nested state.
+Two bridge tests establish strict JSON typing/duplicate keys and full sticky
+PC-error/retry observations. No recording, tolerance or waiver changes.
+
+The unchanged native matrix rechecks 1,383 complete single-decoder compositions
+and ten further repeats (13,830 exact comparisons), retaining 36,213 ordered
+rows and 101,766 Python source-derived checks/pass. Both native paths share
+the CPU decoder; decoded metadata, late failures and hidden IT remain full
+native regression observations rather than an independent decoder. No final
+row is projected or masked. The gate scans the catching adapter; direct tests
+and frozen cases also reach exact native core/callback errors. Locked offline
+workspace commands check root Cargo.lock despite the unit-local gate warning.
+
+All 54 retained adapters freshly match 99,812 native/Rust cases; the measured
+map has 55 adapters/101,500 cases with unchanged source-hash receipts.
+Workspace fmt, locked offline all-target check, warnings-denied Clippy,
+894 tests and debug/release builds pass. Isolated scenario timing after
+replay is 686.954 us native versus 582.097 us Rust (1.18x), with a ship
+verdict. Fixture setup, JSON, observations and bridge costs are included;
+no direct API or application-speed improvement is inferred.
+[Checkpoint](block-disassembly-unit/CHECKPOINT.md) |
+[Validation](block-disassembly-integration/validation.json).
+
+Preservation: The 6,922-file entry dirty boundary is retained through 6,915
+unchanged files and seven exact before-images. Prior uncommitted production/
+Cargo work remains intact. Cargo adds only the new verification package and
+workspace membership using current dependencies. Frozen planning, earlier
+recordings/generated bindings, original C++, source/dependency pins and
+historical verifier boundaries retain bytes. Actual first diff/gate results
+are archived with compiled-source fingerprints; ordinary reproduction runs
+fresh checks. Generated shadow/binding receipts remain separate from runtime
+caches. No source activation occurs.
+[Audit](block-disassembly-integration/AUDIT.md).
+
+Consequences: Stop at this completed approved unit. No next-unit work has
+started. Memory disassembly stopping after control flow and mutable-filter
+overloads require separate plans. Custom callback opcode/LEA/size edits,
+active lifecycle/donor routing, full graph/destructor lifetimes, arbitrary
+opcodes, allocation exhaustion, ARM execution/IR, solver and LLVM remain
+separate. Existing Capstone remains a partial dependency fit. Whole-library
+migration is incomplete.

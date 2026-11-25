@@ -1,0 +1,12 @@
+{
+  "measurements": [
+    {
+      "fn": "scenario",
+      "cases": 1688,
+      "original_ns": 686954.3246436319,
+      "rust_ns": 582097.3045012656,
+      "speedup": 1.1801365842643896
+    }
+  ],
+  "verdict": "Ship it: every function is faster in Rust, call included."
+}

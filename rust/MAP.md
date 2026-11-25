@@ -1,5 +1,96 @@
 # Triton Rust port map
 
+ADR-105 completes the approved ADR-104 Context in-place BasicBlock
+disassembly unit (2026-11-25), claim `codex-block-disassembly-2026-11-25`
+(done). [Checkpoint](block-disassembly-unit/CHECKPOINT.md) |
+[Validation](block-disassembly-integration/validation.json) |
+[Preservation](block-disassembly-integration/AUDIT.md) |
+[Measured map](block-disassembly-integration/PORT_MAP.md).
+
+Owning/scoped disassemble_block methods iterate actual live instructions,
+assign the caller cursor before each decode and wrapping-add decoded size
+to that original cursor. PC fallback changes only an instruction label.
+Preserve partial errors, untouched suffixes, initialized Thumb, opcode tails,
+graph/effect identities, callback suppression/reentry and CPU IT/live mode.
+The existing size guard runs per visited element after cursor assignment.
+Production dependencies remain unchanged and binding-free; no unsafe is added.
+
+All 1,688 cases match, including all 1,477 frozen inputs. Gate 12/12, four
+clean shadow modes, 16 binding-free tests, two bridge tests and 24 extra
+transport traps pass. The unchanged native matrix retains 13,830 repeat
+comparisons, 36,213 complete rows and 101,766 source-derived checks/pass.
+Both native compositions share a decoder; decoded fields, late failures and
+hidden IT effects remain complete regression observations.
+
+All 54 retained adapters freshly match 99,812 native/Rust cases. The measured
+map has 55 adapters/101,500 cases and unchanged recording pins. Workspace
+fmt/check/Clippy, 894 tests and debug/release builds pass. Isolated scenario
+timing is 686.954 us native versus 582.097 us Rust (1.18x), including setup,
+JSON, observations and bridge; no direct API/application-speed claim.
+
+The 6,922-file entry dirty boundary is retained through 6,915 unchanged
+files and seven exact before-images. Cargo adds only the verification
+package. Frozen planning, prior recordings/bindings, original C++, source/
+dependency pins and historical verifier boundaries retain bytes.
+
+| Current bounded unit | State | Next action |
+| --- | --- | --- |
+| Context in-place BasicBlock disassembly | Done, ADR-105 | Stop; next proposed work is a separate memory control-flow-stop plan |
+
+Reproduce with block-disassembly-unit/verify.py using isolated Python 3.14.6.
+No source activation or next-unit implementation occurs. Same suspended
+block/element alias mutation, active lifecycle/donor routing, custom callback
+opcode/LEA/size edits, memory filter/control-flow-stop overloads, full graph/
+destructor lifetimes, ARM execution/IR, solver and LLVM remain separate.
+Whole-library migration is incomplete.
+
+The following ADR-104 planning notes are historical; its concrete plan and
+explicit boundaries were approved and implemented under ADR-105.
+
+ADR-104 completes native Context in-place BasicBlock disassembly planning
+(2026-11-25), claim `codex-block-disassembly-plan-2026-11-25`
+(planning done). [Concrete plan](block-disassembly-plan.md) |
+[Primary-source contracts](research/block-disassembly-contracts.md) |
+[Validation](block-disassembly-planning/validation.json) |
+[Preservation](block-disassembly-planning/AUDIT.md).
+
+Propose owning/scoped disassemble_block(&mut BasicBlock, u64), reusing live
+stored instructions and the actual single-instruction decoder/CPU. Assign
+each caller cursor before decoding and advance from that cursor by decoded
+size with u64 wrapping. PC fallback changes only the instruction label.
+Preserve partial errors, untouched suffixes, initialized slot Thumb,
+effects/graph identities, IT and callback suppression/reentry. Apply the
+existing safe size guard per visited element after its cursor assignment.
+No new external production dependency or unsafe is proposed.
+
+All 1,383 native scenarios match complete single-decoder compositions and
+ten further repeats (13,830 comparisons). One pass retains 36,213 complete
+ordered rows and checks 101,766 explicit source-derived invariants. Six
+equivalent variants and 88 invalid requests freeze 1,477 future inputs.
+Complete decoded fields, late failures and hidden IT remain native regression
+evidence; both decomposition paths use the same decoder. Analyzer selects
+one ready wave-0 adapter without keep/blocked/external-dependency entries.
+
+The 6,897-file initial dirty boundary is preserved through 6,894 identical
+files and three document before-images. A fresh recording-pin map check
+retains 54 adapters/99,812 cases through ADR-103 mirrors. Previous Rust
+diff/gate/workspace/benchmark results remain historical. No production/Cargo,
+bridge, rust-anything recording, new Rust gate, shadow or activation occurs.
+
+| Current bounded unit | State | Next action |
+| --- | --- | --- |
+| Context in-place BasicBlock disassembly | Native planning done, ADR-104 | Await approval of the concrete implementation unit and explicit boundaries |
+
+Use block-disassembly-planning/build.py then verify.py with isolated Python
+3.14.6; phases are native, map and report. Keep compilation and DLL-loaded
+verification separate. Same-suspended-block mutation, active lifecycle/donor
+routing, custom callback opcode/LEA/size edits, memory filter/control-flow-stop
+overloads, full graph/destructor lifetimes, ARM execution/IR, solver and LLVM
+remain separate. Whole-library migration is incomplete.
+
+The following ADR-103 and older checkpoint notes are historical; they do
+not authorize implementation of the new ADR-104 proposal.
+
 ADR-103 completes the approved ADR-102 standalone BasicBlock value container
 (2026-11-24), claim `codex-basic-block-2026-11-24` (done).
 [Checkpoint](basic-block-unit/CHECKPOINT.md) |

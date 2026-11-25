@@ -1,0 +1,36 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "C:\\Users\\Administrator\\Desktop\\A\\github\\Ferriton\\rust\\reference",
+  "unit": "block_disassembly.py",
+  "language": "python",
+  "kind": "pyo3",
+  "crate_name": "ferriton-block-disassembly",
+  "exports": [
+    {
+      "name": "scenario",
+      "file": "block_disassembly.py",
+      "line": 26,
+      "params": [
+        {
+          "name": "request",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    }
+  ],
+  "classes": [],
+  "js_only": [],
+  "size_sources": [
+    "../reference/block_disassembly.py",
+    "../block-disassembly-planning/native/observe.cpp",
+    "../memory-disassembly-planning/native/observe.cpp",
+    "../context-disassembly-planning/native/observe.cpp"
+  ]
+}
