@@ -1,0 +1,84 @@
+{
+  "scenarios": 4306,
+  "families": {
+    "aarch64": 1369,
+    "arm32": 1369,
+    "thumb": 1369,
+    "unconfigured": 199
+  },
+  "outcomes": {
+    "success": 6151,
+    "fetch-stop": 237,
+    "later-fetch-stop": 237,
+    "AArch64Cpu::disassembly(): Failed to disassemble the given code.": 550,
+    "pc-stop": 96,
+    "Arm32Cpu::disassembly(): Failed to disassemble the given code.": 762,
+    "Arm32Cpu::disassembly(): Nested IT instructions are not allowed.": 157,
+    "Arm32Cpu::disassembly(): Invalid operand.": 24,
+    "Context::checkArchitecture(): You must define an architecture.": 398
+  },
+  "full_output_single_decoder_compositions": 4306,
+  "additional_runs_per_scenario": 10,
+  "deterministic_comparisons": 43060,
+  "complete_defined_rows_per_pass": 215104,
+  "source_derived_checks_per_pass": 436777,
+  "dimension_coverage": {
+    "arch": [
+      "aarch64",
+      "arm32",
+      "thumb",
+      "unconfigured"
+    ],
+    "program": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16
+    ],
+    "address": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "callback": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+    ],
+    "entry": [
+      0,
+      1,
+      2
+    ]
+  },
+  "valid_transport_variants": 6,
+  "invalid_transport_cases": 67,
+  "recordable_cases": 4379,
+  "model_boundary": "Complete native stop-overload rows equal source-derived orchestration of native byte fetch and single-instruction decoding. Python independently checks defined-start guards, full captured byte fetches and callback timing, control-flow inclusion/stop, cursor versus PC labels, wrapping, block display/endpoints, sparse memory, live PC/mode, sticky suppression and retry. Both native paths share the decoder; decoded fields, late failures and hidden IT probes remain complete regression observations, not an independent decoder implementation.",
+  "unmeasured": "Production Rust/scoped API, fallible capacity growth and copied-false Thumb require implementation approval and direct Rust tests. No mutable filters, callback opcode/LEA/size edits, active lifecycle/donor routing, arbitrary opcodes/graphs, allocator exhaustion, ARM execution/IR, solver or LLVM claim."
+}

@@ -1,5 +1,122 @@
 # Handoff
 
+ADR-107 completes the approved ADR-106 memory disassembly through control
+flow unit (2026-11-25), claim
+`codex-control-flow-disassembly-2026-11-25` (done).
+
+[Checkpoint](control-flow-disassembly-unit/CHECKPOINT.md) |
+[Validation](control-flow-disassembly-integration/validation.json) |
+[Preservation](control-flow-disassembly-integration/AUDIT.md) |
+[Measured map](control-flow-disassembly-integration/PORT_MAP.md).
+
+Owner/scoped disassemble_until_control_flow(u64) returns a BasicBlock after
+including the first control-flow instruction. Guard architecture before
+undefined starts, fetch all sixteen bytes, decode using the actual CPU,
+append cloned values without label rebasing and advance the original wrapping
+u64 cursor. Do not derive it from PC-fallback labels or use BasicBlock::add.
+Errors return no partial block but retain Context/memory/callback/IT state;
+successful stop also retains pending IT. No instruction executes or target
+is followed. Native copied Thumb is never read; Rust uses ADR-029 false.
+Fallible one-slot growth follows decode and precedes append, with the
+approved Rust capacity error, no hard cap and no native exhaustion claim.
+
+All 4,590 recorded cases match, including all 4,379 frozen inputs. Gate
+passes 12/12, four shadow modes have zero mismatches, 18 binding-free tests,
+three bridge tests and 24 extra transport traps pass. The unchanged native
+matrix rechecks 4,306 complete compositions and ten further repeats (43,060
+comparisons), retaining 215,104 ordered rows and 436,777 Python assertions/pass.
+Both native paths share the decoder; full dispatch, decoded fields, late
+failures and hidden IT remain regression evidence. Python captured-buffer/
+termination checks apply to successful results and callback counts depend
+on observed callbacks, as specified in ADR-106 MODEL-REVIEW.md.
+
+All 55 retained adapters freshly match 101,500 native/Rust cases. The measured
+map has 56 adapters/106,090 cases and unchanged recording source pins.
+Workspace fmt, locked offline all-target check, warnings-denied Clippy,
+915 tests and debug/release builds pass.
+
+Isolated scenario timing is 323.130 us native
+versus 204.473 us Rust (1.58x),
+including fixture setup, JSON, observations and bridge. No direct API or
+application-speed improvement is inferred.
+
+The 7,063-file dirty entry boundary retains 7,056 unchanged in-place files
+and seven exact before-images. Cargo adds only the verification package;
+production stays binding-free with unchanged dependencies. Frozen planning,
+prior cases/generated bindings, original C++, source/dependency pins and
+historical verifier boundaries retain bytes. No tolerance, waiver or source
+activation occurs.
+
+Use control-flow-disassembly-unit/verify.py with isolated Python 3.14.6 as
+in the checkpoint. Phases are workspace, retained, unit, bench and report.
+Keep compilation and DLL-loaded verification separate. The first completed
+unit proof reused actual passing diff/gate output with compiled-source
+fingerprints; ordinary reproduction runs fresh build/diff/gate. Native/tool
+rebuilds require separately audited artifacts. Do not reseal old verifiers.
+
+Stop at this completed approved unit; no next-unit work has started.
+The mutable memory-filter overload needs a separate native plan. Suspended
+result/current-instruction alias mutation, active lifecycle/donor routing,
+custom callback opcode/LEA/size edits, full graph/destructor lifetimes,
+arbitrary opcodes, ARM execution/IR, solver and LLVM remain separate.
+Load rust-anything next; whole-library migration remains incomplete.
+
+The following ADR-106 and older notes are historical; ADR-106 approval
+and implementation are complete under ADR-107.
+
+ADR-106 completes native memory disassembly stopping after control flow
+planning (2026-11-25), claim
+`codex-control-flow-disassembly-plan-2026-11-25` (planning done).
+[Concrete plan](control-flow-disassembly-plan.md) |
+[Primary-source research](research/control-flow-disassembly-contracts.md) |
+[Validation](control-flow-disassembly-planning/validation.json) |
+[Preservation](control-flow-disassembly-planning/AUDIT.md).
+
+Next action is approval of this one concrete implementation unit and its
+explicit safe copy/capacity boundaries. Propose documented owning/scoped
+disassemble_until_control_flow(u64) -> Result<BasicBlock, String> in the
+existing binding-free Context. Use actual CPU, captured-address byte reads,
+incremental single-instruction decoding and direct BasicBlock live-vector
+clone appends. Guard architecture before undefined starts, fetch all sixteen
+bytes, include the control-flow instruction and stop without a later fetch.
+Control flow is broader than branch; never execute/follow the target.
+
+Do not use BasicBlock::add: it rebases supplied labels and breaks cursor
+zero's PC fallback. Advance the local wrapping u64 memory cursor by decoded
+size independently of each labeled address. Errors return no partial block
+but retain memory/PC/mode, sticky callback suppression, nested state and IT.
+Successful control-flow stop also retains remaining pending IT. Native copied
+Thumb is undefined and never observed; Rust return copies follow ADR-029
+false. Proposed try_reserve(1) after decode, before append, has a documented
+Rust capacity diagnostic, no hard count cap and no native exhaustion claim.
+
+Native evidence checks 4,306 complete source-derived single-decoder
+compositions and ten further repeats (43,060 comparisons), retaining
+215,104 complete rows and 436,777 explicit Python assertions/pass. Two
+calls and follow-up probes per fixture preserve retry/IT observations.
+Six equivalent transport variants and 67 invalid requests freeze 4,379
+future bridge inputs. Both native paths share the decoder; decoded fields,
+late failures and hidden IT are regression data, not an independent decoder.
+
+The 7,037-file dirty entry boundary retains 7,034 unchanged files and three
+exact document before-images. Fresh retained map-pin checks preserve 55
+adapters/101,500 cases using ADR-105 mirrors. Production/Cargo bytes, prior
+cases/bindings, original C++ and historical verifier boundaries are unchanged.
+Earlier Rust gates/diffs/workspace checks/benchmarks remain historical.
+No new Rust bridge/recording/diff/gate/benchmark/shadow or activation occurs.
+
+Reproduce with control-flow-disassembly-planning/build.py, then verify.py,
+using isolated Python 3.14.6 as in the plan. Phases: native, map, report.
+Keep builds and DLL-loaded verification in separate processes; never reseal
+old receipts. After approval, record all frozen inputs before production
+edits, follow exact gate/diff/shadow and meaningful binding-free tests, then
+stop at this one unit. Mutable filters, active lifecycle/donor routing,
+custom callback opcode/LEA/size edits, full graph/destructor lifetimes, ARM
+execution/IR, solver and LLVM remain later work. Load rust-anything next;
+whole-library migration is incomplete.
+
+The following ADR-105 and older checkpoint notes are historical.
+
 ADR-105 completes the approved ADR-104 Context in-place BasicBlock
 disassembly implementation (2026-11-25), claim
 `codex-block-disassembly-2026-11-25` (done).

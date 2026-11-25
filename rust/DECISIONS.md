@@ -4877,3 +4877,141 @@ active lifecycle/donor routing, full graph/destructor lifetimes, arbitrary
 opcodes, allocation exhaustion, ARM execution/IR, solver and LLVM remain
 separate. Existing Capstone remains a partial dependency fit. Whole-library
 migration is incomplete.
+
+## ADR-106: Characterize memory disassembly stopping after control flow
+
+Status: native planning complete (2026-11-25); concrete implementation and
+explicit safe boundaries await approval.
+
+Context: The user requested continuing with rust-anything after completed
+ADR-105. Verified count-bounded memory decoding, BasicBlock and in-place
+Context decoding cover this overload's dependencies. The native one-address
+overload returns a BasicBlock after including the first control-flow
+instruction, with full terminal-byte fetching and persistent CPU state.
+
+Decision: Prepare [one concrete unit](control-flow-disassembly-plan.md), claim
+`codex-control-flow-disassembly-plan-2026-11-25` (planning done). Propose
+documented owning/scoped disassemble_until_control_flow(u64) returning
+Result<BasicBlock, String>. Guard architecture first, test the cursor's
+defined start, fetch all sixteen bytes with captured wrapping addresses,
+decode using the actual CPU, append a copy preserving its label, advance
+the original wrapping cursor, then include/stop at the control-flow flag.
+Undefined next starts return a completed prefix. Do not follow targets,
+execute instructions, stop on branch alone or derive the cursor from a
+zero-PC-fallback label. Direct BasicBlock vector appends avoid add's rebasing.
+No new external production dependency or unsafe is proposed.
+
+Fetch/decode errors return no partial block but retain memory/PC/mode,
+callback effects, sticky suppression, nested state and hidden IT. Successful
+control-flow stop also retains pending IT. Reuse captured-address reads,
+incremental decoder updates and actual owner/scoped callback state.
+
+Native copied Thumb is undefined and never queried. Rust uses existing
+ADR-029 clone(false), verified directly without native parity for that
+field. Propose try_reserve(1) after successful decode and before append,
+with the documented Rust capacity diagnostic; no count cap, exhaustion
+probe, exact allocation count or native allocator-message equivalence.
+Internal clone allocations retain their existing standard behavior. Mutable
+filters, suspended internal-result alias mutation, active lifecycle/donor
+routing and custom callback opcode/LEA/size edits remain separate.
+
+Evidence: All 4,306 native scenarios equal complete source-derived outer-loop
+compositions of native byte reads and single-instruction decoding. Ten
+additional repeats yield 43,060 exact comparisons. One pass retains 215,104
+complete ordered rows and performs 436,777 Python source-derived assertions.
+Six JSON variants and 67 invalid requests freeze 4,379 future bridge inputs.
+Coverage spans seventeen programs, five cursor boundaries, thirteen callback
+modes and three entry routes, with two calls and follow-up probes per case.
+The matrix is selected rather than fully Cartesian. No final row is masked.
+
+Python checks successful-result cursor/fetch/stop/block rules, observed
+callback sequencing, sparse memory, live PC/mode, suppression and retries.
+Captured-buffer/termination checks apply to successful outer results;
+callback counts are conditional on observed callbacks. Dispatch completeness,
+decoded fields, late failures and hidden IT remain complete native regression
+evidence. Both native paths share the same CPU decoder; no independent
+decoder claim. [Model review](control-flow-disassembly-planning/MODEL-REVIEW.md).
+
+Analyzer selects control_flow_disassembly.py as start_here: one ready wave-0
+PyO3 adapter, readiness 87, priority 66, no keep/blocked/external-dependency
+entries in this seam. Listed risk sites were read. Current binding-free
+cores/std suffice. Capstone remains partial (Rust 5.0.6/native 5.0.7), so
+bounded exact replay is required instead of arbitrary-byte equivalence.
+[Research](research/control-flow-disassembly-contracts.md).
+
+Preservation: The 7,037-file entry dirty boundary retains 7,034 unchanged
+in-place files and three exact tracking-document before-images. Existing
+production/Cargo, previous cases/generated bindings, original C++ and
+historical verifier boundaries retain bytes. A fresh retained recording-pin
+map check keeps 55 adapters/101,500 cases using ADR-105 mirrors. Prior Rust
+diff/gate/workspace/benchmark results remain historical. This checkpoint runs
+only the new native observer/composition/repeats/invariants, analyzer,
+retained map-pin check and preservation audit.
+[Validation](control-flow-disassembly-planning/validation.json) |
+[Audit](control-flow-disassembly-planning/AUDIT.md).
+
+Consequences: Await approval of this concrete implementation unit and its
+copy/capacity boundaries before bridge/record/production changes. No new
+Rust diff/gate/benchmark/shadow or source activation is claimed. Mutable
+filters, full graph/destructor lifetimes, ARM execution/IR, solver and LLVM
+remain separate. Whole-library migration remains incomplete.
+
+
+## ADR-107: Implement memory disassembly stopping after control flow
+
+Status: accepted and implemented (2026-11-25).
+
+Context: The user explicitly approved ADR-106's concrete plan and safe
+copy/capacity boundaries. The claim is complete for this one bounded unit.
+
+Decision: Owner/scoped disassemble_until_control_flow(u64) returns a BasicBlock after
+including the first control-flow instruction. Guard architecture before
+undefined starts, fetch all sixteen bytes, decode using the actual CPU,
+append cloned values without label rebasing and advance the original wrapping
+u64 cursor. Do not derive it from PC-fallback labels or use BasicBlock::add.
+Errors return no partial block but retain Context/memory/callback/IT state;
+successful stop also retains pending IT. No instruction executes or target
+is followed. Native copied Thumb is never read; Rust uses ADR-029 false.
+Fallible one-slot growth follows decode and precedes append, with the
+approved Rust capacity error, no hard cap and no native exhaustion claim.
+
+Evidence: All 4,590 recorded cases match, including all 4,379 frozen inputs. Gate
+passes 12/12, four shadow modes have zero mismatches, 18 binding-free tests,
+three bridge tests and 24 extra transport traps pass. The unchanged native
+matrix rechecks 4,306 complete compositions and ten further repeats (43,060
+comparisons), retaining 215,104 ordered rows and 436,777 Python assertions/pass.
+Both native paths share the decoder; full dispatch, decoded fields, late
+failures and hidden IT remain regression evidence. Python captured-buffer/
+termination checks apply to successful results and callback counts depend
+on observed callbacks, as specified in ADR-106 MODEL-REVIEW.md.
+
+All 55 retained adapters freshly match 101,500 native/Rust cases. The measured
+map has 56 adapters/106,090 cases and unchanged recording source pins.
+Workspace fmt, locked offline all-target check, warnings-denied Clippy,
+915 tests and debug/release builds pass.
+
+Isolated scenario timing is 323.130 us native
+versus 204.473 us Rust (1.58x),
+including fixture setup, JSON, observations and bridge. No direct API or
+application-speed improvement is inferred.
+
+Benchmark verdict: Ship it: every function is faster in Rust, call included.
+
+[Checkpoint](control-flow-disassembly-unit/CHECKPOINT.md) |
+[Validation](control-flow-disassembly-integration/validation.json) |
+[Preservation](control-flow-disassembly-integration/AUDIT.md) |
+[Measured map](control-flow-disassembly-integration/PORT_MAP.md).
+
+Preservation: The 7,063-file dirty entry boundary retains 7,056 unchanged in-place files
+and seven exact before-images. Cargo adds only the verification package;
+production stays binding-free with unchanged dependencies. Frozen planning,
+prior cases/generated bindings, original C++, source/dependency pins and
+historical verifier boundaries retain bytes. No tolerance, waiver or source
+activation occurs.
+
+Consequences: Stop at this completed approved unit; no next-unit work has started.
+The mutable memory-filter overload needs a separate native plan. Suspended
+result/current-instruction alias mutation, active lifecycle/donor routing,
+custom callback opcode/LEA/size edits, full graph/destructor lifetimes,
+arbitrary opcodes, ARM execution/IR, solver and LLVM remain separate.
+Load rust-anything next; whole-library migration remains incomplete.

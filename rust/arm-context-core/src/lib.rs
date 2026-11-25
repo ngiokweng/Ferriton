@@ -172,6 +172,43 @@ impl Default for ArmContext {
 }
 
 impl ArmContext {
+    /// Decode concrete `address` into a block, including the first control-flow instruction.
+    /// Stop at an undefined start byte; errors discard the block but retain Context mutations.
+    /// Returned copies have Thumb false. Fallible growth after decoding returns
+    /// `Context::disassemble_until_control_flow(): Unable to reserve instruction capacity.`
+    pub fn disassemble_until_control_flow(
+        &mut self,
+        mut address: u64,
+    ) -> Result<BasicBlock, String> {
+        self.state()?;
+        let mut block = BasicBlock::new();
+        while self.state()?.cpu.is_concrete_memory_defined(address, 1) {
+            let mut opcode = [0; 16];
+            for (offset, byte) in opcode.iter_mut().enumerate() {
+                *byte = u8::try_from(
+                    self.read_concretization_byte(address.wrapping_add(offset as u64))?,
+                )
+                .map_err(|error| error.to_string())?;
+            }
+            let mut instruction = Instruction::at(address, &opcode)?;
+            self.disassemble(&mut instruction)?;
+            let instructions = block.instructions_mut();
+            instructions.try_reserve(1).map_err(|_| {
+                "Context::disassemble_until_control_flow(): Unable to reserve instruction capacity."
+                    .to_string()
+            })?;
+            // BasicBlock::add would rebase labels from the preceding PC-fallback address.
+            let copy = instruction.clone();
+            let stop = copy.is_control_flow();
+            instructions.push(copy);
+            address = address.wrapping_add(u64::from(instruction.size()));
+            if stop {
+                break;
+            }
+        }
+        Ok(block)
+    }
+
     /// Decode live `block` instructions starting at `address`; zero uses each CPU's PC fallback.
     /// Advance the caller cursor by decoded sizes, wrapping u64, independently of fallback labels.
     /// Return the first error while retaining earlier writes, the failing cursor and CPU state.
@@ -1481,6 +1518,12 @@ pub struct CallbackContext<'a> {
 }
 
 impl CallbackContext<'_> {
+    /// Decode from `address` through the owner, including its first control-flow instruction.
+    /// Return its block or error with the same copy, capacity and retained-state rules.
+    pub fn disassemble_until_control_flow(&mut self, address: u64) -> Result<BasicBlock, String> {
+        self.owner.disassemble_until_control_flow(address)
+    }
+
     /// Decode live `block` values from `address` through the owning Context and its current CPU.
     /// Return its first error with the same cursor, partial writes and retained-state rules.
     pub fn disassemble_block(

@@ -1,0 +1,37 @@
+{
+  "cases": 4590,
+  "frozen_inputs": 4379,
+  "gate_checks": 12,
+  "native": {
+    "scenarios": 4306,
+    "deterministic_comparisons": 43060,
+    "complete_defined_rows_per_pass": 215104,
+    "source_derived_checks_per_pass": 436777,
+    "full_native_compositions": 4306,
+    "all_native_cases": 4590,
+    "model_boundary": "Both native compositions share the CPU decoder; complete decoded metadata, late failures, hidden IT probes and dispatch completeness remain native regression evidence. Python independently checks successful-result cursor/fetch/stop/block rules, observed callback sequencing, sparse memory and live/retry state. Captured-buffer/termination assertions apply only to successful results, and callback counts are conditional on observed callbacks. Native copied Thumb is never read."
+  },
+  "shadows": {
+    "old": {
+      "cases": 4590,
+      "calls": 0,
+      "mismatches": 0
+    },
+    "shadow": {
+      "cases": 4590,
+      "calls": 4590,
+      "mismatches": 0
+    },
+    "new": {
+      "cases": 4590,
+      "calls": 0,
+      "mismatches": 0
+    },
+    "original-override": {
+      "cases": 4590,
+      "calls": 0,
+      "mismatches": 0
+    }
+  },
+  "additional_native_rust_transport_cases": 24
+}
