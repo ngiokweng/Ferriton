@@ -1,7 +1,23 @@
-/target/
-**/__pycache__/
-**/*.pyd
-**/*.dll
-**/target/
+# Cargo and native build output, including custom verification targets.
+target/
+gate-target/
+native-build/
 
-**/native-build/
+# Local Python and migration caches and compiled extensions.
+__pycache__/
+*.py[cod]
+*.dll
+*.so
+.rust-anything/
+
+# Integration workspaces and archives recreated by the verification scripts.
+/rust/*-integration/cache-before/
+/rust/*-integration/gated/
+/rust/*-integration/shadow-generated/
+/rust/*-integration/preflight-invalid-chains/
+
+# Local command output; keep structured verification receipts and fixtures.
+*.log
+/*.latest
+/rust/*.latest
+/check.err
