@@ -3891,6 +3891,118 @@ impl fmt::Display for Instruction {
     }
 }
 
+/// Instruction value container with shared AST/expression handles (ADR-103).
+#[derive(Default)]
+pub struct BasicBlock {
+    instructions: Vec<Instruction>,
+}
+
+impl Clone for BasicBlock {
+    /// Copy values with ADR-029's safe false Thumb policy, retaining shared graph handles.
+    fn clone(&self) -> Self {
+        Self::from_instructions(&self.instructions)
+    }
+
+    fn clone_from(&mut self, source: &Self) {
+        self.assign_from(source);
+    }
+}
+
+impl BasicBlock {
+    /// Return an empty block.
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    /// Copy `instructions` without changing supplied addresses; new copies have Thumb false.
+    pub fn from_instructions(instructions: &[Instruction]) -> Self {
+        Self {
+            instructions: instructions.to_vec(),
+        }
+    }
+
+    /// Copy `source`, preserving initialized destination Thumb in overlapping slots.
+    pub fn assign_from(&mut self, source: &Self) {
+        let overlap = self.instructions.len().min(source.instructions.len());
+        for (destination, instruction) in self.instructions.iter_mut().zip(&source.instructions) {
+            destination.assign_from(instruction);
+        }
+        self.instructions.truncate(source.instructions.len());
+        self.instructions
+            .extend_from_slice(&source.instructions[overlap..]);
+    }
+
+    /// Append a copy of `instruction`, using the preceding next address when nonempty.
+    pub fn add(&mut self, instruction: &Instruction) {
+        let mut copy = instruction.clone();
+        if let Some(previous) = self.instructions.last() {
+            copy.set_address(previous.next_address());
+        }
+        self.instructions.push(copy);
+    }
+
+    /// Erase `position` without rebasing addresses; return false if out of range.
+    pub fn remove(&mut self, position: u32) -> bool {
+        let Ok(position) = usize::try_from(position) else {
+            return false;
+        };
+        if position >= self.instructions.len() {
+            return false;
+        }
+        // Native erase assigns into existing slots; moving values would also move Thumb.
+        for index in position..self.instructions.len() - 1 {
+            let (before, after) = self.instructions.split_at_mut(index + 1);
+            before[index].assign_from(&after[0]);
+        }
+        self.instructions.pop();
+        true
+    }
+
+    /// Return the stored instructions in block order.
+    pub fn instructions(&self) -> &[Instruction] {
+        &self.instructions
+    }
+
+    /// Borrow live storage; external Vec edits use Rust move and allocation semantics.
+    /// C++ slot-Thumb preservation applies to this type's own methods, not raw Vec edits.
+    pub fn instructions_mut(&mut self) -> &mut Vec<Instruction> {
+        &mut self.instructions
+    }
+
+    /// Return the number of instructions, including zero-sized metadata entries.
+    pub fn size(&self) -> usize {
+        self.instructions.len()
+    }
+
+    /// Return the first instruction's address, or the native empty-block diagnostic.
+    pub fn first_address(&self) -> Result<u64, String> {
+        self.instructions
+            .first()
+            .map(Instruction::address)
+            .ok_or_else(|| "BasicBlock::getFirstAddress(): No instruction in the block.".into())
+    }
+
+    /// Return the last instruction's start address, or the native empty-block diagnostic.
+    pub fn last_address(&self) -> Result<u64, String> {
+        self.instructions
+            .last()
+            .map(Instruction::address)
+            .ok_or_else(|| "BasicBlock::getLastAddress(): No instruction in the block.".into())
+    }
+}
+
+impl fmt::Display for BasicBlock {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        for (index, instruction) in self.instructions.iter().enumerate() {
+            if index != 0 {
+                writeln!(f)?;
+            }
+            write!(f, "{instruction}")?;
+        }
+        Ok(())
+    }
+}
+
 /// Materialize the complete register snapshot used by MemoryAccess origins.
 pub fn register_value(
     id: u32,

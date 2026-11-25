@@ -4573,3 +4573,161 @@ replacement, full graph/destructor lifetimes, ARM execution/IR, solver and
 LLVM remain separate. Existing borrow-conflict, allocation/ID-overflow,
 cyclic-graph and recursion boundaries remain. Whole-library migration is
 incomplete.
+
+## ADR-102: Characterize the standalone native BasicBlock value container
+
+Status: native planning complete (2026-11-24); concrete implementation and
+explicit safe boundaries await approval.
+
+Context: The user requested continuing with rust-anything after completed
+ADR-101. BasicBlock is an independent native value container and a prerequisite
+for the remaining Context block/filter/control-flow-stop overloads. The
+Python BasicBlock wrapper copies its instruction list and cannot characterize
+the C++ live vector reference. Native Instruction copy construction omits
+Thumb initialization; native assignment retains initialized destination Thumb,
+which also affects vector assignment and erase.
+
+Decision: Prepare [one concrete unit](basic-block-plan.md), claim
+`codex-basic-block-plan-2026-11-24` (planning done). Propose a documented,
+std-only public BasicBlock beside verified Instruction in the shared
+binding-free foundation, with copied vector construction, clone/assignment,
+add/remove, live instruction access, count/endpoints and Display. Preserve
+constructor versus append address rules, u64 wrapping, full-u32 size
+metadata, invalid-remove false, erase without rebasing, exact empty endpoint
+errors and newline-joined printing. Value payloads remain independent;
+anchored AST/expression handles remain shared. No new external production
+dependency or unsafe is needed.
+
+Use Instruction::assign_from for overlapping assignment slots and each
+erase shift, then truncate/pop as appropriate. Plain Vec::remove would move
+source Thumb into destination slots and fail defined native behavior.
+New copies follow ADR-029's deterministic false policy. Native copied Thumb
+is never queried; initialized-slot tests explicitly reserve capacity and
+initialize every queried slot before operations. Native reallocated copies
+have no defined Thumb parity. External operations through instructions_mut
+follow Rust Vec move semantics, without C++ vector capacity/assignment/Thumb
+parity. Approval of implementation must explicitly include these safe
+boundaries. Native self-alias add is characterized; Rust callers copy a
+member to a local value before mutable entry to satisfy borrowing rules.
+
+Evidence: 1,146 scenarios, 382 each for ARM32/Thumb/AArch64 seeded fixture
+contexts, repeat ten additional times (11,460 exact comparisons). One pass
+retains 17,766 complete defined rows and performs 59,022 explicit
+source-derived checks. Every operation family meets every address and size
+pattern in a coverage-selected matrix, not a complete Cartesian product.
+The model checks source-derived container transitions and initialized Thumb;
+native seed operand/effect metadata remains regression input. Six equivalent
+JSON variants and 68 invalid requests freeze 1,220 future bridge inputs.
+No recorded result or native field is normalized to hide a difference.
+
+Analyzer start_here is basic_block.py, one adapter package, ready wave 0,
+readiness 87, priority 65 and PyO3. Its risk locations were inspected.
+There are no keep/blocked or external-dependency entries in this seam.
+Existing std and Instruction cover the proposed production type; Capstone
+remains partial for later decoding but is not called by the container.
+Source research cites pinned native C++, the shared Rust implementation and
+the fingerprinted installed MSVC vector header.
+
+Preservation: All 6,758 entry files retain their boundary through 6,755
+unchanged files and three exact tracking-document before-images. The entry
+ADR-101 dirty production/Cargo work remains preserved. Original source/
+dependency pins, prior recordings/generated files and historical evidence
+retain their bytes; old verifiers are not resealed. A fresh recording-pin
+map check on ADR-101 mirrors retains 53 adapters/98,381 cases; its last diffs
+and workspace tests are historical. Only the new native observer/model,
+analyzer, map pin check and preservation audit ran. There are no new Rust
+code/Cargo changes to justify repeating previous workspace tests.
+[Validation](basic-block-planning/validation.json).
+
+Consequences: Await approval of the concrete plan, first unit and safe
+Thumb/raw-Vec boundaries before bridge, rust-anything record or production
+edits. No new Rust diff, gate, benchmark, shadow or activation is claimed.
+Context block/filter/control-flow-stop decoding, full graph/destructor
+lifetimes, active lifecycle/donor routing, custom callback LEA/size edits,
+ARM execution/IR, solver and LLVM remain separate. No allocator exhaustion,
+native allocation error, stream-manipulator/flush or arbitrary graph-payload
+parity is inferred. Whole-library migration remains incomplete.
+
+## ADR-103: Implement the standalone BasicBlock value container
+
+Status: accepted and implemented (2026-11-24).
+
+Context: The user explicitly approved the concrete ADR-102 plan, including
+its Thumb and raw mutable Vec boundaries. Claim
+`codex-basic-block-2026-11-24` is done. The native class is an independent
+container prerequisite for later Context block/filter disassembly overloads.
+
+Decision: Add documented BasicBlock next to verified Instruction in the
+shared binding-free foundation. Implement new/default, copied vector
+construction, clone/clone_from/assignment, add/remove, live instruction
+access, count/endpoints and Display. Constructor copying retains arbitrary
+addresses; append rebases only a new non-first copy to the prior next address.
+Preserve wrapping u64 arithmetic, full-u32 size metadata without decoding,
+invalid-remove false, erase without rebasing, exact native empty endpoint
+diagnostics and LF-joined printing without a trailing LF. Copied value
+payloads are independent; AST/expression handles retain shared identities.
+
+Assignment calls Instruction::assign_from on overlap slots, clones a new
+suffix and truncates excess slots. Remove assigns successors into preceding
+slots then pops, preserving initialized destination Thumb. New copies use
+ADR-029 false; Rust Vec growth retains initialized existing values where
+native reallocated copied Thumb is uninitialized. The native observer never
+queries that undefined field. Dedicated native rows query only explicitly
+initialized, non-reallocated slots. External instructions_mut Vec operations
+follow the approved Rust move/allocation boundary without C++ vector
+Thumb/capacity equivalence. Native member-alias add uses a local Rust copy;
+native self-assignment is represented as its no-op without impossible
+simultaneous safe-Rust aliases. No production dependency or unsafe is added.
+
+Evidence: All 1,431 cases were recorded before production edits and include
+every frozen ADR-102 input (1,220). Exact diff passes 1,431/1,431 and gate
+passes 12/12. Four shadow modes have zero mismatches; 24 additional transport
+traps match. Twelve binding-free tests establish public APIs, exact errors,
+copy/assignment/erase Thumb, Vec growth/raw moves, zero/full-u32 sizes,
+wrapped/high addresses, independent immediate/scalar edits, shared graph
+handles and Unicode printing. Two adapter tests cover strict typing and
+full-width fixture behavior. No recording, tolerance or waiver changes.
+
+The unchanged native planning matrix repeats 1,146 scenarios ten times:
+11,460 exact comparisons, 17,766 complete defined rows and 59,022 explicit
+source-derived checks/pass. The independent model derives container
+transitions; full seed operand/effect metadata is native regression input
+rather than an independently implemented graph model. Every defined final
+row remains in exact comparison without projection. The gate scans the
+adapter, which catches native endpoint errors; direct tests and frozen cases
+also reach both exact diagnostics. Locked offline workspace checks cover
+the root lockfile despite the unit-local gate warning.
+
+All 53 retained adapters freshly match 98,381 native/Rust cases; the measured
+map has 54 adapters/99,812 cases and unchanged source-hash receipts.
+Workspace fmt, locked offline all-target check, warnings-denied Clippy,
+876 tests and debug/release builds pass. Final isolated scenario timing is
+848.112 us native versus 724.562 us Rust (1.17x), with a ship verdict. Setup,
+JSON, observations and bridge overhead are included; no direct-method or
+application-speed claim is made. An initial concurrent measurement is
+archived separately; final timing was measured after replay completed.
+[Checkpoint](basic-block-unit/CHECKPOINT.md) |
+[Validation](basic-block-integration/validation.json).
+
+Preservation: The 6,785-file entry dirty boundary is retained through 6,778
+unchanged files and seven exact before-images. The entry six-file allowlist
+is preserved unchanged; a separate documented extension covers the
+skill-required glossary entry, checking its original bytes against the
+entry baseline. Cargo adds only the new verification package and workspace
+membership, reusing existing dependencies. Frozen ADR-102 planning, prior
+recordings/generated files, original C++, native/source/dependency pins and
+historical verifier boundaries retain bytes. The first actual gate console
+result and tool-persisted diff are archived with source fingerprints so
+unchanged checks need not be repeated solely to capture a file; ordinary
+reproduction performs fresh build/diff/gate. No activation occurs.
+[Audit](basic-block-integration/AUDIT.md).
+
+Consequences: Stop at this completed approved unit. No next unit has
+started. A separately planned Context in-place block-disassembly overload
+is proposed next; memory filter/control-flow-stop decoding, full graph/
+destructor lifetimes, active lifecycle/donor routing, custom callback LEA/
+size edits, ARM execution/IR, solver and LLVM remain separate. No native
+allocation-exhaustion/message, stream formatting-state/flush, null stream
+pointer or arbitrary graph-lifetime parity is inferred. Existing Capstone
+remains partial but is not used by this container. Whole-library migration
+remains incomplete.

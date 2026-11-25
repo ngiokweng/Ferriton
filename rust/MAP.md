@@ -1,5 +1,97 @@
 # Triton Rust port map
 
+ADR-103 completes the approved ADR-102 standalone BasicBlock value container
+(2026-11-24), claim `codex-basic-block-2026-11-24` (done).
+[Checkpoint](basic-block-unit/CHECKPOINT.md) |
+[Validation](basic-block-integration/validation.json) |
+[Preservation](basic-block-integration/AUDIT.md) |
+[Measured map](basic-block-integration/PORT_MAP.md).
+
+The shared binding-free BasicBlock reuses verified Instruction. Vector
+construction preserves supplied addresses; append rebases only a new
+non-first instruction; remove never rebases survivors. Full-u32 size
+metadata, wrapping u64 addresses, exact endpoint errors, newline-joined
+printing, independent value payloads and shared graph handles are preserved.
+Assignment and erase retain initialized destination-slot Thumb. New copies
+use ADR-029 false; native uninitialized copied Thumb is never queried.
+External raw Vec operations follow the approved Rust move/allocation boundary.
+No production dependency or unsafe is added.
+
+Exact diff passes 1,431/1,431, including every one of 1,220 frozen inputs;
+gate passes 12/12. Four shadow modes have zero mismatches. Twelve binding-free
+tests, two bridge tests and 24 extra transport traps pass. The native matrix
+retains 11,460 repeat comparisons, 17,766 complete defined rows and 59,022
+source-derived checks/pass. Seed operand/effect metadata remains native
+regression input rather than an independently implemented graph model.
+All 53 retained adapters freshly match 98,381 cases; the measured map has
+54 adapters/99,812 cases. Workspace fmt/check/Clippy, 876 tests and debug/
+release builds pass. Final isolated scenario timing is 848.112/724.562 us
+native/Rust (1.17x), including setup, JSON, observations and bridge; no
+direct API or application-speed claim.
+
+The 6,785-file initial dirty boundary is retained through 6,778 unchanged
+files and seven exact before-images, including a separately documented
+skill-required glossary mapping. Root Cargo adds only the verification
+package. Frozen planning, prior recordings/bindings, original C++, source/
+dependency pins and historical evidence retain their boundaries.
+
+| Current bounded unit | State | Next action |
+| --- | --- | --- |
+| Standalone BasicBlock value container | Done, ADR-103 | Stop; await direction for a separate Context block-disassembly plan |
+
+Reproduce with basic-block-unit/verify.py using isolated Python 3.14.6.
+No original-source activation or next-unit work is included. Context block/
+filter/control-flow-stop decoding, full graph/destructor lifetimes, active
+lifecycle/donor routing, custom callback LEA/size edits, ARM execution/IR,
+solver and LLVM remain separate. Whole-library migration is incomplete.
+
+The following ADR-102 planning notes are historical; the plan and its safe
+boundaries were approved and implemented under ADR-103.
+
+ADR-102 completes native planning for the standalone BasicBlock value
+container (2026-11-24), claim `codex-basic-block-plan-2026-11-24`
+(planning done). [Concrete plan](basic-block-plan.md) |
+[Primary-source contracts](research/basic-block-contracts.md) |
+[Validation](basic-block-planning/validation.json) |
+[Preservation](basic-block-planning/AUDIT.md).
+
+Propose one shared std-only BasicBlock over verified Instruction, preserving
+vector constructor versus add address rules, wrapping arithmetic, erase
+without rebasing, exact endpoint errors, printing and shared graph identity.
+Explicit assignment/removal must preserve initialized destination Thumb;
+new Rust copies follow ADR-029 copied-false. Native uninitialized copied
+Thumb is never queried. Raw mutable Vec operations have a separate documented
+Rust move-semantics boundary; approval must include these safe policies.
+
+The 1,146 native scenarios repeat ten times (11,460 exact comparisons),
+retaining 17,766 complete defined rows and checking 59,022 source-derived
+invariants/pass. Six equivalent JSON variants and 68 invalid requests freeze
+1,220 future inputs. Complete seed operand/effect payloads remain native
+regression inputs rather than an independently reimplemented graph model.
+Analyzer selects basic_block.py, one ready wave-0 adapter, with no keep,
+blocked or external-dependency entries. Production needs no new crate.
+
+The 6,758-file initial dirty boundary is preserved through 6,755 unchanged
+files and three exact tracking-document before-images. A fresh recording-
+pin map check retains 53 adapters/98,381 cases using ADR-101's mirrors;
+last diffs and workspace tests remain historical. No new Rust bridge,
+diff, gate, benchmark, shadow or activation is claimed. Existing production,
+Cargo, prior recordings/bindings and historical evidence retain their bytes.
+
+| Current bounded unit | State | Next action |
+| --- | --- | --- |
+| Standalone BasicBlock value container | Native planning done, ADR-102 | Await concrete implementation approval, including safe Thumb/Vec boundaries |
+
+Use basic-block-planning/build.py and verify.py with isolated Python 3.14.6
+as in the plan. Native, map and report phases preserve frozen evidence.
+BasicBlock is a prerequisite for separately planned Context block and
+filter/control-flow-stop overloads; none is implemented by this checkpoint.
+ARM execution/IR, custom callback LEA/size edits, active lifecycle/donor
+routing, full graph/destructor lifetimes, solver and LLVM remain separate.
+Whole-library migration remains incomplete; load rust-anything next.
+
+The following notes describe completed ADR-101 and older checkpoints.
+
 ADR-101 completes the user-approved ADR-100 Context count-bounded memory
 disassembly implementation (2026-11-24), claim
 `codex-memory-disassembly-2026-11-24` (done).

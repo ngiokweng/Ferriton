@@ -1,5 +1,108 @@
 # Handoff
 
+ADR-103 completes the approved ADR-102 standalone BasicBlock implementation
+(2026-11-24), claim `codex-basic-block-2026-11-24` (done).
+[Behavior/reproduction](basic-block-unit/CHECKPOINT.md) |
+[Validation](basic-block-integration/validation.json) |
+[Preservation](basic-block-integration/AUDIT.md) |
+[Measured map](basic-block-integration/PORT_MAP.md).
+
+The shared binding-free BasicBlock copies verified Instruction values and
+shares their AST/expression owners. Constructor/add address rules, full-u32
+size metadata, u64 wrapping, erase without rebasing, exact empty endpoint
+errors and printing match the compared contract. Overlap assignment and
+erase use Instruction::assign_from to preserve initialized slot Thumb;
+do not replace typed remove with Vec::remove. New copies safely initialize
+Thumb false. Native copied Thumb is uninitialized and never read. External
+instructions_mut Vec edits use the approved Rust move/allocation boundary.
+
+All 1,431 recorded cases match, including all 1,220 frozen inputs. Gate
+passes 12/12; four shadow modes have zero mismatches. Twelve binding-free
+tests, two bridge tests and 24 additional transport traps pass. The unchanged
+native matrix repeats 1,146 scenarios ten times (11,460 comparisons), with
+17,766 complete defined rows and 59,022 source-derived checks/pass. Seed
+operand/effect payloads remain native regression data; the independent model
+does not reimplement arbitrary graphs. Full defined final rows remain exact.
+
+All 53 retained adapters freshly match 98,381 native/Rust cases. The measured
+map has 54 adapters/99,812 cases, preserving source-hash receipts. Workspace
+fmt, locked offline all-target check, warnings-denied Clippy, 876 tests and
+debug/release builds pass. Final isolated scenario benchmark is 848.112 us
+native versus 724.562 us Rust (1.17x), with fixture setup, JSON, observations
+and bridge included. No direct API or application speed is inferred.
+
+The initial 6,785-file dirty boundary is preserved through 6,778 unchanged
+files and seven exact before-images. A separate documentation extension
+archives the skill-required BasicBlock glossary mapping without replacing
+the six-file entry allowlist. Cargo adds only the verification package;
+production dependencies remain unchanged and binding-free. Frozen planning,
+prior cases/generated bindings, original/source/dependency pins and old
+verifier boundaries remain. No waiver, tolerance or source activation occurs.
+
+Use basic-block-unit/verify.py with isolated Python 3.14.6 as in the
+checkpoint; keep compilation and DLL-loaded verification separate. The
+initial cached tool proof is source-fingerprint bound; ordinary reproduction
+runs fresh build/diff/gate. Native observer/toolchain changes require a
+separately audited artifact. The gate scans the catching adapter; exact
+native endpoint errors are also covered by direct tests and frozen cases.
+
+Stop at this completed approved unit. No next-unit work has started.
+Next proposed work is a separate plan for Context in-place BasicBlock
+disassembly, followed later by memory filter/control-flow-stop overloads.
+Full graph/destructor lifetimes, active lifecycle/donor routing, custom
+callback LEA/size edits, ARM execution/IR, solver and LLVM remain separate.
+Load rust-anything next; whole-library migration remains incomplete.
+
+The following ADR-102 planning notes are historical; its concrete plan and
+safe boundaries were approved and implemented under ADR-103.
+
+ADR-102 completes standalone BasicBlock value-container native planning
+(2026-11-24), claim `codex-basic-block-plan-2026-11-24` (planning done).
+[Concrete plan](basic-block-plan.md) |
+[Primary-source research](research/basic-block-contracts.md) |
+[Validation](basic-block-planning/validation.json) |
+[Preservation](basic-block-planning/AUDIT.md).
+
+No implementation approval has been received. The next action is user
+approval of this concrete unit and its explicit Thumb/raw-Vec boundaries,
+then a single BasicBlock implementation checkpoint. Context block/filter/
+control-flow-stop decoding is later work. Load rust-anything next.
+
+The proposed production type lives with verified Instruction in the shared
+binding-free foundation. It distinguishes vector construction from add,
+preserves existing addresses on remove, wraps u64 next addresses, accepts
+full-u32 size metadata without decoding, returns exact empty endpoint errors
+and shares anchored graph handles while copying value payloads. Assignment
+and erase must call Instruction::assign_from on retained slots so initialized
+destination Thumb survives. New copies use ADR-029 false; native copied
+Thumb is uninitialized and never read. External mutations through raw Vec
+follow Rust move semantics, explicitly outside C++ vector Thumb/capacity
+parity. Do not silently substitute Vec::remove for the block's own remove.
+
+Native evidence: 1,146 scenarios, ten repeats (11,460 exact comparisons),
+17,766 complete defined rows and 59,022 source-derived checks/pass. Six JSON
+variants and 68 invalid requests freeze 1,220 future bridge inputs. The
+independent model derives container transitions; native seed operand/effect
+payloads remain regression inputs. Only explicitly initialized, non-reallocated
+slots have their native Thumb queried. There is no arbitrary graph-lifetime,
+block decoding, allocator-exhaustion or application-speed claim.
+
+All 6,758 initial files retain their boundary: 6,755 remain identical in
+place; the three tracking documents retain exact before-images. Existing
+dirty ADR-101 production/Cargo changes are preserved. A fresh map pin check
+retains 53 adapters/98,381 cases using ADR-101 mirrors; last diffs/workspace
+tests are historical. No production/Cargo edits, Rust bridge, new diff/gate/
+benchmark/shadow or activation is included. Prior verifiers are not resealed.
+
+Reproduce with isolated Python 3.14.6 through basic-block-planning/build.py,
+then verify.py (native, map, report phases), as documented in the plan.
+Keep compilation and DLL-loaded phases separate. Implementation must record
+the frozen inputs before production edits, preserve all existing evidence,
+add binding-free Thumb/alias tests, pass exact diff/gate and stop at this
+unit. Whole-library migration remains incomplete.
+
+The following notes describe completed ADR-101 and older checkpoints.
+
 ADR-101 completes the approved ADR-100 Context count-bounded memory
 disassembly implementation (2026-11-24), claim
 `codex-memory-disassembly-2026-11-24` (done).

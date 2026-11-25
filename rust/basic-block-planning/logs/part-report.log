@@ -1,0 +1,1 @@
+{"passed": true, "checkpoint": "ADR-102 native BasicBlock value-container planning", "preservation": {"initial_files": 6758, "unchanged_in_place": 6755, "documentation_before_images": 3, "production_cargo_recordings_bindings_and_historical_evidence_unchanged": true}, "retained_map": {"adapters": 53, "cases": 98381, "unchanged_recording_pins": true}}

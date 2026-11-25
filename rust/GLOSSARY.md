@@ -2,6 +2,7 @@
 
 | Triton term | Meaning | Rust name |
 | --- | --- | --- |
+| BasicBlock | Ordered instruction value container: vector construction retains supplied addresses; add rebases only a new non-first instruction; erase preserves destination-slot Thumb and does not rebase survivors | `ferriton_ast_foundation_core::BasicBlock`, ADR-103; copied Thumb follows ADR-029 false, and external `instructions_mut` Vec edits use Rust move/allocation semantics |
 | Concrete Context callback | Hook for a direct register or memory read or write. The active kind skips reentry and remains suppressed if a hook returns an error. | `ArmContext`, `CallbackContext`, `CallbackId` and `CallbackKind` in [the Context unit](context-callback-unit/README.md) |
 | Array write synchronization | After the physical write pass, read each actual byte and use it to update the symbolic array before erasing the byte owner. | `ArmContext::write_memory` and `write_memory_area` use `SymbolicRegistry::concretize_memory_byte_from_value`. |
 | TaintEngine copy versus assignment | Both copy independent sets and share source modes; native construction uses source CPU, assignment retains destination CPU, and both use the source symbolic registry | `TaintEngine::clone` / `assign_from` implemented under [ADR-051](taint-engine-copy-unit/README.md); CPU and registry remain explicit caller arguments |
