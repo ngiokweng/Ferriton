@@ -2,6 +2,7 @@
 
 | Triton term | Meaning | Rust name |
 | --- | --- | --- |
+| AArch64 conditional execution paths | Integer branch/call/return/test semantics with native PC/LR, flag reads, path alternatives, taint, callbacks and partial errors | Existing Context/CallbackContext execution APIs; `execution_controlflow.rs`, ADR-114 / F2 |
 | Context in-place block disassembly | Decode existing live Instructions in order; assign and advance a separate wrapping caller cursor, preserving partial writes and CPU/callback state on error | `ArmContext::disassemble_block` and scoped `CallbackContext::disassemble_block`, ADR-105; zero-cursor PC fallback changes only the current instruction label |
 | BasicBlock | Ordered instruction value container: vector construction retains supplied addresses; add rebases only a new non-first instruction; erase preserves destination-slot Thumb and does not rebase survivors | `ferriton_ast_foundation_core::BasicBlock`, ADR-103; copied Thumb follows ADR-029 false, and external `instructions_mut` Vec edits use Rust move/allocation semantics |
 | Concrete Context callback | Hook for a direct register or memory read or write. The active kind skips reentry and remains suppressed if a hook returns an error. | `ArmContext`, `CallbackContext`, `CallbackId` and `CallbackKind` in [the Context unit](context-callback-unit/README.md) |
@@ -60,7 +61,7 @@
 | Implicit address-register read | Valid segment/base/index ASTs appended sequentially after a completed instruction load; later errors retain earlier effects | `SymbolicRegistry` and `ArmContext::memory_ast_for_instruction`, ADR-059; segment LEA arithmetic remains separate |
 | MemoryState | Callback-free CPU memory access boundary providing actual concrete bytes and the GPR width for array indexes; CPU addresses stay u64 | `ferriton_architecture_values_core::MemoryState`, implemented by both ARM CPU cores |
 | Expression slice | An owning snapshot keyed by expression ID, containing the seed and its transitive AST reference dependencies | `SymbolicRegistry::slice_expressions` in [ADR-033](symbolic-registry-integration/README.md) |
-| Instruction semantics | Execution effects including concrete/symbolic state, taint, paths, faults and access records | Owner ARM32/Thumb/AArch64 NOP and invalid-type common IR implemented under ADR-111; other ISA execution remains separate |
+| Instruction semantics | Execution effects including concrete/symbolic state, taint, paths, faults and access records | NOP/common IR under ADR-111; AArch64 integer data flow under ADR-113/F1 and conditional paths under ADR-114/F2; remaining ISA execution stays open |
 | Instruction data/effects | Common metadata, physical opcode storage, operands, effect collections and shared expression ownership, independent of execution | `ferriton_ast_foundation_core::Instruction`; ADR-029 implements the approved ADR-028 plan |
 | Native OperandWrapper | Explicit operand tag plus three independently retained active/inactive payloads; setters do not switch tag | `OperandWrapper` / `OperandType` in the shared core under ADR-029; distinct from the existing decoded operand enum |
 | Effect-key group | Native operand-order equivalence class; members dedup by AST handle identity and retain first operand snapshot | `EffectSet<T>` orders `EffectGroup<T>` by the native first key; `members()` exposes unordered `EffectEntry<T>` values under the approved ADR-029 boundary |
@@ -108,3 +109,38 @@
 | NOP fault | Native no-fault or explicit invalid-type undefined-instruction result; both complete post-IR | `NopFault::{NoFault, UndefinedInstruction}` with values 0/3; this is not general ISA dispatch |
 | Common IR cleanup | Sticky instruction taint followed by symbolized-first filtering, registry expression removal/concretization and AST garbage collection | NOP/invalid-type lifecycle under ADR-111; effect nodes and expression roots are filtered independently |
 | Effect node retention | Filter existing members by optional AST node, removing empty first-key groups without copying retained entries | `EffectSet::retain_nodes`, ADR-111; preserves group order, node identity and shared ownership |
+| Conditional ARM destination | Native ITE retains the old value and publishes effects even for a false condition | Shared live ARM32 conditional destination and taint helpers, ADR-115 |
+| Instruction set selection bit | Target bit zero selects Thumb for register exchange; immediate exchange toggles mode | ARM32 PC clearing and delayed `set_thumb`, ADR-115 |
+| Raw-PC link | BL computes LR from the physical PC plus size, OR current Thumb, before publishing PC | ARM32 BL/BLX shared factories, ADR-115 |
+| Thumb IT execution | Decoder retains condition schedule and suppresses eligible narrow flag writes; handler only advances PC | Existing decoder plus shared execution PC tail, ADR-115 |
+| Native scalar bit transform | Logical, shift, rotation, scan and permutation ASTs with ordered live expression publication | AArch64 `execution_bitops.rs`, ADR-116 |
+
+## AArch64 arithmetic programs (ADR-117)
+
+F4b groups carry arithmetic, scalar multiply/accumulate/long/high products and signed/unsigned division through the shared execution APIs. Native carry reads are instruction effects; division retains its zero-divisor ITE. Long extensions add 32 bits, high products add 64 and extract 127:64.
+
+## AArch64 conditional selection (ADR-118)
+
+F4c groups CSEL/CSINC/CSINV/CSNEG and CINC/CINV/CNEG/CSET/CSETM aliases. Selection uses native condition ASTs without creating paths; alias-specific taint policies are preserved in `execution_select.rs`.
+
+## AArch64 conditional comparison (ADR-119)
+
+F4d groups CCMP/CCMN register and immediate forms. A volatile temporary precedes the incoming-condition snapshot; four flag ITEs choose computed flags or NZCV fallback bits. Source-only temporary taint and C/N/V/Z publication live in `execution_comparison.rs`.
+
+## ARM32/Thumb integer programs (ADR-120)
+
+F4e groups scalar logical/tests, carry/reverse arithmetic, additional shifts/CLZ, multiply/long accumulate and division under existing live execution APIs. Native conditional flags, paired publication and taint quirks are implemented in the ARM32 execution modules.
+
+## Field parsing and packing (F4f, ADR-121)
+
+Native scalar bitfields keep their extract/concat/extension ASTs through `execution_fields`
+and `execution_arm32_fields`; public callers retain the existing processing and prepared
+semantics APIs. Paired extend/add means two independent halfword operations in one
+ARM32 scalar register, with no cross-lane carry. Taint follows native handlers rather
+than projecting expression dependencies onto retained bits.
+
+- **AArch64 memory programs**: F4g's 64 native non-structure transfer handlers,
+  shared live writeback and reused per-byte exclusive monitor. Native reservation
+  success requires any tagged byte in the access; ordinary stores retain tags.
+- **AArch64-first delivery**: finish AArch64 capability groups before additional
+  ARM32/Thumb coverage; W-register forms remain AArch64. ADR-122.

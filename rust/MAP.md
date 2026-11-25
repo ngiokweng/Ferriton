@@ -1,5 +1,209 @@
 # Triton Rust port map
 
+## Active delivery policy (ADR-112, 2026-11-25)
+
+The user requested capability-sized migration units, affected tests during
+development and full regression at integration milestones. Follow
+[delivery-plan.md](delivery-plan.md) for unit boundaries, validation and
+the proposed F1-F4 capability sequence. Related APIs and required callers
+belong to one claim; internal steps do not each require another checkpoint.
+This policy supersedes older per-API planning/stopping instructions below,
+while preserving their behavior contracts and historical evidence.
+
+| Current item | State | Next action |
+| --- | --- | --- |
+| Capability delivery and test cadence | Accepted, ADR-112 | Apply to subsequent migration work. |
+| F1: AArch64 integer data-flow blocks | Done, ADR-113; codex-f1-2026-11-25 | [Usable capability and validation](aarch64-dataflow-unit/CHECKPOINT.md). |
+| F2: AArch64 conditional paths | Done, ADR-114; codex-f2-2026-11-25 | [Usable programs and validation](aarch64-controlflow-unit/CHECKPOINT.md). |
+| F3: ARM32/Thumb program execution | Done, ADR-115; `codex-f3-2026-11-25` | [Usable programs and validation](arm32-execution-unit/CHECKPOINT.md). |
+| F4a: AArch64 bit manipulation programs | Done, ADR-116; `codex-f4a-2026-11-25` | [Usable workloads and validation](aarch64-bitops-unit/CHECKPOINT.md). |
+| F4b: AArch64 arithmetic programs | Done, ADR-117; `codex-f4b-2026-11-25` | [Public workloads and validation](aarch64-arithmetic-unit/CHECKPOINT.md). |
+| F4c: AArch64 conditional selection | Done, ADR-118; `codex-f4c-2026-11-25` | [Public workloads and validation](aarch64-select-unit/CHECKPOINT.md). |
+| F4d: AArch64 conditional comparisons | Done, ADR-119; `codex-f4d-2026-11-25` | [Public workloads and validation](aarch64-comparison-unit/CHECKPOINT.md). |
+| F4e: ARM32/Thumb integer programs | Done, ADR-120; `codex-f4e-2026-11-25` | [Public workloads and validation](arm32-integer-unit/CHECKPOINT.md). |
+| F4f: ARM field parsing and packing programs | Done, ADR-121; `codex-f4f-2026-11-25` | [Public workloads and validation](arm-field-unit/CHECKPOINT.md). |
+| F4g: AArch64 memory programs | Done, ADR-122; `codex-f4g-2026-11-25` | [Public workloads and validation](aarch64-memory-unit/CHECKPOINT.md). |
+| F4 remaining ARM execution coverage | AArch64 first after F4g | System/control/authentication and SIMD before further ARM32. |
+| NOP/common IR | Complete, ADR-111 | Reuse its implementation and recordings in the execution capability. |
+
+ADR-122 is the latest completed implementation checkpoint.
+
+All 10,561 new recorded cases match; gate passes 12/12.
+Four shadow modes have zero mismatches. All 67 retained
+adapters freshly match 251,353 native/Rust cases; all 10 affected
+execution/NOP gates pass. The measured map has 68 adapters and
+261,914 cases with unchanged recording source pins.
+Sixteen public memory/monitor tests and one transport test join
+1,115 passing workspace tests. Workspace fmt,
+locked offline all-target check, warnings-denied Clippy and debug/release builds pass.
+Independent native models pass 2,904 checks;
+the public width test additionally checks 114 independent Rust results.
+Characterization fixture timing is 1036.992 us native versus
+375.055 us Rust, 2.76x including setup, observations,
+JSON, traversal and bridge. This measures the fixture, not application speed.
+
+[Current checkpoint](aarch64-memory-unit/CHECKPOINT.md).
+
+F1-F3 and F4a-F4g are delivered. The current priority is completion of
+AArch64 before further ARM32/Thumb porting, using capability-sized units.
+Remaining AArch64 groups include ADR/ADRP, system/barrier/fault behavior,
+authentication/control forms and SIMD (including LD3/LD4 structure loads and
+vector forms of shared handlers). Source and oracle/decoder support must be
+inventoried before claiming each group. LDAXP/STLXP have enum values but no
+native dispatch. Solver/LLVM, active lifecycle aliases and new release targets
+retain their existing scope decisions. Whole-library migration is incomplete.
+
+The following ADR-121 results are historical.
+
+ADR-121 was completed previously.
+
+All 14,879 new recorded cases match; gate passes 12/12.
+Four shadow modes have zero mismatches. All 66 retained
+adapters freshly match 236,474 native/Rust cases; all nine affected
+execution/NOP gates pass. The measured map has 67 adapters and
+251,353 cases with unchanged recording source pins.
+Nineteen public field workload/model tests and one transport test join
+1,098 passing workspace tests. Workspace fmt,
+locked offline all-target check, warnings-denied Clippy and debug/release builds pass.
+Independent concrete native models pass 2,534 checks.
+Characterization fixture timing is 557.100 us native versus
+176.306 us Rust, 3.16x including setup, observations,
+JSON, traversal and bridge. This measures the fixture, not application speed.
+
+[Current checkpoint](arm-field-unit/CHECKPOINT.md).
+
+F1-F3 and F4a-F4f are delivered. Remaining memory handlers, further scalar/DSP
+families and SIMD remain open, along with solver/LLVM, active lifecycle aliases
+and new release targets. Whole-library migration is incomplete. Continue with
+one coherent workload capability under ADR-112 and rust-anything.
+
+The following ADR-120 results are historical.
+
+All 17,159 new recorded cases match; gate passes 12/12.
+Four shadow modes have zero mismatches. All 65 retained
+adapters freshly match 219,315 native/Rust cases; all eight affected
+F1/F2/F3/F4a-d/NOP gates pass. The measured map has
+66 adapters/236,474 cases with unchanged recording source pins.
+Eight new public workload tests, seven logical/shift tests and one transport
+test join 1,078 passing workspace tests.
+Workspace fmt, locked offline all-target check, warnings-denied Clippy and
+debug/release builds pass. Isolated characterization fixtures average
+359.994 us native versus 228.240 us Rust,
+1.58x including setup, observations, JSON, traversal and bridge.
+This measures the fixture, not application speed.
+
+[Current checkpoint](arm32-integer-unit/CHECKPOINT.md).
+
+F1-F3 and F4a-F4e are delivered. General bitfields, further ARM32 scalar/DSP
+handlers, remaining memory handlers and SIMD remain open. Solver/LLVM,
+active lifecycle/suspended aliases and new targets remain open.
+Whole-library migration is incomplete. Continue with one coherent workload
+capability under ADR-112 and rust-anything, keeping related handlers together.
+
+The following ADR-119 results are historical.
+
+All 21,139 new recorded cases match; gate passes 12/12.
+Four shadow modes have zero mismatches. All 64 retained
+adapters freshly match 198,176 native/Rust cases; affected
+F1/F2/F3/F4a/F4b/F4c/NOP gates pass. The measured map has
+65 adapters/219,315 cases with unchanged recording source pins.
+Twelve new public capability tests and one transport test join
+1,062 passing workspace tests.
+Workspace fmt, locked offline all-target check, warnings-denied Clippy and
+debug/release builds pass. Isolated characterization fixtures average
+947.257 us native versus 334.643 us Rust,
+2.83x including setup, observations, JSON, traversal and bridge.
+This measures the fixture, not application speed.
+
+[Previous checkpoint](aarch64-comparison-unit/CHECKPOINT.md).
+
+F1-F3 and F4a-F4d are delivered. Remaining F4 families include ARM32
+logical/other shifts and additional arithmetic, general bitfields, other memory
+handlers and SIMD. Solver/LLVM, active lifecycle/suspended aliases and new
+targets remain open. Whole-library migration is incomplete. Continue with one
+coherent workload capability under ADR-112 and rust-anything.
+
+The following ADR-118 results are historical.
+
+All 22,099 new cases match; gate passes 12/12.
+All four shadow modes have zero mismatches. All 63 retained
+adapters freshly match 176,077 native/Rust cases; affected
+F1/F2/F3/F4a/F4b/NOP gates pass. The measured map has 64
+adapters/198,176 cases with unchanged recording source pins.
+Twelve public capability tests and one transport test join
+1,049 passing workspace tests.
+Fmt, locked offline all-target check, warnings-denied Clippy and debug/release
+builds pass. Isolated fixtures average 783.521 us native
+versus 155.503 us Rust, 5.04x including setup,
+observations, JSON, traversal and bridge. This measures the characterization
+fixture, not application speed.
+
+[Previous checkpoint](aarch64-select-unit/CHECKPOINT.md).
+
+F1-F3 and F4a-F4c are delivered. Remaining F4 families include ARM32
+logical/other shifts and additional arithmetic, general bitfields, conditional
+comparisons, other memory handlers and SIMD. Solver/LLVM, active lifecycle/
+suspended aliases and new targets remain open. Whole-library migration is
+incomplete. Continue with one coherent workload capability under ADR-112
+and rust-anything.
+
+The following ADR-117 results are historical.
+
+All 15,091 new cases match; gate passes 12/12.
+All four shadow modes have zero mismatches. All 62 retained
+adapters freshly match 160,986 native/Rust cases; affected
+F1/F2/F3/F4a/NOP gates pass. The measured map has 63
+adapters/176,077 cases with unchanged recording source pins.
+Thirteen public capability tests and one transport test join
+1,036 passing workspace tests.
+Fmt, locked offline all-target check, warnings-denied Clippy and debug/release
+builds pass. Isolated fixtures average 853.967 us native
+versus 225.614 us Rust, 3.79x including setup,
+observations, JSON, traversal and bridge. This measures the characterization
+fixture, not application speed.
+
+[Current checkpoint](aarch64-arithmetic-unit/CHECKPOINT.md).
+
+F1-F3, F4a and F4b are delivered. Remaining F4 families include ARM32
+logical/other shifts and additional arithmetic, general bitfields, conditional
+selects, other memory handlers and SIMD. Solver/LLVM, active lifecycle/suspended
+aliases and new targets remain open. Whole-library migration is incomplete.
+Continue with one coherent workload capability under ADR-112 and rust-anything.
+
+The following ADR-116 results are historical.
+
+All 22,411 new cases match; gate passes 12/12 and all four shadow
+modes have zero mismatches. All 61 retained adapters freshly match
+138,575 native/Rust cases; affected F1/F2/F3/NOP gates pass 12/12.
+The measured map has 62 adapters/160,986 cases with unchanged recording
+source pins. Thirteen public capability tests and one transport test join
+1,022 passing workspace tests. Fmt, locked offline all-target check,
+warnings-denied Clippy and debug/release builds pass. Isolated fixtures average
+735.881 us native versus 201.196 us Rust,
+3.66x including setup, observations, JSON, traversal and bridge.
+This measures the characterization fixture, not application speed.
+
+F1-F3 and F4a are delivered; remaining F4 families stay open.
+[Current checkpoint](aarch64-bitops-unit/CHECKPOINT.md).
+
+The following ADR-115 results are historical.
+ADR-115 completed F3.
+All 13,663 new cases match; gate passes 12/12 and four shadow modes
+have zero mismatches. All 60 retained adapters freshly match
+124,912 cases. Affected F1/F2/NOP/ARM32 gates pass 12/12;
+the measured map has 61 adapters/138,575 cases with unchanged recording
+source pins. Fourteen public capability tests, two shift tests and one
+transport test join 1,008 passing workspace tests; fmt/check/Clippy and
+debug/release builds pass. Isolated fixture averages are 386.761 us
+native versus 260.136 us Rust, 1.49x including setup, observations,
+JSON, traversal and bridge. This is not an application-speed claim.
+Three execution capabilities, F1-F3, are complete; whole-library migration
+remains open. See [validation](arm32-execution-integration/validation.json).
+The following entries
+retain the historical state and checkpoint instructions at their dates.
+
+## Historical checkpoints
+
 ADR-111 completes the approved ADR-110 NOP/common IR implementation
 (2026-11-25), claim `codex-ir-nop-2026-11-25` (done).
 

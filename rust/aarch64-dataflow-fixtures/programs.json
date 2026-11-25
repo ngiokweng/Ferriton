@@ -1,0 +1,467 @@
+[
+  {
+    "name": "load-compute-store",
+    "code": [
+      "400140f9",
+      "0200018b",
+      "620100f9",
+      "1f2003d5"
+    ]
+  },
+  {
+    "name": "flags-and-memory",
+    "code": [
+      "400140f9",
+      "020001ab",
+      "430001eb",
+      "630100f9"
+    ]
+  },
+  {
+    "name": "constant-builder",
+    "code": [
+      "8046a2d2",
+      "a079f5f2",
+      "02008012",
+      "0300028b"
+    ]
+  },
+  {
+    "name": "arithmetic-32-0-0",
+    "code": [
+      "0200010b"
+    ]
+  },
+  {
+    "name": "arithmetic-immediate-32-0-0",
+    "code": [
+      "02040011"
+    ]
+  },
+  {
+    "name": "arithmetic-shift-32-0-0",
+    "code": [
+      "0204010b"
+    ]
+  },
+  {
+    "name": "arithmetic-32-0-1",
+    "code": [
+      "0200012b"
+    ]
+  },
+  {
+    "name": "arithmetic-immediate-32-0-1",
+    "code": [
+      "02040031"
+    ]
+  },
+  {
+    "name": "arithmetic-shift-32-0-1",
+    "code": [
+      "0204012b"
+    ]
+  },
+  {
+    "name": "arithmetic-32-1-0",
+    "code": [
+      "0200014b"
+    ]
+  },
+  {
+    "name": "arithmetic-immediate-32-1-0",
+    "code": [
+      "02040051"
+    ]
+  },
+  {
+    "name": "arithmetic-shift-32-1-0",
+    "code": [
+      "0204014b"
+    ]
+  },
+  {
+    "name": "arithmetic-32-1-1",
+    "code": [
+      "0200016b"
+    ]
+  },
+  {
+    "name": "arithmetic-immediate-32-1-1",
+    "code": [
+      "02040071"
+    ]
+  },
+  {
+    "name": "arithmetic-shift-32-1-1",
+    "code": [
+      "0204016b"
+    ]
+  },
+  {
+    "name": "mov-register-32",
+    "code": [
+      "e003012a"
+    ]
+  },
+  {
+    "name": "neg-32",
+    "code": [
+      "e003014b"
+    ]
+  },
+  {
+    "name": "negs-32",
+    "code": [
+      "e003016b"
+    ]
+  },
+  {
+    "name": "cmp-32",
+    "code": [
+      "1f00016b"
+    ]
+  },
+  {
+    "name": "cmn-32",
+    "code": [
+      "1f00012b"
+    ]
+  },
+  {
+    "name": "movz-32-0",
+    "code": [
+      "80468252"
+    ]
+  },
+  {
+    "name": "movn-32-0",
+    "code": [
+      "80468212"
+    ]
+  },
+  {
+    "name": "movk-32-0",
+    "code": [
+      "80468272"
+    ]
+  },
+  {
+    "name": "movz-32-1",
+    "code": [
+      "8046a252"
+    ]
+  },
+  {
+    "name": "movn-32-1",
+    "code": [
+      "8046a212"
+    ]
+  },
+  {
+    "name": "movk-32-1",
+    "code": [
+      "8046a272"
+    ]
+  },
+  {
+    "name": "arithmetic-64-0-0",
+    "code": [
+      "0200018b"
+    ]
+  },
+  {
+    "name": "arithmetic-immediate-64-0-0",
+    "code": [
+      "02040091"
+    ]
+  },
+  {
+    "name": "arithmetic-shift-64-0-0",
+    "code": [
+      "0204018b"
+    ]
+  },
+  {
+    "name": "arithmetic-64-0-1",
+    "code": [
+      "020001ab"
+    ]
+  },
+  {
+    "name": "arithmetic-immediate-64-0-1",
+    "code": [
+      "020400b1"
+    ]
+  },
+  {
+    "name": "arithmetic-shift-64-0-1",
+    "code": [
+      "020401ab"
+    ]
+  },
+  {
+    "name": "arithmetic-64-1-0",
+    "code": [
+      "020001cb"
+    ]
+  },
+  {
+    "name": "arithmetic-immediate-64-1-0",
+    "code": [
+      "020400d1"
+    ]
+  },
+  {
+    "name": "arithmetic-shift-64-1-0",
+    "code": [
+      "020401cb"
+    ]
+  },
+  {
+    "name": "arithmetic-64-1-1",
+    "code": [
+      "020001eb"
+    ]
+  },
+  {
+    "name": "arithmetic-immediate-64-1-1",
+    "code": [
+      "020400f1"
+    ]
+  },
+  {
+    "name": "arithmetic-shift-64-1-1",
+    "code": [
+      "020401eb"
+    ]
+  },
+  {
+    "name": "mov-register-64",
+    "code": [
+      "e00301aa"
+    ]
+  },
+  {
+    "name": "neg-64",
+    "code": [
+      "e00301cb"
+    ]
+  },
+  {
+    "name": "negs-64",
+    "code": [
+      "e00301eb"
+    ]
+  },
+  {
+    "name": "cmp-64",
+    "code": [
+      "1f0001eb"
+    ]
+  },
+  {
+    "name": "cmn-64",
+    "code": [
+      "1f0001ab"
+    ]
+  },
+  {
+    "name": "movz-64-0",
+    "code": [
+      "804682d2"
+    ]
+  },
+  {
+    "name": "movn-64-0",
+    "code": [
+      "80468292"
+    ]
+  },
+  {
+    "name": "movk-64-0",
+    "code": [
+      "804682f2"
+    ]
+  },
+  {
+    "name": "movz-64-1",
+    "code": [
+      "8046a2d2"
+    ]
+  },
+  {
+    "name": "movn-64-1",
+    "code": [
+      "8046a292"
+    ]
+  },
+  {
+    "name": "movk-64-1",
+    "code": [
+      "8046a2f2"
+    ]
+  },
+  {
+    "name": "movz-64-2",
+    "code": [
+      "8046c2d2"
+    ]
+  },
+  {
+    "name": "movn-64-2",
+    "code": [
+      "8046c292"
+    ]
+  },
+  {
+    "name": "movk-64-2",
+    "code": [
+      "8046c2f2"
+    ]
+  },
+  {
+    "name": "movz-64-3",
+    "code": [
+      "8046e2d2"
+    ]
+  },
+  {
+    "name": "movn-64-3",
+    "code": [
+      "8046e292"
+    ]
+  },
+  {
+    "name": "movk-64-3",
+    "code": [
+      "8046e2f2"
+    ]
+  },
+  {
+    "name": "add-extended",
+    "code": [
+      "02c0218b"
+    ]
+  },
+  {
+    "name": "add-sp",
+    "code": [
+      "ff230091",
+      "e0030091"
+    ]
+  },
+  {
+    "name": "load-4",
+    "code": [
+      "400140b9"
+    ]
+  },
+  {
+    "name": "store-4",
+    "code": [
+      "400100b9"
+    ]
+  },
+  {
+    "name": "load-offset-4",
+    "code": [
+      "400540b9"
+    ]
+  },
+  {
+    "name": "store-offset-4",
+    "code": [
+      "400500b9"
+    ]
+  },
+  {
+    "name": "load-8",
+    "code": [
+      "400140f9"
+    ]
+  },
+  {
+    "name": "store-8",
+    "code": [
+      "400100f9"
+    ]
+  },
+  {
+    "name": "load-offset-8",
+    "code": [
+      "400540f9"
+    ]
+  },
+  {
+    "name": "store-offset-8",
+    "code": [
+      "400500f9"
+    ]
+  },
+  {
+    "name": "load-preindex",
+    "code": [
+      "408d40f8"
+    ]
+  },
+  {
+    "name": "load-postindex",
+    "code": [
+      "408540f8"
+    ]
+  },
+  {
+    "name": "store-preindex",
+    "code": [
+      "408d00f8"
+    ]
+  },
+  {
+    "name": "store-postindex",
+    "code": [
+      "408500f8"
+    ]
+  },
+  {
+    "name": "load-index",
+    "code": [
+      "407963f8"
+    ]
+  },
+  {
+    "name": "store-index",
+    "code": [
+      "407923f8"
+    ]
+  },
+  {
+    "name": "load-literal",
+    "code": [
+      "40000058"
+    ]
+  },
+  {
+    "name": "store-alias-base",
+    "code": [
+      "4a8500f8"
+    ]
+  },
+  {
+    "name": "late-decode-error",
+    "code": [
+      "1f2003d5",
+      "ffffffff"
+    ]
+  },
+  {
+    "name": "nop",
+    "code": [
+      "1f2003d5"
+    ]
+  },
+  {
+    "name": "empty",
+    "code": []
+  }
+]

@@ -1,5 +1,342 @@
 # Handoff
 
+## Active handoff: F4g complete (ADR-122, 2026-11-25)
+
+Load rust-anything and [delivery-plan.md](delivery-plan.md).
+F4g is complete under `codex-f4g-2026-11-25`.
+[Checkpoint](aarch64-memory-unit/CHECKPOINT.md) |
+[Validation](aarch64-memory-integration/validation.json).
+
+All 10,561 new recorded cases match; gate passes 12/12.
+Four shadow modes have zero mismatches. All 67 retained
+adapters freshly match 251,353 native/Rust cases; all 10 affected
+execution/NOP gates pass. The measured map has 68 adapters and
+261,914 cases with unchanged recording source pins.
+Sixteen public memory/monitor tests and one transport test join
+1,115 passing workspace tests. Workspace fmt,
+locked offline all-target check, warnings-denied Clippy and debug/release builds pass.
+Independent native models pass 2,904 checks;
+the public width test additionally checks 114 independent Rust results.
+Characterization fixture timing is 1036.992 us native versus
+375.055 us Rust, 2.76x including setup, observations,
+JSON, traversal and bridge. This measures the fixture, not application speed.
+
+F1-F3 and F4a-F4g are delivered. The current priority is completion of
+AArch64 before further ARM32/Thumb porting, using capability-sized units.
+Remaining AArch64 groups include ADR/ADRP, system/barrier/fault behavior,
+authentication/control forms and SIMD (including LD3/LD4 structure loads and
+vector forms of shared handlers). Source and oracle/decoder support must be
+inventoried before claiming each group. LDAXP/STLXP have enum values but no
+native dispatch. Solver/LLVM, active lifecycle aliases and new release targets
+retain their existing scope decisions. Whole-library migration is incomplete.
+
+Continue with one coherent AArch64 capability. Keep further ARM32/Thumb work
+deferred until AArch64 is complete. No capability is currently claimed.
+Reproduce with `aarch64-memory-unit/verify.py`; preserve historical recordings,
+bindings and receipts. No activation, known difference or tolerance.
+
+## Previous handoff: F4f complete (ADR-121, 2026-11-25)
+
+Load rust-anything and [delivery-plan.md](delivery-plan.md).
+F4f is complete under `codex-f4f-2026-11-25`.
+[Checkpoint](arm-field-unit/CHECKPOINT.md) | [Validation](arm-field-integration/validation.json).
+
+All 14,879 new recorded cases match; gate passes 12/12.
+Four shadow modes have zero mismatches. All 66 retained
+adapters freshly match 236,474 native/Rust cases; all nine affected
+execution/NOP gates pass. The measured map has 67 adapters and
+251,353 cases with unchanged recording source pins.
+Nineteen public field workload/model tests and one transport test join
+1,098 passing workspace tests. Workspace fmt,
+locked offline all-target check, warnings-denied Clippy and debug/release builds pass.
+Independent concrete native models pass 2,534 checks.
+Characterization fixture timing is 557.100 us native versus
+176.306 us Rust, 3.16x including setup, observations,
+JSON, traversal and bridge. This measures the fixture, not application speed.
+
+F1-F3 and F4a-F4f are delivered. Remaining memory handlers, further scalar/DSP
+families and SIMD remain open, along with solver/LLVM, active lifecycle aliases
+and new release targets. Whole-library migration is incomplete. Continue with
+one coherent workload capability under ADR-112 and rust-anything.
+
+Reproduce with `arm-field-unit/verify.py` as in its checkpoint. Preserve historical
+sources, recordings, bindings and receipts; reproducible Cargo caches are excluded.
+No activation, known difference or tolerance. Current semantic and finite-form
+limits are in the checkpoint; no capability is currently claimed.
+
+## Previous handoff: F4e complete (ADR-120, 2026-11-25)
+
+Load rust-anything and [delivery-plan.md](delivery-plan.md).
+F4e is complete under `codex-f4e-2026-11-25`.
+[Checkpoint](arm32-integer-unit/CHECKPOINT.md) |
+[Validation](arm32-integer-integration/validation.json).
+
+All 17,159 new recorded cases match; gate passes 12/12.
+Four shadow modes have zero mismatches. All 65 retained
+adapters freshly match 219,315 native/Rust cases; all eight affected
+F1/F2/F3/F4a-d/NOP gates pass. The measured map has
+66 adapters/236,474 cases with unchanged recording source pins.
+Eight new public workload tests, seven logical/shift tests and one transport
+test join 1,078 passing workspace tests.
+Workspace fmt, locked offline all-target check, warnings-denied Clippy and
+debug/release builds pass. Isolated characterization fixtures average
+359.994 us native versus 228.240 us Rust,
+1.58x including setup, observations, JSON, traversal and bridge.
+This measures the fixture, not application speed.
+
+F1-F3 and F4a-F4e are delivered. General bitfields, further ARM32 scalar/DSP
+handlers, remaining memory handlers and SIMD remain open. Solver/LLVM,
+active lifecycle/suspended aliases and new targets remain open.
+Whole-library migration is incomplete. Continue with one coherent workload
+capability under ADR-112 and rust-anything, keeping related handlers together.
+
+Reproduce with `arm32-integer-unit/verify.py` as in its checkpoint.
+Preserve historical recordings, bindings, receipts and entry before-images.
+No activation, known difference or historical receipt exception.
+
+## Previous handoff: F4d complete (ADR-119, 2026-11-25)
+
+Load rust-anything and [delivery-plan.md](delivery-plan.md).
+F4d is complete under `codex-f4d-2026-11-25`.
+[Checkpoint](aarch64-comparison-unit/CHECKPOINT.md) |
+[Validation](aarch64-comparison-integration/validation.json).
+
+All 21,139 new recorded cases match; gate passes 12/12.
+Four shadow modes have zero mismatches. All 64 retained
+adapters freshly match 198,176 native/Rust cases; affected
+F1/F2/F3/F4a/F4b/F4c/NOP gates pass. The measured map has
+65 adapters/219,315 cases with unchanged recording source pins.
+Twelve new public capability tests and one transport test join
+1,062 passing workspace tests.
+Workspace fmt, locked offline all-target check, warnings-denied Clippy and
+debug/release builds pass. Isolated characterization fixtures average
+947.257 us native versus 334.643 us Rust,
+2.83x including setup, observations, JSON, traversal and bridge.
+This measures the fixture, not application speed.
+
+F1-F3 and F4a-F4d are delivered. Remaining F4 families include ARM32
+logical/other shifts and additional arithmetic, general bitfields, other memory
+handlers and SIMD. Solver/LLVM, active lifecycle/suspended aliases and new
+targets remain open. Whole-library migration is incomplete. Continue with one
+coherent workload capability under ADR-112 and rust-anything.
+
+Reproduce with `aarch64-comparison-unit/verify.py` as in its checkpoint.
+Preserve historical recordings, bindings, receipts and entry before-images.
+No activation, known difference or historical receipt exception.
+
+## Previous handoff: F4c complete (ADR-118, 2026-11-25)
+
+Load rust-anything and [delivery-plan.md](delivery-plan.md).
+F4c is complete under `codex-f4c-2026-11-25`.
+[Checkpoint](aarch64-select-unit/CHECKPOINT.md) |
+[Validation](aarch64-select-integration/validation.json) |
+[Measured map](aarch64-select-integration/PORT_MAP.md).
+
+All 22,099 new cases match; gate passes 12/12.
+All four shadow modes have zero mismatches. All 63 retained
+adapters freshly match 176,077 native/Rust cases; affected
+F1/F2/F3/F4a/F4b/NOP gates pass. The measured map has 64
+adapters/198,176 cases with unchanged recording source pins.
+Twelve public capability tests and one transport test join
+1,049 passing workspace tests.
+Fmt, locked offline all-target check, warnings-denied Clippy and debug/release
+builds pass. Isolated fixtures average 783.521 us native
+versus 155.503 us Rust, 5.04x including setup,
+observations, JSON, traversal and bridge. This measures the characterization
+fixture, not application speed.
+
+F1-F3 and F4a-F4c are delivered. Remaining F4 families include ARM32
+logical/other shifts and additional arithmetic, general bitfields, conditional
+comparisons, other memory handlers and SIMD. Solver/LLVM, active lifecycle/
+suspended aliases and new targets remain open. Whole-library migration is
+incomplete. Continue with one coherent workload capability under ADR-112
+and rust-anything.
+
+Reproduce with `aarch64-select-unit/verify.py` as in its checkpoint.
+Preserve historical recordings, bindings, receipts and entry before-images.
+The preservation receipt records one regenerated historical Cargo cache rlib.
+No source/observation/receipt exception, activation or known difference.
+
+## Previous handoff: F4b complete (ADR-117, 2026-11-25)
+
+Load rust-anything and [delivery-plan.md](delivery-plan.md).
+F4b AArch64 arithmetic programs is complete under `codex-f4b-2026-11-25`.
+[Checkpoint](aarch64-arithmetic-unit/CHECKPOINT.md) |
+[Validation](aarch64-arithmetic-integration/validation.json) |
+[Measured map](aarch64-arithmetic-integration/PORT_MAP.md).
+
+All 15,091 new cases match; gate passes 12/12.
+All four shadow modes have zero mismatches. All 62 retained
+adapters freshly match 160,986 native/Rust cases; affected
+F1/F2/F3/F4a/NOP gates pass. The measured map has 63
+adapters/176,077 cases with unchanged recording source pins.
+Thirteen public capability tests and one transport test join
+1,036 passing workspace tests.
+Fmt, locked offline all-target check, warnings-denied Clippy and debug/release
+builds pass. Isolated fixtures average 853.967 us native
+versus 225.614 us Rust, 3.79x including setup,
+observations, JSON, traversal and bridge. This measures the characterization
+fixture, not application speed.
+
+F1-F3, F4a and F4b are delivered. Remaining F4 families include ARM32
+logical/other shifts and additional arithmetic, general bitfields, conditional
+selects, other memory handlers and SIMD. Solver/LLVM, active lifecycle/suspended
+aliases and new targets remain open. Whole-library migration is incomplete.
+Continue with one coherent workload capability under ADR-112 and rust-anything.
+
+Reproduce with `aarch64-arithmetic-unit/verify.py` as in its checkpoint.
+Preserve historical recordings, bindings, receipts and entry before-images.
+The preservation receipt identifies one changed generated F4a Cargo cache rlib;
+no historical source/observation is exempted. No activation or known difference.
+
+## Previous handoff: F4a complete (ADR-116, 2026-11-25)
+
+Load rust-anything and [delivery-plan.md](delivery-plan.md). F4a, AArch64 bit
+manipulation programs, is complete under `codex-f4a-2026-11-25`.
+
+[Checkpoint](aarch64-bitops-unit/CHECKPOINT.md) |
+[Validation](aarch64-bitops-integration/validation.json) |
+[Measured map](aarch64-bitops-integration/PORT_MAP.md).
+
+All 22,411 new cases match; gate passes 12/12 and all four shadow
+modes have zero mismatches. All 61 retained adapters freshly match
+138,575 native/Rust cases; affected F1/F2/F3/NOP gates pass 12/12.
+The measured map has 62 adapters/160,986 cases with unchanged recording
+source pins. Thirteen public capability tests and one transport test join
+1,022 passing workspace tests. Fmt, locked offline all-target check,
+warnings-denied Clippy and debug/release builds pass. Isolated fixtures average
+735.881 us native versus 201.196 us Rust,
+3.66x including setup, observations, JSON, traversal and bridge.
+This measures the characterization fixture, not application speed.
+
+F1-F3 and F4a are delivered. F4's other ARM instruction families remain
+open, including ARM32 logical/other shifts, arithmetic/multiply/divide,
+general bitfields, conditional selects, additional memory handlers and SIMD.
+Solver/LLVM, active lifecycle/suspended aliases and new targets remain open.
+Whole-library migration is incomplete. Continue with one coherent workload
+capability under ADR-112 and load rust-anything.
+
+Reproduce with `aarch64-bitops-unit/verify.py` as documented in its checkpoint.
+Preserve the sealed native observations, historical receipts and entry dirty
+boundary. No known differences, tolerances or source activation were introduced.
+
+## Previous handoff: F3 complete (ADR-115, 2026-11-25)
+
+Load rust-anything and [delivery-plan.md](delivery-plan.md). F3, ARM32/Thumb
+program execution, is complete under `codex-f3-2026-11-25`. F1-F3 are the
+three completed execution capabilities.
+
+[Checkpoint](arm32-execution-unit/CHECKPOINT.md) |
+[Validation](arm32-execution-integration/validation.json) |
+[Measured map](arm32-execution-integration/PORT_MAP.md).
+
+Public Rust owner/scoped instruction and block processing/prepared APIs now
+execute coherent ARM/Thumb integer, word-memory and conditional-control
+programs, including IT and bidirectional mode-switch call/return. Preserve
+native conditional ITE/taint, PC/LR/callback order and CBNZ taken quirks.
+The checkpoint states exact forms, oracle boundaries and finite coverage.
+
+All 13,663 new cases match; gate passes 12/12 and four shadow modes
+have zero mismatches. All 60 retained adapters freshly match
+124,912 cases. Affected F1/F2/NOP/ARM32 gates pass 12/12;
+the measured map has 61 adapters/138,575 cases with unchanged recording
+source pins. Fourteen public capability tests, two shift tests and one
+transport test join 1,008 passing workspace tests; fmt/check/Clippy and
+debug/release builds pass. Isolated fixture averages are 386.761 us
+native versus 260.136 us Rust, 1.49x including setup, observations,
+JSON, traversal and bridge. This is not an application-speed claim.
+
+F4, remaining ARM execution coverage, is next proposed and unclaimed. Use
+one capability claim/delivery under ADR-112. Other handlers, solver/LLVM,
+suspended aliases/active lifecycle and new targets remain open. Reproduce
+with `arm32-execution-unit/verify.py` as documented in the checkpoint.
+Preserve historical artifacts and the entry dirty boundary. ADR-029's
+equivalent-key effect membership rule stabilizes the new observations;
+the preflight is retained. No known difference, tolerance or source
+activation was introduced.
+
+## Historical handoffs
+
+### F2 complete (ADR-114, 2026-11-25)
+
+Load rust-anything and [delivery-plan.md](delivery-plan.md). F2, AArch64
+conditional execution paths, is complete under `codex-f2-2026-11-25`.
+F1 and F2 are the two completed execution capabilities.
+
+[Checkpoint](aarch64-controlflow-unit/CHECKPOINT.md) |
+[Validation](aarch64-controlflow-integration/validation.json) |
+[Measured map](aarch64-controlflow-integration/PORT_MAP.md).
+
+Existing owner/scoped instruction and block processing/prepared APIs now
+execute B/B.cond, BL/BLR/BR/RET, CBZ/CBNZ, TBZ/TBNZ and TST. Binding-free
+programs follow concrete PC across compare/test diamonds, calls/returns
+and bounded loops, retaining symbolic paths, taint, effects and partial
+callback failures. RET adds no path, unconditional B does not mark taken,
+and false conditions preserve an existing true taken flag. Calls publish
+LR and PC before taint; paths use the actual returned expression.
+
+All 6,811 new cases match; gate passes 12/12 and four shadow modes have
+zero mismatches. All 59 retained adapters freshly match 118,101 cases;
+F1/NOP affected gates also pass 12/12. The map has 60 adapters/124,912 cases.
+Thirteen public capability tests and one transport test join 991 passing
+workspace tests; fmt/check/Clippy and debug/release builds pass. Isolated
+fixture averages are 684.274 us native versus 153.525 us Rust, 4.46x with
+observations, JSON and bridge, not application speed. The checkpoint
+explains the prepared-block oracle decomposition and finite coverage.
+
+F3, ARM32/Thumb program execution, is next proposed and unclaimed.
+Remaining handlers, pointer-authenticated branches, conditional selects,
+solver/LLVM, active lifecycle/suspended aliases and new targets stay open.
+Keep one capability per claim/delivery under ADR-112. Reproduce with
+`aarch64-controlflow-unit/verify.py` as documented in its checkpoint.
+Preserve historical recordings/bindings/receipts and the existing dirty
+entry boundary; the current verifier rebinds retained helpers in memory
+and gates affected adapters in isolated copies. No source activation,
+tolerance or known-difference exception was introduced.
+
+
+### F1 complete (ADR-113, 2026-11-25)
+
+Load rust-anything and read [delivery-plan.md](delivery-plan.md) on the
+next implementation task. F1, AArch64 integer data-flow blocks, is complete
+under claim `codex-f1-2026-11-25`.
+
+[Checkpoint](aarch64-dataflow-unit/CHECKPOINT.md) |
+[Validation](aarch64-dataflow-integration/validation.json) |
+[Measured map](aarch64-dataflow-integration/PORT_MAP.md).
+
+The plain Context now supplies instruction/BasicBlock processing and
+prepared semantics, with matching scoped delegates, for integer moves,
+ADD/SUB/flag aliases, LDR/STR and NOP. A public Rust consumer can load,
+compute and store symbolized/tainted data without Python. Shared live
+factories preserve full-block decode order, C/N/V/Z/PC and writeback order,
+callback nesting and partial errors, without whole Instruction/Context
+clones. Existing NOP APIs retain their behavior.
+
+All 5,206 new cases match; gate passes 12/12; four shadow modes have zero
+mismatches. All 58 retained native/Rust adapters freshly match 112,895
+cases. The measured map has 59 adapters/118,101 cases. Fourteen public
+capability tests and one transport test join 977 passing workspace tests;
+fmt, locked offline all-target check, warnings-denied Clippy and debug/
+release builds pass. Isolated fixture timing is 713.045 us native versus
+181.413 us Rust (3.93x), including observations/JSON/bridge, not application
+speed. See the checkpoint for oracle decomposition and finite coverage.
+
+F2, AArch64 conditional paths, is next proposed and unclaimed: integrate
+branches/calls/returns, PC, comparisons, paths and taint around bounded
+multi-block program workloads using these same APIs. Other native handlers,
+SIMD, general ARM32/Thumb execution, solver/LLVM and new targets remain
+open. Existing safe borrowing and incomplete-migration errors remain
+explicit; no full ISA support is claimed.
+
+Follow ADR-112: one capability per claim/delivery; related APIs, callers
+and required integration move together. Run affected tests/diffs during
+development and full retained/workspace/gate regression at integration
+milestones. Do not restore per-wrapper or per-overload planning gates.
+Reproduce F1 using aarch64-dataflow-unit/verify.py as in its checkpoint;
+keep build and DLL-loaded phases in separate processes. Historical
+recordings, generated bindings and verification receipts retain bytes.
+
 ADR-111 completes the approved ADR-110 NOP/common IR unit (2026-11-25),
 claim `codex-ir-nop-2026-11-25` (done).
 

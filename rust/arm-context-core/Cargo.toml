@@ -12,4 +12,5 @@ ferriton-architecture-values-core = { path = "../architecture-values-core" }
 ferriton-arm32-core = { path = "../arm32-core" }
 ferriton-ast-foundation-core = { path = "../ast-foundation-core" }
 ferriton-modes-core = { path = "../modes-core" }
+ferriton-numeric-core = { path = "../numeric-core" }
 num-bigint = "0.4"

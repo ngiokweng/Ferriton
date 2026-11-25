@@ -1,0 +1,1184 @@
+{
+  "passed": true,
+  "capability": "F4f ARM field parsing and packing programs",
+  "cases": 14879,
+  "gate": {
+    "passed": true,
+    "checks": [
+      {
+        "name": "fmt",
+        "passed": true,
+        "detail": "formatted"
+      },
+      {
+        "name": "clippy",
+        "passed": true,
+        "detail": "no warnings"
+      },
+      {
+        "name": "cargo test",
+        "passed": true,
+        "detail": "passed"
+      },
+      {
+        "name": "unsafe",
+        "passed": true,
+        "detail": "0 unsafe uses, each with a `// SAFETY:` comment"
+      },
+      {
+        "name": "lockfile",
+        "passed": true,
+        "detail": "warning: no Cargo.lock yet; keep the one the build writes, so builds are reproducible"
+      },
+      {
+        "name": "ported",
+        "passed": true,
+        "detail": "nothing in port.rs is `unimplemented!`, `todo!` or only a `panic!`"
+      },
+      {
+        "name": "size",
+        "passed": true,
+        "detail": "902 lines of Rust for 7501 lines of Python (0.1x)"
+      },
+      {
+        "name": "error cases",
+        "passed": true,
+        "detail": "the original fails on purpose nowhere"
+      },
+      {
+        "name": "panics",
+        "passed": true,
+        "detail": "no unwrap, expect or panic where the original returns an error"
+      },
+      {
+        "name": "build",
+        "passed": true,
+        "detail": "built C:\\Users\\Administrator\\Desktop\\A\\github\\Ferriton\\rust\\arm-field-unit\\python\\ferriton_arm_fields"
+      },
+      {
+        "name": "api",
+        "passed": true,
+        "detail": "exports scenario"
+      },
+      {
+        "name": "behavior",
+        "passed": true,
+        "detail": "14879/14879 recorded cases match"
+      }
+    ]
+  },
+  "workspace": {
+    "fmt": {
+      "passed": true
+    },
+    "check": {
+      "passed": true
+    },
+    "clippy": {
+      "passed": true
+    },
+    "tests": {
+      "passed": true,
+      "passed_tests": 1098
+    },
+    "debug": {
+      "passed": true
+    },
+    "release": {
+      "passed": true
+    }
+  },
+  "retained": {
+    "adapters": 66,
+    "cases": 236474,
+    "replays": {
+      "aarch64_arithmetic": {
+        "native": 15091,
+        "binary_pin_rebindings": 0,
+        "rust": 15091
+      },
+      "aarch64_bitops": {
+        "native": 22411,
+        "binary_pin_rebindings": 0,
+        "rust": 22411
+      },
+      "aarch64_comparison": {
+        "native": 21139,
+        "binary_pin_rebindings": 0,
+        "rust": 21139
+      },
+      "aarch64_controlflow": {
+        "native": 6811,
+        "binary_pin_rebindings": 0,
+        "rust": 6811
+      },
+      "aarch64_dataflow": {
+        "native": 5206,
+        "binary_pin_rebindings": 0,
+        "rust": 5206
+      },
+      "aarch64_select": {
+        "native": 22099,
+        "binary_pin_rebindings": 0,
+        "rust": 22099
+      },
+      "aarch64": {
+        "native": 201,
+        "binary_pin_rebindings": 0,
+        "rust": 201
+      },
+      "architecture_values": {
+        "native": 2049,
+        "binary_pin_rebindings": 1,
+        "rust": 2049
+      },
+      "arm_operands": {
+        "native": 1815,
+        "binary_pin_rebindings": 0,
+        "rust": 1815
+      },
+      "arm32_execution": {
+        "native": 13663,
+        "binary_pin_rebindings": 0,
+        "rust": 13663
+      },
+      "arm32_integer": {
+        "native": 17159,
+        "binary_pin_rebindings": 0,
+        "rust": 17159
+      },
+      "arm32": {
+        "native": 802,
+        "binary_pin_rebindings": 0,
+        "rust": 802
+      },
+      "ast_array": {
+        "native": 166,
+        "binary_pin_rebindings": 1,
+        "rust": 166
+      },
+      "ast_bitvector": {
+        "native": 3227,
+        "binary_pin_rebindings": 1,
+        "rust": 3227
+      },
+      "ast_foundation": {
+        "native": 879,
+        "binary_pin_rebindings": 1,
+        "rust": 879
+      },
+      "ast_predicate": {
+        "native": 1554,
+        "binary_pin_rebindings": 1,
+        "rust": 1554
+      },
+      "ast_statement": {
+        "native": 994,
+        "binary_pin_rebindings": 1,
+        "rust": 994
+      },
+      "ast_transform": {
+        "native": 2081,
+        "binary_pin_rebindings": 1,
+        "rust": 2081
+      },
+      "basic_block": {
+        "native": 1431,
+        "binary_pin_rebindings": 0,
+        "rust": 1431
+      },
+      "block_disassembly": {
+        "native": 1688,
+        "binary_pin_rebindings": 0,
+        "rust": 1688
+      },
+      "callback_architecture_clear": {
+        "native": 809,
+        "binary_pin_rebindings": 0,
+        "rust": 809
+      },
+      "callback_clear": {
+        "native": 3500,
+        "binary_pin_rebindings": 0,
+        "rust": 3500
+      },
+      "callback_mode": {
+        "native": 2783,
+        "binary_pin_rebindings": 0,
+        "rust": 2783
+      },
+      "callback_registration": {
+        "native": 3415,
+        "rust": 3415
+      },
+      "callback_removal": {
+        "native": 4685,
+        "rust": 4685
+      },
+      "callback_thumb": {
+        "native": 1412,
+        "binary_pin_rebindings": 0,
+        "rust": 1412
+      },
+      "concrete_cpu": {
+        "native": 2131,
+        "binary_pin_rebindings": 1,
+        "rust": 2131
+      },
+      "concretization_controls": {
+        "native": 2448,
+        "binary_pin_rebindings": 0,
+        "rust": 2448
+      },
+      "context_callback": {
+        "native": 453,
+        "binary_pin_rebindings": 0,
+        "rust": 453
+      },
+      "context_disassembly": {
+        "native": 2805,
+        "binary_pin_rebindings": 0,
+        "rust": 2805
+      },
+      "context_lea": {
+        "native": 471,
+        "binary_pin_rebindings": 0,
+        "rust": 471
+      },
+      "control_flow_disassembly": {
+        "native": 4590,
+        "binary_pin_rebindings": 0,
+        "rust": 4590
+      },
+      "filter_disassembly": {
+        "native": 3718,
+        "binary_pin_rebindings": 0,
+        "rust": 3718
+      },
+      "instruction_expression": {
+        "native": 1221,
+        "binary_pin_rebindings": 0,
+        "rust": 1221
+      },
+      "instruction_memory_write": {
+        "native": 1641,
+        "binary_pin_rebindings": 0,
+        "rust": 1641
+      },
+      "instruction_read": {
+        "native": 1514,
+        "binary_pin_rebindings": 0,
+        "rust": 1514
+      },
+      "instruction": {
+        "native": 1245,
+        "binary_pin_rebindings": 1,
+        "rust": 1245
+      },
+      "ir_nop": {
+        "native": 3087,
+        "binary_pin_rebindings": 0,
+        "rust": 3087
+      },
+      "lea_register_validity": {
+        "native": 3064,
+        "binary_pin_rebindings": 0,
+        "rust": 3064
+      },
+      "lea_segment": {
+        "native": 2573,
+        "binary_pin_rebindings": 0,
+        "rust": 2573
+      },
+      "memory_allocation": {
+        "native": 5443,
+        "binary_pin_rebindings": 0,
+        "rust": 5443
+      },
+      "memory_area_symbolization": {
+        "native": 2940,
+        "binary_pin_rebindings": 0,
+        "rust": 2940
+      },
+      "memory_concretization": {
+        "native": 7461,
+        "binary_pin_rebindings": 0,
+        "rust": 7461
+      },
+      "memory_disassembly": {
+        "native": 3773,
+        "binary_pin_rebindings": 0,
+        "rust": 3773
+      },
+      "memory_symbolization": {
+        "native": 3819,
+        "binary_pin_rebindings": 0,
+        "rust": 3819
+      },
+      "modes": {
+        "native": 4707,
+        "binary_pin_rebindings": 0,
+        "rust": 4707
+      },
+      "numeric": {
+        "native": 3409,
+        "binary_pin_rebindings": 1,
+        "rust": 3409
+      },
+      "operand_ast": {
+        "native": 4917,
+        "binary_pin_rebindings": 0,
+        "rust": 4917
+      },
+      "path_constraint": {
+        "native": 891,
+        "binary_pin_rebindings": 1,
+        "rust": 891
+      },
+      "path_manager": {
+        "native": 278,
+        "binary_pin_rebindings": 1,
+        "rust": 278
+      },
+      "register_allocation": {
+        "native": 1361,
+        "binary_pin_rebindings": 0,
+        "rust": 1361
+      },
+      "register_symbolization": {
+        "native": 1659,
+        "binary_pin_rebindings": 0,
+        "rust": 1659
+      },
+      "symbolic_address": {
+        "native": 219,
+        "binary_pin_rebindings": 1,
+        "rust": 219
+      },
+      "symbolic_allocation": {
+        "native": 325,
+        "binary_pin_rebindings": 0,
+        "rust": 325
+      },
+      "symbolic_array_memory": {
+        "native": 377,
+        "binary_pin_rebindings": 1,
+        "rust": 377
+      },
+      "symbolic_engine_copy": {
+        "native": 254,
+        "binary_pin_rebindings": 0,
+        "rust": 254
+      },
+      "symbolic_memory_area": {
+        "native": 493,
+        "binary_pin_rebindings": 0,
+        "rust": 493
+      },
+      "symbolic_memory_removal": {
+        "native": 246,
+        "binary_pin_rebindings": 0,
+        "rust": 246
+      },
+      "symbolic_memory": {
+        "native": 444,
+        "binary_pin_rebindings": 1,
+        "rust": 444
+      },
+      "symbolic_register_removal": {
+        "native": 224,
+        "binary_pin_rebindings": 0,
+        "rust": 224
+      },
+      "symbolic_register": {
+        "native": 217,
+        "binary_pin_rebindings": 0,
+        "rust": 217
+      },
+      "symbolic_registry": {
+        "native": 739,
+        "binary_pin_rebindings": 1,
+        "rust": 739
+      },
+      "symbolic_simplification": {
+        "native": 765,
+        "binary_pin_rebindings": 0,
+        "rust": 765
+      },
+      "symbolic_variable": {
+        "native": 2392,
+        "binary_pin_rebindings": 0,
+        "rust": 2392
+      },
+      "taint_engine_copy": {
+        "native": 416,
+        "binary_pin_rebindings": 0,
+        "rust": 416
+      },
+      "taint_engine": {
+        "native": 674,
+        "binary_pin_rebindings": 0,
+        "rust": 674
+      }
+    }
+  },
+  "affected_gates": {
+    "arm32-integer": {
+      "passed": true,
+      "checks": [
+        {
+          "name": "fmt",
+          "passed": true,
+          "detail": "formatted"
+        },
+        {
+          "name": "clippy",
+          "passed": true,
+          "detail": "no warnings"
+        },
+        {
+          "name": "cargo test",
+          "passed": true,
+          "detail": "passed"
+        },
+        {
+          "name": "unsafe",
+          "passed": true,
+          "detail": "0 unsafe uses, each with a `// SAFETY:` comment"
+        },
+        {
+          "name": "lockfile",
+          "passed": true,
+          "detail": "warning: Cargo.lock is out of date with Cargo.toml; keep the refreshed one the build wrote"
+        },
+        {
+          "name": "ported",
+          "passed": true,
+          "detail": "nothing in port.rs is `unimplemented!`, `todo!` or only a `panic!`"
+        },
+        {
+          "name": "size",
+          "passed": true,
+          "detail": "447 lines of Rust for 3560 lines of Python (0.1x)"
+        },
+        {
+          "name": "error cases",
+          "passed": true,
+          "detail": "the original fails on purpose nowhere"
+        },
+        {
+          "name": "panics",
+          "passed": true,
+          "detail": "no unwrap, expect or panic where the original returns an error"
+        },
+        {
+          "name": "build",
+          "passed": true,
+          "detail": "built C:\\Users\\Administrator\\Desktop\\A\\github\\Ferriton\\rust\\arm-field-integration\\gated\\arm32-integer-unit\\python\\ferriton_arm32_integer"
+        },
+        {
+          "name": "api",
+          "passed": true,
+          "detail": "exports scenario"
+        },
+        {
+          "name": "behavior",
+          "passed": true,
+          "detail": "17159/17159 recorded cases match"
+        }
+      ]
+    },
+    "aarch64-comparison": {
+      "passed": true,
+      "checks": [
+        {
+          "name": "fmt",
+          "passed": true,
+          "detail": "formatted"
+        },
+        {
+          "name": "clippy",
+          "passed": true,
+          "detail": "no warnings"
+        },
+        {
+          "name": "cargo test",
+          "passed": true,
+          "detail": "passed"
+        },
+        {
+          "name": "unsafe",
+          "passed": true,
+          "detail": "0 unsafe uses, each with a `// SAFETY:` comment"
+        },
+        {
+          "name": "lockfile",
+          "passed": true,
+          "detail": "warning: Cargo.lock is out of date with Cargo.toml; keep the refreshed one the build wrote"
+        },
+        {
+          "name": "ported",
+          "passed": true,
+          "detail": "nothing in port.rs is `unimplemented!`, `todo!` or only a `panic!`"
+        },
+        {
+          "name": "size",
+          "passed": true,
+          "detail": "444 lines of Rust for 4267 lines of Python (0.1x)"
+        },
+        {
+          "name": "error cases",
+          "passed": true,
+          "detail": "the original fails on purpose nowhere"
+        },
+        {
+          "name": "panics",
+          "passed": true,
+          "detail": "no unwrap, expect or panic where the original returns an error"
+        },
+        {
+          "name": "build",
+          "passed": true,
+          "detail": "built C:\\Users\\Administrator\\Desktop\\A\\github\\Ferriton\\rust\\arm-field-integration\\gated\\aarch64-comparison-unit\\python\\ferriton_aarch64_comparison"
+        },
+        {
+          "name": "api",
+          "passed": true,
+          "detail": "exports scenario"
+        },
+        {
+          "name": "behavior",
+          "passed": true,
+          "detail": "21139/21139 recorded cases match"
+        }
+      ]
+    },
+    "aarch64-select": {
+      "passed": true,
+      "checks": [
+        {
+          "name": "fmt",
+          "passed": true,
+          "detail": "formatted"
+        },
+        {
+          "name": "clippy",
+          "passed": true,
+          "detail": "no warnings"
+        },
+        {
+          "name": "cargo test",
+          "passed": true,
+          "detail": "passed"
+        },
+        {
+          "name": "unsafe",
+          "passed": true,
+          "detail": "0 unsafe uses, each with a `// SAFETY:` comment"
+        },
+        {
+          "name": "lockfile",
+          "passed": true,
+          "detail": "warning: Cargo.lock is out of date with Cargo.toml; keep the refreshed one the build wrote"
+        },
+        {
+          "name": "ported",
+          "passed": true,
+          "detail": "nothing in port.rs is `unimplemented!`, `todo!` or only a `panic!`"
+        },
+        {
+          "name": "size",
+          "passed": true,
+          "detail": "442 lines of Rust for 4267 lines of Python (0.1x)"
+        },
+        {
+          "name": "error cases",
+          "passed": true,
+          "detail": "the original fails on purpose nowhere"
+        },
+        {
+          "name": "panics",
+          "passed": true,
+          "detail": "no unwrap, expect or panic where the original returns an error"
+        },
+        {
+          "name": "build",
+          "passed": true,
+          "detail": "built C:\\Users\\Administrator\\Desktop\\A\\github\\Ferriton\\rust\\arm-field-integration\\gated\\aarch64-select-unit\\python\\ferriton_aarch64_select"
+        },
+        {
+          "name": "api",
+          "passed": true,
+          "detail": "exports scenario"
+        },
+        {
+          "name": "behavior",
+          "passed": true,
+          "detail": "22099/22099 recorded cases match"
+        }
+      ]
+    },
+    "aarch64-arithmetic": {
+      "passed": true,
+      "checks": [
+        {
+          "name": "fmt",
+          "passed": true,
+          "detail": "formatted"
+        },
+        {
+          "name": "clippy",
+          "passed": true,
+          "detail": "no warnings"
+        },
+        {
+          "name": "cargo test",
+          "passed": true,
+          "detail": "passed"
+        },
+        {
+          "name": "unsafe",
+          "passed": true,
+          "detail": "0 unsafe uses, each with a `// SAFETY:` comment"
+        },
+        {
+          "name": "lockfile",
+          "passed": true,
+          "detail": "warning: Cargo.lock is out of date with Cargo.toml; keep the refreshed one the build wrote"
+        },
+        {
+          "name": "ported",
+          "passed": true,
+          "detail": "nothing in port.rs is `unimplemented!`, `todo!` or only a `panic!`"
+        },
+        {
+          "name": "size",
+          "passed": true,
+          "detail": "444 lines of Rust for 4267 lines of Python (0.1x)"
+        },
+        {
+          "name": "error cases",
+          "passed": true,
+          "detail": "the original fails on purpose nowhere"
+        },
+        {
+          "name": "panics",
+          "passed": true,
+          "detail": "no unwrap, expect or panic where the original returns an error"
+        },
+        {
+          "name": "build",
+          "passed": true,
+          "detail": "built C:\\Users\\Administrator\\Desktop\\A\\github\\Ferriton\\rust\\arm-field-integration\\gated\\aarch64-arithmetic-unit\\python\\ferriton_aarch64_arithmetic"
+        },
+        {
+          "name": "api",
+          "passed": true,
+          "detail": "exports scenario"
+        },
+        {
+          "name": "behavior",
+          "passed": true,
+          "detail": "15091/15091 recorded cases match"
+        }
+      ]
+    },
+    "aarch64-bitops": {
+      "passed": true,
+      "checks": [
+        {
+          "name": "fmt",
+          "passed": true,
+          "detail": "formatted"
+        },
+        {
+          "name": "clippy",
+          "passed": true,
+          "detail": "no warnings"
+        },
+        {
+          "name": "cargo test",
+          "passed": true,
+          "detail": "passed"
+        },
+        {
+          "name": "unsafe",
+          "passed": true,
+          "detail": "0 unsafe uses, each with a `// SAFETY:` comment"
+        },
+        {
+          "name": "lockfile",
+          "passed": true,
+          "detail": "warning: Cargo.lock is out of date with Cargo.toml; keep the refreshed one the build wrote"
+        },
+        {
+          "name": "ported",
+          "passed": true,
+          "detail": "nothing in port.rs is `unimplemented!`, `todo!` or only a `panic!`"
+        },
+        {
+          "name": "size",
+          "passed": true,
+          "detail": "442 lines of Rust for 4267 lines of Python (0.1x)"
+        },
+        {
+          "name": "error cases",
+          "passed": true,
+          "detail": "the original fails on purpose nowhere"
+        },
+        {
+          "name": "panics",
+          "passed": true,
+          "detail": "no unwrap, expect or panic where the original returns an error"
+        },
+        {
+          "name": "build",
+          "passed": true,
+          "detail": "built C:\\Users\\Administrator\\Desktop\\A\\github\\Ferriton\\rust\\arm-field-integration\\gated\\aarch64-bitops-unit\\python\\ferriton_aarch64_bitops"
+        },
+        {
+          "name": "api",
+          "passed": true,
+          "detail": "exports scenario"
+        },
+        {
+          "name": "behavior",
+          "passed": true,
+          "detail": "22411/22411 recorded cases match"
+        }
+      ]
+    },
+    "aarch64-controlflow": {
+      "passed": true,
+      "checks": [
+        {
+          "name": "fmt",
+          "passed": true,
+          "detail": "formatted"
+        },
+        {
+          "name": "clippy",
+          "passed": true,
+          "detail": "no warnings"
+        },
+        {
+          "name": "cargo test",
+          "passed": true,
+          "detail": "passed"
+        },
+        {
+          "name": "unsafe",
+          "passed": true,
+          "detail": "0 unsafe uses, each with a `// SAFETY:` comment"
+        },
+        {
+          "name": "lockfile",
+          "passed": true,
+          "detail": "warning: Cargo.lock is out of date with Cargo.toml; keep the refreshed one the build wrote"
+        },
+        {
+          "name": "ported",
+          "passed": true,
+          "detail": "nothing in port.rs is `unimplemented!`, `todo!` or only a `panic!`"
+        },
+        {
+          "name": "size",
+          "passed": true,
+          "detail": "433 lines of Rust for 4264 lines of Python (0.1x)"
+        },
+        {
+          "name": "error cases",
+          "passed": true,
+          "detail": "the original fails on purpose nowhere"
+        },
+        {
+          "name": "panics",
+          "passed": true,
+          "detail": "no unwrap, expect or panic where the original returns an error"
+        },
+        {
+          "name": "build",
+          "passed": true,
+          "detail": "built C:\\Users\\Administrator\\Desktop\\A\\github\\Ferriton\\rust\\arm-field-integration\\gated\\aarch64-controlflow-unit\\python\\ferriton_aarch64_controlflow"
+        },
+        {
+          "name": "api",
+          "passed": true,
+          "detail": "exports scenario"
+        },
+        {
+          "name": "behavior",
+          "passed": true,
+          "detail": "6811/6811 recorded cases match"
+        }
+      ]
+    },
+    "aarch64-dataflow": {
+      "passed": true,
+      "checks": [
+        {
+          "name": "fmt",
+          "passed": true,
+          "detail": "formatted"
+        },
+        {
+          "name": "clippy",
+          "passed": true,
+          "detail": "no warnings"
+        },
+        {
+          "name": "cargo test",
+          "passed": true,
+          "detail": "passed"
+        },
+        {
+          "name": "unsafe",
+          "passed": true,
+          "detail": "0 unsafe uses, each with a `// SAFETY:` comment"
+        },
+        {
+          "name": "lockfile",
+          "passed": true,
+          "detail": "warning: Cargo.lock is out of date with Cargo.toml; keep the refreshed one the build wrote"
+        },
+        {
+          "name": "ported",
+          "passed": true,
+          "detail": "nothing in port.rs is `unimplemented!`, `todo!` or only a `panic!`"
+        },
+        {
+          "name": "size",
+          "passed": true,
+          "detail": "435 lines of Rust for 4300 lines of Python (0.1x)"
+        },
+        {
+          "name": "error cases",
+          "passed": true,
+          "detail": "the original fails on purpose nowhere"
+        },
+        {
+          "name": "panics",
+          "passed": true,
+          "detail": "no unwrap, expect or panic where the original returns an error"
+        },
+        {
+          "name": "build",
+          "passed": true,
+          "detail": "built C:\\Users\\Administrator\\Desktop\\A\\github\\Ferriton\\rust\\arm-field-integration\\gated\\aarch64-dataflow-unit\\python\\ferriton_aarch64_dataflow"
+        },
+        {
+          "name": "api",
+          "passed": true,
+          "detail": "exports scenario"
+        },
+        {
+          "name": "behavior",
+          "passed": true,
+          "detail": "5206/5206 recorded cases match"
+        }
+      ]
+    },
+    "arm32-execution": {
+      "passed": true,
+      "checks": [
+        {
+          "name": "fmt",
+          "passed": true,
+          "detail": "formatted"
+        },
+        {
+          "name": "clippy",
+          "passed": true,
+          "detail": "no warnings"
+        },
+        {
+          "name": "cargo test",
+          "passed": true,
+          "detail": "passed"
+        },
+        {
+          "name": "unsafe",
+          "passed": true,
+          "detail": "0 unsafe uses, each with a `// SAFETY:` comment"
+        },
+        {
+          "name": "lockfile",
+          "passed": true,
+          "detail": "warning: Cargo.lock is out of date with Cargo.toml; keep the refreshed one the build wrote"
+        },
+        {
+          "name": "ported",
+          "passed": true,
+          "detail": "nothing in port.rs is `unimplemented!`, `todo!` or only a `panic!`"
+        },
+        {
+          "name": "size",
+          "passed": true,
+          "detail": "447 lines of Rust for 3558 lines of Python (0.1x)"
+        },
+        {
+          "name": "error cases",
+          "passed": true,
+          "detail": "the original fails on purpose nowhere"
+        },
+        {
+          "name": "panics",
+          "passed": true,
+          "detail": "no unwrap, expect or panic where the original returns an error"
+        },
+        {
+          "name": "build",
+          "passed": true,
+          "detail": "built C:\\Users\\Administrator\\Desktop\\A\\github\\Ferriton\\rust\\arm-field-integration\\gated\\arm32-execution-unit\\python\\ferriton_arm32_execution"
+        },
+        {
+          "name": "api",
+          "passed": true,
+          "detail": "exports scenario"
+        },
+        {
+          "name": "behavior",
+          "passed": true,
+          "detail": "13663/13663 recorded cases match"
+        }
+      ]
+    },
+    "ir-nop": {
+      "passed": true,
+      "checks": [
+        {
+          "name": "fmt",
+          "passed": true,
+          "detail": "formatted"
+        },
+        {
+          "name": "clippy",
+          "passed": true,
+          "detail": "no warnings"
+        },
+        {
+          "name": "cargo test",
+          "passed": true,
+          "detail": "passed"
+        },
+        {
+          "name": "unsafe",
+          "passed": true,
+          "detail": "0 unsafe uses, each with a `// SAFETY:` comment"
+        },
+        {
+          "name": "lockfile",
+          "passed": true,
+          "detail": "warning: Cargo.lock is out of date with Cargo.toml; keep the refreshed one the build wrote"
+        },
+        {
+          "name": "ported",
+          "passed": true,
+          "detail": "nothing in port.rs is `unimplemented!`, `todo!` or only a `panic!`"
+        },
+        {
+          "name": "size",
+          "passed": true,
+          "detail": "686 lines of Rust for 470 lines of Python (1.5x)"
+        },
+        {
+          "name": "error cases",
+          "passed": true,
+          "detail": "the original fails on purpose nowhere"
+        },
+        {
+          "name": "panics",
+          "passed": true,
+          "detail": "no unwrap, expect or panic where the original returns an error"
+        },
+        {
+          "name": "build",
+          "passed": true,
+          "detail": "built C:\\Users\\Administrator\\Desktop\\A\\github\\Ferriton\\rust\\arm-field-integration\\gated\\ir-nop-unit\\python\\ferriton_ir_nop"
+        },
+        {
+          "name": "api",
+          "passed": true,
+          "detail": "exports scenario"
+        },
+        {
+          "name": "behavior",
+          "passed": true,
+          "detail": "3087/3087 recorded cases match"
+        }
+      ]
+    }
+  },
+  "shadows": {
+    "old": {
+      "cases": 14879,
+      "calls": 0,
+      "mismatches": 0
+    },
+    "shadow": {
+      "cases": 14879,
+      "calls": 14879,
+      "mismatches": 0
+    },
+    "new": {
+      "cases": 14879,
+      "calls": 0,
+      "mismatches": 0
+    },
+    "original-override": {
+      "cases": 14879,
+      "calls": 0,
+      "mismatches": 0
+    }
+  },
+  "bench": [
+    {
+      "fn": "scenario",
+      "cases": 14879,
+      "original_ns": 557100.0000001083,
+      "rust_ns": 176306.42516297885,
+      "speedup": 3.159839464075806
+    }
+  ],
+  "coverage": {
+    "passed": true,
+    "valid_requests": 14668,
+    "generated_invalid": 211,
+    "errors": {
+      "controlflow-read-stop": 772,
+      "controlflow-write-stop": 1040,
+      "controlflow-simplify-stop": 772
+    },
+    "architectures": {
+      "arm32": {
+        "programs": 114,
+        "successful_programs": 114,
+        "new_native_handler_ids": [
+          9,
+          10,
+          109,
+          110,
+          111,
+          112,
+          123,
+          219,
+          220,
+          221,
+          222,
+          223,
+          224,
+          231,
+          256,
+          257,
+          258,
+          259,
+          260,
+          261
+        ],
+        "successful_instruction_counts": {
+          "9": 576,
+          "10": 704,
+          "123": 704,
+          "231": 704,
+          "222": 512,
+          "224": 512,
+          "223": 256,
+          "259": 512,
+          "261": 512,
+          "260": 256,
+          "219": 256,
+          "221": 256,
+          "220": 256,
+          "256": 256,
+          "258": 256,
+          "257": 256,
+          "109": 192,
+          "110": 320,
+          "111": 192,
+          "112": 192,
+          "214": 128,
+          "412": 256
+        }
+      },
+      "aarch64": {
+        "programs": 79,
+        "successful_programs": 79,
+        "new_native_handler_ids": [
+          465,
+          466,
+          467,
+          468,
+          469,
+          470,
+          479,
+          480,
+          481,
+          483,
+          484
+        ],
+        "successful_instruction_counts": {
+          "469": 728,
+          "470": 848,
+          "465": 608,
+          "479": 360,
+          "467": 488,
+          "15": 240,
+          "466": 368,
+          "200": 240,
+          "483": 180,
+          "468": 608,
+          "201": 240,
+          "480": 120,
+          "484": 60,
+          "361": 120,
+          "481": 60
+        }
+      }
+    },
+    "limit": "Finite decoded scalar forms; Thumb DSP add/paired encodings and arbitrary malformed prepared operands are not recorded."
+  },
+  "native_contracts": {
+    "passed": true,
+    "independent_native_cases": 2534,
+    "arm32": 1456,
+    "aarch64": 1078,
+    "limit": "Independent concrete arithmetic; symbolic/callback state is checked by the frozen full-state corpus."
+  },
+  "final_retained_rust": null,
+  "map_adapters": 67,
+  "source_sha256": {
+    "Cargo.toml": "5b3e7ff6dcbb10f32bb08160b52d5b2ca6d969129c87f0ce048079d3b4c07907",
+    "Cargo.lock": "84fa2f779c89cd85e0dec389a6260172f358dbfe4662d3566453e41ab2694515",
+    "rust/arm-context-core/Cargo.toml": "626c800bcb8bbbaa88412b3d3c5bcac944e26b9db00319727f698a27d35ef38e",
+    "rust/arm-context-core/src/lib.rs": "4ccf011739f068fa000ee319ef74c8152ae4a8806e711bbdd229399c5a659b4b",
+    "rust/arm-context-core/src/execution.rs": "bee99624494164361a883c06e91e1e108d71da4a96613f149ab06d3ac7efb320",
+    "rust/arm-context-core/src/execution_fields.rs": "4d790c544da8796db50a3a2f114666c7105e4918fe047c2c046d6263dbfbfe4c",
+    "rust/arm-context-core/src/execution_arm32_fields.rs": "10e5a6f217c12ad7502af96b03a070771703ed5fe871e30d359d5342c8d9bced",
+    "rust/arm-context-core/src/execution_arm32.rs": "7158260f6a38c22d5403b3bad9b9372f055304e79e802b7269532c0e192b7cf8",
+    "rust/arm-context-core/src/execution_arm32_dataflow.rs": "4ee8a93b3cd351c9e042d24ecca2c8379060dceacfd5df18d612d08551a28774",
+    "rust/arm-context-core/tests/arm32_fields.rs": "b51225e97770c1e4244e19cebd2e7f3c1c747f399f9f4bd5d9557bbe8de48f62",
+    "rust/arm-context-core/tests/aarch64_fields.rs": "a2cbeda2d182baca6d50a179df3c17393e0888ee7a8ce90ab3f453188c2d8ae0",
+    "rust/arm-context-core/src/execution_controlflow.rs": "749e0ce223c01edcde4627395de2256e5369189dc4fce1bb6b06807508e77475",
+    "rust/arm-context-core/tests/aarch64_dataflow.rs": "f540d6e6122d7e2322501b58f6f637782b40285148492e4d7523b386fff5a6f9",
+    "rust/arm-field-unit/src/port.rs": "05363142a6a5780f9ac1f838d038f562e55b80f0a27d025d33fa9866a5f37ec8",
+    "rust/arm-field-unit/src/lib.rs": "4d235f45257cde0540b06d78ab7fd5132ae79fa099388c6f02560f986a223ac7",
+    "rust/arm-field-unit/Cargo.toml": "43d032b4469e0524966dfb47024825ba6ee2a10f4c4063d7ce1ec16292f869bf",
+    "rust/reference/arm_fields.py": "8d4c24f87bac21b3a9db8d712b1f2307d6e406a59818258712a50ee1a0cddbc6",
+    "rust/arm-field-unit/verify.py": "0adcd8ba9dc4f689cdfb29118466d5c2b8f5ae95f3a731efe70ab9ab3a20ff2e",
+    "rust/arm-field-unit/rust-anything.json": "ed4e273976fea992f9fd67ea4db632a3501614b817fdea202983a6f976f5e544",
+    "rust/arm-field-fixtures/arm32-programs.json": "d347af9cffd3406368785e35f24efa18b03a90dc9368aaa77feebccce678e703",
+    "rust/arm-field-fixtures/aarch64-programs.json": "ffebeb21b4edd2be6eda4a3d6aef22e50fc16e6b6cb2a0312f3cc7a61ebf18bd",
+    "rust/reference/arm_field_arm32.py": "4b15e961959c21824417cc7321d88fe94c280275d565ca6fa6b87ed27aefebbe",
+    "rust/reference/arm_field_aarch64.py": "89d4ee7bb766705b50b8a097de333949f540b156b6f5c184f372702819546a9f",
+    "rust/arm-field-fixtures/native_contracts.py": "bd46ebe3718e4b766b3033585cfc0f82240d177a288043fe29dd3bed66906dad",
+    "rust/arm-field-fixtures/coverage.py": "341bd057d7e5e045e7860c9f7bc437a2443ef9ec432ed544bd92abbe66f66cd5",
+    "rust/arm-field-fixtures/generate.py": "0133f2c12ad36557ac0deeb16da63acb3b26d273af93e3478abab3db5cf0e6d2",
+    "rust/arm-field-fixtures/recording-seal.json": "df7e5eb27c0ad3612415b3c4a7954dcdda333547d26e0cda2bc3deb165242e75",
+    "rust/arm-field-fixtures/bootstrap.py": "5a6ff1b95f6c68005ed4ccb123b98c9c967f0048a8e782cfe115e195cc83abb2",
+    "rust/arm-field-fixtures/setup.py": "d07b7d52539450855a6a3cba4c703cb6e0be75c82d6681ac6f8a65ec715c524d",
+    "rust/arm-field-fixtures/prepare.py": "2d60fa1e85f6b520355dfa29cf4a3637f915914cc3c8ff430dc921dbc27747af",
+    "rust/arm-field-fixtures/finalize.py": "8db1cab37da9ad0a4ef13b65e516dabd5106589c36a65d806f35ff18e1b30324",
+    "rust/research/arm-field-arm32-contracts.md": "b055a01fba1106f164941e470fab0030f8fc24b18a8ee57a0b2eecadcd039efd",
+    "rust/research/arm-field-aarch64-contracts.md": "4e63fd1d19aa737770fe15206f5466f88b9b1c8eef0c3af7954797e5861b1b0a"
+  }
+}

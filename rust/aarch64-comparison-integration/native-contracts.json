@@ -1,0 +1,37 @@
+{
+  "passed": true,
+  "condition_fallback_combinations": 32768,
+  "independent_arithmetic_cases": 28,
+  "taint_combinations": 32,
+  "snapshot": {
+    "flags": 8,
+    "reads": [
+      "x1",
+      "x0",
+      "c",
+      "z"
+    ],
+    "writes": [
+      "c",
+      "n",
+      "v",
+      "z",
+      "pc"
+    ],
+    "operands": [
+      [
+        3,
+        64
+      ],
+      [
+        3,
+        64
+      ],
+      [
+        1,
+        64
+      ]
+    ]
+  },
+  "limit": "Finite native assertions; full-state recorded corpus is a separate oracle."
+}

@@ -16,6 +16,9 @@ __pycache__/
 /rust/*-integration/shadow-generated/
 /rust/*-integration/preflight-invalid-chains/
 
+# Oversized native recording; regenerate with rust/aarch64-comparison-fixtures/setup.py.
+/rust/aarch64-comparison-unit/cases.jsonl
+
 # Local command output; keep structured verification receipts and fixtures.
 *.log
 /*.latest

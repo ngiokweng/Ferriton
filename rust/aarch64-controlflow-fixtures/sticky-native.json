@@ -1,0 +1,19 @@
+{
+  "purpose": "Native Python has no conditionTaken setter: reach sticky state by two real executions of the same instruction. Rust prepared-state test checks this same precondition.",
+  "observations": [
+    {
+      "input_z": 1,
+      "fault": 0,
+      "taken": true,
+      "pc": 16416,
+      "expression_count": 1
+    },
+    {
+      "input_z": 0,
+      "fault": 0,
+      "taken": true,
+      "pc": 16388,
+      "expression_count": 1
+    }
+  ]
+}

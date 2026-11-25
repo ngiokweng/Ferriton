@@ -50,6 +50,62 @@ dependencies = [
 ]
 
 [[package]]
+name = "ferriton-aarch64-arithmetic"
+version = "0.1.0"
+dependencies = [
+ "ferriton-architecture-values-core",
+ "ferriton-arm-context-core",
+ "ferriton-ast-foundation-core",
+ "ferriton-modes-core",
+ "num-bigint",
+ "pyo3",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "ferriton-aarch64-bitops"
+version = "0.1.0"
+dependencies = [
+ "ferriton-architecture-values-core",
+ "ferriton-arm-context-core",
+ "ferriton-ast-foundation-core",
+ "ferriton-modes-core",
+ "num-bigint",
+ "pyo3",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "ferriton-aarch64-comparison"
+version = "0.1.0"
+dependencies = [
+ "ferriton-architecture-values-core",
+ "ferriton-arm-context-core",
+ "ferriton-ast-foundation-core",
+ "ferriton-modes-core",
+ "num-bigint",
+ "pyo3",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "ferriton-aarch64-controlflow"
+version = "0.1.0"
+dependencies = [
+ "ferriton-architecture-values-core",
+ "ferriton-arm-context-core",
+ "ferriton-ast-foundation-core",
+ "ferriton-modes-core",
+ "num-bigint",
+ "pyo3",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "ferriton-aarch64-core"
 version = "0.1.0"
 dependencies = [
@@ -60,6 +116,48 @@ dependencies = [
  "hex",
  "num-bigint",
  "num-traits",
+ "serde_json",
+]
+
+[[package]]
+name = "ferriton-aarch64-dataflow"
+version = "0.1.0"
+dependencies = [
+ "ferriton-architecture-values-core",
+ "ferriton-arm-context-core",
+ "ferriton-ast-foundation-core",
+ "ferriton-modes-core",
+ "num-bigint",
+ "pyo3",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "ferriton-aarch64-memory"
+version = "0.1.0"
+dependencies = [
+ "ferriton-architecture-values-core",
+ "ferriton-arm-context-core",
+ "ferriton-ast-foundation-core",
+ "ferriton-modes-core",
+ "num-bigint",
+ "pyo3",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "ferriton-aarch64-select"
+version = "0.1.0"
+dependencies = [
+ "ferriton-architecture-values-core",
+ "ferriton-arm-context-core",
+ "ferriton-ast-foundation-core",
+ "ferriton-modes-core",
+ "num-bigint",
+ "pyo3",
+ "serde",
  "serde_json",
 ]
 
@@ -92,7 +190,22 @@ dependencies = [
  "ferriton-arm32-core",
  "ferriton-ast-foundation-core",
  "ferriton-modes-core",
+ "ferriton-numeric-core",
  "num-bigint",
+]
+
+[[package]]
+name = "ferriton-arm-fields"
+version = "0.1.0"
+dependencies = [
+ "ferriton-architecture-values-core",
+ "ferriton-arm-context-core",
+ "ferriton-ast-foundation-core",
+ "ferriton-modes-core",
+ "num-bigint",
+ "pyo3",
+ "serde",
+ "serde_json",
 ]
 
 [[package]]
@@ -134,6 +247,34 @@ dependencies = [
  "hex",
  "num-bigint",
  "num-traits",
+ "serde_json",
+]
+
+[[package]]
+name = "ferriton-arm32-execution"
+version = "0.1.0"
+dependencies = [
+ "ferriton-architecture-values-core",
+ "ferriton-arm-context-core",
+ "ferriton-ast-foundation-core",
+ "ferriton-modes-core",
+ "num-bigint",
+ "pyo3",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "ferriton-arm32-integer"
+version = "0.1.0"
+dependencies = [
+ "ferriton-architecture-values-core",
+ "ferriton-arm-context-core",
+ "ferriton-ast-foundation-core",
+ "ferriton-modes-core",
+ "num-bigint",
+ "pyo3",
+ "serde",
  "serde_json",
 ]
 

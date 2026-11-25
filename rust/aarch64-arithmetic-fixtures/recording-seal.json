@@ -1,0 +1,18 @@
+{
+  "recorded_cases": 15091,
+  "native_repeat_matches": 15091,
+  "errors": {
+    "controlflow-read-stop": 732,
+    "controlflow-write-stop": 1400,
+    "controlflow-simplify-stop": 724,
+    "AArch64Cpu::disassembly(): Failed to disassemble the given code.": 456
+  },
+  "sha256": {
+    "rust/reference/aarch64_arithmetic.py": "6dbc36cf403487a6fe3c2533863bdb8103b2ff9de981abed657a7680b32a2fda",
+    "rust/aarch64-arithmetic-fixtures/programs.json": "7ac7f1a15c258cd0a52e72f4905be70a6a8a0e8ea816bf22cf390c8d700e064a",
+    "rust/aarch64-arithmetic-fixtures/inputs.jsonl": "75b14cd3a2abf3489ccf81c0ca615c7cf3b77228bdb4b6abd09ada5eebbec54a",
+    "rust/aarch64-arithmetic-unit/cases.jsonl": "3f3a014ca4b1e3fbd629d8b89f50dac311f4de37ce10debfce17cdf6f9f35822",
+    "rust/aarch64-arithmetic-unit/recorded-from.json": "d9a545785007f6bc60600867381bdd5b180b8d8e0daa5d8b0469b686be67cc11",
+    "rust/aarch64-arithmetic-unit/src/lib.rs": "d7fffe728940056e94b44c4fa438f35b0e537ba6bf9ccb33a36327af4cff6bc8"
+  }
+}

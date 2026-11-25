@@ -1,0 +1,15 @@
+{
+  "recorded_cases": 14879,
+  "native_repeat_matches": 14879,
+  "sha256": {
+    "rust/reference/arm_fields.py": "8d4c24f87bac21b3a9db8d712b1f2307d6e406a59818258712a50ee1a0cddbc6",
+    "rust/reference/arm_field_arm32.py": "4b15e961959c21824417cc7321d88fe94c280275d565ca6fa6b87ed27aefebbe",
+    "rust/reference/arm_field_aarch64.py": "89d4ee7bb766705b50b8a097de333949f540b156b6f5c184f372702819546a9f",
+    "rust/arm-field-fixtures/arm32-programs.json": "d347af9cffd3406368785e35f24efa18b03a90dc9368aaa77feebccce678e703",
+    "rust/arm-field-fixtures/aarch64-programs.json": "ffebeb21b4edd2be6eda4a3d6aef22e50fc16e6b6cb2a0312f3cc7a61ebf18bd",
+    "rust/arm-field-fixtures/inputs.jsonl": "8bc3b3883e014fd9effd26053b994746cac888f7ccd1d836bb87e2ceca3b193b",
+    "rust/arm-field-unit/cases.jsonl": "63c765171d490984179ddaa7516cc879d7a0fde79fad7b81896413c5e020a0ff",
+    "rust/arm-field-unit/recorded-from.json": "a76245e8be6260cc4c0ddf87df7a20d48d0296f2d2562f1bf0b849e4143b8148",
+    "rust/arm-field-unit/src/lib.rs": "4d235f45257cde0540b06d78ab7fd5132ae79fa099388c6f02560f986a223ac7"
+  }
+}

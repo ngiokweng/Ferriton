@@ -1,0 +1,37 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "C:\\Users\\Administrator\\Desktop\\A\\github\\Ferriton\\rust\\reference",
+  "unit": "arm_fields.py",
+  "language": "python",
+  "kind": "pyo3",
+  "crate_name": "ferriton-arm-fields",
+  "exports": [
+    {
+      "name": "scenario",
+      "file": "arm_fields.py",
+      "line": 8,
+      "params": [
+        {
+          "name": "request",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    }
+  ],
+  "classes": [],
+  "js_only": [],
+  "size_sources": [
+    "../reference/arm_fields.py",
+    "../reference/arm_field_arm32.py",
+    "../reference/arm_field_aarch64.py",
+    "../oracle-native/triton-pinned/src/libtriton/arch/arm/aarch64/aarch64Semantics.cpp",
+    "../oracle-native/triton-pinned/src/libtriton/arch/arm/arm32/arm32Semantics.cpp"
+  ]
+}

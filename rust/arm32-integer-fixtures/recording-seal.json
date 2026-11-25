@@ -1,0 +1,17 @@
+{
+  "recorded_cases": 17159,
+  "native_repeat_matches": 17159,
+  "errors": {
+    "controlflow-read-stop": 892,
+    "controlflow-write-stop": 892,
+    "controlflow-simplify-stop": 892
+  },
+  "sha256": {
+    "rust/reference/arm32_integer.py": "b2b7aa3972629a8a8cf01c1bc316df94741d1b9f74589b2da17ba9b33317eff0",
+    "rust/arm32-integer-fixtures/programs.json": "eb61e8f82241c4cc39b48962c066a21a56406b132f549bf0a71ccd68c018c1cd",
+    "rust/arm32-integer-fixtures/inputs.jsonl": "1b02934d32931557e6671d33d56176001f439bae3bb03ae64170bb7a0256a6f2",
+    "rust/arm32-integer-unit/cases.jsonl": "f82220b813012130b248d836ff7cd0b0de02fc990d612531e9893617c6a66934",
+    "rust/arm32-integer-unit/recorded-from.json": "e409eb5575786104901a8f7121ee410c8df95e72465cbf53647a1a967458e69a",
+    "rust/arm32-integer-unit/src/lib.rs": "10f198004e4a5087de7e8e0f072f20c05023de3bf4a62723ca18acf0f4d92fe9"
+  }
+}

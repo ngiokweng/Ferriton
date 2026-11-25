@@ -1,0 +1,8 @@
+{
+  "passed": true,
+  "initial_files": 7585,
+  "before_images": 10,
+  "recording_sealed_before_production": true,
+  "historical_recordings_bindings_verifiers_unchanged": true,
+  "only_new_verification_package_in_lockfile": true
+}

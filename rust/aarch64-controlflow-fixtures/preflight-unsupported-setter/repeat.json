@@ -1,0 +1,23 @@
+{
+  "recorded_cases": 6811,
+  "native_repeat_matches": 6811,
+  "valid_requests": 6600,
+  "errors": {
+    "'Instruction' object has no attribute 'setConditionTaken'": 880,
+    "controlflow-read-stop": 298,
+    "controlflow-write-stop": 355,
+    "controlflow-simplify-stop": 325,
+    "IrBuilder::buildSemantics(): Do not add instructions in a block after a branch instruction.": 156,
+    "AArch64Cpu::disassembly(): Failed to disassemble the given code.": 78
+  },
+  "sha256": {
+    "rust/reference/aarch64_controlflow.py": "87aa695f7a27d5b3aa5c350b948fd6f7f1efe7cdc4ac5b63fe9a4ca2f19dec2c",
+    "rust/aarch64-controlflow-fixtures/programs.json": "6cfc75c3e4b4da2c28807d45a20ec9a891aba435ba2cc6c858f2bcab2ea0ef22",
+    "rust/aarch64-controlflow-fixtures/inputs.jsonl": "91ac3139128219281544ed711c76d5152673cfe90cd02a7d3ff067775865d760",
+    "rust/aarch64-controlflow-unit/cases.jsonl": "0bc42ed3b9fa4205f6e45b3763cdbe0c3c635206c40e3368d4e9ee81bba25424",
+    "rust/aarch64-controlflow-unit/src/lib.rs": "a294b65edbef190b99dac4197856b5f512669a33a7bf3c4018686e2fe1ba8dc6",
+    "rust/aarch64-controlflow-unit/recorded-from.json": "3918778f4ddef9bf00dfb4951662de98762b5309bab512e9d24f0e712cb26c95",
+    "rust/arm-context-core/src/execution.rs": "77b643f608e7d57a2e187190d456386c4c744524f1912211832ae846c54ae561",
+    "rust/arm-context-core/src/lib.rs": "4ccf011739f068fa000ee319ef74c8152ae4a8806e711bbdd229399c5a659b4b"
+  }
+}

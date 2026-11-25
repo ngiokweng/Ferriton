@@ -1,0 +1,40 @@
+{
+  "passed": true,
+  "programs": 228,
+  "valid_requests": 21888,
+  "generated_invalid": 211,
+  "successful_programs": 228,
+  "errors": {
+    "controlflow-read-stop": 1368,
+    "controlflow-write-stop": 2580,
+    "controlflow-simplify-stop": 1368
+  },
+  "new_native_handler_ids": [
+    59,
+    60,
+    61,
+    62,
+    474,
+    475,
+    476,
+    477,
+    478
+  ],
+  "successful_observation_instruction_counts": {
+    "59": 3048,
+    "60": 2832,
+    "61": 2832,
+    "62": 2760,
+    "71": 72,
+    "179": 72,
+    "361": 504,
+    "458": 72,
+    "474": 1020,
+    "475": 1020,
+    "476": 1092,
+    "477": 1020,
+    "478": 1092,
+    "482": 360
+  },
+  "limit": "Finite scalar forms and condition/flag matrix; histogram is not exhaustive equivalence."
+}

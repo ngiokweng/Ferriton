@@ -126,6 +126,21 @@ impl Cpu {
             value,
         )
     }
+
+    /// Return whether any byte of `memory` carries the native exclusive tag.
+    pub(super) fn is_memory_exclusive(&self, memory: &MemoryAccess) -> bool {
+        with_cpu!(self, |cpu| cpu
+            .is_memory_exclusive(memory.address(), memory.size() as usize))
+    }
+
+    /// Set or clear the existing CPU's byte tags over `memory`, including wrapping ranges.
+    pub(super) fn set_memory_exclusive_tag(&mut self, memory: &MemoryAccess, tagged: bool) {
+        with_cpu!(self, |cpu| cpu.set_memory_exclusive_tag(
+            memory.address(),
+            memory.size() as usize,
+            tagged
+        ));
+    }
 }
 
 impl RegisterSource for Cpu {

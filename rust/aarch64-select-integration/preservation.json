@@ -1,0 +1,16 @@
+{
+  "passed": true,
+  "initial_files": 25781,
+  "before_images": 10,
+  "recording_sealed_before_dispatch_wiring": true,
+  "historical_recordings_bindings_verifiers_unchanged": true,
+  "generated_cache_updates": {
+    "rust/aarch64-bitops-integration/gate-target/debug/build/ferriton-ast-foundation-core/ae1db09782c38669/out/libferriton_ast_foundation_core-ae1db09782c38669.rlib": {
+      "entry_sha256": "44087e5f6586e21f8dadc682ae6f1f0136ff8f580f6104877deee0ca418a07eb",
+      "current_sha256": "a16b435e87ad75da5347050a68dcffe0326fe527abfe76437b594ad13dabe440",
+      "reason": "Generated Cargo cache changed during final workspace rebuild; all source, observations, bindings and historical receipts remain checked.",
+      "prior_artifact_receipt": "rust/aarch64-arithmetic-integration/preservation.json"
+    }
+  },
+  "only_new_verification_package_in_lockfile": true
+}

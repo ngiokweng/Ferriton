@@ -2,6 +2,9 @@
 #![forbid(unsafe_code)]
 
 mod cpu;
+mod execution;
+
+pub use execution::ExecutionFault;
 
 use std::{cell::RefCell, rc::Rc};
 
@@ -237,86 +240,15 @@ impl ArmContext {
         if kind != 0 && kind != nop {
             return Err(NON_NOP.into());
         }
-        let count = live.edit(|value| value.operands().len())?;
-        for index in 0..count {
-            let memory = live.edit(|value| {
-                value.operands().get(index).and_then(|operand| {
-                    (operand.kind() == OperandType::Memory).then(|| operand.memory().clone())
-                })
-            })?;
-            if let Some(mut memory) = memory {
-                // LEA builders publish only after all reads/factories succeed. Keep the live
-                // operand visible during callbacks and commit just its published fields.
-                self.init_lea_ast_engine(&mut memory, true)?;
-                live.edit(|value| {
-                    let operand = value.operands_mut().get_mut(index).ok_or(NOP_BORROW)?;
-                    operand.memory_mut().set_lea(memory.lea().as_ref());
-                    operand.memory_mut().set_address(memory.address());
-                    Ok::<_, String>(())
-                })??;
-            }
-        }
-        let zero_address = live.edit(|value| {
-            value.expressions_mut().clear();
-            clear_instruction_effects(value);
-            value.address() == 0
-        })?;
-        if zero_address {
-            let pc = self.register("pc")?;
-            let address = self.read_register(&pc, true)?;
-            live.edit(|value| value.set_address(address.iter_u64_digits().next().unwrap_or(0)))?;
-        }
+        self.pre_execution_ir(&mut live)?;
         let fault = if kind == 0 {
             NopFault::UndefinedInstruction
         } else {
-            let pc = self.register("pc")?;
-            let next = live.edit(|value| value.next_address())?;
-            let node = AstContext::bitvector(&self.ast, next.into(), pc.get_bit_size())?;
-            let expression =
-                self.create_register_expression(instruction, &node, &pc, "Program Counter".into())?;
-            expression.set_tainted(self.set_register_taint(&pc, false)?);
+            self.execution_pc(&mut live)?;
             NopFault::NoFault
         };
-        self.post_nop_ir(instruction)?;
+        self.post_execution_ir(&mut live)?;
         Ok(fault)
-    }
-
-    fn post_nop_ir(&mut self, instruction: &InstructionHandle) -> Result<(), String> {
-        let mut value = instruction.try_borrow_mut().map_err(|_| NOP_BORROW)?;
-        value.recompute_taint();
-        let symbolized = self.is_mode_enabled(Mode::OnlyOnSymbolized);
-        if symbolized || (self.is_mode_enabled(Mode::OnlyOnTainted) && !value.is_tainted()) {
-            for operand in value.operands_mut() {
-                if operand.kind() == OperandType::Memory {
-                    let memory = operand.memory_mut();
-                    if !symbolized || memory.lea().is_some_and(|node| !node.is_symbolized()) {
-                        memory.set_lea(None);
-                    }
-                }
-            }
-            if symbolized {
-                let keep = |node: Option<&NodeHandle>| node.is_some_and(NodeHandle::is_symbolized);
-                value.loads_mut().retain_nodes(keep);
-                value.stores_mut().retain_nodes(keep);
-                value.reads_mut().retain_nodes(keep);
-                value.writes_mut().retain_nodes(keep);
-                value.immediates_mut().retain_nodes(keep);
-            } else {
-                clear_instruction_effects(&mut value);
-            }
-            // Registry removal concretizes the origin; merely dropping the vector does not.
-            for expression in value.expressions() {
-                if !symbolized || !expression.is_symbolized() {
-                    self.remove_symbolic_expression(expression)?;
-                }
-            }
-            value
-                .expressions_mut()
-                .retain(|expression| symbolized && expression.is_symbolized());
-        }
-        drop(value);
-        self.ast.borrow_mut().garbage();
-        Ok(())
     }
 
     /// Decode concrete `address`, passing each appended copy to the live vector `filter`.
@@ -957,21 +889,28 @@ impl ArmContext {
         root: Option<&NodeHandle>,
         comment: String,
     ) -> Result<ExpressionHandle, String> {
+        self.create_volatile_expression_live(
+            &mut LiveInstruction::Shared(instruction),
+            root,
+            comment,
+        )
+    }
+
+    fn create_volatile_expression_live(
+        &mut self,
+        instruction: &mut LiveInstruction<'_>,
+        root: Option<&NodeHandle>,
+        comment: String,
+    ) -> Result<ExpressionHandle, String> {
         self.state.as_ref().ok_or(NO_SYMBOLIC)?;
-        {
-            let instruction = instruction
-                .try_borrow_mut()
-                .map_err(|_| "Instruction is already borrowed during expression creation.")?;
-            drop(instruction);
-        }
+        instruction.edit_expression(|_| ())?;
         let first = self.state()?.symbolic.next_expression_id();
         let _expression = self.new_expression(root, comment)?;
-        let mut instruction = instruction
-            .try_borrow_mut()
-            .map_err(|_| "Instruction is already borrowed during expression creation.")?;
-        self.state_mut()?
-            .symbolic
-            .attach_instruction_expressions(&mut instruction, first)
+        instruction.edit_expression(|value| {
+            self.state_mut()?
+                .symbolic
+                .attach_instruction_expressions(value, first)
+        })?
     }
 
     /// Simplify and assign `node`, dispatch the raw parent write, then attach to `instruction`.
@@ -979,6 +918,21 @@ impl ArmContext {
     pub fn create_register_expression(
         &mut self,
         instruction: &InstructionHandle,
+        node: &NodeHandle,
+        register: &Register,
+        comment: String,
+    ) -> Result<ExpressionHandle, String> {
+        self.create_register_expression_live(
+            &mut LiveInstruction::Shared(instruction),
+            node,
+            register,
+            comment,
+        )
+    }
+
+    fn create_register_expression_live(
+        &mut self,
+        instruction: &mut LiveInstruction<'_>,
         node: &NodeHandle,
         register: &Register,
         comment: String,
@@ -1011,13 +965,12 @@ impl ArmContext {
         if let Some(value) = value {
             self.write_symbolic_register(&parent, &value)?;
         }
-        let mut instruction = instruction
-            .try_borrow_mut()
-            .map_err(|_| "Instruction is already borrowed during expression creation.")?;
-        instruction.writes_mut().insert(register, Some(node));
-        self.state_mut()?
-            .symbolic
-            .attach_instruction_expressions(&mut instruction, first)
+        instruction.edit_expression(|value| {
+            value.writes_mut().insert(register, Some(node));
+            self.state_mut()?
+                .symbolic
+                .attach_instruction_expressions(value, first)
+        })?
     }
 
     /// Simplify descending memory owners, synchronize the store, then attach live expressions.
@@ -1025,6 +978,21 @@ impl ArmContext {
     pub fn create_memory_expression(
         &mut self,
         instruction: &InstructionHandle,
+        node: &NodeHandle,
+        memory: &MemoryAccess,
+        comment: String,
+    ) -> Result<ExpressionHandle, String> {
+        self.create_memory_expression_live(
+            &mut LiveInstruction::Shared(instruction),
+            node,
+            memory,
+            comment,
+        )
+    }
+
+    fn create_memory_expression_live(
+        &mut self,
+        instruction: &mut LiveInstruction<'_>,
         node: &NodeHandle,
         memory: &MemoryAccess,
         comment: String,
@@ -1099,17 +1067,10 @@ impl ArmContext {
             if self.state()?.cpu.get_register(register.get_id()).is_ok() {
                 let input = self.register_ast(register)?;
                 instruction
-                    .try_borrow_mut()
-                    .map_err(|_| "Instruction is already borrowed during expression creation.")?
-                    .reads_mut()
-                    .insert(register, Some(&input));
+                    .edit_expression(|value| value.reads_mut().insert(register, Some(&input)))?;
             }
         }
-        instruction
-            .try_borrow_mut()
-            .map_err(|_| "Instruction is already borrowed during expression creation.")?
-            .stores_mut()
-            .insert(memory, Some(node));
+        instruction.edit_expression(|value| value.stores_mut().insert(memory, Some(node)))?;
         // The raw setter captures this value; callbacks may mutate its live source or owners.
         self.write_physical(memory, &node.evaluate(), true)?;
         let expression = self.new_expression_with_callbacks(
@@ -1119,13 +1080,11 @@ impl ArmContext {
         )?;
         drop(last_expression.replace(expression.clone()));
         expression.set_origin_memory(memory);
-        let mut instruction = instruction
-            .try_borrow_mut()
-            .map_err(|_| "Instruction is already borrowed during expression creation.")?;
-        let result = self
-            .state_mut()?
-            .symbolic
-            .attach_instruction_expressions(&mut instruction, first);
+        let result = instruction.edit_expression(|value| {
+            self.state_mut()?
+                .symbolic
+                .attach_instruction_expressions(value, first)
+        })?;
         drop(last_expression);
         drop(last_byte);
         result
@@ -2094,6 +2053,15 @@ impl CallbackContext<'_> {
     /// Borrow the owner's current taint state without dispatching callbacks.
     pub fn taint_engine(&self) -> Result<&TaintEngine, String> {
         self.owner.taint_engine()
+    }
+
+    /// Set the owner's `memory` taint during a callback and return the resulting state.
+    pub fn set_memory_taint(
+        &mut self,
+        memory: &MemoryAccess,
+        enabled: bool,
+    ) -> Result<bool, String> {
+        self.owner.set_memory_taint(memory, enabled)
     }
 
     /// Update a retained register variable and its concrete state during a callback.

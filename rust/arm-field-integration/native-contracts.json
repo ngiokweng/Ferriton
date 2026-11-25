@@ -1,0 +1,7 @@
+{
+  "passed": true,
+  "independent_native_cases": 2534,
+  "arm32": 1456,
+  "aarch64": 1078,
+  "limit": "Independent concrete arithmetic; symbolic/callback state is checked by the frozen full-state corpus."
+}

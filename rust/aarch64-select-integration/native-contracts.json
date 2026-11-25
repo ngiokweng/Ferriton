@@ -1,0 +1,734 @@
+{
+  "passed": true,
+  "independent_taint_observations": [
+    {
+      "word": 444596258,
+      "taint_bits": 0,
+      "destination_taint": false
+    },
+    {
+      "word": 444597282,
+      "taint_bits": 0,
+      "destination_taint": false
+    },
+    {
+      "word": 1518338082,
+      "taint_bits": 0,
+      "destination_taint": false
+    },
+    {
+      "word": 1518339106,
+      "taint_bits": 0,
+      "destination_taint": false
+    },
+    {
+      "word": 444662818,
+      "taint_bits": 0,
+      "destination_taint": false
+    },
+    {
+      "word": 446629858,
+      "taint_bits": 0,
+      "destination_taint": false
+    },
+    {
+      "word": 1520370658,
+      "taint_bits": 0,
+      "destination_taint": false
+    },
+    {
+      "word": 1518403618,
+      "taint_bits": 0,
+      "destination_taint": false
+    },
+    {
+      "word": 1518404642,
+      "taint_bits": 0,
+      "destination_taint": false
+    },
+    {
+      "word": 444596258,
+      "taint_bits": 1,
+      "destination_taint": true
+    },
+    {
+      "word": 444597282,
+      "taint_bits": 1,
+      "destination_taint": true
+    },
+    {
+      "word": 1518338082,
+      "taint_bits": 1,
+      "destination_taint": true
+    },
+    {
+      "word": 1518339106,
+      "taint_bits": 1,
+      "destination_taint": true
+    },
+    {
+      "word": 444662818,
+      "taint_bits": 1,
+      "destination_taint": false
+    },
+    {
+      "word": 446629858,
+      "taint_bits": 1,
+      "destination_taint": false
+    },
+    {
+      "word": 1520370658,
+      "taint_bits": 1,
+      "destination_taint": false
+    },
+    {
+      "word": 1518403618,
+      "taint_bits": 1,
+      "destination_taint": true
+    },
+    {
+      "word": 1518404642,
+      "taint_bits": 1,
+      "destination_taint": true
+    },
+    {
+      "word": 444596258,
+      "taint_bits": 2,
+      "destination_taint": false
+    },
+    {
+      "word": 444597282,
+      "taint_bits": 2,
+      "destination_taint": false
+    },
+    {
+      "word": 1518338082,
+      "taint_bits": 2,
+      "destination_taint": false
+    },
+    {
+      "word": 1518339106,
+      "taint_bits": 2,
+      "destination_taint": false
+    },
+    {
+      "word": 444662818,
+      "taint_bits": 2,
+      "destination_taint": true
+    },
+    {
+      "word": 446629858,
+      "taint_bits": 2,
+      "destination_taint": true
+    },
+    {
+      "word": 1520370658,
+      "taint_bits": 2,
+      "destination_taint": true
+    },
+    {
+      "word": 1518403618,
+      "taint_bits": 2,
+      "destination_taint": false
+    },
+    {
+      "word": 1518404642,
+      "taint_bits": 2,
+      "destination_taint": false
+    },
+    {
+      "word": 444596258,
+      "taint_bits": 3,
+      "destination_taint": true
+    },
+    {
+      "word": 444597282,
+      "taint_bits": 3,
+      "destination_taint": true
+    },
+    {
+      "word": 1518338082,
+      "taint_bits": 3,
+      "destination_taint": true
+    },
+    {
+      "word": 1518339106,
+      "taint_bits": 3,
+      "destination_taint": true
+    },
+    {
+      "word": 444662818,
+      "taint_bits": 3,
+      "destination_taint": true
+    },
+    {
+      "word": 446629858,
+      "taint_bits": 3,
+      "destination_taint": true
+    },
+    {
+      "word": 1520370658,
+      "taint_bits": 3,
+      "destination_taint": true
+    },
+    {
+      "word": 1518403618,
+      "taint_bits": 3,
+      "destination_taint": true
+    },
+    {
+      "word": 1518404642,
+      "taint_bits": 3,
+      "destination_taint": true
+    },
+    {
+      "word": 444596258,
+      "taint_bits": 4,
+      "destination_taint": false
+    },
+    {
+      "word": 444597282,
+      "taint_bits": 4,
+      "destination_taint": false
+    },
+    {
+      "word": 1518338082,
+      "taint_bits": 4,
+      "destination_taint": false
+    },
+    {
+      "word": 1518339106,
+      "taint_bits": 4,
+      "destination_taint": false
+    },
+    {
+      "word": 444662818,
+      "taint_bits": 4,
+      "destination_taint": false
+    },
+    {
+      "word": 446629858,
+      "taint_bits": 4,
+      "destination_taint": false
+    },
+    {
+      "word": 1520370658,
+      "taint_bits": 4,
+      "destination_taint": false
+    },
+    {
+      "word": 1518403618,
+      "taint_bits": 4,
+      "destination_taint": true
+    },
+    {
+      "word": 1518404642,
+      "taint_bits": 4,
+      "destination_taint": true
+    },
+    {
+      "word": 444596258,
+      "taint_bits": 5,
+      "destination_taint": true
+    },
+    {
+      "word": 444597282,
+      "taint_bits": 5,
+      "destination_taint": true
+    },
+    {
+      "word": 1518338082,
+      "taint_bits": 5,
+      "destination_taint": true
+    },
+    {
+      "word": 1518339106,
+      "taint_bits": 5,
+      "destination_taint": true
+    },
+    {
+      "word": 444662818,
+      "taint_bits": 5,
+      "destination_taint": false
+    },
+    {
+      "word": 446629858,
+      "taint_bits": 5,
+      "destination_taint": false
+    },
+    {
+      "word": 1520370658,
+      "taint_bits": 5,
+      "destination_taint": false
+    },
+    {
+      "word": 1518403618,
+      "taint_bits": 5,
+      "destination_taint": true
+    },
+    {
+      "word": 1518404642,
+      "taint_bits": 5,
+      "destination_taint": true
+    },
+    {
+      "word": 444596258,
+      "taint_bits": 6,
+      "destination_taint": false
+    },
+    {
+      "word": 444597282,
+      "taint_bits": 6,
+      "destination_taint": false
+    },
+    {
+      "word": 1518338082,
+      "taint_bits": 6,
+      "destination_taint": false
+    },
+    {
+      "word": 1518339106,
+      "taint_bits": 6,
+      "destination_taint": false
+    },
+    {
+      "word": 444662818,
+      "taint_bits": 6,
+      "destination_taint": true
+    },
+    {
+      "word": 446629858,
+      "taint_bits": 6,
+      "destination_taint": true
+    },
+    {
+      "word": 1520370658,
+      "taint_bits": 6,
+      "destination_taint": true
+    },
+    {
+      "word": 1518403618,
+      "taint_bits": 6,
+      "destination_taint": true
+    },
+    {
+      "word": 1518404642,
+      "taint_bits": 6,
+      "destination_taint": true
+    },
+    {
+      "word": 444596258,
+      "taint_bits": 7,
+      "destination_taint": true
+    },
+    {
+      "word": 444597282,
+      "taint_bits": 7,
+      "destination_taint": true
+    },
+    {
+      "word": 1518338082,
+      "taint_bits": 7,
+      "destination_taint": true
+    },
+    {
+      "word": 1518339106,
+      "taint_bits": 7,
+      "destination_taint": true
+    },
+    {
+      "word": 444662818,
+      "taint_bits": 7,
+      "destination_taint": true
+    },
+    {
+      "word": 446629858,
+      "taint_bits": 7,
+      "destination_taint": true
+    },
+    {
+      "word": 1520370658,
+      "taint_bits": 7,
+      "destination_taint": true
+    },
+    {
+      "word": 1518403618,
+      "taint_bits": 7,
+      "destination_taint": true
+    },
+    {
+      "word": 1518404642,
+      "taint_bits": 7,
+      "destination_taint": true
+    },
+    {
+      "word": 2592079906,
+      "taint_bits": 0,
+      "destination_taint": false
+    },
+    {
+      "word": 2592080930,
+      "taint_bits": 0,
+      "destination_taint": false
+    },
+    {
+      "word": 3665821730,
+      "taint_bits": 0,
+      "destination_taint": false
+    },
+    {
+      "word": 3665822754,
+      "taint_bits": 0,
+      "destination_taint": false
+    },
+    {
+      "word": 2592146466,
+      "taint_bits": 0,
+      "destination_taint": false
+    },
+    {
+      "word": 2594113506,
+      "taint_bits": 0,
+      "destination_taint": false
+    },
+    {
+      "word": 3667854306,
+      "taint_bits": 0,
+      "destination_taint": false
+    },
+    {
+      "word": 3665887266,
+      "taint_bits": 0,
+      "destination_taint": false
+    },
+    {
+      "word": 3665888290,
+      "taint_bits": 0,
+      "destination_taint": false
+    },
+    {
+      "word": 2592079906,
+      "taint_bits": 1,
+      "destination_taint": true
+    },
+    {
+      "word": 2592080930,
+      "taint_bits": 1,
+      "destination_taint": true
+    },
+    {
+      "word": 3665821730,
+      "taint_bits": 1,
+      "destination_taint": true
+    },
+    {
+      "word": 3665822754,
+      "taint_bits": 1,
+      "destination_taint": true
+    },
+    {
+      "word": 2592146466,
+      "taint_bits": 1,
+      "destination_taint": false
+    },
+    {
+      "word": 2594113506,
+      "taint_bits": 1,
+      "destination_taint": false
+    },
+    {
+      "word": 3667854306,
+      "taint_bits": 1,
+      "destination_taint": false
+    },
+    {
+      "word": 3665887266,
+      "taint_bits": 1,
+      "destination_taint": true
+    },
+    {
+      "word": 3665888290,
+      "taint_bits": 1,
+      "destination_taint": true
+    },
+    {
+      "word": 2592079906,
+      "taint_bits": 2,
+      "destination_taint": false
+    },
+    {
+      "word": 2592080930,
+      "taint_bits": 2,
+      "destination_taint": false
+    },
+    {
+      "word": 3665821730,
+      "taint_bits": 2,
+      "destination_taint": false
+    },
+    {
+      "word": 3665822754,
+      "taint_bits": 2,
+      "destination_taint": false
+    },
+    {
+      "word": 2592146466,
+      "taint_bits": 2,
+      "destination_taint": true
+    },
+    {
+      "word": 2594113506,
+      "taint_bits": 2,
+      "destination_taint": true
+    },
+    {
+      "word": 3667854306,
+      "taint_bits": 2,
+      "destination_taint": true
+    },
+    {
+      "word": 3665887266,
+      "taint_bits": 2,
+      "destination_taint": false
+    },
+    {
+      "word": 3665888290,
+      "taint_bits": 2,
+      "destination_taint": false
+    },
+    {
+      "word": 2592079906,
+      "taint_bits": 3,
+      "destination_taint": true
+    },
+    {
+      "word": 2592080930,
+      "taint_bits": 3,
+      "destination_taint": true
+    },
+    {
+      "word": 3665821730,
+      "taint_bits": 3,
+      "destination_taint": true
+    },
+    {
+      "word": 3665822754,
+      "taint_bits": 3,
+      "destination_taint": true
+    },
+    {
+      "word": 2592146466,
+      "taint_bits": 3,
+      "destination_taint": true
+    },
+    {
+      "word": 2594113506,
+      "taint_bits": 3,
+      "destination_taint": true
+    },
+    {
+      "word": 3667854306,
+      "taint_bits": 3,
+      "destination_taint": true
+    },
+    {
+      "word": 3665887266,
+      "taint_bits": 3,
+      "destination_taint": true
+    },
+    {
+      "word": 3665888290,
+      "taint_bits": 3,
+      "destination_taint": true
+    },
+    {
+      "word": 2592079906,
+      "taint_bits": 4,
+      "destination_taint": false
+    },
+    {
+      "word": 2592080930,
+      "taint_bits": 4,
+      "destination_taint": false
+    },
+    {
+      "word": 3665821730,
+      "taint_bits": 4,
+      "destination_taint": false
+    },
+    {
+      "word": 3665822754,
+      "taint_bits": 4,
+      "destination_taint": false
+    },
+    {
+      "word": 2592146466,
+      "taint_bits": 4,
+      "destination_taint": false
+    },
+    {
+      "word": 2594113506,
+      "taint_bits": 4,
+      "destination_taint": false
+    },
+    {
+      "word": 3667854306,
+      "taint_bits": 4,
+      "destination_taint": false
+    },
+    {
+      "word": 3665887266,
+      "taint_bits": 4,
+      "destination_taint": true
+    },
+    {
+      "word": 3665888290,
+      "taint_bits": 4,
+      "destination_taint": true
+    },
+    {
+      "word": 2592079906,
+      "taint_bits": 5,
+      "destination_taint": true
+    },
+    {
+      "word": 2592080930,
+      "taint_bits": 5,
+      "destination_taint": true
+    },
+    {
+      "word": 3665821730,
+      "taint_bits": 5,
+      "destination_taint": true
+    },
+    {
+      "word": 3665822754,
+      "taint_bits": 5,
+      "destination_taint": true
+    },
+    {
+      "word": 2592146466,
+      "taint_bits": 5,
+      "destination_taint": false
+    },
+    {
+      "word": 2594113506,
+      "taint_bits": 5,
+      "destination_taint": false
+    },
+    {
+      "word": 3667854306,
+      "taint_bits": 5,
+      "destination_taint": false
+    },
+    {
+      "word": 3665887266,
+      "taint_bits": 5,
+      "destination_taint": true
+    },
+    {
+      "word": 3665888290,
+      "taint_bits": 5,
+      "destination_taint": true
+    },
+    {
+      "word": 2592079906,
+      "taint_bits": 6,
+      "destination_taint": false
+    },
+    {
+      "word": 2592080930,
+      "taint_bits": 6,
+      "destination_taint": false
+    },
+    {
+      "word": 3665821730,
+      "taint_bits": 6,
+      "destination_taint": false
+    },
+    {
+      "word": 3665822754,
+      "taint_bits": 6,
+      "destination_taint": false
+    },
+    {
+      "word": 2592146466,
+      "taint_bits": 6,
+      "destination_taint": true
+    },
+    {
+      "word": 2594113506,
+      "taint_bits": 6,
+      "destination_taint": true
+    },
+    {
+      "word": 3667854306,
+      "taint_bits": 6,
+      "destination_taint": true
+    },
+    {
+      "word": 3665887266,
+      "taint_bits": 6,
+      "destination_taint": true
+    },
+    {
+      "word": 3665888290,
+      "taint_bits": 6,
+      "destination_taint": true
+    },
+    {
+      "word": 2592079906,
+      "taint_bits": 7,
+      "destination_taint": true
+    },
+    {
+      "word": 2592080930,
+      "taint_bits": 7,
+      "destination_taint": true
+    },
+    {
+      "word": 3665821730,
+      "taint_bits": 7,
+      "destination_taint": true
+    },
+    {
+      "word": 3665822754,
+      "taint_bits": 7,
+      "destination_taint": true
+    },
+    {
+      "word": 2592146466,
+      "taint_bits": 7,
+      "destination_taint": true
+    },
+    {
+      "word": 2594113506,
+      "taint_bits": 7,
+      "destination_taint": true
+    },
+    {
+      "word": 3667854306,
+      "taint_bits": 7,
+      "destination_taint": true
+    },
+    {
+      "word": 3665887266,
+      "taint_bits": 7,
+      "destination_taint": true
+    },
+    {
+      "word": 3665888290,
+      "taint_bits": 7,
+      "destination_taint": true
+    }
+  ],
+  "duplicate_read": {
+    "reads": [
+      "x1",
+      "x1",
+      "z"
+    ],
+    "result": 7
+  },
+  "limit": "Supplemental finite checks; sealed corpus supplies full-state differential observations."
+}

@@ -1,0 +1,17 @@
+{
+  "recorded_cases": 21139,
+  "native_repeat_matches": 21139,
+  "errors": {
+    "controlflow-read-stop": 1308,
+    "controlflow-write-stop": 1344,
+    "controlflow-simplify-stop": 1308
+  },
+  "sha256": {
+    "rust/reference/aarch64_comparison.py": "fc3a6168e4920705ed5f1f316c00f59da01c7a52788766c9777705f096dad83e",
+    "rust/aarch64-comparison-fixtures/programs.json": "2133ae4f119fe70cc36177527badd120e7c5b6eaaba0891b239b8b9870aedaf1",
+    "rust/aarch64-comparison-fixtures/inputs.jsonl": "d38b678dc72909dc79e15a27b31e1fc80a3dbd8e5f226afe66d9c5aabe6c2520",
+    "rust/aarch64-comparison-unit/cases.jsonl": "96fe020e7e4d1d1557a426f154454d72e5973fdc443da926de03fb71f9621dee",
+    "rust/aarch64-comparison-unit/recorded-from.json": "dc8bafe25c8edef2668b079a02ff0f5233e443512926c9353e7b82c87584527d",
+    "rust/aarch64-comparison-unit/src/lib.rs": "4e234c014b83b084b8c6e131d98e5f19a1086f5fab212d665aaff8185b449153"
+  }
+}

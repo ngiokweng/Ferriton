@@ -1,0 +1,722 @@
+//! Live instruction and block execution through the shared symbolic/taint engines.
+
+use super::*;
+use ferriton_numeric_core::{BinaryOp, UnaryOp};
+
+#[path = "execution_controlflow.rs"]
+mod controlflow;
+
+#[path = "execution_arm32.rs"]
+mod arm32;
+
+#[path = "execution_bitops.rs"]
+mod bitops;
+
+/// Native faults for the currently supported execution domain.
+pub type ExecutionFault = NopFault;
+
+const OUTSIDE: &str =
+    "Context::build_semantics(): Instruction is outside the supported integer execution domain.";
+const OPERANDS: &str = "Context::build_semantics(): Unsupported or malformed integer operands.";
+const BLOCK_BRANCH: &str =
+    "IrBuilder::buildSemantics(): Do not add instructions in a block after a branch instruction.";
+
+impl LiveInstruction<'_> {
+    pub(super) fn edit_expression<T>(
+        &mut self,
+        operation: impl FnOnce(&mut Instruction) -> T,
+    ) -> Result<T, String> {
+        self.edit(operation)
+            .map_err(|_| "Instruction is already borrowed during expression creation.".into())
+    }
+}
+
+impl ArmContext {
+    /// Decode live `instruction`, execute supported semantics and return its native fault.
+    /// Errors retain completed decode, symbolic, concrete and callback changes.
+    pub fn processing(
+        &mut self,
+        instruction: &InstructionHandle,
+    ) -> Result<ExecutionFault, String> {
+        let mut live = LiveInstruction::Shared(instruction);
+        self.disassemble_live(LiveInstruction::Shared(instruction))?;
+        self.build_execution_live(&mut live)
+    }
+
+    /// Execute prepared `instruction` without decoding, returning a fault or partial-state error.
+    /// Supported ARM32/Thumb and AArch64 forms are documented in the capability checkpoints.
+    pub fn build_semantics(
+        &mut self,
+        instruction: &InstructionHandle,
+    ) -> Result<ExecutionFault, String> {
+        self.build_execution_live(&mut LiveInstruction::Shared(instruction))
+    }
+
+    /// Decode all of `block` at `address` before executing it in stored order.
+    /// Return the first fault/error, preserving the live block and completed state.
+    pub fn processing_block(
+        &mut self,
+        block: &mut BasicBlock,
+        address: u64,
+    ) -> Result<ExecutionFault, String> {
+        self.disassemble_block(block, address)?;
+        self.build_semantics_block(block)
+    }
+
+    /// Execute prepared `block` in place; even an empty block checks IR configuration.
+    /// A successful control-flow instruction cannot precede another stored instruction.
+    pub fn build_semantics_block(
+        &mut self,
+        block: &mut BasicBlock,
+    ) -> Result<ExecutionFault, String> {
+        self.state.as_ref().ok_or(NO_IR)?;
+        let count = block.size();
+        for (index, value) in block.instructions_mut().iter_mut().enumerate() {
+            let fault = self.build_execution_live(&mut LiveInstruction::Exclusive(value))?;
+            if fault != ExecutionFault::NoFault {
+                return Ok(fault);
+            }
+            if index + 1 < count && value.is_control_flow() {
+                return Err(BLOCK_BRANCH.into());
+            }
+        }
+        Ok(ExecutionFault::NoFault)
+    }
+
+    fn build_execution_live(
+        &mut self,
+        live: &mut LiveInstruction<'_>,
+    ) -> Result<ExecutionFault, String> {
+        let arch = self.state.as_ref().ok_or(NO_IR)?.cpu.architecture();
+        let kind = live.edit(|i| i.instruction_type())?;
+        let nop = if arch == Architecture::Aarch64 {
+            458
+        } else {
+            42
+        };
+        if arch == Architecture::Arm32 && kind != 0 && kind != nop {
+            self.validate_arm32_operands(live, kind)?;
+            self.pre_execution_ir(live)?;
+            self.arm32_execution(live, kind)?;
+            self.post_execution_ir(live)?;
+            return Ok(ExecutionFault::NoFault);
+        }
+        if kind != 0 && kind != nop {
+            if arch != Architecture::Aarch64
+                || !(bitops::supports(kind)
+                    || matches!(
+                        kind,
+                        6 | 16
+                            | 21
+                            | 22
+                            | 27
+                            | 34
+                            | 35
+                            | 50
+                            | 179
+                            | 206
+                            | 207
+                            | 208
+                            | 214
+                            | 241
+                            | 361
+                            | 375
+                            | 381
+                            | 383
+                            | 471
+                            | 473
+                            | 482
+                            | 490
+                    ))
+            {
+                return Err(OUTSIDE.into());
+            }
+            if bitops::supports(kind) {
+                self.validate_bitops_operands(live, kind)?;
+            } else {
+                self.validate_integer_operands(live, kind)?;
+            }
+        }
+        self.pre_execution_ir(live)?;
+        if kind == 0 {
+            self.post_execution_ir(live)?;
+            return Ok(ExecutionFault::UndefinedInstruction);
+        }
+        if kind != nop {
+            match kind {
+                kind if bitops::supports(kind) => self.bitops_live(live, kind)?,
+                6 | 375 | 471 | 482 | 214 | 490 => self.arithmetic_live(live, kind)?,
+                16 | 21 | 22 | 27 | 34 | 35 | 241 | 381 | 383 => {
+                    self.controlflow_live(live, kind)?;
+                }
+                473 => self.test_live(live)?,
+                179 | 361 => self.memory_operation_live(live, kind == 179)?,
+                _ => self.move_live(live, kind)?,
+            }
+        }
+        if !matches!(kind, 16 | 21 | 22 | 27 | 34 | 35 | 241 | 381 | 383) {
+            self.execution_pc(live)?;
+        }
+        self.post_execution_ir(live)?;
+        Ok(ExecutionFault::NoFault)
+    }
+
+    fn validate_integer_operands(
+        &self,
+        live: &mut LiveInstruction<'_>,
+        kind: u32,
+    ) -> Result<(), String> {
+        let valid = live.edit(|i| {
+            let ops = i.operands();
+            if ops.iter().any(|o| {
+                o.bit_size() == 0
+                    || o.bit_size() > 64
+                    || (o.kind() == OperandType::Register && {
+                        let name = o.register().get_name();
+                        !(name.starts_with('x')
+                            || name.starts_with('w')
+                            || name == "sp"
+                            || name == "wsp")
+                    })
+            }) {
+                return false;
+            }
+            let reg = |n: usize| {
+                ops.get(n)
+                    .is_some_and(|o| o.kind() == OperandType::Register)
+            };
+            let imm = |n: usize| {
+                ops.get(n)
+                    .is_some_and(|o| o.kind() == OperandType::Immediate)
+            };
+            let mem = |n: usize| ops.get(n).is_some_and(|o| o.kind() == OperandType::Memory);
+            match kind {
+                6 | 375 => ops.len() == 3 && reg(0) && reg(1) && (reg(2) || imm(2)),
+                471 | 482 => ops.len() == 2 && reg(0) && (reg(1) || imm(1)),
+                16 | 21 => ops.len() == 1 && imm(0),
+                22 | 27 => ops.len() == 1 && reg(0) && ops[0].bit_size() == 64,
+                241 => ops.is_empty() || (ops.len() == 1 && reg(0) && ops[0].bit_size() == 64),
+                34 | 35 => ops.len() == 2 && reg(0) && imm(1),
+                381 | 383 => {
+                    ops.len() == 3
+                        && reg(0)
+                        && imm(1)
+                        && imm(2)
+                        && ops[1].immediate().get_value() < u64::from(ops[0].bit_size())
+                }
+                473 => ops.len() == 2 && reg(0) && (reg(1) || imm(1)),
+                214 | 490 => ops.len() == 2 && reg(0) && reg(1),
+                179 => {
+                    (ops.len() == 2 || (ops.len() == 3 && imm(2))) && reg(0) && (mem(1) || imm(1))
+                }
+                361 => (ops.len() == 2 || (ops.len() == 3 && imm(2))) && reg(0) && mem(1),
+                50 => ops.len() == 2 && reg(0) && (reg(1) || imm(1)),
+                _ => ops.len() == 2 && reg(0) && imm(1),
+            }
+        })?;
+        if valid { Ok(()) } else { Err(OPERANDS.into()) }
+    }
+
+    pub(super) fn pre_execution_ir(
+        &mut self,
+        live: &mut LiveInstruction<'_>,
+    ) -> Result<(), String> {
+        let count = live.edit(|i| i.operands().len())?;
+        for index in 0..count {
+            let memory = live.edit(|i| {
+                i.operands().get(index).and_then(|operand| {
+                    (operand.kind() == OperandType::Memory).then(|| operand.memory().clone())
+                })
+            })?;
+            if let Some(mut memory) = memory {
+                self.init_lea_ast_engine(&mut memory, true)?;
+                live.edit(|i| {
+                    let operand = i.operands_mut().get_mut(index).ok_or(NOP_BORROW)?;
+                    operand.memory_mut().set_lea(memory.lea().as_ref());
+                    operand.memory_mut().set_address(memory.address());
+                    Ok::<_, String>(())
+                })??;
+            }
+        }
+        let zero = live.edit(|i| {
+            i.expressions_mut().clear();
+            clear_instruction_effects(i);
+            i.address() == 0
+        })?;
+        if zero {
+            let pc = self.register("pc")?;
+            let address = self.read_register(&pc, true)?;
+            live.edit(|i| i.set_address(address.iter_u64_digits().next().unwrap_or(0)))?;
+        }
+        Ok(())
+    }
+
+    pub(super) fn post_execution_ir(
+        &mut self,
+        live: &mut LiveInstruction<'_>,
+    ) -> Result<(), String> {
+        live.edit(|value| {
+            value.recompute_taint();
+            let symbolized = self.is_mode_enabled(Mode::OnlyOnSymbolized);
+            if symbolized || (self.is_mode_enabled(Mode::OnlyOnTainted) && !value.is_tainted()) {
+                for operand in value.operands_mut() {
+                    if operand.kind() == OperandType::Memory {
+                        let memory = operand.memory_mut();
+                        if !symbolized || memory.lea().is_some_and(|node| !node.is_symbolized()) {
+                            memory.set_lea(None);
+                        }
+                    }
+                }
+                if symbolized {
+                    let keep =
+                        |node: Option<&NodeHandle>| node.is_some_and(NodeHandle::is_symbolized);
+                    value.loads_mut().retain_nodes(keep);
+                    value.stores_mut().retain_nodes(keep);
+                    value.reads_mut().retain_nodes(keep);
+                    value.writes_mut().retain_nodes(keep);
+                    value.immediates_mut().retain_nodes(keep);
+                } else {
+                    clear_instruction_effects(value);
+                }
+                for expression in value.expressions() {
+                    if !symbolized || !expression.is_symbolized() {
+                        self.remove_symbolic_expression(expression)?;
+                    }
+                }
+                value
+                    .expressions_mut()
+                    .retain(|e| symbolized && e.is_symbolized());
+            }
+            Ok::<_, String>(())
+        })??;
+        self.ast.borrow_mut().garbage();
+        Ok(())
+    }
+
+    pub(super) fn execution_pc(&mut self, live: &mut LiveInstruction<'_>) -> Result<(), String> {
+        let pc = self.register("pc")?;
+        let next = live.edit(|i| i.next_address())?;
+        let node = AstContext::bitvector(&self.ast, next.into(), pc.get_bit_size())?;
+        let expression =
+            self.create_register_expression_live(live, &node, &pc, "Program Counter".into())?;
+        expression.set_tainted(self.set_register_taint(&pc, false)?);
+        Ok(())
+    }
+
+    fn operand_live(
+        live: &mut LiveInstruction<'_>,
+        index: usize,
+    ) -> Result<OperandWrapper, String> {
+        live.edit(|i| {
+            i.operands()
+                .get(index)
+                .cloned()
+                .ok_or_else(|| OPERANDS.to_string())
+        })?
+    }
+
+    fn input_at(
+        &mut self,
+        live: &mut LiveInstruction<'_>,
+        index: usize,
+    ) -> Result<NodeHandle, String> {
+        let mut operand = Self::operand_live(live, index)?;
+        let result = self.input_live(live, &mut operand);
+        // Memory callbacks may publish an address/LEA before a later input read fails.
+        if operand.kind() == OperandType::Memory {
+            live.edit(|i| {
+                let slot = i.operands_mut().get_mut(index).ok_or(OPERANDS)?;
+                *slot = operand;
+                Ok::<_, String>(())
+            })??;
+        }
+        result
+    }
+
+    fn input_live(
+        &mut self,
+        live: &mut LiveInstruction<'_>,
+        operand: &mut OperandWrapper,
+    ) -> Result<NodeHandle, String> {
+        let node = self.operand_ast(operand)?;
+        match operand.kind() {
+            OperandType::Register => {
+                live.edit(|i| i.reads_mut().insert(operand.register(), Some(&node)))?
+            }
+            OperandType::Immediate => {
+                live.edit(|i| i.immediates_mut().insert(operand.immediate(), Some(&node)))?
+            }
+            OperandType::Memory => {
+                let memory = operand.memory();
+                live.edit(|i| i.loads_mut().insert(memory, Some(&node)))?;
+                for register in [memory.segment(), memory.base(), memory.index()] {
+                    if self.state()?.cpu.get_register(register.get_id()).is_ok() {
+                        let input = self.register_ast(register)?;
+                        live.edit(|i| i.reads_mut().insert(register, Some(&input)))?;
+                    }
+                }
+            }
+        }
+        Ok(node)
+    }
+
+    fn expression_live(
+        &mut self,
+        live: &mut LiveInstruction<'_>,
+        node: &NodeHandle,
+        dst: &OperandWrapper,
+        comment: &str,
+    ) -> Result<ExpressionHandle, String> {
+        match dst.kind() {
+            OperandType::Register => {
+                self.create_register_expression_live(live, node, dst.register(), comment.into())
+            }
+            OperandType::Memory => {
+                self.create_memory_expression_live(live, node, dst.memory(), comment.into())
+            }
+            OperandType::Immediate => {
+                Err("SymbolicEngine::createSymbolicExpression(): Invalid operand.".into())
+            }
+        }
+    }
+
+    fn transfer_taint(
+        &mut self,
+        dst: &OperandWrapper,
+        src: &OperandWrapper,
+        union: bool,
+    ) -> Result<bool, String> {
+        let state = self.state_mut()?;
+        if union {
+            state.taint.taint_union(&state.symbolic, dst, src)
+        } else {
+            state.taint.taint_assignment(&state.symbolic, dst, src)
+        }
+    }
+
+    fn move_live(&mut self, live: &mut LiveInstruction<'_>, kind: u32) -> Result<(), String> {
+        let dst = Self::operand_live(live, 0)?;
+        let old = if kind == 206 {
+            Some(self.input_at(live, 0)?)
+        } else {
+            None
+        };
+        let src_node = self.input_at(live, 1)?;
+        let src = Self::operand_live(live, 1)?;
+        let (node, comment) = match kind {
+            206 => {
+                let old = old.as_ref().ok_or(OPERANDS)?;
+                let pos = src.immediate().properties().get_shift_immediate();
+                let high = dst.bit_size() - 1;
+                let mut parts = Vec::new();
+                match pos {
+                    0 => {
+                        parts.push(AstContext::extract(&self.ast, high, 16, old)?);
+                        parts.push(AstContext::extract(&self.ast, 15, 0, &src_node)?);
+                    }
+                    16 => {
+                        if dst.bit_size() == 64 {
+                            parts.push(AstContext::extract(&self.ast, high, 32, old)?);
+                        }
+                        parts.push(AstContext::extract(&self.ast, 31, 16, &src_node)?);
+                        parts.push(AstContext::extract(&self.ast, 15, 0, old)?);
+                    }
+                    32 => {
+                        parts.push(AstContext::extract(&self.ast, high, 48, old)?);
+                        parts.push(AstContext::extract(&self.ast, 47, 32, &src_node)?);
+                        parts.push(AstContext::extract(&self.ast, 31, 0, old)?);
+                    }
+                    48 => {
+                        parts.push(AstContext::extract(&self.ast, 63, 48, &src_node)?);
+                        parts.push(AstContext::extract(&self.ast, 47, 0, old)?);
+                    }
+                    _ => {
+                        return Err(
+                            "AArch64Semantics::movk_s(): Invalid pos (hw field) encoding.".into(),
+                        );
+                    }
+                }
+                (
+                    AstContext::concat_many(&self.ast, &parts)?,
+                    "MOVK operation",
+                )
+            }
+            207 => (
+                AstContext::unary(&self.ast, UnaryOp::Not, &src_node)?,
+                "MOVN operation",
+            ),
+            208 => (src_node, "MOVZ operation"),
+            _ => {
+                let node = if src_node.bitvector_size() > dst.bit_size() {
+                    AstContext::extract(&self.ast, dst.bit_size() - 1, 0, &src_node)?
+                } else {
+                    src_node
+                };
+                (node, "MOV operation")
+            }
+        };
+        let expression = self.expression_live(live, &node, &dst, comment)?;
+        expression.set_tainted(self.transfer_taint(&dst, &src, kind == 206)?);
+        Ok(())
+    }
+
+    fn arithmetic_live(&mut self, live: &mut LiveInstruction<'_>, kind: u32) -> Result<(), String> {
+        let compare = matches!(kind, 471 | 482);
+        let negate = matches!(kind, 214 | 490);
+        let sub = matches!(kind, 375 | 482 | 214 | 490);
+        let dst = Self::operand_live(live, 0)?;
+        let (a, b, first, second) = if negate {
+            let zero = AstContext::bitvector(&self.ast, 0u32.into(), dst.bit_size())?;
+            (
+                zero,
+                self.input_at(live, 1)?,
+                None,
+                Self::operand_live(live, 1)?,
+            )
+        } else {
+            let index = usize::from(!compare);
+            let a = self.input_at(live, index)?;
+            let b = self.input_at(live, index + 1)?;
+            (
+                a,
+                b,
+                Some(Self::operand_live(live, index)?),
+                Self::operand_live(live, index + 1)?,
+            )
+        };
+        let node = AstContext::binary(
+            &self.ast,
+            if sub { BinaryOp::Sub } else { BinaryOp::Add },
+            &a,
+            &b,
+        )?;
+        let comment = match kind {
+            471 => "CMN operation",
+            482 => "CMP operation",
+            214 | 490 => "NEG(S) operation",
+            375 => "SUB(S) operation",
+            _ => "ADD(S) operation",
+        };
+        let expression = if compare {
+            self.create_volatile_expression_live(live, Some(&node), comment.into())?
+        } else {
+            self.expression_live(live, &node, &dst, comment)?
+        };
+        if compare {
+            expression.set_tainted(
+                self.state()?.taint.is_tainted(&dst) || self.state()?.taint.is_tainted(&second),
+            );
+        } else if negate {
+            expression.set_tainted(self.transfer_taint(&dst, &second, false)?);
+        } else {
+            let taint = self
+                .state()?
+                .taint
+                .is_tainted(first.as_ref().ok_or(OPERANDS)?)
+                || self.state()?.taint.is_tainted(&second);
+            expression.set_tainted(self.state_mut()?.taint.set_taint(&dst, taint));
+        }
+        if compare || live.edit(|i| i.is_update_flag())? {
+            self.arithmetic_flags(live, &expression, &dst, &a, &b, sub)?;
+        }
+        Ok(())
+    }
+
+    fn arithmetic_flags(
+        &mut self,
+        live: &mut LiveInstruction<'_>,
+        parent: &ExpressionHandle,
+        dst: &OperandWrapper,
+        a: &NodeHandle,
+        b: &NodeHandle,
+        sub: bool,
+    ) -> Result<(), String> {
+        let width = dst.bit_size();
+        let result = || {
+            AstContext::extract(
+                &self.ast,
+                dst.high(),
+                dst.low(),
+                &AstContext::reference(&self.ast, parent.clone())?,
+            )
+        };
+        let binary = |op, a: &NodeHandle, b: &NodeHandle| AstContext::binary(&self.ast, op, a, b);
+        let msb = |n: &NodeHandle| AstContext::extract(&self.ast, width - 1, width - 1, n);
+        let carry = if sub {
+            binary(
+                BinaryOp::Xor,
+                &msb(&binary(
+                    BinaryOp::Xor,
+                    &binary(BinaryOp::Xor, a, &binary(BinaryOp::Xor, b, &result()?)?)?,
+                    &binary(
+                        BinaryOp::And,
+                        &binary(BinaryOp::Xor, a, &result()?)?,
+                        &binary(BinaryOp::Xor, a, b)?,
+                    )?,
+                )?)?,
+                &AstContext::bitvector(&self.ast, 1u32.into(), 1)?,
+            )?
+        } else {
+            msb(&binary(
+                BinaryOp::Xor,
+                &binary(BinaryOp::And, a, b)?,
+                &binary(
+                    BinaryOp::And,
+                    &binary(BinaryOp::Xor, &binary(BinaryOp::Xor, a, b)?, &result()?)?,
+                    &binary(BinaryOp::Xor, a, b)?,
+                )?,
+            )?)?
+        };
+        self.flag_live(live, parent, "c", "Carry flag", &carry)?;
+        let negative = AstContext::extract(
+            &self.ast,
+            dst.high(),
+            dst.high(),
+            &AstContext::reference(&self.ast, parent.clone())?,
+        )?;
+        self.flag_live(live, parent, "n", "Negative flag", &negative)?;
+        // Rebuild each flag from the live parent after preceding callbacks complete.
+        let r = AstContext::extract(
+            &self.ast,
+            dst.high(),
+            dst.low(),
+            &AstContext::reference(&self.ast, parent.clone())?,
+        )?;
+        let sign_b = if sub {
+            b.clone()
+        } else {
+            AstContext::unary(&self.ast, UnaryOp::Not, b)?
+        };
+        let left = AstContext::binary(&self.ast, BinaryOp::Xor, a, &sign_b)?;
+        let right = AstContext::binary(&self.ast, BinaryOp::Xor, a, &r)?;
+        let overflow = AstContext::extract(
+            &self.ast,
+            width - 1,
+            width - 1,
+            &AstContext::binary(&self.ast, BinaryOp::And, &left, &right)?,
+        )?;
+        self.flag_live(live, parent, "v", "Overflow flag", &overflow)?;
+        let r = AstContext::extract(
+            &self.ast,
+            dst.high(),
+            dst.low(),
+            &AstContext::reference(&self.ast, parent.clone())?,
+        )?;
+        let zero = AstContext::ite(
+            &self.ast,
+            &AstContext::equal(
+                &self.ast,
+                &r,
+                &AstContext::bitvector(&self.ast, 0u32.into(), width)?,
+            )?,
+            &AstContext::bitvector(&self.ast, 1u32.into(), 1)?,
+            &AstContext::bitvector(&self.ast, 0u32.into(), 1)?,
+        )?;
+        self.flag_live(live, parent, "z", "Zero flag", &zero)
+    }
+
+    fn flag_live(
+        &mut self,
+        live: &mut LiveInstruction<'_>,
+        parent: &ExpressionHandle,
+        name: &str,
+        comment: &str,
+        node: &NodeHandle,
+    ) -> Result<(), String> {
+        let register = self.register(name)?;
+        let expression =
+            self.create_register_expression_live(live, node, &register, comment.into())?;
+        expression.set_tainted(self.set_register_taint(&register, parent.is_tainted())?);
+        Ok(())
+    }
+
+    fn memory_operation_live(
+        &mut self,
+        live: &mut LiveInstruction<'_>,
+        load: bool,
+    ) -> Result<(), String> {
+        let count = live.edit(|i| i.operands().len())?;
+        let mut memory = Self::operand_live(live, 1)?;
+        if load && count == 2 && memory.kind() == OperandType::Immediate {
+            let dst = Self::operand_live(live, 0)?;
+            let value = MemoryAccess::new(memory.immediate().get_value(), dst.size())?;
+            memory = OperandWrapper::from_memory(&value);
+            live.edit(|i| i.operands_mut()[1] = memory.clone())?;
+        }
+        let (dst_index, src_index) = if load { (0, 1) } else { (1, 0) };
+        let node = self.input_at(live, src_index)?;
+        let dst = Self::operand_live(live, dst_index)?;
+        let src = Self::operand_live(live, src_index)?;
+        let name = if load { "LDR" } else { "STR" };
+        let comment = format!(
+            "{name} operation - {} access",
+            if load { "LOAD" } else { "STORE" }
+        );
+        let expression = self.expression_live(live, &node, &dst, &comment)?;
+        expression.set_tainted(self.transfer_taint(&dst, &src, false)?);
+        let memory = Self::operand_live(live, 1)?;
+        let base = memory.memory().base().clone();
+        let node = if count == 3 {
+            let mut operand = OperandWrapper::from_register(&base);
+            let base_node = self.input_live(live, &mut operand)?;
+            let imm = Self::operand_live(live, 2)?;
+            let imm_node = self.input_at(live, 2)?;
+            let extra = base
+                .get_bit_size()
+                .checked_sub(imm.bit_size())
+                .ok_or(OPERANDS)?;
+            Some(AstContext::binary(
+                &self.ast,
+                BinaryOp::Add,
+                &base_node,
+                &AstContext::sx(&self.ast, extra, &imm_node)?,
+            )?)
+        } else if live.edit(|i| i.is_write_back())? {
+            memory.memory().lea()
+        } else {
+            None
+        };
+        if let Some(node) = node {
+            let expression = self.create_register_expression_live(
+                live,
+                &node,
+                &base,
+                format!("{name} operation - Base register computation"),
+            )?;
+            expression.set_tainted(self.state()?.taint.is_register_tainted(&base));
+        }
+        Ok(())
+    }
+}
+
+impl CallbackContext<'_> {
+    /// Decode and execute live `instruction` using this callback's actual Context.
+    pub fn processing(
+        &mut self,
+        instruction: &InstructionHandle,
+    ) -> Result<ExecutionFault, String> {
+        self.owner.processing(instruction)
+    }
+    /// Execute prepared `instruction`, retaining the owner's partial effects on error.
+    pub fn build_semantics(
+        &mut self,
+        instruction: &InstructionHandle,
+    ) -> Result<ExecutionFault, String> {
+        self.owner.build_semantics(instruction)
+    }
+    /// Decode all of live `block` at `address`, then execute it on the actual owner.
+    pub fn processing_block(
+        &mut self,
+        block: &mut BasicBlock,
+        address: u64,
+    ) -> Result<ExecutionFault, String> {
+        self.owner.processing_block(block, address)
+    }
+    /// Execute prepared `block` in place with the owner's native fault/error ordering.
+    pub fn build_semantics_block(
+        &mut self,
+        block: &mut BasicBlock,
+    ) -> Result<ExecutionFault, String> {
+        self.owner.build_semantics_block(block)
+    }
+}

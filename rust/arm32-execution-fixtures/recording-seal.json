@@ -1,0 +1,18 @@
+{
+  "recorded_cases": 13663,
+  "native_repeat_matches": 13663,
+  "errors": {
+    "controlflow-read-stop": 696,
+    "controlflow-write-stop": 744,
+    "controlflow-simplify-stop": 708,
+    "IrBuilder::buildSemantics(): Do not add instructions in a block after a branch instruction.": 112
+  },
+  "sha256": {
+    "rust/reference/arm32_execution.py": "d106a6424a678890f393a21955c5eee72f09297824d9f0c33e41d87d6f39bd84",
+    "rust/arm32-execution-fixtures/programs.json": "b361093e58245610d964f32f41f06714c47dd717349b48ea62a56ddd12d156c5",
+    "rust/arm32-execution-fixtures/inputs.jsonl": "e4592a41cb0e348d38ec911392ae3776f5f8f532935a244677feff31e48b3aaf",
+    "rust/arm32-execution-unit/cases.jsonl": "e64e666a90bd116fcfc9dedf0cd321437ddf22a841ce91ac9ad9a14630a1237c",
+    "rust/arm32-execution-unit/recorded-from.json": "d22e6125335b16cd21cf3dcc61a2c31cc160eef89ac2684a48f8893d11fc5356",
+    "rust/arm32-execution-unit/src/lib.rs": "9ca621d6f0ee598d56b894cb03e48485484eff8a4463026b22705f5d27f58275"
+  }
+}

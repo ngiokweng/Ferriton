@@ -1,0 +1,1203 @@
+[
+  {
+    "name": "bfi-32-1-1",
+    "thumb": false,
+    "assembly": [
+      "bfi w2, w1, #1, #1"
+    ],
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "22001f33"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "bfi-32-5-8",
+    "thumb": false,
+    "assembly": [
+      "bfi w2, w1, #5, #8"
+    ],
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "221c1b33"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "bfi-32-31-1",
+    "thumb": false,
+    "assembly": [
+      "bfi w2, w1, #31, #1"
+    ],
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "22000133"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "bfi-32-1-31",
+    "thumb": false,
+    "assembly": [
+      "bfi w2, w1, #1, #31"
+    ],
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "22781f33"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "bfi-32-overlap",
+    "thumb": false,
+    "assembly": [
+      "bfi w1, w1, #7, #9"
+    ],
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "21201933"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "bfxil-32-1-1",
+    "thumb": false,
+    "assembly": [
+      "bfxil w2, w1, #1, #1"
+    ],
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "22040133"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "bfxil-32-5-8",
+    "thumb": false,
+    "assembly": [
+      "bfxil w2, w1, #5, #8"
+    ],
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "22300533"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "bfxil-32-31-1",
+    "thumb": false,
+    "assembly": [
+      "bfxil w2, w1, #31, #1"
+    ],
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "227c1f33"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "bfxil-32-1-31",
+    "thumb": false,
+    "assembly": [
+      "bfxil w2, w1, #1, #31"
+    ],
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "227c0133"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "bfxil-32-overlap",
+    "thumb": false,
+    "assembly": [
+      "bfxil w1, w1, #7, #9"
+    ],
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "213c0733"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "bfxil-32-zero-lsb",
+    "thumb": false,
+    "assembly": [
+      "bfxil w2, w1, #0, #8"
+    ],
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "221c0033"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "sbfiz-32-1-1",
+    "thumb": false,
+    "assembly": [
+      "sbfiz w2, w1, #1, #1"
+    ],
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "22001f13"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "sbfiz-32-5-8",
+    "thumb": false,
+    "assembly": [
+      "sbfiz w2, w1, #5, #8"
+    ],
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "221c1b13"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "sbfiz-32-31-1",
+    "thumb": false,
+    "assembly": [
+      "sbfiz w2, w1, #31, #1"
+    ],
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "22000113"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "sbfiz-32-1-31",
+    "thumb": false,
+    "assembly": [
+      "sbfiz w2, w1, #1, #31"
+    ],
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "22781f13"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "sbfiz-32-overlap",
+    "thumb": false,
+    "assembly": [
+      "sbfiz w1, w1, #7, #9"
+    ],
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "21201913"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "sbfiz-32-zero-lsb",
+    "thumb": false,
+    "assembly": [
+      "sbfiz w2, w1, #0, #8"
+    ],
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "221c0013"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "sbfx-32-1-1",
+    "thumb": false,
+    "assembly": [
+      "sbfx w2, w1, #1, #1"
+    ],
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "22040113"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "sbfx-32-5-8",
+    "thumb": false,
+    "assembly": [
+      "sbfx w2, w1, #5, #8"
+    ],
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "22300513"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "sbfx-32-31-1",
+    "thumb": false,
+    "assembly": [
+      "sbfx w2, w1, #31, #1"
+    ],
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "227c1f13"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "sbfx-32-1-31",
+    "thumb": false,
+    "assembly": [
+      "sbfx w2, w1, #1, #31"
+    ],
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "227c0113"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "sbfx-32-overlap",
+    "thumb": false,
+    "assembly": [
+      "sbfx w1, w1, #7, #9"
+    ],
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "213c0713"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "sbfx-32-zero-lsb",
+    "thumb": false,
+    "assembly": [
+      "sbfx w2, w1, #0, #8"
+    ],
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "221c0013"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "ubfiz-32-1-1",
+    "thumb": false,
+    "assembly": [
+      "ubfiz w2, w1, #1, #1"
+    ],
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "22001f53"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "ubfiz-32-5-8",
+    "thumb": false,
+    "assembly": [
+      "ubfiz w2, w1, #5, #8"
+    ],
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "221c1b53"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "ubfiz-32-31-1",
+    "thumb": false,
+    "assembly": [
+      "ubfiz w2, w1, #31, #1"
+    ],
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "22000153"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "ubfiz-32-1-31",
+    "thumb": false,
+    "assembly": [
+      "ubfiz w2, w1, #1, #31"
+    ],
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "22781f53"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "ubfiz-32-overlap",
+    "thumb": false,
+    "assembly": [
+      "ubfiz w1, w1, #7, #9"
+    ],
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "21201953"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "ubfiz-32-zero-lsb",
+    "thumb": false,
+    "assembly": [
+      "ubfiz w2, w1, #0, #8"
+    ],
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "221c0053"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "ubfx-32-1-1",
+    "thumb": false,
+    "assembly": [
+      "ubfx w2, w1, #1, #1"
+    ],
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "22040153"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "ubfx-32-5-8",
+    "thumb": false,
+    "assembly": [
+      "ubfx w2, w1, #5, #8"
+    ],
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "22300553"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "ubfx-32-31-1",
+    "thumb": false,
+    "assembly": [
+      "ubfx w2, w1, #31, #1"
+    ],
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "227c1f53"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "ubfx-32-1-31",
+    "thumb": false,
+    "assembly": [
+      "ubfx w2, w1, #1, #31"
+    ],
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "227c0153"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "ubfx-32-overlap",
+    "thumb": false,
+    "assembly": [
+      "ubfx w1, w1, #7, #9"
+    ],
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "213c0753"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "ubfx-32-zero-lsb",
+    "thumb": false,
+    "assembly": [
+      "ubfx w2, w1, #0, #8"
+    ],
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "221c0053"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "sxtb-32",
+    "thumb": false,
+    "assembly": [
+      "sxtb w2, w1"
+    ],
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "221c0013"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "sxth-32",
+    "thumb": false,
+    "assembly": [
+      "sxth w2, w1"
+    ],
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "223c0013"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "uxtb-32",
+    "thumb": false,
+    "assembly": [
+      "uxtb w2, w1"
+    ],
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "221c0053"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "uxth-32",
+    "thumb": false,
+    "assembly": [
+      "uxth w2, w1"
+    ],
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "223c0053"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "parse-pack-store-32",
+    "thumb": false,
+    "assembly": [
+      "ubfx w0, w1, #5, #11",
+      "sbfx w2, w1, #16, #8",
+      "bfi w0, w2, #12, #8",
+      "bfxil w2, w0, #4, #12",
+      "str x2, [x11]"
+    ],
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "203c0553",
+          "225c1013",
+          "401c1433",
+          "023c0433",
+          "620100f9"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "bfi-64-1-1",
+    "thumb": false,
+    "assembly": [
+      "bfi x2, x1, #1, #1"
+    ],
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "22007fb3"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "bfi-64-5-8",
+    "thumb": false,
+    "assembly": [
+      "bfi x2, x1, #5, #8"
+    ],
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "221c7bb3"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "bfi-64-63-1",
+    "thumb": false,
+    "assembly": [
+      "bfi x2, x1, #63, #1"
+    ],
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "220041b3"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "bfi-64-1-63",
+    "thumb": false,
+    "assembly": [
+      "bfi x2, x1, #1, #63"
+    ],
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "22f87fb3"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "bfi-64-overlap",
+    "thumb": false,
+    "assembly": [
+      "bfi x1, x1, #7, #9"
+    ],
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "212079b3"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "bfxil-64-1-1",
+    "thumb": false,
+    "assembly": [
+      "bfxil x2, x1, #1, #1"
+    ],
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "220441b3"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "bfxil-64-5-8",
+    "thumb": false,
+    "assembly": [
+      "bfxil x2, x1, #5, #8"
+    ],
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "223045b3"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "bfxil-64-63-1",
+    "thumb": false,
+    "assembly": [
+      "bfxil x2, x1, #63, #1"
+    ],
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "22fc7fb3"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "bfxil-64-1-63",
+    "thumb": false,
+    "assembly": [
+      "bfxil x2, x1, #1, #63"
+    ],
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "22fc41b3"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "bfxil-64-overlap",
+    "thumb": false,
+    "assembly": [
+      "bfxil x1, x1, #7, #9"
+    ],
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "213c47b3"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "bfxil-64-zero-lsb",
+    "thumb": false,
+    "assembly": [
+      "bfxil x2, x1, #0, #8"
+    ],
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "221c40b3"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "sbfiz-64-1-1",
+    "thumb": false,
+    "assembly": [
+      "sbfiz x2, x1, #1, #1"
+    ],
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "22007f93"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "sbfiz-64-5-8",
+    "thumb": false,
+    "assembly": [
+      "sbfiz x2, x1, #5, #8"
+    ],
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "221c7b93"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "sbfiz-64-63-1",
+    "thumb": false,
+    "assembly": [
+      "sbfiz x2, x1, #63, #1"
+    ],
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "22004193"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "sbfiz-64-1-63",
+    "thumb": false,
+    "assembly": [
+      "sbfiz x2, x1, #1, #63"
+    ],
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "22f87f93"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "sbfiz-64-overlap",
+    "thumb": false,
+    "assembly": [
+      "sbfiz x1, x1, #7, #9"
+    ],
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "21207993"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "sbfiz-64-zero-lsb",
+    "thumb": false,
+    "assembly": [
+      "sbfiz x2, x1, #0, #8"
+    ],
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "221c4093"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "sbfx-64-1-1",
+    "thumb": false,
+    "assembly": [
+      "sbfx x2, x1, #1, #1"
+    ],
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "22044193"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "sbfx-64-5-8",
+    "thumb": false,
+    "assembly": [
+      "sbfx x2, x1, #5, #8"
+    ],
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "22304593"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "sbfx-64-63-1",
+    "thumb": false,
+    "assembly": [
+      "sbfx x2, x1, #63, #1"
+    ],
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "22fc7f93"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "sbfx-64-1-63",
+    "thumb": false,
+    "assembly": [
+      "sbfx x2, x1, #1, #63"
+    ],
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "22fc4193"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "sbfx-64-overlap",
+    "thumb": false,
+    "assembly": [
+      "sbfx x1, x1, #7, #9"
+    ],
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "213c4793"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "sbfx-64-zero-lsb",
+    "thumb": false,
+    "assembly": [
+      "sbfx x2, x1, #0, #8"
+    ],
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "221c4093"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "ubfiz-64-1-1",
+    "thumb": false,
+    "assembly": [
+      "ubfiz x2, x1, #1, #1"
+    ],
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "22007fd3"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "ubfiz-64-5-8",
+    "thumb": false,
+    "assembly": [
+      "ubfiz x2, x1, #5, #8"
+    ],
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "221c7bd3"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "ubfiz-64-63-1",
+    "thumb": false,
+    "assembly": [
+      "ubfiz x2, x1, #63, #1"
+    ],
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "220041d3"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "ubfiz-64-1-63",
+    "thumb": false,
+    "assembly": [
+      "ubfiz x2, x1, #1, #63"
+    ],
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "22f87fd3"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "ubfiz-64-overlap",
+    "thumb": false,
+    "assembly": [
+      "ubfiz x1, x1, #7, #9"
+    ],
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "212079d3"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "ubfiz-64-zero-lsb",
+    "thumb": false,
+    "assembly": [
+      "ubfiz x2, x1, #0, #8"
+    ],
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "221c40d3"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "ubfx-64-1-1",
+    "thumb": false,
+    "assembly": [
+      "ubfx x2, x1, #1, #1"
+    ],
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "220441d3"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "ubfx-64-5-8",
+    "thumb": false,
+    "assembly": [
+      "ubfx x2, x1, #5, #8"
+    ],
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "223045d3"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "ubfx-64-63-1",
+    "thumb": false,
+    "assembly": [
+      "ubfx x2, x1, #63, #1"
+    ],
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "22fc7fd3"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "ubfx-64-1-63",
+    "thumb": false,
+    "assembly": [
+      "ubfx x2, x1, #1, #63"
+    ],
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "22fc41d3"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "ubfx-64-overlap",
+    "thumb": false,
+    "assembly": [
+      "ubfx x1, x1, #7, #9"
+    ],
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "213c47d3"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "ubfx-64-zero-lsb",
+    "thumb": false,
+    "assembly": [
+      "ubfx x2, x1, #0, #8"
+    ],
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "221c40d3"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "sxtb-64",
+    "thumb": false,
+    "assembly": [
+      "sxtb x2, w1"
+    ],
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "221c4093"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "sxth-64",
+    "thumb": false,
+    "assembly": [
+      "sxth x2, w1"
+    ],
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "223c4093"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "sxtw",
+    "thumb": false,
+    "assembly": [
+      "sxtw x2, w1"
+    ],
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "227c4093"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "parse-pack-store-64",
+    "thumb": false,
+    "assembly": [
+      "ubfx x0, x1, #5, #11",
+      "sbfx x2, x1, #16, #8",
+      "bfi x0, x2, #12, #8",
+      "bfxil x2, x0, #4, #12",
+      "str x2, [x11]"
+    ],
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "203c45d3",
+          "225c5093",
+          "401c74b3",
+          "023c44b3",
+          "620100f9"
+        ]
+      }
+    ]
+  }
+]

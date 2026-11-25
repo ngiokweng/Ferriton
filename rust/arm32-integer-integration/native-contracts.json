@@ -1,0 +1,11 @@
+{
+  "passed": true,
+  "native_revision": "0ff0315021c416995e169334b25eb84f818caaeb",
+  "independent_cases": {
+    "carry_reverse_arithmetic": 512,
+    "multiply_long_accumulate_divide": 576,
+    "shift_boundaries": 144
+  },
+  "total": 1232,
+  "scope": "Independent concrete models complement full AST/effect/callback recordings; finite coverage."
+}
