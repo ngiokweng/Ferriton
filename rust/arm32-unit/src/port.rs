@@ -883,6 +883,7 @@ fn condition(v: ArmCC) -> u32 {
 
 fn invert_condition(cc: u32) -> u32 {
     match cc {
+        1 => 1,
         2 => 12,
         12 => 2,
         3 => 10,

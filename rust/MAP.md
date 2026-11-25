@@ -1,5 +1,102 @@
 # Triton Rust port map
 
+ADR-101 completes the user-approved ADR-100 Context count-bounded memory
+disassembly implementation (2026-11-24), claim
+`codex-memory-disassembly-2026-11-24` (done).
+[Checkpoint](memory-disassembly-unit/CHECKPOINT.md) |
+[Validation](memory-disassembly-integration/validation.json) |
+[Preservation](memory-disassembly-integration/AUDIT.md) |
+[Measured map](memory-disassembly-integration/PORT_MAP.md).
+
+ArmContext and CallbackContext expose disassemble_memory(address, count),
+using the actual CPU and existing captured-address byte helper. Fetches,
+PC/cursor separation, nested callbacks, sticky failures and retained IT state
+match the defined native corpus. A minimal scoped clear_memory delegate
+supports callback-clear fixtures; one source-derived ARM32 AL inversion arm
+fixes nineteen frozen mismatches without changing any recording.
+
+New diff: 3,773/3,773, including all 3,562 frozen inputs. Gate: 12/12.
+Four shadow modes have zero mismatches; 24 additional transport traps pass.
+All 52 retained adapters freshly match 94,608 cases. The measured map has
+53 adapters/98,381 cases. Workspace fmt, locked offline all-target check,
+warnings-denied Clippy, 862 tests and debug/release builds pass. Scenario
+benchmark: 201.785 us native versus 111.605 us Rust, 1.81x including setup,
+JSON, observations and bridge; no direct API or application speed claim.
+
+Approved safe boundaries remain explicit: native copied Instruction Thumb
+is uninitialized and never queried; Rust uses ADR-029 clone(false).
+Capacity failure after the architecture guard uses the documented Rust
+diagnostic, without native allocator-message parity or exhaustion probes.
+The 6,648-file initial dirty boundary is preserved through 6,641 unchanged
+files and seven exact before-images. Cargo adds only the verification
+package; prior planning, recordings, bindings and source pins retain bytes.
+
+| Current bounded unit | State | Next action |
+| --- | --- | --- |
+| Context count-bounded memory disassembly | Implementation done, ADR-101 | Stop; await user direction for a separate unit |
+
+Reproduce with memory-disassembly-unit/verify.py as in the checkpoint.
+No original-source activation or next-unit work is included. BasicBlock/
+filter/control-flow-stop decoding, custom callback LEA/size edits, arbitrary
+opcodes/metadata, active lifecycle/donor routing, full graph/destructor
+lifetimes, ARM execution/IR, solver and LLVM remain separate. Existing
+Capstone remains a partial fit (Rust 5.0.6 versus native 5.0.7).
+Whole-library migration remains incomplete; load rust-anything next.
+
+The following ADR-100 planning notes are historical; implementation and its
+safe boundaries were subsequently approved and completed under ADR-101.
+
+ADR-100 completes native Context count-bounded memory disassembly planning
+(2026-11-24), claim `codex-memory-disassembly-plan-2026-11-24` (planning done).
+[Concrete plan](memory-disassembly-plan.md) |
+[Primary-source contracts](research/memory-disassembly-contracts.md) |
+[Validation](memory-disassembly-planning/validation.json) |
+[Measured retained map](memory-disassembly-planning/PORT_MAP.md).
+
+Propose owner/scoped disassemble_memory(address, count), reusing the actual
+CPU, ADR-099 in-place decoding and captured-address byte callback helper.
+Preserve architecture/count/defined-byte ordering, 16 wrapping byte fetches,
+mid-fetch mutations, cursor versus PC fallback, high ARM32 addresses,
+per-kind sticky suppression, nested callback entry and retained Thumb IT.
+BasicBlock and execution are not dependencies of this one count overload.
+
+Native Instruction copy leaves returned Thumb uninitialized. The observer
+never reads it. Proposed Rust follows existing ADR-029 clone(false); all
+other defined fields remain exact. Capacity uses try_reserve_exact after
+the architecture check with a documented Rust boundary error, without a
+native allocator-message parity claim or giant-allocation probes. These
+boundaries are explicit parts of the concrete implementation approval.
+
+The 3,468 native scenarios repeat ten times (34,680 exact comparisons),
+retaining 84,841 ordered rows and checking 684,115 explicit source-derived
+invariants/pass. Every scenario calls twice to observe retry. Successful
+decoded sizes feed some cursor checks; complete IDs/text/operands, late
+decoder errors and hidden IT state remain native regression evidence.
+Six transport variants and 88 invalid inputs freeze 3,562 future bridge cases.
+
+All 52 retained adapters freshly match 94,608 native/Rust cases, and the
+measured map preserves recording source pins. Workspace fmt, locked offline
+all-target check, warnings-denied Clippy, 843 tests and debug/release builds
+pass. The initially clean 6,563 tracked files retain their boundary through
+6,560 unchanged files and three exact tracking-document before-images.
+Production Rust/Cargo, recordings/generated bindings, source pins and
+historical evidence retain their bytes; old verifiers are not resealed.
+
+| Current bounded unit | State | Next action |
+| --- | --- | --- |
+| Context count-bounded memory disassembly | Native planning done, ADR-100 | Await concrete implementation approval, including safe boundaries |
+
+Use memory-disassembly-planning/build.py and verify.py with isolated Python
+3.14.6 as in the plan. Phases: native, workspace, retained, map, report.
+Keep compilation and DLL-loaded phases separate. No new Rust bridge, diff,
+gate, benchmark, shadow or activation is claimed. BasicBlock/filter decoding,
+custom callback LEA/size mutations, arbitrary metadata/opcodes, active
+lifecycle/donor routing, full graph/destructor lifetimes, ARM execution/IR,
+solver and LLVM remain separate. Load rust-anything on continuation; the
+whole-library migration is incomplete.
+
+The following notes describe completed ADR-099 and earlier checkpoints.
+
 ADR-099 implements the user-approved ADR-098 Context single-instruction
 disassembly unit (done, 2026-11-24), claim
 `codex-context-disassembly-2026-11-24`.

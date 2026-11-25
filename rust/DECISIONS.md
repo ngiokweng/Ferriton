@@ -4431,3 +4431,145 @@ callback alias mutation, active lifecycle/donor replacement, full graph/
 destructor lifetimes, ARM execution/IR, solver and LLVM remain separate.
 Existing borrow-conflict, allocation/ID-overflow, cyclic-graph and unbounded
 recursion boundaries remain. Whole-library migration is incomplete.
+
+## ADR-100: Characterize count-bounded Context memory disassembly
+
+Status: native planning complete (2026-11-24); concrete implementation and
+explicit safe boundaries await approval.
+
+Context: The user requested continuing with rust-anything after completed
+ADR-099. The native count overload connects concrete memory callbacks and
+verified in-place instruction decoding without requiring BasicBlock. Its
+loop cursor differs from an instruction relabeled through zero-PC fallback.
+Native Instruction copy omits Thumb initialization, and generic Rust area
+reads do not preserve the address-overload contract under descriptor edits.
+
+Decision: Prepare [one concrete unit](memory-disassembly-plan.md), claim
+`codex-memory-disassembly-plan-2026-11-24` (planning done). Propose documented
+ArmContext and CallbackContext disassemble_memory(address: u64, count: usize)
+methods returning Result<Vec<Instruction>, String>. Reuse the actual CPU,
+ADR-099 in-place decoder and captured-address callback byte helper. Preserve
+architecture/count/reserve/defined-byte order, all 16 byte fetches, sparse
+zero fill, mid-fetch mutations, high/wrapping u64 addresses, cursor versus
+PC labels, selected/live Thumb, nested entry and per-kind sticky failures.
+Keep prior APIs and production dependency entries unchanged.
+
+The observer excludes returned native Instruction Thumb because the copied
+bool is uninitialized; it never queries then normalizes it. Proposed Rust
+uses Instruction::clone and existing ADR-029 copied-false policy. Require a
+direct Rust test, with no native parity claim for that undefined field.
+Capacity uses try_reserve_exact after architecture validation and returns
+Context::disassemble_memory(): Unable to reserve instruction capacity. on
+failure. That safe Rust diagnostic has no native allocator-message parity
+claim; no hard count cap or memory-exhaustion probe is authorized.
+
+Evidence: The source-pinned observer checks 3,468 scenarios, 1,076 for each
+ARM/Thumb/AArch64 family and 240 unconfigured. Each has two attempts and ten
+additional exact repeat comparisons, giving 34,680 comparisons, 84,841
+ordered rows and 684,115 explicit source-derived checks/pass. The matrix
+crosses sparse programs, counts 0/1/2/5, zero/high/wrapping addresses,
+branch/return continuation, undefined tails/gaps, first/middle byte writes,
+clear after precheck, memory/PC mode mutation and failures, descriptor
+address edits, nested decode, owning/callback entry and Thumb IT retry.
+Full defined instruction scalars, physical opcode tails and active/inactive
+operands are observed. Successful decoded sizes feed some cursor checks;
+complete IDs/text/operands, late decoder errors and hidden IT progression
+remain unprojected native regression evidence outside the independent model.
+Six valid JSON variants and 88 invalid requests freeze 3,562 future inputs.
+
+Analyzer start_here is memory_disassembly.py, one adapter package, wave 0,
+ready/readiness 87 and PyO3. No keep/blocked/external dependency entries
+exist in this seam. All risk locations were inspected; this is verification
+seam analysis, not whole-library coverage. Std/existing verified types
+suffice; existing Capstone is a partial fit (Rust 5.0.6 versus oracle 5.0.7).
+No external production dependency or unsafe code is proposed.
+
+All 52 retained adapters rebuild and freshly match 94,608 native/Rust cases;
+the measured map preserves recording pins. Workspace fmt, locked offline
+all-target check, warnings-denied Clippy, 843 tests and debug/release builds
+pass. All 6,563 initially tracked files retain their boundary: 6,560 unchanged
+in place and three exact tracking-document before-images. Production/Cargo,
+prior recordings/generated files, selected native/dependency binaries,
+source pins and historical evidence retain their bytes. Old verifiers are
+not resealed. [Validation](memory-disassembly-planning/validation.json).
+
+Consequences: Await approval of this concrete plan, first unit and stated
+safe boundaries before bridge, rust-anything recording or production edits.
+No new Rust diff/gate/benchmark/shadow or activation is claimed. Custom
+callback LEA/size mutations, arbitrary opcodes/metadata, BasicBlock/filter
+and control-flow-stop overloads, active lifecycle/donor routing, complete
+graph/destructor lifetimes, ARM execution/IR, solver and LLVM remain separate.
+Whole-library migration remains incomplete.
+
+## ADR-101: Implement count-bounded Context memory disassembly
+
+Status: accepted and implemented (2026-11-24).
+
+Context: The user explicitly approved ADR-100 and its safe copied-Thumb and
+capacity boundaries. Claim `codex-memory-disassembly-2026-11-24` is done.
+The frozen native count loop exposes callback ordering and retained decoder
+state through a memory cursor that differs from zero-PC fallback labels.
+
+Decision: Add ArmContext::disassemble_memory(address: u64, count: usize)
+and the matching CallbackContext method, returning Result<Vec<Instruction>,
+String>. Reuse the existing CPU, in-place decoder and captured-address byte
+helper. Validate architecture, reserve capacity, precheck the first byte,
+then perform all 16 ascending wrapping byte reads before fresh-instruction
+decode and copy. Continue after branches/returns. Advance the original
+memory cursor independently of PC labels. Errors discard the result vector
+while retaining committed memory/CPU mutations, IT and sticky per-kind
+callback suppression. No external production dependency or unsafe is added.
+
+A minimal CallbackContext::clear_memory delegates to the existing owner
+operation so characterized native clear-during-fetch callbacks are reachable
+through the scoped API. Nineteen frozen mismatches exposed an existing
+ARM32 AL inversion error. Add only `1 => 1`, matching pinned native source
+arm32Cpu.cpp:852-853. Record its original bytes and rationale separately in
+[scope-adjustment.json](memory-disassembly-integration/scope-adjustment.json);
+recordings and historical verifiers remain unchanged.
+
+Native copied Instruction Thumb is uninitialized and never queried by the
+observer. Rust retains ADR-029 clone(false), with a direct binding-free test
+and no native parity claim for this undefined field. try_reserve_exact
+follows architecture validation and precedes memory access. Failure returns
+Context::disassemble_memory(): Unable to reserve instruction capacity.
+The approved safe Rust diagnostic does not claim native allocator-message
+parity. A Rust-only usize::MAX test checks impossible capacity; no hard cap
+or native exhaustion probe is introduced. Capstone remains a partial fit
+(Rust 5.0.6 versus native 5.0.7).
+
+Evidence: All 3,773 cases were recorded before production edits, including
+all 3,562 frozen planning inputs. Exact diff is 3,773/3,773; gate 12/12 and
+four shadow modes have zero mismatches. Fifteen binding-free tests, four
+adapter tests and 24 additional transport traps pass. The unchanged native
+matrix repeats 3,468 scenarios ten times (34,680 exact comparisons), with
+84,841 complete defined ordered rows and 684,115 source-derived checks/pass.
+Some cursor checks use native decoded sizes; complete IDs/text/operands,
+late errors and hidden IT progression remain unprojected native regressions,
+not an independent Capstone model. Finite fixtures do not prove arbitrary
+opcode or lifecycle behavior.
+
+All 52 retained adapters freshly match 94,608 native/Rust cases. The new
+measured map has 53 adapters/98,381 cases, preserving original source pins.
+Workspace fmt, locked offline all-target check, warnings-denied Clippy,
+862 tests and debug/release builds pass. Scenario benchmark is 201.785 us
+native versus 111.605 us Rust (1.81x), with a ship verdict. This includes
+fixture setup, JSON, observations and bridge; no direct API or application
+speed claim is made. [Checkpoint](memory-disassembly-unit/CHECKPOINT.md) |
+[Validation](memory-disassembly-integration/validation.json).
+
+Preservation: The initial 6,648 tracked/untracked-file dirty boundary is
+retained through 6,641 unchanged files and seven exact before-images.
+Cargo adds only the new verification package, reusing existing dependencies.
+Frozen planning, original C++, prior recordings/generated bindings, native/
+dependency/source pins and historical verifiers retain their bytes and
+boundaries. No recording waiver, tolerance or original-source activation
+is introduced. [Audit](memory-disassembly-integration/AUDIT.md).
+
+Consequences: Stop after this approved unit; next-unit work needs separate
+user direction. BasicBlock/filter/control-flow-stop overloads, custom
+callback LEA/size edits, arbitrary opcodes/metadata, active lifecycle/donor
+replacement, full graph/destructor lifetimes, ARM execution/IR, solver and
+LLVM remain separate. Existing borrow-conflict, allocation/ID-overflow,
+cyclic-graph and recursion boundaries remain. Whole-library migration is
+incomplete.

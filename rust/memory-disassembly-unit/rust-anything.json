@@ -1,0 +1,35 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "C:\\Users\\Administrator\\Desktop\\A\\github\\Ferriton\\rust\\reference",
+  "unit": "memory_disassembly.py",
+  "language": "python",
+  "kind": "pyo3",
+  "crate_name": "ferriton-memory-disassembly",
+  "exports": [
+    {
+      "name": "scenario",
+      "file": "memory_disassembly.py",
+      "line": 24,
+      "params": [
+        {
+          "name": "request",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    }
+  ],
+  "classes": [],
+  "js_only": [],
+  "size_sources": [
+    "../reference/memory_disassembly.py",
+    "../memory-disassembly-planning/native/observe.cpp",
+    "../context-disassembly-planning/native/observe.cpp"
+  ]
+}

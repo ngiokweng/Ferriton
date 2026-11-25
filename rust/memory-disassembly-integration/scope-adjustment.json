@@ -1,0 +1,8 @@
+{
+  "reason": "Nineteen frozen memory-decoder cases exposed a preexisting AL inversion mismatch; exact native replay requires this one mapping correction. No input, oracle or recording changes.",
+  "source": "src/libtriton/arch/arm/arm32/arm32Cpu.cpp:852-853",
+  "before_sha256": "00a8398f50bb792ec1977c5afd269a58c7833aaff3307de8565151395b622bff",
+  "production_file": "rust/arm32-unit/src/port.rs",
+  "initial_matching_cases": 3754,
+  "total_cases": 3773
+}

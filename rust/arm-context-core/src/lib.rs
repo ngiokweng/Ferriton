@@ -172,6 +172,41 @@ impl Default for ArmContext {
 }
 
 impl ArmContext {
+    /// Decode at most `count` consecutive instructions from concrete `address`.
+    /// Stop at an undefined start byte; errors discard the vector but retain Context mutations.
+    /// Copied Thumb is false under the shared Instruction clone policy. Capacity failures return
+    /// `Context::disassemble_memory(): Unable to reserve instruction capacity.` before any reads.
+    pub fn disassemble_memory(
+        &mut self,
+        mut address: u64,
+        count: usize,
+    ) -> Result<Vec<Instruction>, String> {
+        self.state()?;
+        let mut result = Vec::new();
+        result.try_reserve_exact(count).map_err(|_| {
+            "Context::disassemble_memory(): Unable to reserve instruction capacity.".to_string()
+        })?;
+        for _ in 0..count {
+            if !self.state()?.cpu.is_concrete_memory_defined(address, 1) {
+                break;
+            }
+            let mut opcode = [0; 16];
+            for (offset, byte) in opcode.iter_mut().enumerate() {
+                // The native address overload ignores callback edits to its temporary descriptor.
+                *byte = u8::try_from(
+                    self.read_concretization_byte(address.wrapping_add(offset as u64))?,
+                )
+                .map_err(|error| error.to_string())?;
+            }
+            let mut instruction = Instruction::at(address, &opcode)?;
+            self.disassemble(&mut instruction)?;
+            // Native advances its memory cursor independently of zero-address PC fallback.
+            address = address.wrapping_add(u64::from(instruction.size()));
+            result.push(instruction.clone());
+        }
+        Ok(result)
+    }
+
     /// Decode `instruction` in place with this CPU, preserving writes made before errors.
     /// Return native architecture/decoder/callback errors; reject sizes beyond its 16-byte buffer.
     pub fn disassemble(&mut self, instruction: &mut Instruction) -> Result<(), String> {
@@ -1428,6 +1463,16 @@ pub struct CallbackContext<'a> {
 }
 
 impl CallbackContext<'_> {
+    /// Decode up to `count` instructions from `address` through the owning Context.
+    /// Return its vector or error with the same copy, capacity and retained-state rules.
+    pub fn disassemble_memory(
+        &mut self,
+        address: u64,
+        count: usize,
+    ) -> Result<Vec<Instruction>, String> {
+        self.owner.disassemble_memory(address, count)
+    }
+
     /// Decode `instruction` through the owner, retaining its CPU, IT state and callbacks.
     /// Return the same partial-update and error behavior as owning Context disassembly.
     pub fn disassemble(&mut self, instruction: &mut Instruction) -> Result<(), String> {
@@ -1816,6 +1861,12 @@ impl CallbackContext<'_> {
 
     pub fn read_byte(&mut self, address: u64, callbacks: bool) -> Result<u8, String> {
         self.owner.read_byte(address, callbacks)
+    }
+
+    /// Clear the owner's concrete bytes selected by `memory`, retaining symbolic state.
+    /// Return the owning clear operation's architecture error or successful unit.
+    pub fn clear_memory(&mut self, memory: &MemoryAccess) -> Result<(), String> {
+        self.owner.clear_memory(memory)
     }
 
     pub fn read_memory_area(
