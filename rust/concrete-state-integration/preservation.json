@@ -1,0 +1,8 @@
+{
+  "passed": true,
+  "historical_artifacts": 2290,
+  "before_images": 13,
+  "native_pins_unchanged": true,
+  "recordings_bindings_receipts_unchanged": true,
+  "only_new_verification_package_in_lockfile": true
+}

@@ -1557,7 +1557,18 @@ impl SymbolicRegistry {
         address: u64,
         expression: ExpressionHandle,
     ) -> Result<(), String> {
-        if self.array_mode() {
+        self.install_assigned_memory_byte(address, expression, self.array_mode())
+    }
+
+    /// Publish a byte using the array branch selected before allocation callbacks ran.
+    /// `array_branch` preserves native assignment when a callback changes the current mode.
+    pub fn install_assigned_memory_byte(
+        &mut self,
+        address: u64,
+        expression: ExpressionHandle,
+        array_branch: bool,
+    ) -> Result<(), String> {
+        if array_branch {
             self.install_memory_array(&expression);
         }
         expression.set_origin_memory(&MemoryAccess::new(address, 1)?);

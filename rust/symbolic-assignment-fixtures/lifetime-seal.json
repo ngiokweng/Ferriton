@@ -1,0 +1,13 @@
+{
+  "cases": 219,
+  "native_repeats": 2,
+  "sha256": {
+    "rust/reference/symbolic_assignment_lifetime.py": "4f1de5d04538e3ba5422464d97467b69dd7344650f0a2460cb078a097858c716",
+    "rust/symbolic-assignment-fixtures/lifetime-inputs.jsonl": "596e61e9db54c32ed59e2fe06f772bd3293d3a06737e4547a5cb5b07be97b6b2",
+    "rust/symbolic-assignment-integration/lifetime-record/cases.jsonl": "cf6da2594937a29afcd1f4e166fa80d71ee0eee21991e22c7aa0edee9b2659a4",
+    "rust/symbolic-assignment-integration/lifetime-record/recorded-from.json": "2c8b7f868e46ed59bac663293514766ea9ca8121cc80d388d8a639b3b17990cf",
+    "rust/symbolic-assignment-unit/cases.jsonl": "5e83fdd2715f30fb532c6cf1f351f1d777869a5531a87fc5e3075e1a32e988a8",
+    "rust/symbolic-assignment-unit/recorded-from.json": "2c8b7f868e46ed59bac663293514766ea9ca8121cc80d388d8a639b3b17990cf",
+    "rust/symbolic-assignment-unit/rust-anything.json": "f6460dc0d4cf37d6eabe9bca7b234fd4bfb34ac097f4a60bdd867dbe09bfaf97"
+  }
+}

@@ -29,6 +29,39 @@ fn native_error(error: String) -> String {
 }
 
 impl Cpu {
+    pub(super) fn all_registers(&self) -> Result<Vec<Register>, String> {
+        with_cpu!(self, |cpu| cpu
+            .all_registers()
+            .into_iter()
+            .map(|register| self.get_register(RegisterId(register.id())))
+            .collect())
+    }
+
+    pub(super) fn parent_registers(&self) -> Result<Vec<Register>, String> {
+        with_cpu!(self, |cpu| cpu
+            .parent_registers()
+            .into_iter()
+            .map(|register| self.get_register(RegisterId(register.id())))
+            .collect())
+    }
+
+    pub(super) fn assign_concrete_state(&mut self, source: &Self) -> Result<(), String> {
+        match (self, source) {
+            (Self::Arm32(destination), Self::Arm32(source)) => {
+                destination.assign_concrete_state(source)
+            }
+            (Self::Aarch64(destination), Self::Aarch64(source)) => {
+                destination.assign_concrete_state(source)
+            }
+            _ => return Err("Context::setConcreteState(): Not the same architecture.".into()),
+        }
+        Ok(())
+    }
+
+    pub(super) fn concrete_memory(&self) -> &std::collections::BTreeMap<u64, u8> {
+        with_cpu!(self, |cpu| cpu.concrete_memory())
+    }
+
     pub(super) fn concrete_snapshot(&self) -> Self {
         match self {
             Self::Arm32(cpu) => Self::Arm32(cpu.concrete_snapshot()),

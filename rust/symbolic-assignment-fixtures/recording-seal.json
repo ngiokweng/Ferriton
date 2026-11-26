@@ -1,0 +1,11 @@
+{
+  "cases": 3671,
+  "native_repeats": 2,
+  "sha256": {
+    "rust/symbolic-assignment-unit/cases.jsonl": "ec8fcc98029c240819684a878ab0cd4c7e8497077cc55da49ff366c463888c4b",
+    "rust/symbolic-assignment-unit/recorded-from.json": "8ab9cd1d50f44657676a965252d2568e233fd958f306bc070a064e8f557722fd",
+    "rust/reference/symbolic_assignment.py": "12c69266cb284777ec863bce2d1a8c5bcc7c81dc77ab29a7fd473c9261c82786",
+    "rust/reference/symbolic_assignment_callbacks.py": "e0e2b8281ab3b257545cf71c16122ef76d9ea88ec551270dce0ce2b18cde8318",
+    "rust/symbolic-assignment-fixtures/inputs.jsonl": "4ef6d1cffacbde726ac0d77f090f67186ff2e571be43d201655f7a20f554da48"
+  }
+}

@@ -190,6 +190,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "ferriton-architecture-info"
+version = "0.1.0"
+dependencies = [
+ "ferriton-architecture-values-core",
+ "ferriton-arm-context-core",
+ "ferriton-ast-foundation-core",
+ "num-bigint",
+ "pyo3",
+ "serde_json",
+]
+
+[[package]]
 name = "ferriton-architecture-values"
 version = "0.1.0"
 dependencies = [
@@ -626,6 +638,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "ferriton-concrete-state"
+version = "0.1.0"
+dependencies = [
+ "ferriton-architecture-values-core",
+ "ferriton-arm-context-core",
+ "ferriton-ast-foundation-core",
+ "ferriton-modes-core",
+ "num-bigint",
+ "pyo3",
+ "serde_json",
+]
+
+[[package]]
 name = "ferriton-concretization-controls"
 version = "0.1.0"
 dependencies = [
@@ -679,6 +704,20 @@ dependencies = [
 ]
 
 [[package]]
+name = "ferriton-context-taint"
+version = "0.1.0"
+dependencies = [
+ "ferriton-architecture-values-core",
+ "ferriton-arm-context-core",
+ "ferriton-ast-foundation-core",
+ "ferriton-modes-core",
+ "num-bigint",
+ "pyo3",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "ferriton-control-flow-disassembly"
 version = "0.1.0"
 dependencies = [
@@ -688,6 +727,31 @@ dependencies = [
  "ferriton-ast-foundation-core",
  "pyo3",
  "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "ferriton-engine-lifecycle"
+version = "0.1.0"
+dependencies = [
+ "ferriton-architecture-values-core",
+ "ferriton-arm-context-core",
+ "ferriton-ast-foundation-core",
+ "ferriton-modes-core",
+ "num-bigint",
+ "pyo3",
+ "serde_json",
+]
+
+[[package]]
+name = "ferriton-explicit-callback"
+version = "0.1.0"
+dependencies = [
+ "ferriton-architecture-values-core",
+ "ferriton-arm-context-core",
+ "ferriton-ast-foundation-core",
+ "num-bigint",
+ "pyo3",
  "serde_json",
 ]
 
@@ -857,6 +921,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "ferriton-memory-image"
+version = "0.1.0"
+dependencies = [
+ "ferriton-architecture-values-core",
+ "ferriton-arm-context-core",
+ "ferriton-ast-foundation-core",
+ "ferriton-modes-core",
+ "num-bigint",
+ "pyo3",
+ "serde_json",
+]
+
+[[package]]
 name = "ferriton-memory-symbolization"
 version = "0.1.0"
 dependencies = [
@@ -1013,6 +1090,20 @@ dependencies = [
  "ferriton-arm32-core",
  "ferriton-ast-foundation-core",
  "ferriton-modes-core",
+ "num-bigint",
+ "pyo3",
+ "serde_json",
+]
+
+[[package]]
+name = "ferriton-symbolic-assignment"
+version = "0.1.0"
+dependencies = [
+ "ferriton-architecture-values-core",
+ "ferriton-arm-context-core",
+ "ferriton-ast-foundation-core",
+ "ferriton-modes-core",
+ "ferriton-numeric-core",
  "num-bigint",
  "pyo3",
  "serde_json",

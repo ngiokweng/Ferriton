@@ -1,0 +1,587 @@
+{
+  "aarch64": {
+    "passed": true,
+    "checks": [
+      {
+        "name": "fmt",
+        "passed": true,
+        "detail": "formatted"
+      },
+      {
+        "name": "clippy",
+        "passed": true,
+        "detail": "no warnings"
+      },
+      {
+        "name": "cargo test",
+        "passed": true,
+        "detail": "passed"
+      },
+      {
+        "name": "unsafe",
+        "passed": true,
+        "detail": "0 unsafe uses, each with a `// SAFETY:` comment"
+      },
+      {
+        "name": "lockfile",
+        "passed": true,
+        "detail": "warning: Cargo.lock is out of date with Cargo.toml; keep the refreshed one the build wrote"
+      },
+      {
+        "name": "ported",
+        "passed": true,
+        "detail": "nothing in port.rs is `unimplemented!`, `todo!` or only a `panic!`"
+      },
+      {
+        "name": "size",
+        "passed": true,
+        "detail": "1502 lines of Rust for 2897 lines of Python (0.5x)"
+      },
+      {
+        "name": "error cases",
+        "passed": true,
+        "detail": "the original fails on purpose nowhere"
+      },
+      {
+        "name": "panics",
+        "passed": true,
+        "detail": "no unwrap, expect or panic where the original returns an error"
+      },
+      {
+        "name": "build",
+        "passed": true,
+        "detail": "built C:\\Users\\Administrator\\Desktop\\A\\github\\Ferriton\\rust\\architecture-info-integration\\gated\\aarch64-unit\\python\\ferriton_aarch64"
+      },
+      {
+        "name": "api",
+        "passed": true,
+        "detail": "exports scenario"
+      },
+      {
+        "name": "behavior",
+        "passed": true,
+        "detail": "201/201 recorded cases match"
+      }
+    ]
+  },
+  "arm32": {
+    "passed": true,
+    "checks": [
+      {
+        "name": "fmt",
+        "passed": true,
+        "detail": "formatted"
+      },
+      {
+        "name": "clippy",
+        "passed": true,
+        "detail": "no warnings"
+      },
+      {
+        "name": "cargo test",
+        "passed": true,
+        "detail": "passed"
+      },
+      {
+        "name": "unsafe",
+        "passed": true,
+        "detail": "0 unsafe uses, each with a `// SAFETY:` comment"
+      },
+      {
+        "name": "lockfile",
+        "passed": true,
+        "detail": "warning: Cargo.lock is out of date with Cargo.toml; keep the refreshed one the build wrote"
+      },
+      {
+        "name": "ported",
+        "passed": true,
+        "detail": "nothing in port.rs is `unimplemented!`, `todo!` or only a `panic!`"
+      },
+      {
+        "name": "size",
+        "passed": true,
+        "detail": "1453 lines of Rust for 2082 lines of Python (0.7x)"
+      },
+      {
+        "name": "error cases",
+        "passed": true,
+        "detail": "the original fails on purpose nowhere"
+      },
+      {
+        "name": "panics",
+        "passed": true,
+        "detail": "no unwrap, expect or panic where the original returns an error"
+      },
+      {
+        "name": "build",
+        "passed": true,
+        "detail": "built C:\\Users\\Administrator\\Desktop\\A\\github\\Ferriton\\rust\\architecture-info-integration\\gated\\arm32-unit\\python\\ferriton_arm32"
+      },
+      {
+        "name": "api",
+        "passed": true,
+        "detail": "exports scenario"
+      },
+      {
+        "name": "behavior",
+        "passed": true,
+        "detail": "802/802 recorded cases match"
+      }
+    ]
+  },
+  "architecture-values": {
+    "passed": true,
+    "checks": [
+      {
+        "name": "fmt",
+        "passed": true,
+        "detail": "formatted"
+      },
+      {
+        "name": "clippy",
+        "passed": true,
+        "detail": "no warnings"
+      },
+      {
+        "name": "cargo test",
+        "passed": true,
+        "detail": "passed"
+      },
+      {
+        "name": "unsafe",
+        "passed": true,
+        "detail": "0 unsafe uses, each with a `// SAFETY:` comment"
+      },
+      {
+        "name": "lockfile",
+        "passed": true,
+        "detail": "warning: Cargo.lock is out of date with Cargo.toml; keep the refreshed one the build wrote"
+      },
+      {
+        "name": "ported",
+        "passed": true,
+        "detail": "nothing in port.rs is `unimplemented!`, `todo!` or only a `panic!`"
+      },
+      {
+        "name": "size",
+        "passed": true,
+        "detail": "866 lines of Rust for 329 lines of Python (2.6x)"
+      },
+      {
+        "name": "error cases",
+        "passed": true,
+        "detail": "the original fails on purpose nowhere"
+      },
+      {
+        "name": "panics",
+        "passed": true,
+        "detail": "no unwrap, expect or panic where the original returns an error"
+      },
+      {
+        "name": "build",
+        "passed": true,
+        "detail": "built C:\\Users\\Administrator\\Desktop\\A\\github\\Ferriton\\rust\\architecture-info-integration\\gated\\architecture-values-unit\\python\\ferriton_architecture_values"
+      },
+      {
+        "name": "api",
+        "passed": true,
+        "detail": "exports scenario"
+      },
+      {
+        "name": "behavior",
+        "passed": true,
+        "detail": "2049/2049 recorded cases match"
+      }
+    ]
+  },
+  "context-callback": {
+    "passed": true,
+    "checks": [
+      {
+        "name": "fmt",
+        "passed": true,
+        "detail": "formatted"
+      },
+      {
+        "name": "clippy",
+        "passed": true,
+        "detail": "no warnings"
+      },
+      {
+        "name": "cargo test",
+        "passed": true,
+        "detail": "passed"
+      },
+      {
+        "name": "unsafe",
+        "passed": true,
+        "detail": "0 unsafe uses, each with a `// SAFETY:` comment"
+      },
+      {
+        "name": "lockfile",
+        "passed": true,
+        "detail": "warning: Cargo.lock is out of date with Cargo.toml; keep the refreshed one the build wrote"
+      },
+      {
+        "name": "ported",
+        "passed": true,
+        "detail": "nothing in port.rs is `unimplemented!`, `todo!` or only a `panic!`"
+      },
+      {
+        "name": "size",
+        "passed": true,
+        "detail": "496 lines of Rust for 344 lines of Python (1.4x)"
+      },
+      {
+        "name": "error cases",
+        "passed": true,
+        "detail": "the original fails on purpose nowhere"
+      },
+      {
+        "name": "panics",
+        "passed": true,
+        "detail": "no unwrap, expect or panic where the original returns an error"
+      },
+      {
+        "name": "build",
+        "passed": true,
+        "detail": "built C:\\Users\\Administrator\\Desktop\\A\\github\\Ferriton\\rust\\architecture-info-integration\\gated\\context-callback-unit\\python\\ferriton_context_callback"
+      },
+      {
+        "name": "api",
+        "passed": true,
+        "detail": "exports scenario"
+      },
+      {
+        "name": "behavior",
+        "passed": true,
+        "detail": "453/453 recorded cases match"
+      }
+    ]
+  },
+  "callback-architecture-clear": {
+    "passed": true,
+    "checks": [
+      {
+        "name": "fmt",
+        "passed": true,
+        "detail": "formatted"
+      },
+      {
+        "name": "clippy",
+        "passed": true,
+        "detail": "no warnings"
+      },
+      {
+        "name": "cargo test",
+        "passed": true,
+        "detail": "passed"
+      },
+      {
+        "name": "unsafe",
+        "passed": true,
+        "detail": "0 unsafe uses, each with a `// SAFETY:` comment"
+      },
+      {
+        "name": "lockfile",
+        "passed": true,
+        "detail": "warning: Cargo.lock is out of date with Cargo.toml; keep the refreshed one the build wrote"
+      },
+      {
+        "name": "ported",
+        "passed": true,
+        "detail": "nothing in port.rs is `unimplemented!`, `todo!` or only a `panic!`"
+      },
+      {
+        "name": "size",
+        "passed": true,
+        "detail": "419 lines of Rust for 212 lines of Python (2.0x)"
+      },
+      {
+        "name": "error cases",
+        "passed": true,
+        "detail": "the original fails on purpose nowhere"
+      },
+      {
+        "name": "panics",
+        "passed": true,
+        "detail": "no unwrap, expect or panic where the original returns an error"
+      },
+      {
+        "name": "build",
+        "passed": true,
+        "detail": "built C:\\Users\\Administrator\\Desktop\\A\\github\\Ferriton\\rust\\architecture-info-integration\\gated\\callback-architecture-clear-unit\\python\\ferriton_callback_architecture_clear"
+      },
+      {
+        "name": "api",
+        "passed": true,
+        "detail": "exports scenario"
+      },
+      {
+        "name": "behavior",
+        "passed": true,
+        "detail": "809/809 recorded cases match"
+      }
+    ]
+  },
+  "callback-thumb": {
+    "passed": true,
+    "checks": [
+      {
+        "name": "fmt",
+        "passed": true,
+        "detail": "formatted"
+      },
+      {
+        "name": "clippy",
+        "passed": true,
+        "detail": "no warnings"
+      },
+      {
+        "name": "cargo test",
+        "passed": true,
+        "detail": "passed"
+      },
+      {
+        "name": "unsafe",
+        "passed": true,
+        "detail": "0 unsafe uses, each with a `// SAFETY:` comment"
+      },
+      {
+        "name": "lockfile",
+        "passed": true,
+        "detail": "warning: Cargo.lock is out of date with Cargo.toml; keep the refreshed one the build wrote"
+      },
+      {
+        "name": "ported",
+        "passed": true,
+        "detail": "nothing in port.rs is `unimplemented!`, `todo!` or only a `panic!`"
+      },
+      {
+        "name": "size",
+        "passed": true,
+        "detail": "454 lines of Rust for 207 lines of Python (2.2x)"
+      },
+      {
+        "name": "error cases",
+        "passed": true,
+        "detail": "the original fails on purpose nowhere"
+      },
+      {
+        "name": "panics",
+        "passed": true,
+        "detail": "no unwrap, expect or panic where the original returns an error"
+      },
+      {
+        "name": "build",
+        "passed": true,
+        "detail": "built C:\\Users\\Administrator\\Desktop\\A\\github\\Ferriton\\rust\\architecture-info-integration\\gated\\callback-thumb-unit\\python\\ferriton_callback_thumb"
+      },
+      {
+        "name": "api",
+        "passed": true,
+        "detail": "exports scenario"
+      },
+      {
+        "name": "behavior",
+        "passed": true,
+        "detail": "1412/1412 recorded cases match"
+      }
+    ]
+  },
+  "ir-nop": {
+    "passed": true,
+    "checks": [
+      {
+        "name": "fmt",
+        "passed": true,
+        "detail": "formatted"
+      },
+      {
+        "name": "clippy",
+        "passed": true,
+        "detail": "no warnings"
+      },
+      {
+        "name": "cargo test",
+        "passed": true,
+        "detail": "passed"
+      },
+      {
+        "name": "unsafe",
+        "passed": true,
+        "detail": "0 unsafe uses, each with a `// SAFETY:` comment"
+      },
+      {
+        "name": "lockfile",
+        "passed": true,
+        "detail": "warning: Cargo.lock is out of date with Cargo.toml; keep the refreshed one the build wrote"
+      },
+      {
+        "name": "ported",
+        "passed": true,
+        "detail": "nothing in port.rs is `unimplemented!`, `todo!` or only a `panic!`"
+      },
+      {
+        "name": "size",
+        "passed": true,
+        "detail": "686 lines of Rust for 470 lines of Python (1.5x)"
+      },
+      {
+        "name": "error cases",
+        "passed": true,
+        "detail": "the original fails on purpose nowhere"
+      },
+      {
+        "name": "panics",
+        "passed": true,
+        "detail": "no unwrap, expect or panic where the original returns an error"
+      },
+      {
+        "name": "build",
+        "passed": true,
+        "detail": "built C:\\Users\\Administrator\\Desktop\\A\\github\\Ferriton\\rust\\architecture-info-integration\\gated\\ir-nop-unit\\python\\ferriton_ir_nop"
+      },
+      {
+        "name": "api",
+        "passed": true,
+        "detail": "exports scenario"
+      },
+      {
+        "name": "behavior",
+        "passed": true,
+        "detail": "3087/3087 recorded cases match"
+      }
+    ]
+  },
+  "block-simplification": {
+    "passed": true,
+    "checks": [
+      {
+        "name": "fmt",
+        "passed": true,
+        "detail": "formatted"
+      },
+      {
+        "name": "clippy",
+        "passed": true,
+        "detail": "no warnings"
+      },
+      {
+        "name": "cargo test",
+        "passed": true,
+        "detail": "passed"
+      },
+      {
+        "name": "unsafe",
+        "passed": true,
+        "detail": "0 unsafe uses, each with a `// SAFETY:` comment"
+      },
+      {
+        "name": "lockfile",
+        "passed": true,
+        "detail": "warning: Cargo.lock is out of date with Cargo.toml; keep the refreshed one the build wrote"
+      },
+      {
+        "name": "ported",
+        "passed": true,
+        "detail": "nothing in port.rs is `unimplemented!`, `todo!` or only a `panic!`"
+      },
+      {
+        "name": "size",
+        "passed": true,
+        "detail": "334 lines of Rust for 95 lines of Python (3.5x)"
+      },
+      {
+        "name": "error cases",
+        "passed": true,
+        "detail": "the original fails on purpose nowhere"
+      },
+      {
+        "name": "panics",
+        "passed": true,
+        "detail": "no unwrap, expect or panic where the original returns an error"
+      },
+      {
+        "name": "build",
+        "passed": true,
+        "detail": "built C:\\Users\\Administrator\\Desktop\\A\\github\\Ferriton\\rust\\architecture-info-integration\\gated\\block-simplification-unit\\python\\ferriton_block_simplification"
+      },
+      {
+        "name": "api",
+        "passed": true,
+        "detail": "exports scenario"
+      },
+      {
+        "name": "behavior",
+        "passed": true,
+        "detail": "1748/1748 recorded cases match"
+      }
+    ]
+  },
+  "concrete-state": {
+    "passed": true,
+    "checks": [
+      {
+        "name": "fmt",
+        "passed": true,
+        "detail": "formatted"
+      },
+      {
+        "name": "clippy",
+        "passed": true,
+        "detail": "no warnings"
+      },
+      {
+        "name": "cargo test",
+        "passed": true,
+        "detail": "passed"
+      },
+      {
+        "name": "unsafe",
+        "passed": true,
+        "detail": "0 unsafe uses, each with a `// SAFETY:` comment"
+      },
+      {
+        "name": "lockfile",
+        "passed": true,
+        "detail": "warning: Cargo.lock is out of date with Cargo.toml; keep the refreshed one the build wrote"
+      },
+      {
+        "name": "ported",
+        "passed": true,
+        "detail": "nothing in port.rs is `unimplemented!`, `todo!` or only a `panic!`"
+      },
+      {
+        "name": "size",
+        "passed": true,
+        "detail": "404 lines of Rust for 2652 lines of Python (0.2x)"
+      },
+      {
+        "name": "error cases",
+        "passed": true,
+        "detail": "the original fails on purpose nowhere"
+      },
+      {
+        "name": "panics",
+        "passed": true,
+        "detail": "no unwrap, expect or panic where the original returns an error"
+      },
+      {
+        "name": "build",
+        "passed": true,
+        "detail": "built C:\\Users\\Administrator\\Desktop\\A\\github\\Ferriton\\rust\\architecture-info-integration\\gated\\concrete-state-unit\\python\\ferriton_concrete_state"
+      },
+      {
+        "name": "api",
+        "passed": true,
+        "detail": "exports scenario, complete"
+      },
+      {
+        "name": "behavior",
+        "passed": true,
+        "detail": "2596/2596 recorded cases match"
+      }
+    ]
+  }
+}

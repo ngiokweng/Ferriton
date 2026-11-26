@@ -1,10 +1,16 @@
 //! ARM Context lifecycle, concrete access and direct solver-free AST simplification.
 #![forbid(unsafe_code)]
 
+mod architecture_info;
 mod concolic;
+mod concrete_state;
 mod cpu;
 mod execution;
+mod explicit_callbacks;
 mod simplification;
+mod sparse_memory;
+mod symbolic_assignment;
+mod taint;
 
 pub use execution::ExecutionFault;
 
@@ -195,6 +201,8 @@ fn apply_instruction_update(
     Ok(())
 }
 
+mod engine_lifecycle;
+
 struct Configured {
     cpu: Cpu,
     symbolic: SymbolicRegistry,
@@ -205,11 +213,14 @@ struct Configured {
 /// Owns the active CPU and the symbolic, taint, mode and callback state.
 pub struct ArmContext {
     state: Option<Configured>,
+    detached_cpu: Option<Cpu>,
+    retired_engines: Vec<(SymbolicRegistry, TaintEngine)>,
     modes: Rc<RefCell<Modes>>,
     ast: ContextHandle,
     callbacks: Callbacks,
     suppressed: [bool; 4],
     concrete_callback_owner: Option<Rc<RefCell<ArmContext>>>,
+    active_register_reads: Vec<Option<Cpu>>,
 }
 
 impl Default for ArmContext {
@@ -312,14 +323,14 @@ impl ArmContext {
     where
         F: FnMut(&mut CallbackContext<'_>, &mut Vec<Instruction>) -> Result<bool, String> + ?Sized,
     {
-        self.state()?;
+        self.cpu()?;
         let filter = filter.ok_or("Architecture::disassembly(): Incorrect filterCallback.")?;
         let capacity_error = || {
             "Context::disassemble_with_filter(): Unable to reserve instruction capacity."
                 .to_string()
         };
         let mut values = Vec::new();
-        while self.state()?.cpu.is_concrete_memory_defined(address, 1) {
+        while self.cpu()?.is_concrete_memory_defined(address, 1) {
             let mut opcode = [0; 16];
             for (offset, byte) in opcode.iter_mut().enumerate() {
                 *byte = u8::try_from(
@@ -355,9 +366,9 @@ impl ArmContext {
         &mut self,
         mut address: u64,
     ) -> Result<BasicBlock, String> {
-        self.state()?;
+        self.cpu()?;
         let mut block = BasicBlock::new();
-        while self.state()?.cpu.is_concrete_memory_defined(address, 1) {
+        while self.cpu()?.is_concrete_memory_defined(address, 1) {
             let mut opcode = [0; 16];
             for (offset, byte) in opcode.iter_mut().enumerate() {
                 *byte = u8::try_from(
@@ -392,7 +403,7 @@ impl ArmContext {
         block: &mut BasicBlock,
         mut address: u64,
     ) -> Result<(), String> {
-        self.state()?;
+        self.cpu()?;
         for instruction in block.instructions_mut() {
             instruction.set_address(address);
             self.disassemble(instruction)?;
@@ -411,13 +422,13 @@ impl ArmContext {
         mut address: u64,
         count: usize,
     ) -> Result<Vec<Instruction>, String> {
-        self.state()?;
+        self.cpu()?;
         let mut result = Vec::new();
         result.try_reserve_exact(count).map_err(|_| {
             "Context::disassemble_memory(): Unable to reserve instruction capacity.".to_string()
         })?;
         for _ in 0..count {
-            if !self.state()?.cpu.is_concrete_memory_defined(address, 1) {
+            if !self.cpu()?.is_concrete_memory_defined(address, 1) {
                 break;
             }
             let mut opcode = [0; 16];
@@ -444,7 +455,7 @@ impl ArmContext {
     }
 
     fn disassemble_live(&mut self, mut instruction: LiveInstruction<'_>) -> Result<(), String> {
-        self.state()?;
+        self.cpu()?;
         let size = instruction.edit(|value| value.size() as usize)?;
         if size > 16 {
             return Err(
@@ -476,32 +487,34 @@ impl ArmContext {
         }
         let (code, address) =
             instruction.edit(|value| (*value.opcode_buffer(), value.address()))?;
-        self.state_mut()?.cpu.disassemble_updates(
-            &code[..size],
-            address,
-            selected_thumb,
-            |update| instruction.edit(|value| apply_instruction_update(value, update))?,
-        )
+        self.cpu_mut()?
+            .disassemble_updates(&code[..size], address, selected_thumb, |update| {
+                instruction.edit(|value| apply_instruction_update(value, update))?
+            })
     }
 
     pub fn new() -> Self {
         let modes = AstContext::default_modes();
         Self {
             state: None,
+            detached_cpu: None,
+            retired_engines: Vec::new(),
             ast: AstContext::shared(modes.clone()),
             modes,
             callbacks: Callbacks::default(),
             suppressed: [false; 4],
             concrete_callback_owner: None,
+            active_register_reads: Vec::new(),
         }
     }
 
     pub fn architecture(&self) -> Option<Architecture> {
-        self.state.as_ref().map(|state| state.cpu.architecture())
+        self.cpu().ok().map(Cpu::architecture)
     }
 
     pub fn set_architecture(&mut self, arch: Architecture) {
         self.replace_engines(Cpu::new(arch));
+        self.concrete_callback_owner = None;
     }
 
     /// Select using the pinned Triton architecture discriminant.
@@ -518,21 +531,42 @@ impl ArmContext {
     /// Zero physical registers and memory while retaining engines, callbacks and suppression.
     /// Return unit on success, or the architecture error when this Context is unconfigured.
     pub fn clear_architecture(&mut self) -> Result<(), String> {
-        self.state_mut()?.cpu.clear();
+        self.cpu_mut()?.clear();
         Ok(())
     }
 
     pub fn reset(&mut self) {
-        if let Some(mut state) = self.state.take() {
-            state.cpu.clear();
-            self.replace_engines(state.cpu);
+        if self.architecture().is_some() {
+            self.remove_engines();
+            if let Some(mut cpu) = self.detached_cpu.take() {
+                cpu.clear();
+                self.install_engines(cpu);
+            }
             self.clear_callbacks();
             self.modes.borrow_mut().clear_modes();
         }
     }
 
     fn replace_engines(&mut self, cpu: Cpu) {
+        let previous = self
+            .active_register_reads
+            .iter()
+            .any(Option::is_none)
+            .then(|| self.cpu().ok().map(Cpu::concrete_snapshot))
+            .flatten();
+        if let Some(previous) = previous {
+            for read in &mut self.active_register_reads {
+                if read.is_none() {
+                    *read = Some(previous.concrete_snapshot());
+                }
+            }
+        }
+        self.detached_cpu = None;
         self.ast = AstContext::shared(self.modes.clone());
+        self.install_engines(cpu);
+    }
+
+    fn install_engines(&mut self, cpu: Cpu) {
         let symbolic = SymbolicRegistry::new(self.modes.clone(), self.ast.clone());
         let taint = TaintEngine::new(&symbolic);
         self.state = Some(Configured {
@@ -544,11 +578,14 @@ impl ArmContext {
     }
 
     fn state(&self) -> Result<&Configured, String> {
-        self.state.as_ref().ok_or_else(|| UNCONFIGURED.into())
+        self.state
+            .as_ref()
+            .ok_or_else(|| self.missing_state().into())
     }
 
     fn state_mut(&mut self) -> Result<&mut Configured, String> {
-        self.state.as_mut().ok_or_else(|| UNCONFIGURED.into())
+        let error = self.missing_state();
+        self.state.as_mut().ok_or_else(|| error.into())
     }
 
     pub fn ast_context(&self) -> ContextHandle {
@@ -570,24 +607,26 @@ impl ArmContext {
 
     /// Return the current ARM32 Thumb flag, or false for AArch64/unconfigured state.
     pub fn is_thumb(&self) -> bool {
-        self.state
-            .as_ref()
-            .is_some_and(|state| state.cpu.is_thumb())
+        self.cpu().is_ok_and(Cpu::is_thumb)
     }
 
     /// Set ARM32's Thumb flag without writing the PC; ignore other/unconfigured targets.
     pub fn set_thumb(&mut self, thumb: bool) {
-        if let Some(state) = &mut self.state {
-            state.cpu.set_thumb(thumb);
+        if let Ok(cpu) = self.cpu_mut() {
+            cpu.set_thumb(thumb);
         }
     }
 
+    /// Return the selected CPU's general-register width, or zero before selection.
     pub fn gpr_bit_size(&self) -> Result<u32, String> {
-        Ok(self.state()?.cpu.gpr_bit_size())
+        Ok(self.cpu().map_or(0, Cpu::gpr_bit_size))
     }
 
+    /// Resolve `name` through the selected CPU, returning its native lookup or guard error.
     pub fn register(&self, name: &str) -> Result<Register, String> {
-        self.state()?.cpu.register(name)
+        self.cpu()
+            .map_err(|_| "Architecture::getRegister(): You must define an architecture.")?
+            .register(name)
     }
 
     pub fn on_memory_read(
@@ -780,8 +819,18 @@ impl ArmContext {
             return owner
                 .try_borrow_mut()
                 .map_err(|_| "Concrete callback owner is already borrowed.")?
-                .dispatch(enabled, kind, select, call);
+                .dispatch_local(enabled, kind, select, call);
         }
+        self.dispatch_local(enabled, kind, select, call)
+    }
+
+    fn dispatch_local<F: ?Sized>(
+        &mut self,
+        enabled: bool,
+        kind: CallbackKind,
+        select: fn(&Callbacks) -> &Entries<F>,
+        call: impl Fn(&F, &mut CallbackContext<'_>) -> Result<(), String>,
+    ) -> Result<(), String> {
         let slot = match kind {
             CallbackKind::MemoryRead => 0,
             CallbackKind::RegisterRead => 1,
@@ -816,16 +865,23 @@ impl ArmContext {
         register: &Register,
         callbacks: bool,
     ) -> Result<BigUint, String> {
-        self.state()?;
-        self.dispatch(
+        self.cpu()?;
+        self.active_register_reads.push(None);
+        let dispatched = self.dispatch(
             callbacks,
             CallbackKind::RegisterRead,
             |c| &c.register_read,
             |hook, owner| hook(owner, register),
-        )?;
-        self.state_mut()?
-            .cpu
-            .read_concrete_register_value(register.get_id())
+        );
+        let mut retired = self.active_register_reads.pop().flatten();
+        dispatched?;
+        // A callback can replace the CPU whose read is suspended. Keep its physical
+        // state safely rather than following a freed native CPU or the replacement.
+        let cpu = match retired.as_mut() {
+            Some(cpu) => cpu,
+            None => self.cpu_mut()?,
+        };
+        cpu.read_concrete_register_value(register.get_id())
             .map_err(|error| {
                 error.replace(
                     "Cpu::getRegister(): Invalid register for this architecture.",
@@ -840,8 +896,7 @@ impl ArmContext {
         value: &BigUint,
         callbacks: bool,
     ) -> Result<(), String> {
-        self.state()?
-            .cpu
+        self.cpu()?
             .validate_register_write(register.get_bit_size(), value)?;
         self.dispatch(
             callbacks,
@@ -849,12 +904,9 @@ impl ArmContext {
             |c| &c.register_write,
             |hook, owner| hook(owner, register, value),
         )?;
-        let state = self.state_mut()?;
-        state
-            .cpu
+        self.cpu_mut()?
             .write_concrete_register_value(register.get_id(), value)?;
-        state.symbolic.concretize_register(&state.cpu, register);
-        Ok(())
+        self.concretize_register(register)
     }
 
     pub fn read_memory(
@@ -872,9 +924,9 @@ impl ArmContext {
         memory: &mut MemoryAccess,
         callbacks: bool,
     ) -> Result<BigUint, String> {
-        self.state()?;
+        self.cpu()?;
         self.dispatch_memory_read(memory, callbacks)?;
-        self.state()?.cpu.read_memory(memory)
+        self.cpu()?.read_memory(memory)
     }
 
     fn dispatch_memory_read(
@@ -887,8 +939,16 @@ impl ArmContext {
             return owner
                 .try_borrow_mut()
                 .map_err(|_| "Concrete callback owner is already borrowed.")?
-                .dispatch_memory_read(memory, callbacks);
+                .dispatch_memory_read_local(memory, callbacks);
         }
+        self.dispatch_memory_read_local(memory, callbacks)
+    }
+
+    fn dispatch_memory_read_local(
+        &mut self,
+        memory: &mut MemoryAccess,
+        callbacks: bool,
+    ) -> Result<(), String> {
         let slot = CallbackKind::MemoryRead as usize;
         if callbacks && !self.suppressed[slot] {
             let mut index = 0;
@@ -916,7 +976,7 @@ impl ArmContext {
         self.dispatch_memory_read(&mut temporary, true)?;
         // Native's address overload refreshes the temporary LEA but looks up
         // its captured address, independently of edits to that operand.
-        self.state()?.cpu.read_concrete_memory_value(address, 1)
+        self.cpu()?.read_concrete_memory_value(address, 1)
     }
 
     /// Read a decorated register AST after callbacks have selected its current owner.
@@ -929,7 +989,7 @@ impl ArmContext {
             .register_ast_from_value(&state.cpu, register, value)?;
         let context = self.ast.clone();
         SymbolicRegistry::decorate_register_ast_with_reader(&context, register, node, |id| {
-            let extra = self.state()?.cpu.get_register(id)?;
+            let extra = self.cpu()?.get_register(id)?;
             self.register_ast(&extra)
         })
     }
@@ -939,7 +999,7 @@ impl ArmContext {
         self.state.as_ref().ok_or(NO_SYMBOLIC)?;
         let context = self.ast.clone();
         SymbolicRegistry::immediate_ast_with_reader(&context, immediate, |id| {
-            let register = self.state()?.cpu.get_register(id)?;
+            let register = self.cpu()?.get_register(id)?;
             self.register_ast(&register)
         })
     }
@@ -1085,7 +1145,7 @@ impl ArmContext {
             let at = address.wrapping_add(u64::from(offset));
             let expression = if self.is_mode_enabled(Mode::MemoryArray) {
                 let cell = {
-                    let width = self.state()?.cpu.gpr_bit_size();
+                    let width = self.cpu()?.gpr_bit_size();
                     let index = SymbolicRegistry::instruction_store_index(
                         &self.ast,
                         memory,
@@ -1127,7 +1187,7 @@ impl ArmContext {
                 .install_memory_byte(at, expression)?;
         }
         for register in [memory.segment(), memory.base(), memory.index()] {
-            if self.state()?.cpu.get_register(register.get_id()).is_ok() {
+            if self.cpu()?.get_register(register.get_id()).is_ok() {
                 let input = self.register_ast(register)?;
                 instruction
                     .edit_expression(|value| value.reads_mut().insert(register, Some(&input)))?;
@@ -1228,7 +1288,7 @@ impl ArmContext {
         let node = self.memory_ast(memory)?;
         instruction.loads_mut().insert(memory, Some(&node));
         for register in [memory.segment(), memory.base(), memory.index()] {
-            if self.state()?.cpu.get_register(register.get_id()).is_ok() {
+            if self.cpu()?.get_register(register.get_id()).is_ok() {
                 self.register_ast_for_instruction(instruction, register)?;
             }
         }
@@ -1296,7 +1356,7 @@ impl ArmContext {
         size: usize,
         callbacks: bool,
     ) -> Result<Vec<u8>, String> {
-        let cpu = &self.state()?.cpu;
+        let cpu = self.cpu()?;
         if !callbacks
             || (self.concrete_callback_owner.is_none()
                 && (self.suppressed[CallbackKind::MemoryRead as usize]
@@ -1315,14 +1375,14 @@ impl ArmContext {
         value: &BigUint,
         callbacks: bool,
     ) -> Result<(), String> {
-        self.state()?.cpu.validate_memory_write(memory, value)?;
+        self.cpu()?.validate_memory_write(memory, value)?;
         self.dispatch(
             callbacks,
             CallbackKind::MemoryWrite,
             |c| &c.memory_write,
             |hook, owner| hook(owner, memory, value),
         )?;
-        self.state_mut()?.cpu.write_memory(memory, value)
+        self.cpu_mut()?.write_memory(memory, value)
     }
 
     pub fn write_memory(
@@ -1349,7 +1409,7 @@ impl ArmContext {
         bytes: &[u8],
         callbacks: bool,
     ) -> Result<(), String> {
-        self.state()?;
+        self.cpu()?;
         if callbacks
             && (self.concrete_callback_owner.is_some()
                 || (!self.suppressed[CallbackKind::MemoryWrite as usize]
@@ -1359,9 +1419,7 @@ impl ArmContext {
                 self.write_physical(&MemoryAccess::new(at, 1)?, &BigUint::from(byte), true)?;
             }
         } else {
-            self.state_mut()?
-                .cpu
-                .write_concrete_memory_area(address, bytes);
+            self.cpu_mut()?.write_concrete_memory_area(address, bytes);
         }
         self.sync_memory(address, bytes.len())
     }
@@ -1373,6 +1431,9 @@ impl ArmContext {
     }
 
     fn sync_memory(&mut self, address: u64, size: usize) -> Result<(), String> {
+        if size != 0 {
+            self.state.as_ref().ok_or(NO_SYMBOLIC)?;
+        }
         for at in addresses(address, size) {
             if self.is_mode_enabled(Mode::MemoryArray) {
                 // The physical pass is complete. The read may reenter Context or
@@ -1381,7 +1442,7 @@ impl ArmContext {
                 let array = match self.state()?.symbolic.current_memory_array() {
                     Some(array) => array,
                     None => {
-                        let width = self.state()?.cpu.gpr_bit_size();
+                        let width = self.cpu()?.gpr_bit_size();
                         let root = AstContext::array(&self.ast, width);
                         let array =
                             self.new_expression_with_callbacks(Some(&root), 2, String::new())?;
@@ -1406,18 +1467,14 @@ impl ArmContext {
         Ok(())
     }
 
+    /// Erase `memory`'s physical bytes, retaining analysis state or returning a CPU error.
     pub fn clear_memory(&mut self, memory: &MemoryAccess) -> Result<(), String> {
-        self.state_mut()?
-            .cpu
-            .clear_concrete_memory(memory.address(), memory.size() as usize);
-        Ok(())
+        self.clear_memory_area(memory.address(), memory.size() as usize)
     }
 
+    /// Return whether every byte in `memory` exists, or the missing-architecture error.
     pub fn is_memory_defined(&self, memory: &MemoryAccess) -> Result<bool, String> {
-        Ok(self
-            .state()?
-            .cpu
-            .is_concrete_memory_defined(memory.address(), memory.size() as usize))
+        self.is_memory_area_defined(memory.address(), memory.size() as usize)
     }
 
     pub fn symbolic_registry(&self) -> Result<&SymbolicRegistry, String> {
@@ -1429,7 +1486,9 @@ impl ArmContext {
         &self,
         id: ferriton_architecture_values_core::RegisterId,
     ) -> Result<Register, String> {
-        self.state()?.cpu.get_register(id)
+        self.cpu()
+            .map_err(|_| "Architecture::getRegister(): You must define an architecture.")?
+            .get_register(id)
     }
 
     /// Borrow the callback-free registry; release it before requesting callback dispatch.
@@ -1457,14 +1516,19 @@ impl ArmContext {
     pub fn symbolic_expressions(
         &mut self,
     ) -> Result<std::collections::HashMap<u64, ExpressionHandle>, String> {
-        Ok(self.state_mut()?.symbolic.expressions())
+        Ok(self
+            .state
+            .as_mut()
+            .ok_or(NO_SYMBOLIC)?
+            .symbolic
+            .expressions())
     }
 
     /// Snapshot live variables using the registry's existing weak-owner cleanup.
     pub fn symbolic_variables(
         &mut self,
     ) -> Result<std::collections::BTreeMap<usize, VariableHandle>, String> {
-        Ok(self.state_mut()?.symbolic.variables())
+        Ok(self.state.as_mut().ok_or(NO_SYMBOLIC)?.symbolic.variables())
     }
 
     /// Seed a volatile expression without invoking symbolic callbacks.
@@ -1476,30 +1540,6 @@ impl ArmContext {
         self.state_mut()?
             .symbolic
             .new_expression(Some(root), 2, comment)
-    }
-
-    pub fn taint_engine(&self) -> Result<&TaintEngine, String> {
-        Ok(&self.state()?.taint)
-    }
-
-    /// Set `register`'s parent taint to `enabled`, returning its resulting taint state.
-    pub fn set_register_taint(
-        &mut self,
-        register: &Register,
-        enabled: bool,
-    ) -> Result<bool, String> {
-        Ok(self
-            .state_mut()?
-            .taint
-            .set_register_taint(register, enabled))
-    }
-
-    pub fn set_memory_taint(
-        &mut self,
-        memory: &MemoryAccess,
-        enabled: bool,
-    ) -> Result<bool, String> {
-        Ok(self.state_mut()?.taint.set_memory_taint(memory, enabled))
     }
 
     /// Symbolize the pre-read range with `alias`, returning its outer variable.
@@ -1539,7 +1579,7 @@ impl ArmContext {
                 let array = match self.state()?.symbolic.current_memory_array() {
                     Some(array) => array,
                     None => {
-                        let root = AstContext::array(&self.ast, self.state()?.cpu.gpr_bit_size());
+                        let root = AstContext::array(&self.ast, self.cpu()?.gpr_bit_size());
                         let array =
                             self.new_expression_with_callbacks(Some(&root), 2, String::new())?;
                         self.state_mut()?.symbolic.install_memory_array(&array);
@@ -1606,8 +1646,7 @@ impl ArmContext {
             .symbolic
             .begin_register_symbolization(register, alias)?;
         let is_flag = self
-            .state()?
-            .cpu
+            .cpu()?
             .get_register(register.get_id())
             .is_ok_and(|canonical| canonical.get_bit_size() == 1);
         let root = SymbolicRegistry::insert_register_ast_with_reader(
@@ -1647,8 +1686,7 @@ impl ArmContext {
         value: &BigUint,
     ) -> Result<(), String> {
         // Ordinary Context writes concretize the owner; these native raw writes must retain it.
-        self.state()?
-            .cpu
+        self.cpu()?
             .validate_register_write(register.get_bit_size(), value)?;
         self.dispatch(
             true,
@@ -1656,8 +1694,7 @@ impl ArmContext {
             |c| &c.register_write,
             |hook, owner| hook(owner, register, value),
         )?;
-        self.state_mut()?
-            .cpu
+        self.cpu_mut()?
             .write_concrete_register_value(register.get_id(), value)
     }
 
@@ -1677,12 +1714,12 @@ impl ArmContext {
         &mut self,
         register: &Register,
     ) -> Result<Option<ExpressionHandle>, String> {
-        let state = self.state_mut()?;
+        let state = self.state.as_mut().ok_or(NO_SYMBOLIC)?;
         state.symbolic.symbolic_register(&state.cpu, register)
     }
 
     pub fn is_register_symbolized(&mut self, register: &Register) -> Result<bool, String> {
-        let state = self.state_mut()?;
+        let state = self.state.as_mut().ok_or(NO_SYMBOLIC)?;
         state.symbolic.is_register_symbolized(&state.cpu, register)
     }
 
@@ -2140,7 +2177,7 @@ impl CallbackContext<'_> {
         self.owner.taint_engine()
     }
 
-    /// Set the owner's `memory` taint during a callback and return the resulting state.
+    /// Set the owner's `memory` taint during a callback and return the requested flag.
     pub fn set_memory_taint(
         &mut self,
         memory: &MemoryAccess,
@@ -2252,8 +2289,7 @@ impl CallbackContext<'_> {
     /// Write through the CPU directly, bypassing dispatch and symbolic synchronization.
     pub fn write_raw_byte(&mut self, address: u64, value: u8) -> Result<(), String> {
         self.owner
-            .state_mut()?
-            .cpu
+            .cpu_mut()?
             .write_concrete_memory_area(address, &[value]);
         Ok(())
     }

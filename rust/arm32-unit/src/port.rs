@@ -277,6 +277,18 @@ pub struct Arm32Cpu {
 }
 
 impl Arm32Cpu {
+    /// Copy `source` physical registers, sparse bytes and tags, retaining this CPU's Thumb/IT state.
+    pub fn assign_concrete_state(&mut self, source: &Self) {
+        self.cpu.registers.clone_from(&source.cpu.registers);
+        self.cpu.memory.clone_from(&source.cpu.memory);
+        self.cpu.exclusive.clone_from(&source.cpu.exclusive);
+    }
+
+    /// Borrow every defined physical byte, including explicitly stored zeros.
+    pub fn concrete_memory(&self) -> &BTreeMap<u64, u8> {
+        &self.cpu.memory
+    }
+
     /// Snapshot physical registers, memory and exclusive tags, with fresh ARM decoder state.
     /// Native CPU assignment omits Thumb and IT state; copying them changes block simplification.
     pub fn concrete_snapshot(&self) -> Self {

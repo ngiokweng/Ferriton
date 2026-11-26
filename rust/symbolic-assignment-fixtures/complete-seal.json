@@ -1,0 +1,10 @@
+{
+  "cases": 3671,
+  "native_repeats": 2,
+  "sha256": {
+    "rust/reference/symbolic_assignment_complete.py": "428aeb533c96ead2b82b79ee6235ff695d510a49cf7fe19a81fa511ac66d6df3",
+    "rust/symbolic-assignment-fixtures/complete-inputs.jsonl": "787c8a015ba435df510b9fe25e9c80d36ee607239a9b2b63b3084f2aedd571e5",
+    "rust/symbolic-assignment-integration/complete-record/recorded-from.json": "fb40ad655ae25e85e0030a1a8f1b7799f0c61b7174aa36f71dc23f5f1b68b4c3",
+    "rust/symbolic-assignment-integration/complete-record/cases.jsonl": "14c5b7229a765370cdac32400bf2bb1527c76da9c09c83f17c79dc15821127c1"
+  }
+}

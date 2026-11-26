@@ -20,7 +20,11 @@ impl ArmContext {
         let mut temporary = Self::new();
         temporary.replace_engines(cpu.concrete_snapshot());
         let mut owner = Rc::new(RefCell::new(std::mem::take(self)));
-        temporary.concrete_callback_owner = Some(owner.clone());
+        temporary.concrete_callback_owner = owner
+            .borrow()
+            .concrete_callback_owner
+            .clone()
+            .or_else(|| Some(owner.clone()));
         let result = temporary.eliminate_dead_stores(block, padding);
         drop(temporary);
         // Only the temporary dispatcher can borrow this private owner. Every Result path

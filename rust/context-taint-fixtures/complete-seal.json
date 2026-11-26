@@ -1,0 +1,13 @@
+{
+  "cases": 935,
+  "native_repeats": 2,
+  "sha256": {
+    "rust/context-taint-unit/cases.jsonl": "c448ce0e0b08e15624ed0c4c43aabfd73a7d46fab31da1aa30413fe36f2de6eb",
+    "rust/context-taint-unit/recorded-from.json": "73c35e0ffb154fa95f043f5d7256361c705d1a91a18ea9a71de56f8f19854ec2",
+    "rust/reference/context_taint_complete.py": "38d402b61047f4265daab21178172a1d1346aafe43cb6c0827d6424534475270",
+    "rust/context-taint-fixtures/complete-inputs.jsonl": "2aa7da88791b4f2aacfd1def1f89a412e4f488d0509b5b518d00de317b52fbe4",
+    "rust/context-taint-fixtures/native/observe.cpp": "9edc798c12e27ab9a768016c310198466308174fc6f2ce63c11fbd3640c2a2b3",
+    "rust/context-taint-fixtures/native/CMakeLists.txt": "ccc779b7e52a8fe19bb2e93b7db3a6d699e548625a68d8ec8228ca86c560923c",
+    "rust/context-taint-fixtures/native-build/Release/_context_taint_oracle.pyd": "41996fb18628eeebb3a61a35eb6079415c0c09842ef3333bd2fbd54b2d1cd91a"
+  }
+}

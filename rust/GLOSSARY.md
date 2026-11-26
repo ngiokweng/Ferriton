@@ -183,3 +183,75 @@ than projecting expression dependencies onto retained bits.
   retained symbolic input and its original physical location. Value/path APIs
   reevaluate retained graphs; recorded taken metadata and physical output stay
   tied to the earlier execution until the caller executes or writes again.
+
+## Context taint capability (ADR-130)
+
+- **Taint membership**: parent-register and wrapping byte-address sets exposed
+  by `tainted_registers` and `tainted_memory`; independent of physical values.
+- **Expression taint**: a live expression's own flag, enumerated by
+  `tainted_symbolic_expressions`; direct membership setters do not synchronize it.
+- **Pointer taint query**: `is_memory_tainted` includes base/index/segment parent
+  taint when configured; `is_memory_range_tainted` checks raw bytes only.
+- **Manual propagation**: `taint_assignment` and `taint_union` edit the live
+  execution owner and retain native overlap, width and returned-flag behavior.
+
+## Context symbolic assignment (ADR-131)
+
+- **Manual assignment**: `assign_register_expression` and `assign_memory_expression`
+  inject a retained AST expression without creating instruction metadata.
+- **Branch-selected array publication**: the memory assignment branch captured
+  before callbacks determines the byte's array-root update, even if modes change.
+- **Symbolic byte membership**: `is_memory_symbolized` and
+  `is_memory_range_symbolized` inspect byte-owner ASTs without concrete reads.
+- **Live assignment root**: later extracts and final memory SET read the source
+  expression's current AST after earlier allocation callbacks may replace it.
+
+## Concrete-state transplant (ADR-132)
+
+- **Concrete transplant**: `set_concrete_state` copies CPU storage/tags then clears
+  target symbolic bindings, retaining target analysis and decoder state.
+- **Captured callback object**: the source CPU's concrete callback owner at copy
+  time; later copies into that Context do not redirect earlier destinations.
+- **Sparse physical memory**: `concrete_memory` includes defined zero-valued bytes
+  and excludes missing bytes; iteration order is independent of native hash order.
+- **Retired register-read CPU**: a physical snapshot retained if callbacks replace
+  the CPU of an active register read; a safe Rust lifetime boundary.
+
+## Runtime architecture inspection (ADR-133)
+
+- **Register count**: native global register-ID bound, not selected inventory size.
+- **Canonical parent**: parent resolved from CPU metadata for an ID; a supplied
+  Register value instead resolves the parent ID stored in that value.
+- **Raw NOP**: a fresh Instruction containing architecture/Thumb-selected bytes
+  and default metadata; it does not consume decoder state before processing.
+- **Owned inventory**: ID-sorted Register snapshots, independent of CPU lifetime,
+  preserving membership without promising native pointer-set iteration order.
+
+## Reusable analysis sessions (ADR-134)
+
+- **Detached CPU**: a selected, physically intact ARM CPU after analysis engines
+  are removed; metadata, reads and disassembly remain available.
+- **Engine removal**: destruction of active analysis state and replacement of AST
+  context, retaining CPU, modes, callbacks and decoder state.
+- **Direct initialization**: fresh engines over the same CPU and AST context,
+  restarting IDs while retaining displaced graph owners and native collisions.
+- **Session reset**: engine removal/recreation followed by physical-state,
+  callback and mode clearing; an unconfigured owner remains unchanged.
+
+## Sparse memory images (ADR-135)
+
+- **Defined range**: every physical byte has sparse-map membership, including zero
+  values; an empty range is defined after the architecture guard.
+- **Physical invalidation**: `clear_memory_area` erases an address/length range,
+  preserving symbolic bindings, taint, exclusive tags and concrete callbacks.
+- **Image reload**: area publication followed by symbolic concretization, with
+  native partial writes retained on callback or missing-engine errors.
+
+## Explicit concrete callbacks (ADR-136)
+
+- **Explicit GET event**: `process_memory_callbacks` or `process_register_callbacks`
+  dispatches the corresponding local callbacks without performing a physical read.
+- **Lazy input**: externally sourced concrete state installed by a GET callback
+  before an ARM consumer executes.
+- **Local callback owner**: the Context whose callback container receives an explicit
+  event, independently of the callback owner captured by a copied CPU.

@@ -1,0 +1,3829 @@
+{
+  "passed": true,
+  "capability": "Concrete-state transplant and ARM consumers",
+  "cases": 2596,
+  "diff": {
+    "total": 2596,
+    "passed": 2596,
+    "failed": 0,
+    "missing": [],
+    "mismatches": [],
+    "trend": {
+      "passed": [
+        426,
+        1424,
+        2596,
+        2596
+      ],
+      "total": 2596,
+      "stalled": false
+    }
+  },
+  "gate": {
+    "passed": true,
+    "checks": [
+      {
+        "name": "fmt",
+        "passed": true,
+        "detail": "formatted"
+      },
+      {
+        "name": "clippy",
+        "passed": true,
+        "detail": "no warnings"
+      },
+      {
+        "name": "cargo test",
+        "passed": true,
+        "detail": "passed"
+      },
+      {
+        "name": "unsafe",
+        "passed": true,
+        "detail": "0 unsafe uses, each with a `// SAFETY:` comment"
+      },
+      {
+        "name": "lockfile",
+        "passed": true,
+        "detail": "warning: no Cargo.lock yet; keep the one the build writes, so builds are reproducible"
+      },
+      {
+        "name": "ported",
+        "passed": true,
+        "detail": "nothing in port.rs is `unimplemented!`, `todo!` or only a `panic!`"
+      },
+      {
+        "name": "size",
+        "passed": true,
+        "detail": "404 lines of Rust for 2652 lines of Python (0.2x)"
+      },
+      {
+        "name": "error cases",
+        "passed": true,
+        "detail": "the original fails on purpose nowhere"
+      },
+      {
+        "name": "panics",
+        "passed": true,
+        "detail": "no unwrap, expect or panic where the original returns an error"
+      },
+      {
+        "name": "build",
+        "passed": true,
+        "detail": "built C:\\Users\\Administrator\\Desktop\\A\\github\\Ferriton\\rust\\concrete-state-unit\\python\\ferriton_concrete_state"
+      },
+      {
+        "name": "api",
+        "passed": true,
+        "detail": "exports scenario, complete"
+      },
+      {
+        "name": "behavior",
+        "passed": true,
+        "detail": "2596/2596 recorded cases match"
+      }
+    ]
+  },
+  "workspace": {
+    "fmt": {
+      "passed": true
+    },
+    "check": {
+      "passed": true
+    },
+    "clippy": {
+      "passed": true
+    },
+    "tests": {
+      "passed": true,
+      "passed_tests": 1270
+    },
+    "debug": {
+      "passed": true
+    },
+    "release": {
+      "passed": true
+    }
+  },
+  "retained": {
+    "adapters": 77,
+    "cases": 308798,
+    "replays": {
+      "aarch64_arithmetic": {
+        "native": 15091,
+        "binary_pin_rebindings": 0,
+        "rust": 15091,
+        "run_id": "1074b5d1020756c4d6c6fc620fccd49c0b591d172556ed9e6679e4d066de1673"
+      },
+      "aarch64_bitops": {
+        "native": 22411,
+        "binary_pin_rebindings": 0,
+        "rust": 22411,
+        "run_id": "1074b5d1020756c4d6c6fc620fccd49c0b591d172556ed9e6679e4d066de1673"
+      },
+      "aarch64_comparison": {
+        "native": 21139,
+        "binary_pin_rebindings": 0,
+        "rust": 21139,
+        "run_id": "1074b5d1020756c4d6c6fc620fccd49c0b591d172556ed9e6679e4d066de1673"
+      },
+      "aarch64_controlflow": {
+        "native": 6811,
+        "binary_pin_rebindings": 0,
+        "rust": 6811,
+        "run_id": "1074b5d1020756c4d6c6fc620fccd49c0b591d172556ed9e6679e4d066de1673"
+      },
+      "aarch64_dataflow": {
+        "native": 5206,
+        "binary_pin_rebindings": 0,
+        "rust": 5206,
+        "run_id": "1074b5d1020756c4d6c6fc620fccd49c0b591d172556ed9e6679e4d066de1673"
+      },
+      "aarch64_memory": {
+        "native": 10561,
+        "binary_pin_rebindings": 0,
+        "rust": 10561,
+        "run_id": "1074b5d1020756c4d6c6fc620fccd49c0b591d172556ed9e6679e4d066de1673"
+      },
+      "aarch64_select": {
+        "native": 22099,
+        "binary_pin_rebindings": 0,
+        "rust": 22099,
+        "run_id": "1074b5d1020756c4d6c6fc620fccd49c0b591d172556ed9e6679e4d066de1673"
+      },
+      "aarch64_simd": {
+        "native": 11491,
+        "binary_pin_rebindings": 0,
+        "rust": 11491,
+        "run_id": "1074b5d1020756c4d6c6fc620fccd49c0b591d172556ed9e6679e4d066de1673"
+      },
+      "aarch64_system": {
+        "native": 5395,
+        "binary_pin_rebindings": 0,
+        "rust": 5395,
+        "run_id": "1074b5d1020756c4d6c6fc620fccd49c0b591d172556ed9e6679e4d066de1673"
+      },
+      "aarch64": {
+        "native": 201,
+        "binary_pin_rebindings": 0,
+        "rust": 201,
+        "run_id": "1074b5d1020756c4d6c6fc620fccd49c0b591d172556ed9e6679e4d066de1673"
+      },
+      "architecture_values": {
+        "native": 2049,
+        "binary_pin_rebindings": 1,
+        "rust": 2049,
+        "run_id": "1074b5d1020756c4d6c6fc620fccd49c0b591d172556ed9e6679e4d066de1673"
+      },
+      "arm_field": {
+        "native": 14879,
+        "binary_pin_rebindings": 0,
+        "rust": 14879,
+        "run_id": "1074b5d1020756c4d6c6fc620fccd49c0b591d172556ed9e6679e4d066de1673"
+      },
+      "arm_operands": {
+        "native": 1815,
+        "binary_pin_rebindings": 0,
+        "rust": 1815,
+        "run_id": "1074b5d1020756c4d6c6fc620fccd49c0b591d172556ed9e6679e4d066de1673"
+      },
+      "arm32_completion": {
+        "native": 5883,
+        "binary_pin_rebindings": 0,
+        "rust": 5883,
+        "run_id": "1074b5d1020756c4d6c6fc620fccd49c0b591d172556ed9e6679e4d066de1673"
+      },
+      "arm32_execution": {
+        "native": 13663,
+        "binary_pin_rebindings": 0,
+        "rust": 13663,
+        "run_id": "1074b5d1020756c4d6c6fc620fccd49c0b591d172556ed9e6679e4d066de1673"
+      },
+      "arm32_integer": {
+        "native": 17159,
+        "binary_pin_rebindings": 0,
+        "rust": 17159,
+        "run_id": "1074b5d1020756c4d6c6fc620fccd49c0b591d172556ed9e6679e4d066de1673"
+      },
+      "arm32_memory": {
+        "native": 9051,
+        "binary_pin_rebindings": 0,
+        "rust": 9051,
+        "run_id": "1074b5d1020756c4d6c6fc620fccd49c0b591d172556ed9e6679e4d066de1673"
+      },
+      "arm32": {
+        "native": 802,
+        "binary_pin_rebindings": 0,
+        "rust": 802,
+        "run_id": "1074b5d1020756c4d6c6fc620fccd49c0b591d172556ed9e6679e4d066de1673"
+      },
+      "ast_array": {
+        "native": 166,
+        "binary_pin_rebindings": 1,
+        "rust": 166,
+        "run_id": "1074b5d1020756c4d6c6fc620fccd49c0b591d172556ed9e6679e4d066de1673"
+      },
+      "ast_bitvector": {
+        "native": 3227,
+        "binary_pin_rebindings": 1,
+        "rust": 3227,
+        "run_id": "1074b5d1020756c4d6c6fc620fccd49c0b591d172556ed9e6679e4d066de1673"
+      },
+      "ast_foundation": {
+        "native": 879,
+        "binary_pin_rebindings": 1,
+        "rust": 879,
+        "run_id": "1074b5d1020756c4d6c6fc620fccd49c0b591d172556ed9e6679e4d066de1673"
+      },
+      "ast_predicate": {
+        "native": 1554,
+        "binary_pin_rebindings": 1,
+        "rust": 1554,
+        "run_id": "1074b5d1020756c4d6c6fc620fccd49c0b591d172556ed9e6679e4d066de1673"
+      },
+      "ast_statement": {
+        "native": 994,
+        "binary_pin_rebindings": 1,
+        "rust": 994,
+        "run_id": "1074b5d1020756c4d6c6fc620fccd49c0b591d172556ed9e6679e4d066de1673"
+      },
+      "ast_transform": {
+        "native": 2081,
+        "binary_pin_rebindings": 1,
+        "rust": 2081,
+        "run_id": "1074b5d1020756c4d6c6fc620fccd49c0b591d172556ed9e6679e4d066de1673"
+      },
+      "basic_block": {
+        "native": 1431,
+        "binary_pin_rebindings": 0,
+        "rust": 1431,
+        "run_id": "1074b5d1020756c4d6c6fc620fccd49c0b591d172556ed9e6679e4d066de1673"
+      },
+      "block_disassembly": {
+        "native": 1688,
+        "binary_pin_rebindings": 0,
+        "rust": 1688,
+        "run_id": "1074b5d1020756c4d6c6fc620fccd49c0b591d172556ed9e6679e4d066de1673"
+      },
+      "block_simplification": {
+        "native": 1748,
+        "binary_pin_rebindings": 0,
+        "rust": 1748,
+        "run_id": "1074b5d1020756c4d6c6fc620fccd49c0b591d172556ed9e6679e4d066de1673"
+      },
+      "callback_architecture_clear": {
+        "native": 809,
+        "binary_pin_rebindings": 0,
+        "rust": 809,
+        "run_id": "1074b5d1020756c4d6c6fc620fccd49c0b591d172556ed9e6679e4d066de1673"
+      },
+      "callback_clear": {
+        "native": 3500,
+        "binary_pin_rebindings": 0,
+        "rust": 3500,
+        "run_id": "1074b5d1020756c4d6c6fc620fccd49c0b591d172556ed9e6679e4d066de1673"
+      },
+      "callback_mode": {
+        "native": 2783,
+        "binary_pin_rebindings": 0,
+        "rust": 2783,
+        "run_id": "1074b5d1020756c4d6c6fc620fccd49c0b591d172556ed9e6679e4d066de1673"
+      },
+      "callback_registration": {
+        "native": 3415,
+        "rust": 3415,
+        "run_id": "1074b5d1020756c4d6c6fc620fccd49c0b591d172556ed9e6679e4d066de1673"
+      },
+      "callback_removal": {
+        "native": 4685,
+        "rust": 4685,
+        "run_id": "1074b5d1020756c4d6c6fc620fccd49c0b591d172556ed9e6679e4d066de1673"
+      },
+      "callback_thumb": {
+        "native": 1412,
+        "binary_pin_rebindings": 0,
+        "rust": 1412,
+        "run_id": "1074b5d1020756c4d6c6fc620fccd49c0b591d172556ed9e6679e4d066de1673"
+      },
+      "concolic": {
+        "native": 1111,
+        "binary_pin_rebindings": 0,
+        "rust": 1111,
+        "run_id": "1074b5d1020756c4d6c6fc620fccd49c0b591d172556ed9e6679e4d066de1673"
+      },
+      "concrete_cpu": {
+        "native": 2131,
+        "binary_pin_rebindings": 1,
+        "rust": 2131,
+        "run_id": "1074b5d1020756c4d6c6fc620fccd49c0b591d172556ed9e6679e4d066de1673"
+      },
+      "concretization_controls": {
+        "native": 2448,
+        "binary_pin_rebindings": 0,
+        "rust": 2448,
+        "run_id": "1074b5d1020756c4d6c6fc620fccd49c0b591d172556ed9e6679e4d066de1673"
+      },
+      "context_callback": {
+        "native": 453,
+        "binary_pin_rebindings": 0,
+        "rust": 453,
+        "run_id": "1074b5d1020756c4d6c6fc620fccd49c0b591d172556ed9e6679e4d066de1673"
+      },
+      "context_disassembly": {
+        "native": 2805,
+        "binary_pin_rebindings": 0,
+        "rust": 2805,
+        "run_id": "1074b5d1020756c4d6c6fc620fccd49c0b591d172556ed9e6679e4d066de1673"
+      },
+      "context_lea": {
+        "native": 471,
+        "binary_pin_rebindings": 0,
+        "rust": 471,
+        "run_id": "1074b5d1020756c4d6c6fc620fccd49c0b591d172556ed9e6679e4d066de1673"
+      },
+      "context_taint": {
+        "native": 1870,
+        "binary_pin_rebindings": 0,
+        "rust": 1870,
+        "run_id": "1074b5d1020756c4d6c6fc620fccd49c0b591d172556ed9e6679e4d066de1673"
+      },
+      "control_flow_disassembly": {
+        "native": 4590,
+        "binary_pin_rebindings": 0,
+        "rust": 4590,
+        "run_id": "1074b5d1020756c4d6c6fc620fccd49c0b591d172556ed9e6679e4d066de1673"
+      },
+      "filter_disassembly": {
+        "native": 3718,
+        "binary_pin_rebindings": 0,
+        "rust": 3718,
+        "run_id": "1074b5d1020756c4d6c6fc620fccd49c0b591d172556ed9e6679e4d066de1673"
+      },
+      "instruction_expression": {
+        "native": 1221,
+        "binary_pin_rebindings": 0,
+        "rust": 1221,
+        "run_id": "1074b5d1020756c4d6c6fc620fccd49c0b591d172556ed9e6679e4d066de1673"
+      },
+      "instruction_memory_write": {
+        "native": 1641,
+        "binary_pin_rebindings": 0,
+        "rust": 1641,
+        "run_id": "1074b5d1020756c4d6c6fc620fccd49c0b591d172556ed9e6679e4d066de1673"
+      },
+      "instruction_read": {
+        "native": 1514,
+        "binary_pin_rebindings": 0,
+        "rust": 1514,
+        "run_id": "1074b5d1020756c4d6c6fc620fccd49c0b591d172556ed9e6679e4d066de1673"
+      },
+      "instruction": {
+        "native": 1245,
+        "binary_pin_rebindings": 1,
+        "rust": 1245,
+        "run_id": "1074b5d1020756c4d6c6fc620fccd49c0b591d172556ed9e6679e4d066de1673"
+      },
+      "ir_nop": {
+        "native": 3087,
+        "binary_pin_rebindings": 0,
+        "rust": 3087,
+        "run_id": "1074b5d1020756c4d6c6fc620fccd49c0b591d172556ed9e6679e4d066de1673"
+      },
+      "lea_register_validity": {
+        "native": 3064,
+        "binary_pin_rebindings": 0,
+        "rust": 3064,
+        "run_id": "1074b5d1020756c4d6c6fc620fccd49c0b591d172556ed9e6679e4d066de1673"
+      },
+      "lea_segment": {
+        "native": 2573,
+        "binary_pin_rebindings": 0,
+        "rust": 2573,
+        "run_id": "1074b5d1020756c4d6c6fc620fccd49c0b591d172556ed9e6679e4d066de1673"
+      },
+      "memory_allocation": {
+        "native": 5443,
+        "binary_pin_rebindings": 0,
+        "rust": 5443,
+        "run_id": "1074b5d1020756c4d6c6fc620fccd49c0b591d172556ed9e6679e4d066de1673"
+      },
+      "memory_area_symbolization": {
+        "native": 2940,
+        "binary_pin_rebindings": 0,
+        "rust": 2940,
+        "run_id": "1074b5d1020756c4d6c6fc620fccd49c0b591d172556ed9e6679e4d066de1673"
+      },
+      "memory_concretization": {
+        "native": 7461,
+        "binary_pin_rebindings": 0,
+        "rust": 7461,
+        "run_id": "1074b5d1020756c4d6c6fc620fccd49c0b591d172556ed9e6679e4d066de1673"
+      },
+      "memory_disassembly": {
+        "native": 3773,
+        "binary_pin_rebindings": 0,
+        "rust": 3773,
+        "run_id": "1074b5d1020756c4d6c6fc620fccd49c0b591d172556ed9e6679e4d066de1673"
+      },
+      "memory_symbolization": {
+        "native": 3819,
+        "binary_pin_rebindings": 0,
+        "rust": 3819,
+        "run_id": "1074b5d1020756c4d6c6fc620fccd49c0b591d172556ed9e6679e4d066de1673"
+      },
+      "modes": {
+        "native": 4707,
+        "binary_pin_rebindings": 0,
+        "rust": 4707,
+        "run_id": "1074b5d1020756c4d6c6fc620fccd49c0b591d172556ed9e6679e4d066de1673"
+      },
+      "numeric": {
+        "native": 3409,
+        "binary_pin_rebindings": 1,
+        "rust": 3409,
+        "run_id": "1074b5d1020756c4d6c6fc620fccd49c0b591d172556ed9e6679e4d066de1673"
+      },
+      "operand_ast": {
+        "native": 4917,
+        "binary_pin_rebindings": 0,
+        "rust": 4917,
+        "run_id": "1074b5d1020756c4d6c6fc620fccd49c0b591d172556ed9e6679e4d066de1673"
+      },
+      "path_constraint": {
+        "native": 891,
+        "binary_pin_rebindings": 1,
+        "rust": 891,
+        "run_id": "1074b5d1020756c4d6c6fc620fccd49c0b591d172556ed9e6679e4d066de1673"
+      },
+      "path_manager": {
+        "native": 278,
+        "binary_pin_rebindings": 1,
+        "rust": 278,
+        "run_id": "1074b5d1020756c4d6c6fc620fccd49c0b591d172556ed9e6679e4d066de1673"
+      },
+      "register_allocation": {
+        "native": 1361,
+        "binary_pin_rebindings": 0,
+        "rust": 1361,
+        "run_id": "1074b5d1020756c4d6c6fc620fccd49c0b591d172556ed9e6679e4d066de1673"
+      },
+      "register_symbolization": {
+        "native": 1659,
+        "binary_pin_rebindings": 0,
+        "rust": 1659,
+        "run_id": "1074b5d1020756c4d6c6fc620fccd49c0b591d172556ed9e6679e4d066de1673"
+      },
+      "symbolic_address": {
+        "native": 219,
+        "binary_pin_rebindings": 1,
+        "rust": 219,
+        "run_id": "1074b5d1020756c4d6c6fc620fccd49c0b591d172556ed9e6679e4d066de1673"
+      },
+      "symbolic_allocation": {
+        "native": 325,
+        "binary_pin_rebindings": 0,
+        "rust": 325,
+        "run_id": "1074b5d1020756c4d6c6fc620fccd49c0b591d172556ed9e6679e4d066de1673"
+      },
+      "symbolic_array_memory": {
+        "native": 377,
+        "binary_pin_rebindings": 1,
+        "rust": 377,
+        "run_id": "1074b5d1020756c4d6c6fc620fccd49c0b591d172556ed9e6679e4d066de1673"
+      },
+      "symbolic_assignment": {
+        "native": 7561,
+        "binary_pin_rebindings": 0,
+        "rust": 7561,
+        "run_id": "1074b5d1020756c4d6c6fc620fccd49c0b591d172556ed9e6679e4d066de1673"
+      },
+      "symbolic_engine_copy": {
+        "native": 254,
+        "binary_pin_rebindings": 0,
+        "rust": 254,
+        "run_id": "1074b5d1020756c4d6c6fc620fccd49c0b591d172556ed9e6679e4d066de1673"
+      },
+      "symbolic_export": {
+        "native": 2774,
+        "binary_pin_rebindings": 0,
+        "rust": 2774,
+        "run_id": "1074b5d1020756c4d6c6fc620fccd49c0b591d172556ed9e6679e4d066de1673"
+      },
+      "symbolic_memory_area": {
+        "native": 493,
+        "binary_pin_rebindings": 0,
+        "rust": 493,
+        "run_id": "1074b5d1020756c4d6c6fc620fccd49c0b591d172556ed9e6679e4d066de1673"
+      },
+      "symbolic_memory_removal": {
+        "native": 246,
+        "binary_pin_rebindings": 0,
+        "rust": 246,
+        "run_id": "1074b5d1020756c4d6c6fc620fccd49c0b591d172556ed9e6679e4d066de1673"
+      },
+      "symbolic_memory": {
+        "native": 444,
+        "binary_pin_rebindings": 1,
+        "rust": 444,
+        "run_id": "1074b5d1020756c4d6c6fc620fccd49c0b591d172556ed9e6679e4d066de1673"
+      },
+      "symbolic_register_removal": {
+        "native": 224,
+        "binary_pin_rebindings": 0,
+        "rust": 224,
+        "run_id": "1074b5d1020756c4d6c6fc620fccd49c0b591d172556ed9e6679e4d066de1673"
+      },
+      "symbolic_register": {
+        "native": 217,
+        "binary_pin_rebindings": 0,
+        "rust": 217,
+        "run_id": "1074b5d1020756c4d6c6fc620fccd49c0b591d172556ed9e6679e4d066de1673"
+      },
+      "symbolic_registry": {
+        "native": 739,
+        "binary_pin_rebindings": 1,
+        "rust": 739,
+        "run_id": "1074b5d1020756c4d6c6fc620fccd49c0b591d172556ed9e6679e4d066de1673"
+      },
+      "symbolic_simplification": {
+        "native": 765,
+        "binary_pin_rebindings": 0,
+        "rust": 765,
+        "run_id": "1074b5d1020756c4d6c6fc620fccd49c0b591d172556ed9e6679e4d066de1673"
+      },
+      "symbolic_variable": {
+        "native": 2392,
+        "binary_pin_rebindings": 0,
+        "rust": 2392,
+        "run_id": "1074b5d1020756c4d6c6fc620fccd49c0b591d172556ed9e6679e4d066de1673"
+      },
+      "taint_engine_copy": {
+        "native": 416,
+        "binary_pin_rebindings": 0,
+        "rust": 416,
+        "run_id": "1074b5d1020756c4d6c6fc620fccd49c0b591d172556ed9e6679e4d066de1673"
+      },
+      "taint_engine": {
+        "native": 674,
+        "binary_pin_rebindings": 0,
+        "rust": 674,
+        "run_id": "1074b5d1020756c4d6c6fc620fccd49c0b591d172556ed9e6679e4d066de1673"
+      }
+    }
+  },
+  "final-rust-replay": {
+    "passed": true,
+    "adapters": 78,
+    "cases": 311394,
+    "replays": {
+      "aarch64-arithmetic-unit": 15091,
+      "aarch64-bitops-unit": 22411,
+      "aarch64-comparison-unit": 21139,
+      "aarch64-controlflow-unit": 6811,
+      "aarch64-dataflow-unit": 5206,
+      "aarch64-memory-unit": 10561,
+      "aarch64-select-unit": 22099,
+      "aarch64-simd-unit": 11491,
+      "aarch64-system-unit": 5395,
+      "aarch64-unit": 201,
+      "architecture-values-unit": 2049,
+      "arm-field-unit": 14879,
+      "arm-operands-unit": 1815,
+      "arm32-completion-unit": 5883,
+      "arm32-execution-unit": 13663,
+      "arm32-integer-unit": 17159,
+      "arm32-memory-unit": 9051,
+      "arm32-unit": 802,
+      "ast-array-unit": 166,
+      "ast-bitvector-unit": 3227,
+      "ast-foundation-unit": 879,
+      "ast-predicate-unit": 1554,
+      "ast-statement-unit": 994,
+      "ast-transform-unit": 2081,
+      "basic-block-unit": 1431,
+      "block-disassembly-unit": 1688,
+      "block-simplification-unit": 1748,
+      "callback-architecture-clear-unit": 809,
+      "callback-clear-unit": 3500,
+      "callback-mode-unit": 2783,
+      "callback-registration-unit": 3415,
+      "callback-removal-unit": 4685,
+      "callback-thumb-unit": 1412,
+      "concolic-unit": 1111,
+      "concrete-cpu-unit": 2131,
+      "concrete-state-unit": 2596,
+      "concretization-controls-unit": 2448,
+      "context-callback-unit": 453,
+      "context-disassembly-unit": 2805,
+      "context-lea-unit": 471,
+      "context-taint-unit": 1870,
+      "control-flow-disassembly-unit": 4590,
+      "filter-disassembly-unit": 3718,
+      "instruction-expression-unit": 1221,
+      "instruction-memory-write-unit": 1641,
+      "instruction-read-unit": 1514,
+      "instruction-unit": 1245,
+      "ir-nop-unit": 3087,
+      "lea-register-validity-unit": 3064,
+      "lea-segment-unit": 2573,
+      "memory-allocation-unit": 5443,
+      "memory-area-symbolization-unit": 2940,
+      "memory-concretization-unit": 7461,
+      "memory-disassembly-unit": 3773,
+      "memory-symbolization-unit": 3819,
+      "modes-unit": 4707,
+      "numeric-unit": 3409,
+      "operand-ast-unit": 4917,
+      "path-constraint-unit": 891,
+      "path-manager-unit": 278,
+      "register-allocation-unit": 1361,
+      "register-symbolization-unit": 1659,
+      "symbolic-address-unit": 219,
+      "symbolic-allocation-unit": 325,
+      "symbolic-array-memory-unit": 377,
+      "symbolic-assignment-unit": 7561,
+      "symbolic-engine-copy-unit": 254,
+      "symbolic-export-unit": 2774,
+      "symbolic-memory-area-unit": 493,
+      "symbolic-memory-removal-unit": 246,
+      "symbolic-memory-unit": 444,
+      "symbolic-register-removal-unit": 224,
+      "symbolic-register-unit": 217,
+      "symbolic-registry-unit": 739,
+      "symbolic-simplification-unit": 765,
+      "symbolic-variable-unit": 2392,
+      "taint-engine-copy-unit": 416,
+      "taint-engine-unit": 674
+    },
+    "source_sha256": {
+      "Cargo.toml": "2d1e7bf0fc55b77eba0ed8a4051b8bb727aed91faffc5257b8bc361b24a8274e",
+      "Cargo.lock": "6ac834e37509d984ba28e9e92cfdff98f60ba861fe4306f116b418f0d3755dd4",
+      "rust/arm-context-core/src/concolic.rs": "9c3b7f3fb2d831560689fa474a928774f70c310105d2d6c7b7678401edc3219b",
+      "rust/arm-context-core/src/concrete_state.rs": "57598217874db841ab067cff4b417c2a5d3f5f6d91f38844668e2fd7d836e739",
+      "rust/arm-context-core/src/cpu.rs": "609b68e278170469e49b9321fd4a859c39752633b091bed7265a16fec2cfd8c2",
+      "rust/arm-context-core/src/execution.rs": "1df4af8143bb97f6d46f38f0cb6b02c1c2c4ab23674b317d9ab81c2bd46d0ea5",
+      "rust/arm-context-core/src/execution_arithmetic.rs": "b0a81522a3e315cb6634ced4244829d110d6093101e97e9ab63396a7a7e1d10f",
+      "rust/arm-context-core/src/execution_arm32.rs": "f40e34d21d083d384d0e05f8ecbd37106402e74abf3dadf859d557c7fa90761c",
+      "rust/arm-context-core/src/execution_arm32_completion.rs": "843fc9b07e1fa2229cc0ff6f37359f8e92c6a46c3d1a2cf552c6654b2d7dc011",
+      "rust/arm-context-core/src/execution_arm32_dataflow.rs": "4ee8a93b3cd351c9e042d24ecca2c8379060dceacfd5df18d612d08551a28774",
+      "rust/arm-context-core/src/execution_arm32_fields.rs": "10e5a6f217c12ad7502af96b03a070771703ed5fe871e30d359d5342c8d9bced",
+      "rust/arm-context-core/src/execution_arm32_logical.rs": "d7c9ef8a8891f7765ddb8475b8efb23c281d48059cb8fc103b4cc7fa4c6d2126",
+      "rust/arm-context-core/src/execution_arm32_memory.rs": "cf21d10028646538788f5bd26edb07634a91f40ce55d829264253d111b40774b",
+      "rust/arm-context-core/src/execution_arm32_multiply.rs": "84eee37861292c9187209535205c0bd2f44965b419c61c1157481621348970d3",
+      "rust/arm-context-core/src/execution_bitops.rs": "919a89c3e8e399c4a5553d2dd93966446af2519fc871458c734e958dad38fa4d",
+      "rust/arm-context-core/src/execution_comparison.rs": "e0a793b6b1c3889a1f754bd35f1bac0b0df88460ddf1fd1a0967576c35bce938",
+      "rust/arm-context-core/src/execution_controlflow.rs": "4426c327150d8f3b0a04b052687f1513bcc57e773b6591f1863424c944b344df",
+      "rust/arm-context-core/src/execution_fields.rs": "4d790c544da8796db50a3a2f114666c7105e4918fe047c2c046d6263dbfbfe4c",
+      "rust/arm-context-core/src/execution_memory.rs": "df09b1c05de213233733af7de349e7228a7ee2a1b4efeacc57071f7503d03fb2",
+      "rust/arm-context-core/src/execution_memory_load.rs": "407c719ae8115a42dd4849f24c62d22b81be718b6784489bac32185c3450d27a",
+      "rust/arm-context-core/src/execution_memory_store.rs": "629346db37a3a193dbc7c21c4cb124f012788189fb2499677be1642d98eff347",
+      "rust/arm-context-core/src/execution_select.rs": "e36ac68efd4542a219582dc298a2b64a80c564dcf5ec25a7602d788a0734101e",
+      "rust/arm-context-core/src/execution_simd.rs": "117881f0e7d3351d6ddef1b32460db4dd20a47820a7a21d9bde105f149577942",
+      "rust/arm-context-core/src/execution_system.rs": "1569c115e5e5fa6563581c04901762bb281572de83c10a443e424ea3a7c59ee3",
+      "rust/arm-context-core/src/lib.rs": "317d0d51d203b4687f29b16c52b8f31705611cda9366a66343701c2a739e3c21",
+      "rust/arm-context-core/src/simplification.rs": "8065b155ecf0a49fa9c50c025fc9a63f31c347f902eb880d4737a3a4c7700d8c",
+      "rust/arm-context-core/src/symbolic_assignment.rs": "ed2e2b8e2fdac7239257d3bdf65139e0cbbd1d08df9c8f79eb98eaacce19e37d",
+      "rust/arm-context-core/src/taint.rs": "65008a931e1c1bb62317b14185f99c7b62fd0bd4a418b869fc92c97730532ad6",
+      "rust/aarch64-arithmetic-unit/src/lib.rs": "d7fffe728940056e94b44c4fa438f35b0e537ba6bf9ccb33a36327af4cff6bc8",
+      "rust/aarch64-arithmetic-unit/src/port.rs": "221f449ad975774ef9bec030835a1a1dcacf2a87c79021a917e1f4db441ec0c7",
+      "rust/aarch64-bitops-unit/src/lib.rs": "85404e2e2f05546dc443bcdee8a815bd5cd94f6a04adda1b76fdd5b97fdfe8b6",
+      "rust/aarch64-bitops-unit/src/port.rs": "e413f36d9d52e6228fde506b6dc81f4519a15c435cef60c034da9019dfc0242a",
+      "rust/aarch64-comparison-unit/src/lib.rs": "4e234c014b83b084b8c6e131d98e5f19a1086f5fab212d665aaff8185b449153",
+      "rust/aarch64-comparison-unit/src/port.rs": "7fb9f34edffd681b6147e1592fa146f39f62ca1fc2ba0d705483e1b97b707119",
+      "rust/aarch64-controlflow-unit/src/lib.rs": "a294b65edbef190b99dac4197856b5f512669a33a7bf3c4018686e2fe1ba8dc6",
+      "rust/aarch64-controlflow-unit/src/port.rs": "4a75b513c0e6588b48284eab23f3fc2f281543982dbb28a5bb05506c8eb9b2f5",
+      "rust/aarch64-dataflow-unit/src/lib.rs": "986b28a5f8861f85d6630226de4f34be735fa290749f52b4cebcf14bff4ab8c0",
+      "rust/aarch64-dataflow-unit/src/port.rs": "db21db386af29cb26a35b4d128f3f077375adac19f916cfca39421d4641de0ff",
+      "rust/aarch64-memory-unit/src/lib.rs": "b0ffabcadb10dd7c34e8cae74172a646feefb9640be121a969d262268ff8a027",
+      "rust/aarch64-memory-unit/src/port.rs": "7f4ca46cd6985b7f53d8a9b3f3fedf0024b16bdcea8e9fa9f4abbe05f8e0fcd6",
+      "rust/aarch64-select-unit/src/lib.rs": "4b335152edb50fca480023d89ff3e1b428de3cfa4c434cbafcaa7424ff9c9c57",
+      "rust/aarch64-select-unit/src/port.rs": "c33bfd05f8a4b1b2133c0247b0e1f0b70bc654a5f1a4d8067c87deea6a09f93a",
+      "rust/aarch64-simd-unit/src/lib.rs": "04bf4dc118858f7ec413aee7818e39c5b04670f53df84f784db3862053a8b533",
+      "rust/aarch64-simd-unit/src/port.rs": "966a300b1f646a0a8a0bae20a53434db05a55f14de5d980969614b9d269e7a7d",
+      "rust/aarch64-system-unit/src/lib.rs": "45d76fae519cbf426651f456affeb2cfe25df668cc52ce04cb436d54a3990eb8",
+      "rust/aarch64-system-unit/src/port.rs": "8280709da92ba5dc1e731018d6c0aaa0add2256d001276612984592a29955fed",
+      "rust/aarch64-unit/src/lib.rs": "7ec06032b6b4ca736c99489e2650c1270bb188f2761e7fc91afd62918092e874",
+      "rust/aarch64-unit/src/port.rs": "2b0ebaafba935de543194f9eb07c8e9eca1b9565b190bc4e3966f3e951c30976",
+      "rust/architecture-values-unit/src/lib.rs": "af4e407b3ae737a52d6fce235654d8df89b2d7ac6597e9259c3a4d460ef637e2",
+      "rust/architecture-values-unit/src/port.rs": "78a37e6e707b827b2d8584c894ab7110fd0562b235f7c1ec728eaf2f5a5f9e53",
+      "rust/arm-field-unit/src/lib.rs": "4d235f45257cde0540b06d78ab7fd5132ae79fa099388c6f02560f986a223ac7",
+      "rust/arm-field-unit/src/port.rs": "05363142a6a5780f9ac1f838d038f562e55b80f0a27d025d33fa9866a5f37ec8",
+      "rust/arm-operands-unit/src/lib.rs": "2c70d215a169f5c9bf10daf0b72fab2752429b38146bc3953a0d250788b784d9",
+      "rust/arm-operands-unit/src/port.rs": "008a82b72bca56b2f59ef707680ece3609d4b6d75b74a1a541ece4ab3597be17",
+      "rust/arm32-completion-unit/src/lib.rs": "0fec0c758115ea57835824c16395595f53502c6f7df353791774114ee04d6a68",
+      "rust/arm32-completion-unit/src/port.rs": "e68ebcbf16d0185757e0407a62f36f1c8c6ebea7cbec393fd541bc1a85eb714d",
+      "rust/arm32-execution-unit/src/lib.rs": "9ca621d6f0ee598d56b894cb03e48485484eff8a4463026b22705f5d27f58275",
+      "rust/arm32-execution-unit/src/port.rs": "88040c1c65729be79a1089659b7389e2e655064ebd97b981da2202724fe98c1d",
+      "rust/arm32-integer-unit/src/lib.rs": "10f198004e4a5087de7e8e0f072f20c05023de3bf4a62723ca18acf0f4d92fe9",
+      "rust/arm32-integer-unit/src/port.rs": "a29d4ec2118547bfdecf18cf695df3e9a0045ac4328b37ae4213b31e8c78fe84",
+      "rust/arm32-memory-unit/src/lib.rs": "935bd1c339a5c603b6ff74398a5c4cd2992e9e9c6c91fa8165cd9db3f6efe919",
+      "rust/arm32-memory-unit/src/port.rs": "d0c92a10eca95161aff8b81078c334aab2b1f4d12549edd3ea123d037efabdfb",
+      "rust/arm32-unit/src/lib.rs": "4748db3fdcb554c3ba663ed466f872146a71a6747ac5cc3832b7a59fb790486c",
+      "rust/arm32-unit/src/port.rs": "83edf7e0cc22aac7e60886d5312488089c643035f445f4de3158ec041df926ff",
+      "rust/ast-array-unit/src/lib.rs": "54bf735e4ad85e4c8bea529cad6c6f18007b77bd77ff0124c4247977752e90ee",
+      "rust/ast-array-unit/src/port.rs": "269c4543c3d0524d8fa92fd3605ae26504bcc9d0a020e59f2736febbe804bf10",
+      "rust/ast-bitvector-unit/src/lib.rs": "2b3d103f720af9128ddbb93f8eed5feb9360fd7ab99455cf6f267e68952f185e",
+      "rust/ast-bitvector-unit/src/port.rs": "ab38fc2eae2dbd566f2f2d0d661a6aa6c70b62f510fbd9c0d3fb0ac1e0e1d714",
+      "rust/ast-foundation-unit/src/lib.rs": "9b26f1c364c369f51e12cc14a97ce137c6b51f99ce0d5a836ccac954fc807752",
+      "rust/ast-foundation-unit/src/port.rs": "63bb051a7987d75ccda70d47833e920f8cbd7d840cb5205e70d8827125196e8f",
+      "rust/ast-predicate-unit/src/lib.rs": "bf7906ef1ed532d4a45df3b91c68750d5231c9070fe6a4480dcaa26abcc85f12",
+      "rust/ast-predicate-unit/src/port.rs": "ab38fc2eae2dbd566f2f2d0d661a6aa6c70b62f510fbd9c0d3fb0ac1e0e1d714",
+      "rust/ast-statement-unit/src/lib.rs": "ee672af634b94c2aadff9f505125aa01ec67562c71a1740ecd05871f86f1ddbf",
+      "rust/ast-statement-unit/src/port.rs": "ab38fc2eae2dbd566f2f2d0d661a6aa6c70b62f510fbd9c0d3fb0ac1e0e1d714",
+      "rust/ast-transform-unit/src/lib.rs": "465eebe68bd0899da5f41b5ef7cde652d9902144b0a75192c51fe60812678db9",
+      "rust/ast-transform-unit/src/port.rs": "ab38fc2eae2dbd566f2f2d0d661a6aa6c70b62f510fbd9c0d3fb0ac1e0e1d714",
+      "rust/basic-block-unit/src/lib.rs": "aa9116bfa4123a47c1352d6b2cc2e701acb07da149b2c811bd850f98bdd1eaf4",
+      "rust/basic-block-unit/src/port.rs": "422df6825fb42ffa56e6cb870d659b44e47198bbd0f1f32f0940951295094a6a",
+      "rust/block-disassembly-unit/src/lib.rs": "f15c3114947fe1d7a57621be8ed7d5382fb2dd098d897f1aae9c62f9a98a0350",
+      "rust/block-disassembly-unit/src/port.rs": "a1d5866d80f61a2131bae7463ec64f40485ad6d4a8fc40b19a4eb7fcb3b291f8",
+      "rust/block-simplification-unit/src/lib.rs": "843e786ea9c349ff2eb4fcf11750b12221f74a5e9c24a901773d692cf1f7432a",
+      "rust/block-simplification-unit/src/port.rs": "c27ba87e51b6ca358e7aef3ef55362b76acd51fa00123aeb1719d08d0abb5972",
+      "rust/callback-architecture-clear-unit/src/lib.rs": "4a9fcf8d819a0e07cad19d0bbc000a8f3c50b4b2581e425acaaf105938294fa4",
+      "rust/callback-architecture-clear-unit/src/port.rs": "a5c7dbfa375c77ccb95fa0ec577a93a2a41b44b9430445fc3aab3f98df3482dd",
+      "rust/callback-clear-unit/src/lib.rs": "417273992f70d93bffb4a388ca95ec5b2688e68076658f5a72bba1bf200a48c5",
+      "rust/callback-clear-unit/src/port.rs": "0f98b06176d5cf54bacd2c4da529145cdb0f54716b72cdd8602e5aae8e64ca20",
+      "rust/callback-mode-unit/src/lib.rs": "2ea8c1233e7684d349bc3a47baf883356b5893151d061dce72cc6f602694a62d",
+      "rust/callback-mode-unit/src/port.rs": "b5ea7209802abc9586319da3731ea62117013bccf7e875723f1b63b1d1fc2be4",
+      "rust/callback-registration-unit/src/lib.rs": "8b0f4f87145038d40be5d61b631101ba97fe877c9258b9464152ab2d10e37262",
+      "rust/callback-registration-unit/src/port.rs": "ef077da113369fbd4997646d01db468e79459e4f0ce252475099ce36eca3ad65",
+      "rust/callback-removal-unit/src/lib.rs": "db25fd2a98c31a15b1250b7ec8b974212270b73842702d23a3ec3bc54d6144f8",
+      "rust/callback-removal-unit/src/port.rs": "c68ab53cdafdf4ab96ea8d7f18c13a3b299bbefc9bac07ea18424c89e5733a14",
+      "rust/callback-thumb-unit/src/lib.rs": "b8828f1393522252906f81eee22a7da95bd02657c4246bfae44da8695b360f34",
+      "rust/callback-thumb-unit/src/port.rs": "138bffc43f4a55151bb4d2e3dcfa7119e897871b4fe75d0fa15874c03305fdf7",
+      "rust/concolic-unit/src/lib.rs": "5ec1490e61e63fe072a574137690abccfc7373079f8b6764efee56cae7ab179a",
+      "rust/concolic-unit/src/port.rs": "b53fbc89b356e6d789392b3f8b699eb720617062ba0de4ee917d23dfe543f80d",
+      "rust/concrete-cpu-unit/src/lib.rs": "16e623d7e3711b77a6d839cc24c36f7621f22a9114982f556a8859e5e0a929db",
+      "rust/concrete-cpu-unit/src/port.rs": "3cff7fa751de6c189599ab3e0d9d833c281583627c3541a69e084fb9e6209a39",
+      "rust/concrete-state-unit/src/lib.rs": "63ad51c590988cd653227219e0e8bbb030f99e57a0e74df78ae0d5c8e031f192",
+      "rust/concrete-state-unit/src/port.rs": "81fcd6cd2d0d777a05d6c8413f5cb0d456a4435d6142ad563a3fe041d8618c51",
+      "rust/concretization-controls-unit/src/lib.rs": "d2c5cc2ee6d12acf82474785b78c2f798c6081827731eb51f183418b50006686",
+      "rust/concretization-controls-unit/src/port.rs": "904c5b57c96744dd6ef98f2f2664838829a04f80476687e640b228bc5ec61448",
+      "rust/context-callback-unit/src/lib.rs": "1f9f96075017a212117f57b66d22f278035e5be786f37cc2925b669866f0eff9",
+      "rust/context-callback-unit/src/port.rs": "e67fe3b42a20518128453568505d289f16c1b70ac1b463f3d120fda1a6690cee",
+      "rust/context-disassembly-unit/src/lib.rs": "dc0a06c9b05981cfad8a08d436c3ca2073b748b20d584fe95a4b35e6ba83711a",
+      "rust/context-disassembly-unit/src/port.rs": "6bcbe1db8c39a485463e9249234b0fe8a862d0ce358937c8411438104e1a24ad",
+      "rust/context-lea-unit/src/lib.rs": "af20a4a8927a0026518f89c422b995e46e9c2d4620316b239e6912b7d0667272",
+      "rust/context-lea-unit/src/port.rs": "2f5359a9c85f4f83c947c62e40c6bdf58e27b8965ffef48f59958b02959972ed",
+      "rust/context-taint-unit/src/lib.rs": "bd60fa48a541ac3e531bcbae47eb408d8ead32d240f2a33585ccf43bbb86d464",
+      "rust/context-taint-unit/src/port.rs": "eccb0a3e55180ce0fe1db5a3d4341f046ae7de211290fbbb5ca282456c91d98b",
+      "rust/control-flow-disassembly-unit/src/lib.rs": "f2397890e6274d1602a2cb968d8c3eb0f11e9b60b2cfadf2a0521f7e960689b3",
+      "rust/control-flow-disassembly-unit/src/port.rs": "ffcae4b6e22a6d311fa98914c4683dc8d476d43d40b188407dc9ca34b8873610",
+      "rust/filter-disassembly-unit/src/lib.rs": "67b246a92cad4c39033e2241e13bfb6f75d4903c0b24ced5d7ed7af9d4b65dcd",
+      "rust/filter-disassembly-unit/src/port.rs": "ab73fe5c3787b08d6290a9f031449b8d7eaa4164c60cdf80be40502054a1ed93",
+      "rust/instruction-expression-unit/src/lib.rs": "7da4e81a92cc4a368b76152ad85d2f0aa74f59b27ed8a88632befc6cbf7f2070",
+      "rust/instruction-expression-unit/src/port.rs": "e4882f30385b73cbf7cc36d67f795b22526f2cb289c288baa51047327d044fde",
+      "rust/instruction-memory-write-unit/src/lib.rs": "543c93ded5a755d7ecfbced19c676e52268ead1752f8c31775a5c8ad8c802453",
+      "rust/instruction-memory-write-unit/src/port.rs": "bbdb590d1a5f913736114294b7f7aec9db4655545ab71cb4018e36ce8b5adabd",
+      "rust/instruction-read-unit/src/lib.rs": "d0fb3f7d18965991347d810700540d96474e62d037fe59ca5f6f98f1da597410",
+      "rust/instruction-read-unit/src/port.rs": "8b0592db8167247f6525d70d09a183107330b99864734ebda8ad891322d1df09",
+      "rust/instruction-unit/src/lib.rs": "ad934ecbe393dd44bf5b03eee10726d55e5567c4cf5e03f73b85fc52edca252e",
+      "rust/instruction-unit/src/port.rs": "4c209e52bf3db406cf7e341869d63b6e346bc7fee4424ea335518162aa769f93",
+      "rust/ir-nop-unit/src/lib.rs": "9da76fc2da257519ed2b8bf529ab8084708a6b1cb4a55313b40fd54a581fcdc6",
+      "rust/ir-nop-unit/src/port.rs": "930129bf71c4ef4559c7f4348e71e49e30be37fd0b2a00bffd9c87eb42c6adfa",
+      "rust/lea-register-validity-unit/src/lib.rs": "f88231c811fd6f587a70ad196d8a4ce24ac556b8c27e0dedaa502cafc76436f9",
+      "rust/lea-register-validity-unit/src/port.rs": "9d3621a47e4ee9bb80e807e7b364efb7a952353a3db59fa5aed430ecb5afa767",
+      "rust/lea-segment-unit/src/lib.rs": "df9bed1e7e82b82dbdca228792edb99d8ea52b1e3b1de43ad5cf3d7bec84b8a2",
+      "rust/lea-segment-unit/src/port.rs": "f3115722e9b40d74ed3bacae63653619fab8853ac10cd40442b46c58fadcf9ff",
+      "rust/memory-allocation-unit/src/lib.rs": "f20ab525e7414aa44e3111662df6f585a55a296bdbe04078004d9d2e0cfe8bdf",
+      "rust/memory-allocation-unit/src/port.rs": "789cd545ad27569699e829431f7c620351cc0f125bb17cc5424ae07491ad3b97",
+      "rust/memory-area-symbolization-unit/src/lib.rs": "522deeeef78508aae81f6a6ade8e3213feff98886098bc2864e533fc6e0d43ba",
+      "rust/memory-area-symbolization-unit/src/port.rs": "23e1fe5d4816f29887675f7b51162a5a94073d2aa62a99813753d247e5579eb8",
+      "rust/memory-concretization-unit/src/lib.rs": "143082b4d69b4016f4d1ca403e16095224d23ce22aab3a2db96310d24b2c22d2",
+      "rust/memory-concretization-unit/src/port.rs": "6e25178fea701d956e0d148b658ade247ee4e678addaf3a860d1f6151cd6da35",
+      "rust/memory-disassembly-unit/src/lib.rs": "575ca01de8f332a9de6dd20e083dc35edaddb307be207729c18efd77450e9b30",
+      "rust/memory-disassembly-unit/src/port.rs": "cf1d019230af96f060c7c54c57d2d618f6d07c22e1de09e5b5a1af32a1c1a35b",
+      "rust/memory-symbolization-unit/src/lib.rs": "37e14a775c95ffc21df45e44d098e2425496aced72da7349dec7b48f8a8096ce",
+      "rust/memory-symbolization-unit/src/port.rs": "735c5afeae39f57728918c24aebb7c0d51f5d704948b25671b44b873a4359bc0",
+      "rust/modes-unit/src/lib.rs": "e9e3d2fac622725dc0563b0b8a07dd2d348c504fa730bab0a9a5fa18e9470dea",
+      "rust/modes-unit/src/port.rs": "ef83c9eb672f75d8f1af76f8ad39b22829177746fd3ad6943f2969f4fee9bc5e",
+      "rust/numeric-unit/src/lib.rs": "0707f1edf552e437415cdf77a62e33d2894740f29e75149ad63ccbd8690769fd",
+      "rust/numeric-unit/src/port.rs": "5856457814b89f6d3e71dfecd148ae98ced87463b35f7b5b51ccf2c44517e327",
+      "rust/operand-ast-unit/src/lib.rs": "c1b62cdbbc13b019dc77a6f32541824f971f2e10d32d64487641ed07386d0e19",
+      "rust/operand-ast-unit/src/port.rs": "7e77901a28546fdd27ff8b4765faa93e4c3eedc0c413375ee464b5a0082a667d",
+      "rust/path-constraint-unit/src/lib.rs": "253ab5b1014daea6a575a4d58d8c5dfc212eae362599110d2c836c07b79c3aa0",
+      "rust/path-constraint-unit/src/port.rs": "9aa369bbd3350453aa0f0dea4495f9096dbbb29f570a08cf2c40a9c7fe87eb28",
+      "rust/path-manager-unit/src/lib.rs": "62a55c8041f6e8b29978387a77e543b1d70f03524cb7b26b281ed2f1547ae0e9",
+      "rust/path-manager-unit/src/port.rs": "ea187755a4807af97b6e85257a1c6fd5909f2da2a6fbb07aee9d76a9a3c3f469",
+      "rust/register-allocation-unit/src/lib.rs": "f97e1df43a2de00d3713fc4170b77a1a3f21dcd5bfff1ae78709eb44152a1c3e",
+      "rust/register-allocation-unit/src/port.rs": "42b77823c4830b3d6226ec47dc2bdfb2b8e607514a9112907ae702d5ccb28469",
+      "rust/register-symbolization-unit/src/lib.rs": "db39b5b23da780db89da8ff83e894a5d96290f950d1124e88ba1af25a19f0b4d",
+      "rust/register-symbolization-unit/src/port.rs": "955209cbfe4ab839bc15af61d66bb80c84df20c26fff38b57020e0a70e27a777",
+      "rust/symbolic-address-unit/src/lib.rs": "04e1b88a109dc3b20b86fd7a0f4253a515f43d9491de6f56a846d1fed6fbae27",
+      "rust/symbolic-address-unit/src/port.rs": "0d8e0585768c4cfc166e306901e71059c1dd441ff14a7b6fb33b3d394d656c72",
+      "rust/symbolic-allocation-unit/src/lib.rs": "1c3bceb69ade38d46d75b27ef88b3d17b1cd6bcbd54150b230732f821c95e486",
+      "rust/symbolic-allocation-unit/src/port.rs": "f57de01601a2ddec428a8fa2de154b5905e103e631c6f9b754229624b3ed01a0",
+      "rust/symbolic-array-memory-unit/src/lib.rs": "9d1b98c748497ccf1ff781520f3c8899c58fb37e54dd0984989d88f6ffde9f7d",
+      "rust/symbolic-array-memory-unit/src/port.rs": "2a388a8ff1b1fc6743fc7f42a7c0ca5854de2b2fba0dd71e829d803d80078310",
+      "rust/symbolic-assignment-unit/src/lib.rs": "46acd64c39a264ed58db67579bfbca84f0fcbb306b9cee0f900115ec35383609",
+      "rust/symbolic-assignment-unit/src/port.rs": "98f96063c0e20ef14bc9f1ac0f84f4688f458b903fb3bd9a09759319b508cb81",
+      "rust/symbolic-engine-copy-unit/src/lib.rs": "e8fc55a6dee13458365180fe310557d09da82c921334f33b0aa791de32fe057a",
+      "rust/symbolic-engine-copy-unit/src/port.rs": "a4778095bd5fcf7d27f8bc2113be0856db0d151b299f71816496b73314d13c2d",
+      "rust/symbolic-export-unit/src/lib.rs": "7b808ea34532122bf239403df8c3b6ca74e0e93c0455b00bba3c71d796cb4b15",
+      "rust/symbolic-export-unit/src/port.rs": "d8f0ef1b8f39d1686ce4c007dcbd30750c531de810ee6d064c7fbd36f4cff2ee",
+      "rust/symbolic-memory-area-unit/src/lib.rs": "c67ea598247b208f18ab75286aec30af0f0d7b92505a2dce5164be636e57544a",
+      "rust/symbolic-memory-area-unit/src/port.rs": "d7e4fb269752a1f26217e7978b5abb32a5ff32f83aa94d4b814791f85ed39727",
+      "rust/symbolic-memory-removal-unit/src/lib.rs": "d1fbc001008e75cd0239374bd84a3fcf2a109968c014fc159b307527aeed3b00",
+      "rust/symbolic-memory-removal-unit/src/port.rs": "3f5ddd91ddda0089e252aab1f6d8aa8b132bfc64a8f5edf6e7275e9c102bd6a4",
+      "rust/symbolic-memory-unit/src/lib.rs": "ff9662bdaacdcf1686ffacca31432e0f4ca86ff4beeb95360cfb281454e703e7",
+      "rust/symbolic-memory-unit/src/port.rs": "086b6b31972dc7ef241fade40701e9202850d656c202e48cdc453387f918e606",
+      "rust/symbolic-register-removal-unit/src/lib.rs": "b5f0df834869bbb15bd14ea6b09c691209b3ce45fb953e4502da626dde109da6",
+      "rust/symbolic-register-removal-unit/src/port.rs": "03e1bdf0739f7d64ac481fdf33f0a11c14e821c48b480b6365cdb9c152d10654",
+      "rust/symbolic-register-unit/src/lib.rs": "5a4770586d105e6633e55b4d171e5a5e8425df3a8cc1bd67426d3525862c24ab",
+      "rust/symbolic-register-unit/src/port.rs": "bf7aaed2ae4f7e486fffd09c33d42fb1372e054147592493c9f2bcf0365f8f2b",
+      "rust/symbolic-registry-unit/src/lib.rs": "98d62fe5dcee33f5a96b390f9abdddb0fd2765c54fb913e5c7f28fcd974a524b",
+      "rust/symbolic-registry-unit/src/port.rs": "be583cdfed660cfb1c73d12735d24158b6e04f6bd2f32adf26304657b0d46e0b",
+      "rust/symbolic-simplification-unit/src/lib.rs": "70de4a27fd6919d9990af2fe9d76210936aae7080c04ff4f2657ed043cd011fd",
+      "rust/symbolic-simplification-unit/src/port.rs": "c6d048c239b753dc0c567dd5e1893f6946e9db488b6340c00fb62a1fde3ce1fa",
+      "rust/symbolic-variable-unit/src/lib.rs": "7953ae82d284cf89ca7e86c12c7f0739c64cb0f89e2496a9762dccec1a9cf4b3",
+      "rust/symbolic-variable-unit/src/port.rs": "0d78b9217d9a4b0fcd68bb1f8ef9b74948d26721166a6ccd9266672f0df1af9f",
+      "rust/taint-engine-copy-unit/src/lib.rs": "ec2947634835ab1a24913852ef153b9b383421565e0ec6ce08ecea7abf2cb016",
+      "rust/taint-engine-copy-unit/src/port.rs": "3ef05058654c0ed912dfcd386f64834fdbee760a49aa487f57f5e58302582b09",
+      "rust/taint-engine-unit/src/lib.rs": "4e3a569da7211f8f2468b8149193754d9633801b9b5911b7cc97c4337675a107",
+      "rust/taint-engine-unit/src/port.rs": "6f41428f3f162cc771a2b2029ba888bf7e9325a04e64c088fe77c0fc659a3310"
+    },
+    "artifact_sha256": {
+      "target/debug/ferriton_aarch64_arithmetic.dll": "7b9242e6dc869f64a6448ae7afab1a1bf281eefcce8ad5a67790175758856d6c",
+      "target/debug/ferriton_aarch64_bitops.dll": "a7e3335fbf42c1e0824c2c0c14328bc02606d9e4baa7f8ce886809ead7ab921f",
+      "target/debug/ferriton_aarch64_comparison.dll": "1b1d6270ad879ae9e4c2b660c2850215ae3b528b144e69c468679163674fed13",
+      "target/debug/ferriton_aarch64_controlflow.dll": "87ec5987bf86792922167ffde498d0fbb0957236c251a8d1620a8d3896fd49ad",
+      "target/debug/ferriton_aarch64_dataflow.dll": "fb62eefd8e0c1c1133fa79f2c1ab8181bc0c15fded16dac7d9973a26c850a3c2",
+      "target/debug/ferriton_aarch64_memory.dll": "72b4d77f942b6d52542fe3e219693217a6c3d95b0beb2a3892f954955cb65b53",
+      "target/debug/ferriton_aarch64_select.dll": "beb2ba9a3616af207ab25d20d7e9e7b5cc0c9105fb7576e4593aa889fcd01167",
+      "target/debug/ferriton_aarch64_simd.dll": "3507f6eed6673de7afe38020594881913a8518f021f3e7f75e01a4e1e5cba0e0",
+      "target/debug/ferriton_aarch64_system.dll": "d0662088451185609195319ab36dd06c476f817b494e89453a62c68704508019",
+      "target/debug/ferriton_aarch64.dll": "51bc724a7923165e33c6131dc488ecc0d16340b5009a2f2b625ab9f572c3fa5a",
+      "target/debug/ferriton_architecture_values.dll": "33f9072df9ccc633db8cc9544a2f220a16f21edd5b116cd05cdf578f7d629e3c",
+      "target/debug/ferriton_arm_fields.dll": "ee4fbe9b666ebe3ec297e1e2f9a21e457a94f07c068d176444b28758982378ed",
+      "target/debug/ferriton_arm_operands.dll": "73124bf2e702aca189c892c5b1d5cd4489a75b81c1c02e83dd5085176c27cb06",
+      "target/debug/ferriton_arm32_completion.dll": "fc396e63f2d68127e72aae3a5d9c3cd4e7d926f5e0291aa3f50ac8f32236d61b",
+      "target/debug/ferriton_arm32_execution.dll": "dfa7a6bb2959d04726a65ef46514851703ccf8fa0d2ace82d2a1bfc3a3a589d8",
+      "target/debug/ferriton_arm32_integer.dll": "007437afedf9af883771b238be29b9024fe5074af1472891814f27b439fc0ed2",
+      "target/debug/ferriton_arm32_memory.dll": "2a5e3c5b5ffb5a5044eb87748f0e8569f1454e5615e37a0b82039ef0e35aff63",
+      "target/debug/ferriton_arm32.dll": "cb12fcd4bcff63f06fa91900c249b10c3484da7beb21084f31dd6fbcd9d5e7a0",
+      "target/debug/ferriton_ast_array.dll": "db77ded6457cae5898164c0b7c60c8279a132318e9dafe0971e027ba4ed4b57f",
+      "target/debug/ferriton_ast_bitvector.dll": "282e559ff87d296d592d52278e2a3871a6dfee646269e92e5aac48d3ae31bba3",
+      "target/debug/ferriton_ast_foundation.dll": "4424f637423407ed5fd5ca6ab8608952507ed9218e9cac8783e4c1fb64a11219",
+      "target/debug/ferriton_ast_predicate.dll": "b621afcdf1383b7c655fb798a9a0598d23f0780f3af9eb1be7fee9b29f47dab8",
+      "target/debug/ferriton_ast_statement.dll": "a2706966a1cae9926e737e6470b27653014ed4904e761de416eb42a262aee97e",
+      "target/debug/ferriton_ast_transform.dll": "b5272cc1012499e575ae85e189f8919a25533f8aef45b46807ef01d4471e1e47",
+      "target/debug/ferriton_basic_block.dll": "c0415848a8283b97f30a22fa878cdd0ccaecc446f7da754b364a1171173ff660",
+      "target/debug/ferriton_block_disassembly.dll": "36704602767f11831d38b090c511f251a4b7a4f962e726afe8f7c23435cf35af",
+      "target/debug/ferriton_block_simplification.dll": "b4d3de1f55d1ced3da58da4b0022a9fe71dcd7f04f3b416bac6ea7bd6cbe01c0",
+      "target/debug/ferriton_callback_architecture_clear.dll": "dd67c74679a2be8b751835dadf70e768da2a38eb8ab2a29002fcfcffae05cd8f",
+      "target/debug/ferriton_callback_clear.dll": "ae62ab7748bda1d194b641ca9f4b09f45838b6beca1e0a402e0db55a6fe4835b",
+      "target/debug/ferriton_callback_mode.dll": "0d2a05e806e1195a6715a9d5f6b4158afbbf71ad992a1b39eb7459b921da57ca",
+      "target/debug/ferriton_callback_registration.dll": "5d3774ee1ef2743ea01dfa406b9423a3d69eb85f0e5aeaa1c4eac8863d7506ce",
+      "target/debug/ferriton_callback_removal.dll": "589bc9fac50777b2d1166e914a2c5fe01c0d6ea466bdb482bf6c23d1e64271bf",
+      "target/debug/ferriton_callback_thumb.dll": "2c8f27349d2efdf5611d15a50c6928bbd17924e010dffb0847b8fdf33fed9518",
+      "target/debug/ferriton_concolic.dll": "30edc30fbbc36f28e1b69d5752b41679fc76db73656c43854a885d31d9110806",
+      "target/debug/ferriton_concrete_cpu.dll": "10c4568dd721f8865362d6ad61f00b7b60b7ea9d29e9a28f7921545f448536c4",
+      "target/debug/ferriton_concrete_state.dll": "612ace7d35eb5819d25c26c96831c95f8ed270ea168650e7da48ef6a35fd6b99",
+      "target/debug/ferriton_concretization_controls.dll": "bf2da7c9d6b893c807c1ced36f5096dfb4510d0d16886e1a059cbd72297180c2",
+      "target/debug/ferriton_context_callback.dll": "948db9d9a958ea002e051fd3e48e9f013073471ded664a50c5e1d2ab0bc7b969",
+      "target/debug/ferriton_context_disassembly.dll": "a287abb2d065b2dfbe4c77c903113fb8744a92cb4c6993a6f87214a3a7d46500",
+      "target/debug/ferriton_context_lea.dll": "94fbd928c7808c6480c8efc64d38a27ee72db22efd40fbfe01cf3e219a7e8f11",
+      "target/debug/ferriton_context_taint.dll": "3e8ba8bc1a1f1b187d0a15f1c265b246722a098a6398eb2ccbd7f538190764f2",
+      "target/debug/ferriton_control_flow_disassembly.dll": "38f0e5e64719c7f09f822514256ceea1b9daa362f60f42e2c878d57394b023c3",
+      "target/debug/ferriton_filter_disassembly.dll": "2f7de541dca708aba41d7fdbd4c26681e0e6e1c9bd0f8ecbbb48915545e07ee2",
+      "target/debug/ferriton_instruction_expression.dll": "634a951fd928f14687807046c46ff5085897e85be71fb735a0887408d8edb911",
+      "target/debug/ferriton_instruction_memory_write.dll": "e675ae6de4e064bcf605ab163885ba2e568de0563b5d8add941f33d14b63ce1c",
+      "target/debug/ferriton_instruction_read.dll": "00648caca2a7b1169fb48b9effcd1b04299023380c5ebb5b31c334a91265e58d",
+      "target/debug/ferriton_instruction.dll": "f6a95db09e1ee6d4dae06d6fb66a7608340db817bf4ecc47beca80d901fc78c1",
+      "target/debug/ferriton_ir_nop.dll": "3794903bdb8c4bad56240697f6b1f4d0d4e051a78f320b89b81aa9b8f8309aa8",
+      "target/debug/ferriton_lea_register_validity.dll": "05bde006de825f1cbd5eec7ce7160dec0dc404027591bacf5d7f32ce55c9cd7d",
+      "target/debug/ferriton_lea_segment.dll": "9be4c04a542f7a295c8ec0177e5bdf063a49742d6b3dcdbc462d11266f2aa4f4",
+      "target/debug/ferriton_memory_allocation.dll": "49dbfd078d351ac1890767ea7e23413d58bb10b8aa0355172d1dd939e9d06d6b",
+      "target/debug/ferriton_memory_area_symbolization.dll": "427ae9b3f952d2173270a438831a6aba3a97a291720c220548e7d05aa98dea22",
+      "target/debug/ferriton_memory_concretization.dll": "d3760823c5562f4524be853e2258ab937e87183548240ed43897ceacdf942ea9",
+      "target/debug/ferriton_memory_disassembly.dll": "41acab47e990fd287d77bf2bd8cd8eba49e90c9da1b49ca0918c36fd504799e8",
+      "target/debug/ferriton_memory_symbolization.dll": "dd3327af589113e44a6d1e106c791c9999928b635b2c5ad1fe4173201da294ea",
+      "target/debug/ferriton_modes.dll": "d8b6fba54e8eda0bcde82a2349e64b5bb02be705c371c401666171bd8cc0590d",
+      "target/debug/ferriton_numeric.dll": "b9d6f7acd04fa12dbc06286a1359a0576e70fb7beac2e89867bcf6d5bb70b142",
+      "target/debug/ferriton_operand_ast.dll": "57989e6186c9796fbe595f874538ca3edd8b92aba22ab125cc4520dabbb304ab",
+      "target/debug/ferriton_path_constraint.dll": "e74140307926b3ef50e233ed0e3ae4c8aaac7d8779763d87091c2bb376e618a4",
+      "target/debug/ferriton_path_manager.dll": "73fe1af8fc87b769e064860bb95514844c56cb0679abb08fd5ac79b93fd1a26f",
+      "target/debug/ferriton_register_allocation.dll": "440e4d4a27a12adc0f4879a974b0c8d36209b9827370c023aeb8119ed18473db",
+      "target/debug/ferriton_register_symbolization.dll": "6a0826f9a03443c7d06f7f6afe7a7f06846728fdceab60abcf4878ac9c78c5a3",
+      "target/debug/ferriton_symbolic_address.dll": "1a9798501aed5bf5290fed48867ee4e45a0cc33a96cbe575912eb9981fbfe532",
+      "target/debug/ferriton_symbolic_allocation.dll": "5b90ca0fd8ee05e13d0fd894ef9d9da70b6c5e0fccf8495b011e0a334b3383ed",
+      "target/debug/ferriton_symbolic_array_memory.dll": "789d0705778872cf633821abce53a1ebb36f59c7086ac42cf0b1690007235b07",
+      "target/debug/ferriton_symbolic_assignment.dll": "a10332ecca2533a10fabc42f7ff04d394c2eccdabf9e2bfefa9aa5e00b176499",
+      "target/debug/ferriton_symbolic_engine_copy.dll": "60d23f67ecb971b841e166679d356bf59fa89e032fb4d3e513497cb4d03d29fd",
+      "target/debug/ferriton_symbolic_export.dll": "f33e1b4c3a0db55780dd599ebe1c865fc30c7a0f8a18c2d4ad98b0ca631223dd",
+      "target/debug/ferriton_symbolic_memory_area.dll": "e08fc75907bacd301222411e16dedc6353f4b4be80c226466d9cdfbd9676be21",
+      "target/debug/ferriton_symbolic_memory_removal.dll": "4398f4e269ac332fdc9198f463dbc230185e846458e6139fbe5ee79395bfafba",
+      "target/debug/ferriton_symbolic_memory.dll": "5d9912d1d77a641df1a4c0dc679f5c146bf585a93694e43d49a7289e9d18c80c",
+      "target/debug/ferriton_symbolic_register_removal.dll": "f43df10311e28ccc50a276669515d89ba779391b3afec5d054eebdb95302b357",
+      "target/debug/ferriton_symbolic_register.dll": "c01817839c4440e1d678510c7fa4cf8b3e30fe33b3f5b02768292d8b7fd285c3",
+      "target/debug/ferriton_symbolic_registry.dll": "256075110d630fcb8a2ed61dc6a073947808939a1d2a20f8007be9968789264e",
+      "target/debug/ferriton_symbolic_simplification.dll": "80a8230efc9f582bb1807e9ddc5fe6a60f232442812de1d2d955a47ab424bcca",
+      "target/debug/ferriton_symbolic_variable.dll": "b5b89bdaa092795c45eb9f1dd9f0d70e2c30225ed3b03a3edb63bd94a22de440",
+      "target/debug/ferriton_taint_engine_copy.dll": "67d5944e03ea3d269e4ca93c4ed99a22476117460fb1fc440479a3695a9e6858",
+      "target/debug/ferriton_taint_engine.dll": "5e7dcbf2aa6e22baa69ce2f96b7adfb2c99e3ed167f6932f09670be97db16a09"
+    },
+    "recording_sha256": {
+      "rust/aarch64-arithmetic-unit/cases.jsonl": "3f3a014ca4b1e3fbd629d8b89f50dac311f4de37ce10debfce17cdf6f9f35822",
+      "rust/aarch64-arithmetic-unit/recorded-from.json": "d9a545785007f6bc60600867381bdd5b180b8d8e0daa5d8b0469b686be67cc11",
+      "rust/aarch64-arithmetic-unit/rust-anything.json": "471f95a698cea38de9dbaec8b997ca9b100869544a5fc0790c110b39897f58a1",
+      "rust/aarch64-bitops-unit/cases.jsonl": "282e357a88fe4d69b17c1a1642a95c0b7607c2e588608b185a18b22f9fe9e900",
+      "rust/aarch64-bitops-unit/recorded-from.json": "57200f3e49972606596dfa20d87af0025d9de8e350174003d024606f37a68678",
+      "rust/aarch64-bitops-unit/rust-anything.json": "42cf04b3c3868900ba9382320ab25aef25b8d33564dbf56ad23fbe066c8ff1a3",
+      "rust/aarch64-comparison-unit/cases.jsonl": "96fe020e7e4d1d1557a426f154454d72e5973fdc443da926de03fb71f9621dee",
+      "rust/aarch64-comparison-unit/recorded-from.json": "dc8bafe25c8edef2668b079a02ff0f5233e443512926c9353e7b82c87584527d",
+      "rust/aarch64-comparison-unit/rust-anything.json": "8e510e30661e242dad134166ad11129f7d1f9fbdd8be879aed2a036968d71f4f",
+      "rust/aarch64-controlflow-unit/cases.jsonl": "fda1d23dea98d14c2701a747f3b819180225f96ab942394d7d017953664b77ff",
+      "rust/aarch64-controlflow-unit/recorded-from.json": "29dc94b593223247b125a88807e76104bbb48ee623ae77cd0bc8a5a78b794665",
+      "rust/aarch64-controlflow-unit/rust-anything.json": "3bdc0ee10f48b25f6c7d81a529df1779507e9f8a1111ca41fa32a6b411505471",
+      "rust/aarch64-dataflow-unit/cases.jsonl": "bcc8c1a3c692578abf97c39539382311db97c05226ef2c9abc61299e792d5919",
+      "rust/aarch64-dataflow-unit/recorded-from.json": "87f1a2f757fd067ce81f5bdc5af9a1406c15045e67372dda583454096771e958",
+      "rust/aarch64-dataflow-unit/rust-anything.json": "e25f47c6f5e46ebe5a82fabe5cbc600ff87c0f4f216432bc5fb4b2da9cf9e19e",
+      "rust/aarch64-memory-unit/cases.jsonl": "24d7b5e3a08a2233fbec8e8ed377f7d849a55d980873e720e8e6399dd68859d4",
+      "rust/aarch64-memory-unit/recorded-from.json": "d3b8018689f7d33e51fc18584134262ccfbc01082aa70318f0c7120fb59309c5",
+      "rust/aarch64-memory-unit/rust-anything.json": "bf340587f5d94e6cc2c098964d6e627101901a4739e6dfe5f20276e20864a75c",
+      "rust/aarch64-select-unit/cases.jsonl": "e2cca46a7833073ccb29277712ef5204cf6a72bcbcd42c7a0d56b2875c2da39e",
+      "rust/aarch64-select-unit/recorded-from.json": "0cdae7495cca0f0c5801fb7391f390151ae39bf4b2bc34b93108d5f6e90841a4",
+      "rust/aarch64-select-unit/rust-anything.json": "25a5447c53399bd9a5ade0166bf67dc1a425eb99ec4c86f3a88ed3a68a45a8b4",
+      "rust/aarch64-simd-unit/cases.jsonl": "fe8edc624555aa639fddfafee4c539497b04718fd5ef74788b6015350127bb21",
+      "rust/aarch64-simd-unit/recorded-from.json": "8b66a08762acb6bf9ef0e72b10f934b49f774e94cde3dff33d67b317e0b25954",
+      "rust/aarch64-simd-unit/rust-anything.json": "66dfd9e8d00f547432484ca7532fb36ac7f2b783bce3fda7b978cc64f9dffda9",
+      "rust/aarch64-system-unit/cases.jsonl": "7e416d2d0d39af8a14418388916715cf3b9c47c23dfa98307ba37eb8c24a7eb5",
+      "rust/aarch64-system-unit/recorded-from.json": "365f42dcd5e50817bc02f9986b449e7d497a731def473cdf064faaae60a2bf69",
+      "rust/aarch64-system-unit/rust-anything.json": "c3a595a76b1d8ef27fdd1405206e561156c66ac4b44024fd4de509952a4fb078",
+      "rust/aarch64-unit/cases.jsonl": "d9d5c1209fa791eaf4efc9732103022d47c0547a511612852fe5d09fd8f0b3a2",
+      "rust/aarch64-unit/recorded-from.json": "6168a1cffecc7e273e0c2dc36b3d89cabda163b70d8710bafa3f8317409e65ec",
+      "rust/aarch64-unit/rust-anything.json": "d55accd7684383b87335a4a66f96b0661931e511a88abadd48f3e640ccef200e",
+      "rust/architecture-values-unit/cases.jsonl": "d6c51ebd97b790f057e466c1ba967b0d7e24513a5ec147848ba8da7ea7fef6bf",
+      "rust/architecture-values-unit/recorded-from.json": "70745a3a73942f5215389618ce169f7ef5669c89980024eb41c7e3e128fcf766",
+      "rust/architecture-values-unit/rust-anything.json": "a787ca199a93c311e85e2906b20593c9d23011e4129ccd43b925895093630b5a",
+      "rust/arm-field-unit/cases.jsonl": "63c765171d490984179ddaa7516cc879d7a0fde79fad7b81896413c5e020a0ff",
+      "rust/arm-field-unit/recorded-from.json": "a76245e8be6260cc4c0ddf87df7a20d48d0296f2d2562f1bf0b849e4143b8148",
+      "rust/arm-field-unit/rust-anything.json": "ed4e273976fea992f9fd67ea4db632a3501614b817fdea202983a6f976f5e544",
+      "rust/arm-operands-unit/cases.jsonl": "8a3ac90f63fcd8c12a9a1e8d34b1853cc7c1811e7eeebf88513d3d9d3797a226",
+      "rust/arm-operands-unit/recorded-from.json": "280a883150a7c3c6cc0f7ab4120a4121e753512484447a90386e7ece0ebae4f5",
+      "rust/arm-operands-unit/rust-anything.json": "3b571c1cae9d5cc903ab627fe504e1683122a454e6127708c7a71ed15666c0b7",
+      "rust/arm32-completion-unit/cases.jsonl": "f8eca1b0b5a05f11b99754615693983157bfdaddd867deb0275278d92dc8680d",
+      "rust/arm32-completion-unit/recorded-from.json": "6c5918024d4d523bc14cff3938467e46741e658a1adbd7d2e2624dacfa7f96e1",
+      "rust/arm32-completion-unit/rust-anything.json": "3052a6ae85b239cb3a221098f820001db5a8eb3279722463fbf5827ba2ad9686",
+      "rust/arm32-execution-unit/cases.jsonl": "e64e666a90bd116fcfc9dedf0cd321437ddf22a841ce91ac9ad9a14630a1237c",
+      "rust/arm32-execution-unit/recorded-from.json": "d22e6125335b16cd21cf3dcc61a2c31cc160eef89ac2684a48f8893d11fc5356",
+      "rust/arm32-execution-unit/rust-anything.json": "41277724b28b618203a9cdfb68b67ccccd17f3256bbabcb69d58e737d2a39c7b",
+      "rust/arm32-integer-unit/cases.jsonl": "f82220b813012130b248d836ff7cd0b0de02fc990d612531e9893617c6a66934",
+      "rust/arm32-integer-unit/recorded-from.json": "e409eb5575786104901a8f7121ee410c8df95e72465cbf53647a1a967458e69a",
+      "rust/arm32-integer-unit/rust-anything.json": "2cb943fdcb78e1780916f20b9bfb1b12f8bbccbfb3cafc228ccfc1539e9e5b80",
+      "rust/arm32-memory-unit/cases.jsonl": "e7a1661f1867c8ce0bea60862cb94295ef0b3564b92476e487158b1c5a57dba6",
+      "rust/arm32-memory-unit/recorded-from.json": "33f850308dad1cd07f67b81a7386e37ed5f10808057f8caf706a5b8216ba45d1",
+      "rust/arm32-memory-unit/rust-anything.json": "820e24a935b4b86bf96ae6a9842b8c7e3daa59ebc67c517422c865b1e8b32f17",
+      "rust/arm32-unit/cases.jsonl": "a05b91932ed4774f6205f8206f5985bb6f8c4fa332adaa3cf28e1e7f26568e09",
+      "rust/arm32-unit/recorded-from.json": "5c94f9adc3f3738602d48ee6052fcd0a60bb2e5a8d103c071ee3b62ee47a67fc",
+      "rust/arm32-unit/rust-anything.json": "d79b1c01642509550b93dfb593001243d4a76be74276c703ea799f7fbe4a903e",
+      "rust/ast-array-unit/cases.jsonl": "1af422391977318e02a501440622fc55f28f0706a1f1fae66c6b163f7fc2888a",
+      "rust/ast-array-unit/recorded-from.json": "ceb047500c65f3d0e3c772761dfec683d95e0cb7574accf85c3f6ffe2d712837",
+      "rust/ast-array-unit/rust-anything.json": "db2d4191cda872d98ccf2f11a11dd4fa9794f20b20074c5dc69f12b59cf39b25",
+      "rust/ast-bitvector-unit/cases.jsonl": "bd1ff75fad64b83c53ea8b85e8d9b7fa5ecc5e9f168c7cbb988ca71d92225f18",
+      "rust/ast-bitvector-unit/recorded-from.json": "e3d310ce033aa3500f9b1bd092c67ce77fb35291e05cf4b204d9758efc2541ef",
+      "rust/ast-bitvector-unit/rust-anything.json": "b66684e805e697665ba9f5f18d6e7ceb7229683e03e743be2562e9b5007a4fa1",
+      "rust/ast-foundation-unit/cases.jsonl": "af0a9b38ec45fd93a8ad56a726e0bca1e0727670e28a96409b295e1e3bb3e914",
+      "rust/ast-foundation-unit/recorded-from.json": "f0948af346ad114a8c5fd4e162b47be1f6d61fab903500cf983e723b62c34e0c",
+      "rust/ast-foundation-unit/rust-anything.json": "327a103281975232a37c2242aeee9dfde65dd4efd41271b153795b630c111c24",
+      "rust/ast-predicate-unit/cases.jsonl": "e5eefba7a1e1aa6b6519ac3f8ab91cee63cd6a24be7a3016a81ce64372679795",
+      "rust/ast-predicate-unit/recorded-from.json": "4e8d0fe53f239f90fa96472d611d6ea7c7a3f6f8fda5de7e9558659800c85448",
+      "rust/ast-predicate-unit/rust-anything.json": "49b8e550391b24cd32e91eea1882057bb7ccc3fe3edb4c144b661e01a9ae9154",
+      "rust/ast-statement-unit/cases.jsonl": "a3854ec95e4fdaf8b44c60aef5818ce94d8b0508c3e26fabb83bec0f053ca4bf",
+      "rust/ast-statement-unit/recorded-from.json": "6ee991687fd766f8750aa598d0fa85c5a8cc617d0e31c679a3b58276273bef01",
+      "rust/ast-statement-unit/rust-anything.json": "ae79564b5b90d20adafe4df44915b80591d55ec82487e29adfd2d840a980ac15",
+      "rust/ast-transform-unit/cases.jsonl": "a17f74776cba043b61af1d9092661248b9f5d1f26216dda7d6988e3c85862d86",
+      "rust/ast-transform-unit/recorded-from.json": "d1cd95c89b766fae035070531745c4c5e7a37991ce423816b388313c7c9dfe63",
+      "rust/ast-transform-unit/rust-anything.json": "0f66163bff0c4e212707ab55ad2f8aa33ea2cbb8a809478c51924a2ea67cc155",
+      "rust/basic-block-unit/cases.jsonl": "c52b181e2e4abf05ad7cefb58e481c37f6a6bde4444d283a3c667c4bbab6a5e8",
+      "rust/basic-block-unit/recorded-from.json": "7e0f3139ff69f1db8c6911c3b62c722d24e4d59daa426970b3f598134dbfa5de",
+      "rust/basic-block-unit/rust-anything.json": "5be8339ab117785fdb3fa8f608bde8053e4f2cfd28643d8b3b3cc72604ba9398",
+      "rust/block-disassembly-unit/cases.jsonl": "e203ff8338d50480a740ea2fff4679cbf538152331482ad040f5245f77521c59",
+      "rust/block-disassembly-unit/recorded-from.json": "0563cc4f0cead95144066516b50a71d32ac788b29c2291ff21ef6c61ec317dfe",
+      "rust/block-disassembly-unit/rust-anything.json": "cf89ebe37010b44f7c3d50aac888999427f261c031abde98b1e040ce4587a2f3",
+      "rust/block-simplification-unit/cases.jsonl": "197d34d42efdc92c3da2a399348ebe30c1b71b4a7a820e30ec6bc5dd40002b73",
+      "rust/block-simplification-unit/recorded-from.json": "6778bd80ca4ea1a8ee153093c23987c6ea22bd90e1268e8b4790c67039d84bb2",
+      "rust/block-simplification-unit/rust-anything.json": "2fc486b58eaa77be3843c2ab91dd81d6e7f330af3b572c81bb748d4043aedab4",
+      "rust/callback-architecture-clear-unit/cases.jsonl": "568648f0f2998cb5329506ed16fbd9c3923b6ed13e90da93f92faa71ac56c075",
+      "rust/callback-architecture-clear-unit/recorded-from.json": "b62df369059534a11186ed2d64a925837bf70032a76b169bf91edb52e058729d",
+      "rust/callback-architecture-clear-unit/rust-anything.json": "5386f7eb266706cd41418f833fc932d9f311d40a61242e5178ae6ab2d741a7e9",
+      "rust/callback-clear-unit/cases.jsonl": "a5eb70464796ab82c0c7378f7d657aa724a1f6039799f8913fec3bc920ea3e17",
+      "rust/callback-clear-unit/recorded-from.json": "22beaa8b50acb96f2b0a2794af45da6b74642407a8ae44dcca9c00dfbc2b7a22",
+      "rust/callback-clear-unit/rust-anything.json": "6e12fa03e53c56b057feff340eca0745bdbe7b0ab4560fa627b5ddbddb0e27d3",
+      "rust/callback-mode-unit/cases.jsonl": "59654f4d286857ef507efd677a220799080559038b8f49353aec749e05cf4c27",
+      "rust/callback-mode-unit/recorded-from.json": "5846d85c990b257d5bed03aaedb684d489523211fb35ce50dcbef54ec8dfb8ce",
+      "rust/callback-mode-unit/rust-anything.json": "403f85e6bd4067fba8699bb594676c54c1017813035c7768b4bd71f3d845cbdd",
+      "rust/callback-registration-unit/cases.jsonl": "47eacec5559687da7e4ec3e39434341685cf2bf72c972c57094ef0778bc315e8",
+      "rust/callback-registration-unit/recorded-from.json": "c36049f2f8098404cc8bdb2f199efebb530a29abcd085581be51b3d32aff1b6e",
+      "rust/callback-registration-unit/rust-anything.json": "8e807bdff5fd947f66f54a2fc839a63bacbae767f52a338debae0cf476ae21cf",
+      "rust/callback-removal-unit/cases.jsonl": "8ac7803b28cd93fa42f71a6c6a1d7e8a4bea10ccd5a6d8e9ab705fcb6c4cc908",
+      "rust/callback-removal-unit/recorded-from.json": "f5704a06e73127ba6c700a67e033c7625679aee465ea6c96527c84b46bd25857",
+      "rust/callback-removal-unit/rust-anything.json": "b739efab321d19dd8691547896bd485c23d2621f9bec93fe96d3435be51e8f08",
+      "rust/callback-thumb-unit/cases.jsonl": "3f9cfa840f1a3988ccd2388125fbafd5bd6e5a29964d7ee4e3647f195dcaa161",
+      "rust/callback-thumb-unit/recorded-from.json": "4836c5ecb29c50a9908a494129d90af63ba42c2600606159f5f931a7640e80d2",
+      "rust/callback-thumb-unit/rust-anything.json": "68b7bbf3880eb54f3c595191345bc5d202602c3b61aa47e159eeb19861082a7e",
+      "rust/concolic-unit/cases.jsonl": "8ca5c504e27549c675c1e5c756cc091ffafee36a1d497b9794859e781f392890",
+      "rust/concolic-unit/recorded-from.json": "61aa252f8e79a1cfc175dc78a5b01fc0424490fde042adc9c7a3498f46431990",
+      "rust/concolic-unit/rust-anything.json": "6a884258758b37f829bdb69628d17164d30ae3e275b701367460b11761b32cd8",
+      "rust/concrete-cpu-unit/cases.jsonl": "665d16f0f4f373773e6f5d6831510713bed10b238ca449a3c6ec51678bcf7564",
+      "rust/concrete-cpu-unit/recorded-from.json": "6912ad3030ab345dee5fd94cc4574859d0c46ad0035c7bac53ab8ceee3b83fc7",
+      "rust/concrete-cpu-unit/rust-anything.json": "a80589c26657f50515ac047a55763fbf5a015b008f13680eec667dccc6bad739",
+      "rust/concrete-state-unit/cases.jsonl": "30966a705162eb7ab0853eb6c88d15606d5e6523e1f2b4ea06c9b7f9b412f72c",
+      "rust/concrete-state-unit/recorded-from.json": "b21662623462120eb08b33f4a8f79de4a89678723a58ff2ab1ff5f48cb764f1b",
+      "rust/concrete-state-unit/rust-anything.json": "dadd6d9109b5326cd99321d80d284b9d617edee5a3187e9d49ab8144f7916595",
+      "rust/concretization-controls-unit/cases.jsonl": "fa250c8d82cede3e5a445b573859631cc08948eee7c05f1175762f7d6b14f621",
+      "rust/concretization-controls-unit/recorded-from.json": "4860c545617312c04f7f8a43710bbf6e29a0cdea75f476bac3f0db780aed7780",
+      "rust/concretization-controls-unit/rust-anything.json": "82a4d09976632f6f7caea94cd9ff714ebe8201af781b1e5ad3c5d1184b3ab32d",
+      "rust/context-callback-unit/cases.jsonl": "cb5ee9c5068b5e670e113fa25f3cee11c6485c211dc06dce571200b24c83b497",
+      "rust/context-callback-unit/recorded-from.json": "79ff02fcf525ddf59c096c79eb7b5c236f1d18c1ac9f23676ba548d525df4ba5",
+      "rust/context-callback-unit/rust-anything.json": "3ea4f8f42d471c23d1be5e9f0e4b29034b529b0a194a2c08609072115d8616dc",
+      "rust/context-disassembly-unit/cases.jsonl": "4d51d45a7ea8d9dff07fb49ec9f7e5b4aa411f5077a5167adc2f096ccd9c62bc",
+      "rust/context-disassembly-unit/recorded-from.json": "e35dc57885d4c030118468aa76462d9126db2732afa615c5864387f6a2027fbe",
+      "rust/context-disassembly-unit/rust-anything.json": "d9103a9b53f8c60303ccd880210f87f13b434e8db9673e2d5555f629ea4051f5",
+      "rust/context-lea-unit/cases.jsonl": "48fcb353c74b90658ed80ca8d8f9be60af12487a1b9bea8f70a450d93752110a",
+      "rust/context-lea-unit/recorded-from.json": "8fb692f910d97e7929c7ab964b574170e716f3707b3dc4b076c8fa8533e195a4",
+      "rust/context-lea-unit/rust-anything.json": "8d425d5986ec432f4c81ffbfbd14aee634094052c60e53bb17c2710ba28d2042",
+      "rust/context-taint-unit/cases.jsonl": "c448ce0e0b08e15624ed0c4c43aabfd73a7d46fab31da1aa30413fe36f2de6eb",
+      "rust/context-taint-unit/recorded-from.json": "c4f6c6da56d3623cc315a1d7436926d9cc2b55cc3a20f4581a5cdb5bf4daf35d",
+      "rust/context-taint-unit/rust-anything.json": "e8f72cac82babb6ec173f9b73b1f049c8df1a8f49355ed61d08d437dfc2ca2cb",
+      "rust/control-flow-disassembly-unit/cases.jsonl": "0161a7129b24e8c1df9e6d967a0bfcac911d970a4b0b69789b69e408377eae21",
+      "rust/control-flow-disassembly-unit/recorded-from.json": "1708270563410f5a02c2a195169915adc31a3601476479c16dd8f81effed4b87",
+      "rust/control-flow-disassembly-unit/rust-anything.json": "3058a899338e4b383a7aacb9253d327a007f7f168512be12b128699eceaa49c6",
+      "rust/filter-disassembly-unit/cases.jsonl": "455641d1f08a4efcfc67f5ba9c268bdb42a41a9a3bcfe2003d4790840a8e509c",
+      "rust/filter-disassembly-unit/recorded-from.json": "0b3cf358a3b7999a18c9d294b66a1e49904a58c395495343115368baecd78289",
+      "rust/filter-disassembly-unit/rust-anything.json": "3e44c6a001673bdbb83655555173cce0bf19c0fec87af52076c5c7ae65650b3b",
+      "rust/instruction-expression-unit/cases.jsonl": "7580007c81ee945db72cfb2b57dd214cac3412dfc1ed89b837c90e128705314e",
+      "rust/instruction-expression-unit/recorded-from.json": "8ec3dfab77bf5c6d4b1cf58f30061dd5a90167f088d79e8f6f317a18cb5bc0f2",
+      "rust/instruction-expression-unit/rust-anything.json": "8fae8a2413157e97f4639097649e09f7fb921ad60f98d8c0ded7d3fce115bb2c",
+      "rust/instruction-memory-write-unit/cases.jsonl": "6851916d004a8d4a730654e16cee6ce9d03a3e2b829a94bffb8ef0c63feaf799",
+      "rust/instruction-memory-write-unit/recorded-from.json": "9e061f7ec87d86f8870d2a1e870496e6714a58a02ea78bb50aaed1c8a2d020a3",
+      "rust/instruction-memory-write-unit/rust-anything.json": "8044b4b1b017d7e2bbfaa98fe75ef976b1644bf3d49d2db95918da53da51c065",
+      "rust/instruction-read-unit/cases.jsonl": "ca352a1317f707de04c4d231f6e2ec52174a0e4176972be69b0f1473758e9bb3",
+      "rust/instruction-read-unit/recorded-from.json": "e3bc551e3e4f85d9e64e07448ff167f6ab9b6068a70dda35601719bd958a1b93",
+      "rust/instruction-read-unit/rust-anything.json": "0bcb5a249e2cecadbf577b9e6c48364e56b31bd997bd65d3b373cda1fec01664",
+      "rust/instruction-unit/cases.jsonl": "7da854c9085809037699225d969dbd0096cd010091b796e28233a083e1ec32cf",
+      "rust/instruction-unit/recorded-from.json": "19545383e1be8e94c06419809f1a1c38cd7c9f177c72536f35bb0b248ee5f973",
+      "rust/instruction-unit/rust-anything.json": "6832b24f5fae60ef8652ec845585c6f0d2748f27f06b3aa38892f5e6f1999b67",
+      "rust/ir-nop-unit/cases.jsonl": "81ab7f0424cd5c742b8a56975d00cdc0e700e9ccbfc549c3216faadaf4592087",
+      "rust/ir-nop-unit/recorded-from.json": "dce8de71ebf3218437a4225266f12559c5223288d4c6e4528c1d5df58805d5b2",
+      "rust/ir-nop-unit/rust-anything.json": "38e50dfe45dc54c8daaee9ac0ac512e742563192aae3a34da6ddeffbb15a9fd0",
+      "rust/lea-register-validity-unit/cases.jsonl": "24ddb27f3601c19ff5f6fea9104666a64b675b6def710a59c251721bb9c0c339",
+      "rust/lea-register-validity-unit/recorded-from.json": "e2d61cc5585d76864526c285ce213cd6efbe0e49394680d37850fe118fddf6b0",
+      "rust/lea-register-validity-unit/rust-anything.json": "1a6da10e2d5736e1e1d4ea554ab8a167f423fb97813bd1f53a272a1f194d6a9a",
+      "rust/lea-segment-unit/cases.jsonl": "1b31b68d33d7deff12d5fe56650602ff794079d5be67e3012b0cf50d6d0aae15",
+      "rust/lea-segment-unit/recorded-from.json": "f0be9d8d8a1c48f24414ef2372f38eabb1775f5020a0ccec27ba65256e051435",
+      "rust/lea-segment-unit/rust-anything.json": "4b71962d432e290c56ee375c82baa1ad7afa31c5ec094e52c8a8efdf9515a38d",
+      "rust/memory-allocation-unit/cases.jsonl": "a5da16c4a1a540894050361bfd206ab2ce78e0cdc3c03434d8ae8f26c5952415",
+      "rust/memory-allocation-unit/recorded-from.json": "c434c516b184906269ff0604aef11a77125102be08857f80f700ad1333176a95",
+      "rust/memory-allocation-unit/rust-anything.json": "e0edf8f913f80cb1c48eaa0c809c7d72d3123fa9eb5c95bc30c57093aa5ec8ba",
+      "rust/memory-area-symbolization-unit/cases.jsonl": "8df6e77d069594677cfdb4ee1b6037e9a3707ffa0f0c71e74d3bc9c8f6bbafc1",
+      "rust/memory-area-symbolization-unit/recorded-from.json": "804d203e4a287ed44985dd4f8c8c1cc9c97355121a548465d42afbdf827df68c",
+      "rust/memory-area-symbolization-unit/rust-anything.json": "1eba36b67a1ddaa004e49e2b9946bd4eb304039f1a090625c2193477499347c4",
+      "rust/memory-concretization-unit/cases.jsonl": "e9bc0bc48969154873f2cf9b6bd50844a05ad942fcfc963df2ef1f715a12a031",
+      "rust/memory-concretization-unit/recorded-from.json": "3360af23816f01933283ec3bea516f7fafb2b3596c0d740083aaff13e42e4536",
+      "rust/memory-concretization-unit/rust-anything.json": "f9cdf3eaa88bac4cef4f9f0260bb3a37462d684c5e124495309b9f7fb07e5942",
+      "rust/memory-disassembly-unit/cases.jsonl": "8f1c40d6f6309dd847df97f1e911e234fd22b226f17042796ab5e8469cb30bc2",
+      "rust/memory-disassembly-unit/recorded-from.json": "7f51870ead8d36d0a92f75fe67934611e73fcd07be49188be4df4939d8d70531",
+      "rust/memory-disassembly-unit/rust-anything.json": "f428935254fadeb0d38c50a70cdcf62f443ba6be439dcfd31c3a7e93a6b70fe3",
+      "rust/memory-symbolization-unit/cases.jsonl": "6ba05a37fbf504fb990b1febb3cb385ad090bec8ed61c5f59dbc251399357a3c",
+      "rust/memory-symbolization-unit/recorded-from.json": "d24c80f330ed7633cb3ece80b396b32de4ea02535a9ab4328bf0932865ac53bf",
+      "rust/memory-symbolization-unit/rust-anything.json": "b2aabee2f09b28f035e05fb54d3797ecef7e093770f49406ec82a3d3af7a9c04",
+      "rust/modes-unit/cases.jsonl": "a695d3c0abbd6f291bdf8c7db4f3373ae90bf7ecd0b3105c6ee9743a893f7f20",
+      "rust/modes-unit/recorded-from.json": "5c4f0192ae7824e52f78f5598ba2e63560c1527e1b0444b2c668ee4693789cdf",
+      "rust/modes-unit/rust-anything.json": "d6b2cfc2d0266e9333c352e4194bb6f3e0ece25e4a26cbbf8f4626f892fe666d",
+      "rust/numeric-unit/cases.jsonl": "aac0507d3eec4bd81ed8b598a57c9626c14d6d9d5f3bd7d7ee1266ffad3d639e",
+      "rust/numeric-unit/recorded-from.json": "a4f41c8aed2090a1be95882297bbac1bf185336f1db7831ee2344b228ad37942",
+      "rust/numeric-unit/rust-anything.json": "be35051c1d577b07c24a551762ffb29e1bf46492b06d51da8d78c91e79fb4060",
+      "rust/operand-ast-unit/cases.jsonl": "9b0fc28282f706fb5312ef0bfdd2d5eafd47bf7d91f4a046efb845e999958117",
+      "rust/operand-ast-unit/recorded-from.json": "4c492d15fa08d71cb2df50f742cf7d66dd8b75c0ace1b430fb04f0d09a377392",
+      "rust/operand-ast-unit/rust-anything.json": "5bec288a8db942316d013d6f76f56d0ddbb2497952cce9602aa6d2784928d6b2",
+      "rust/path-constraint-unit/cases.jsonl": "175e112312750866cb24af0dbb50b53d8a343eac1bd505273e59a7f6a95a39e3",
+      "rust/path-constraint-unit/recorded-from.json": "3147ddd2a5e089dcdaf296b33d2281187685ae4d4717d0b6a2d7b046b3d52e1d",
+      "rust/path-constraint-unit/rust-anything.json": "d0095563117866758f274397ceda09b703aadf9501d08e89839c21f13593e619",
+      "rust/path-manager-unit/cases.jsonl": "89c9bb3af1556451e0135f1bef100cde817d2e87bb0aff1d5fe8bb670bbd11eb",
+      "rust/path-manager-unit/recorded-from.json": "ec5e1f7e6f8e6c7959ba1af48143c6ba6f8b667e738c611145c70834d7704a99",
+      "rust/path-manager-unit/rust-anything.json": "651de8ce4dc01793ce514961af0d3441ece11aeeb2594ca8e90b0f32ff92ec67",
+      "rust/register-allocation-unit/cases.jsonl": "ea19fc9d33f9eb4ae9d0fad15e5cab08f096e7694fbb37e984ae100a361a6103",
+      "rust/register-allocation-unit/recorded-from.json": "b443efd5d70e7e38aafe5869048576dce3e931207a0da3758d1412c1c04187c2",
+      "rust/register-allocation-unit/rust-anything.json": "4960585215c232789c4b2d9bb28cadad866ad22a23be7d87fe9f5f9c71b4c9ae",
+      "rust/register-symbolization-unit/cases.jsonl": "a7a735a44e568b82c02ec0262f3d9a427fcb0fe7647aa35161288215c9606fcb",
+      "rust/register-symbolization-unit/recorded-from.json": "dcea8249cc3c8c11f66d5cc31bc81a22673486e4b766735ddbbc4c733be78117",
+      "rust/register-symbolization-unit/rust-anything.json": "ab5ed5ddac9804d9db243f91b64acdf4ccb52491ad49d0e1a7b5167e46838039",
+      "rust/symbolic-address-unit/cases.jsonl": "0b4b4598dd29d42154d241da514d29eb4fcd7ecfb44257be5b4c51be4815336f",
+      "rust/symbolic-address-unit/recorded-from.json": "6fd249fe2015b4aefd393a1193b285d19cca2967f208efeb984aea47b56244b8",
+      "rust/symbolic-address-unit/rust-anything.json": "4ca992e51c831289ae9c89ee3cb36334170c27236bd0a3e346d6aab7c30abbf5",
+      "rust/symbolic-allocation-unit/cases.jsonl": "a39a5aa8a3e823ece581a90092b2f11b52ebf6be0e1d2dd8b04cfb0b18311c31",
+      "rust/symbolic-allocation-unit/recorded-from.json": "bfb8eeafe998a73aeed0f4b9ca7a315dd92dfbaf74c6b95b74d0ca42143cecde",
+      "rust/symbolic-allocation-unit/rust-anything.json": "d9b572f90dde564657adc8c9634228e089bb329dd00407ec1444f96c8cee300a",
+      "rust/symbolic-array-memory-unit/cases.jsonl": "91a268f9a585476451bdff34f3667a3128947642084beb0ecd92026b767ba88c",
+      "rust/symbolic-array-memory-unit/recorded-from.json": "8a6e0054820c4f1fb9e0680c46ada4128ae1644060d7e8a1e447444ca40d28a6",
+      "rust/symbolic-array-memory-unit/rust-anything.json": "db0e7b8cdda037899388210125658a1fb46b84714a3d5186f4af9df09dc43cac",
+      "rust/symbolic-assignment-unit/cases.jsonl": "5e83fdd2715f30fb532c6cf1f351f1d777869a5531a87fc5e3075e1a32e988a8",
+      "rust/symbolic-assignment-unit/recorded-from.json": "2c8b7f868e46ed59bac663293514766ea9ca8121cc80d388d8a639b3b17990cf",
+      "rust/symbolic-assignment-unit/rust-anything.json": "f6460dc0d4cf37d6eabe9bca7b234fd4bfb34ac097f4a60bdd867dbe09bfaf97",
+      "rust/symbolic-engine-copy-unit/cases.jsonl": "d8a122d896adf4f90206971d2c13c8ef9f5987b1f5e54ba3dda183a0d0bc071c",
+      "rust/symbolic-engine-copy-unit/recorded-from.json": "3b796e184edb2b25ba83fb146300d2f9966ccca37bcb238e9604b692f2770d9e",
+      "rust/symbolic-engine-copy-unit/rust-anything.json": "476aee07a1c0ed06c3bd3b862d7c9ce56ec3a083f47eca8f483a20ef37e2b906",
+      "rust/symbolic-export-unit/cases.jsonl": "61c19409a3596343968e54d372069d7c7a2ecdb6a9bb93f048ff22ca58d0d83b",
+      "rust/symbolic-export-unit/recorded-from.json": "c542753216dd1e78fc1cef1ab6d4a32613e7f13eea4133e4fd6775af67c1a8df",
+      "rust/symbolic-export-unit/rust-anything.json": "e1173b9ac513ed6fa9380fc8680478437229be614f9394508e988b592846b225",
+      "rust/symbolic-memory-area-unit/cases.jsonl": "947ccdf21dd274f2f756c45fe9611a937aa0d8ef7ab3b405aa9fbee9ac07a0cc",
+      "rust/symbolic-memory-area-unit/recorded-from.json": "b9795916f69f97483d24878b58953cb7ff7d9d7154f1441359d144bddccdde7c",
+      "rust/symbolic-memory-area-unit/rust-anything.json": "dda4d16b676b5eadde942eb6f1f9ffba8aa589910fba21d834bbd440afc41d04",
+      "rust/symbolic-memory-removal-unit/cases.jsonl": "01f7663698cb58f44520398d795da60aacf182faf80bb280bfb3cfea9e2fb83a",
+      "rust/symbolic-memory-removal-unit/recorded-from.json": "7bc34c298521116125fb702c7c345df86a85b3a8fec76d66a14375f8979580cd",
+      "rust/symbolic-memory-removal-unit/rust-anything.json": "2329821e0691d30d3d58b053a0661be8467ced84728340c8299419b40e771382",
+      "rust/symbolic-memory-unit/cases.jsonl": "780e2c347daacb094898ee07d50490607167172f9b4388b4cdd986218a80b1e5",
+      "rust/symbolic-memory-unit/recorded-from.json": "cd2445b57ea2978ef9f1ff3baaf2b21f6fb923adc6f3373b73af7162c8aecdab",
+      "rust/symbolic-memory-unit/rust-anything.json": "05177af7a1dfcb06a0e4ab6285589e353d1c60141a18bfe7a742bd4112e4450b",
+      "rust/symbolic-register-removal-unit/cases.jsonl": "4904c4bca8166f09ee931d28ea3502a9f415ad4ced3b3d9d3bcee9a118dcde6e",
+      "rust/symbolic-register-removal-unit/recorded-from.json": "a0e500333c5b01e7bcd90c4e615da096e467ce34b27b1daa79063dbcea6207ed",
+      "rust/symbolic-register-removal-unit/rust-anything.json": "dbb18431fa8b9aae5f403b820bb1c2c8b75b9e3e5e16bd4207fb7fb5c1bfeb35",
+      "rust/symbolic-register-unit/cases.jsonl": "7d7e853454099c809e905c9a56f70f7ddc788fd24298c294b20bb10636f34aec",
+      "rust/symbolic-register-unit/recorded-from.json": "3cdb3dfbb1e5dd16e615b5721011a11c20e09267870ddfbacaec065086551248",
+      "rust/symbolic-register-unit/rust-anything.json": "1842719c4c41966699785c5136721873b0b5b7343be36eb7274adc4fa91fc593",
+      "rust/symbolic-registry-unit/cases.jsonl": "166b0290679bf0448e95b0a2dda01ff4dfe7614d76cff34adab92848940625f9",
+      "rust/symbolic-registry-unit/recorded-from.json": "dedcc8a353fc5560d0609f9631a04b9176b42ce2570f2130505ede729849a6bf",
+      "rust/symbolic-registry-unit/rust-anything.json": "2978e8dd9f55458b1b201777ad11e59a31170aaed99faa6412b6cbbfd51d8c3a",
+      "rust/symbolic-simplification-unit/cases.jsonl": "0fe303d51bdc4134e8c6185dfbef1170d5eb6bedb6d1e3074b2a1613fca3112c",
+      "rust/symbolic-simplification-unit/recorded-from.json": "35abacfda746b1fbec7b44082aff85936ae59352698e4443b597908a616804b9",
+      "rust/symbolic-simplification-unit/rust-anything.json": "f13e260c11ab33e9230101b997b5bc86eace0487e5403a0c9b0b907d8981e1ec",
+      "rust/symbolic-variable-unit/cases.jsonl": "c1e414882098e6a3d788699d7191bad83ec8d2b5126a3b3b43ad4184b4e57d28",
+      "rust/symbolic-variable-unit/recorded-from.json": "14486cd254aa4d6480d7aed6e387ddb9654698b3473909bc97ffea97bdcb55c3",
+      "rust/symbolic-variable-unit/rust-anything.json": "aba932737731fadba7090bdf3b6845e3d3081d5a46063e3f136a40745a20aa8d",
+      "rust/taint-engine-copy-unit/cases.jsonl": "d3b4e7dc4a3846c087476386b4632e504bc7d720b1a4b984f14e3be0664c6258",
+      "rust/taint-engine-copy-unit/recorded-from.json": "dd70afb45f383e4aeebc0060508dc365a2facec4c72768b063ae16f5ac1e86ea",
+      "rust/taint-engine-copy-unit/rust-anything.json": "9ff9530bae40a68f914eef4ac54f91d974b51aec77212d5b18f0aadcc640e48c",
+      "rust/taint-engine-unit/cases.jsonl": "820d4b39ce1cb062b54cd810f0b7013ad523242753581b262d38b4cbc8c787c5",
+      "rust/taint-engine-unit/recorded-from.json": "a7afb34aa234ad813248fb18796bde9102c766da6f3661d8b5dcc3807f7200f1",
+      "rust/taint-engine-unit/rust-anything.json": "4c2ad1afa7345f58b3e044a07793ee7f13682d4643de4e11567dc36f800d1571"
+    },
+    "run_id": "1074b5d1020756c4d6c6fc620fccd49c0b591d172556ed9e6679e4d066de1673",
+    "same_unchanged_build_used_for_native_rust_milestone": true
+  },
+  "shadows": {
+    "old": {
+      "cases": 2596,
+      "calls": 0,
+      "mismatches": 0
+    },
+    "shadow": {
+      "cases": 2596,
+      "calls": 2596,
+      "mismatches": 0
+    },
+    "new": {
+      "cases": 2596,
+      "calls": 0,
+      "mismatches": 0
+    },
+    "original-override": {
+      "cases": 2596,
+      "calls": 0,
+      "mismatches": 0
+    }
+  },
+  "affected-gates": {
+    "aarch64": {
+      "passed": true,
+      "checks": [
+        {
+          "name": "fmt",
+          "passed": true,
+          "detail": "formatted"
+        },
+        {
+          "name": "clippy",
+          "passed": true,
+          "detail": "no warnings"
+        },
+        {
+          "name": "cargo test",
+          "passed": true,
+          "detail": "passed"
+        },
+        {
+          "name": "unsafe",
+          "passed": true,
+          "detail": "0 unsafe uses, each with a `// SAFETY:` comment"
+        },
+        {
+          "name": "lockfile",
+          "passed": true,
+          "detail": "warning: Cargo.lock is out of date with Cargo.toml; keep the refreshed one the build wrote"
+        },
+        {
+          "name": "ported",
+          "passed": true,
+          "detail": "nothing in port.rs is `unimplemented!`, `todo!` or only a `panic!`"
+        },
+        {
+          "name": "size",
+          "passed": true,
+          "detail": "1502 lines of Rust for 2897 lines of Python (0.5x)"
+        },
+        {
+          "name": "error cases",
+          "passed": true,
+          "detail": "the original fails on purpose nowhere"
+        },
+        {
+          "name": "panics",
+          "passed": true,
+          "detail": "no unwrap, expect or panic where the original returns an error"
+        },
+        {
+          "name": "build",
+          "passed": true,
+          "detail": "built C:\\Users\\Administrator\\Desktop\\A\\github\\Ferriton\\rust\\concrete-state-integration\\gated\\aarch64-unit\\python\\ferriton_aarch64"
+        },
+        {
+          "name": "api",
+          "passed": true,
+          "detail": "exports scenario"
+        },
+        {
+          "name": "behavior",
+          "passed": true,
+          "detail": "201/201 recorded cases match"
+        }
+      ]
+    },
+    "arm32": {
+      "passed": true,
+      "checks": [
+        {
+          "name": "fmt",
+          "passed": true,
+          "detail": "formatted"
+        },
+        {
+          "name": "clippy",
+          "passed": true,
+          "detail": "no warnings"
+        },
+        {
+          "name": "cargo test",
+          "passed": true,
+          "detail": "passed"
+        },
+        {
+          "name": "unsafe",
+          "passed": true,
+          "detail": "0 unsafe uses, each with a `// SAFETY:` comment"
+        },
+        {
+          "name": "lockfile",
+          "passed": true,
+          "detail": "warning: Cargo.lock is out of date with Cargo.toml; keep the refreshed one the build wrote"
+        },
+        {
+          "name": "ported",
+          "passed": true,
+          "detail": "nothing in port.rs is `unimplemented!`, `todo!` or only a `panic!`"
+        },
+        {
+          "name": "size",
+          "passed": true,
+          "detail": "1453 lines of Rust for 2082 lines of Python (0.7x)"
+        },
+        {
+          "name": "error cases",
+          "passed": true,
+          "detail": "the original fails on purpose nowhere"
+        },
+        {
+          "name": "panics",
+          "passed": true,
+          "detail": "no unwrap, expect or panic where the original returns an error"
+        },
+        {
+          "name": "build",
+          "passed": true,
+          "detail": "built C:\\Users\\Administrator\\Desktop\\A\\github\\Ferriton\\rust\\concrete-state-integration\\gated\\arm32-unit\\python\\ferriton_arm32"
+        },
+        {
+          "name": "api",
+          "passed": true,
+          "detail": "exports scenario"
+        },
+        {
+          "name": "behavior",
+          "passed": true,
+          "detail": "802/802 recorded cases match"
+        }
+      ]
+    },
+    "context-callback": {
+      "passed": true,
+      "checks": [
+        {
+          "name": "fmt",
+          "passed": true,
+          "detail": "formatted"
+        },
+        {
+          "name": "clippy",
+          "passed": true,
+          "detail": "no warnings"
+        },
+        {
+          "name": "cargo test",
+          "passed": true,
+          "detail": "passed"
+        },
+        {
+          "name": "unsafe",
+          "passed": true,
+          "detail": "0 unsafe uses, each with a `// SAFETY:` comment"
+        },
+        {
+          "name": "lockfile",
+          "passed": true,
+          "detail": "warning: Cargo.lock is out of date with Cargo.toml; keep the refreshed one the build wrote"
+        },
+        {
+          "name": "ported",
+          "passed": true,
+          "detail": "nothing in port.rs is `unimplemented!`, `todo!` or only a `panic!`"
+        },
+        {
+          "name": "size",
+          "passed": true,
+          "detail": "496 lines of Rust for 344 lines of Python (1.4x)"
+        },
+        {
+          "name": "error cases",
+          "passed": true,
+          "detail": "the original fails on purpose nowhere"
+        },
+        {
+          "name": "panics",
+          "passed": true,
+          "detail": "no unwrap, expect or panic where the original returns an error"
+        },
+        {
+          "name": "build",
+          "passed": true,
+          "detail": "built C:\\Users\\Administrator\\Desktop\\A\\github\\Ferriton\\rust\\concrete-state-integration\\gated\\context-callback-unit\\python\\ferriton_context_callback"
+        },
+        {
+          "name": "api",
+          "passed": true,
+          "detail": "exports scenario"
+        },
+        {
+          "name": "behavior",
+          "passed": true,
+          "detail": "453/453 recorded cases match"
+        }
+      ]
+    },
+    "context-lea": {
+      "passed": true,
+      "checks": [
+        {
+          "name": "fmt",
+          "passed": true,
+          "detail": "formatted"
+        },
+        {
+          "name": "clippy",
+          "passed": true,
+          "detail": "no warnings"
+        },
+        {
+          "name": "cargo test",
+          "passed": true,
+          "detail": "passed"
+        },
+        {
+          "name": "unsafe",
+          "passed": true,
+          "detail": "0 unsafe uses, each with a `// SAFETY:` comment"
+        },
+        {
+          "name": "lockfile",
+          "passed": true,
+          "detail": "warning: Cargo.lock is out of date with Cargo.toml; keep the refreshed one the build wrote"
+        },
+        {
+          "name": "ported",
+          "passed": true,
+          "detail": "nothing in port.rs is `unimplemented!`, `todo!` or only a `panic!`"
+        },
+        {
+          "name": "size",
+          "passed": true,
+          "detail": "376 lines of Rust for 243 lines of Python (1.5x)"
+        },
+        {
+          "name": "error cases",
+          "passed": true,
+          "detail": "the original fails on purpose nowhere"
+        },
+        {
+          "name": "panics",
+          "passed": true,
+          "detail": "no unwrap, expect or panic where the original returns an error"
+        },
+        {
+          "name": "build",
+          "passed": true,
+          "detail": "built C:\\Users\\Administrator\\Desktop\\A\\github\\Ferriton\\rust\\concrete-state-integration\\gated\\context-lea-unit\\python\\ferriton_context_lea"
+        },
+        {
+          "name": "api",
+          "passed": true,
+          "detail": "exports scenario"
+        },
+        {
+          "name": "behavior",
+          "passed": true,
+          "detail": "471/471 recorded cases match"
+        }
+      ]
+    },
+    "callback-thumb": {
+      "passed": true,
+      "checks": [
+        {
+          "name": "fmt",
+          "passed": true,
+          "detail": "formatted"
+        },
+        {
+          "name": "clippy",
+          "passed": true,
+          "detail": "no warnings"
+        },
+        {
+          "name": "cargo test",
+          "passed": true,
+          "detail": "passed"
+        },
+        {
+          "name": "unsafe",
+          "passed": true,
+          "detail": "0 unsafe uses, each with a `// SAFETY:` comment"
+        },
+        {
+          "name": "lockfile",
+          "passed": true,
+          "detail": "warning: Cargo.lock is out of date with Cargo.toml; keep the refreshed one the build wrote"
+        },
+        {
+          "name": "ported",
+          "passed": true,
+          "detail": "nothing in port.rs is `unimplemented!`, `todo!` or only a `panic!`"
+        },
+        {
+          "name": "size",
+          "passed": true,
+          "detail": "454 lines of Rust for 207 lines of Python (2.2x)"
+        },
+        {
+          "name": "error cases",
+          "passed": true,
+          "detail": "the original fails on purpose nowhere"
+        },
+        {
+          "name": "panics",
+          "passed": true,
+          "detail": "no unwrap, expect or panic where the original returns an error"
+        },
+        {
+          "name": "build",
+          "passed": true,
+          "detail": "built C:\\Users\\Administrator\\Desktop\\A\\github\\Ferriton\\rust\\concrete-state-integration\\gated\\callback-thumb-unit\\python\\ferriton_callback_thumb"
+        },
+        {
+          "name": "api",
+          "passed": true,
+          "detail": "exports scenario"
+        },
+        {
+          "name": "behavior",
+          "passed": true,
+          "detail": "1412/1412 recorded cases match"
+        }
+      ]
+    },
+    "callback-architecture-clear": {
+      "passed": true,
+      "checks": [
+        {
+          "name": "fmt",
+          "passed": true,
+          "detail": "formatted"
+        },
+        {
+          "name": "clippy",
+          "passed": true,
+          "detail": "no warnings"
+        },
+        {
+          "name": "cargo test",
+          "passed": true,
+          "detail": "passed"
+        },
+        {
+          "name": "unsafe",
+          "passed": true,
+          "detail": "0 unsafe uses, each with a `// SAFETY:` comment"
+        },
+        {
+          "name": "lockfile",
+          "passed": true,
+          "detail": "warning: Cargo.lock is out of date with Cargo.toml; keep the refreshed one the build wrote"
+        },
+        {
+          "name": "ported",
+          "passed": true,
+          "detail": "nothing in port.rs is `unimplemented!`, `todo!` or only a `panic!`"
+        },
+        {
+          "name": "size",
+          "passed": true,
+          "detail": "419 lines of Rust for 212 lines of Python (2.0x)"
+        },
+        {
+          "name": "error cases",
+          "passed": true,
+          "detail": "the original fails on purpose nowhere"
+        },
+        {
+          "name": "panics",
+          "passed": true,
+          "detail": "no unwrap, expect or panic where the original returns an error"
+        },
+        {
+          "name": "build",
+          "passed": true,
+          "detail": "built C:\\Users\\Administrator\\Desktop\\A\\github\\Ferriton\\rust\\concrete-state-integration\\gated\\callback-architecture-clear-unit\\python\\ferriton_callback_architecture_clear"
+        },
+        {
+          "name": "api",
+          "passed": true,
+          "detail": "exports scenario"
+        },
+        {
+          "name": "behavior",
+          "passed": true,
+          "detail": "809/809 recorded cases match"
+        }
+      ]
+    },
+    "callback-clear": {
+      "passed": true,
+      "checks": [
+        {
+          "name": "fmt",
+          "passed": true,
+          "detail": "formatted"
+        },
+        {
+          "name": "clippy",
+          "passed": true,
+          "detail": "no warnings"
+        },
+        {
+          "name": "cargo test",
+          "passed": true,
+          "detail": "passed"
+        },
+        {
+          "name": "unsafe",
+          "passed": true,
+          "detail": "0 unsafe uses, each with a `// SAFETY:` comment"
+        },
+        {
+          "name": "lockfile",
+          "passed": true,
+          "detail": "warning: Cargo.lock is out of date with Cargo.toml; keep the refreshed one the build wrote"
+        },
+        {
+          "name": "ported",
+          "passed": true,
+          "detail": "nothing in port.rs is `unimplemented!`, `todo!` or only a `panic!`"
+        },
+        {
+          "name": "size",
+          "passed": true,
+          "detail": "366 lines of Rust for 174 lines of Python (2.1x)"
+        },
+        {
+          "name": "error cases",
+          "passed": true,
+          "detail": "the original fails on purpose nowhere"
+        },
+        {
+          "name": "panics",
+          "passed": true,
+          "detail": "no unwrap, expect or panic where the original returns an error"
+        },
+        {
+          "name": "build",
+          "passed": true,
+          "detail": "built C:\\Users\\Administrator\\Desktop\\A\\github\\Ferriton\\rust\\concrete-state-integration\\gated\\callback-clear-unit\\python\\ferriton_callback_clear"
+        },
+        {
+          "name": "api",
+          "passed": true,
+          "detail": "exports scenario"
+        },
+        {
+          "name": "behavior",
+          "passed": true,
+          "detail": "3500/3500 recorded cases match"
+        }
+      ]
+    },
+    "callback-removal": {
+      "passed": true,
+      "checks": [
+        {
+          "name": "fmt",
+          "passed": true,
+          "detail": "formatted"
+        },
+        {
+          "name": "clippy",
+          "passed": true,
+          "detail": "no warnings"
+        },
+        {
+          "name": "cargo test",
+          "passed": true,
+          "detail": "passed"
+        },
+        {
+          "name": "unsafe",
+          "passed": true,
+          "detail": "0 unsafe uses, each with a `// SAFETY:` comment"
+        },
+        {
+          "name": "lockfile",
+          "passed": true,
+          "detail": "warning: Cargo.lock is out of date with Cargo.toml; keep the refreshed one the build wrote"
+        },
+        {
+          "name": "ported",
+          "passed": true,
+          "detail": "nothing in port.rs is `unimplemented!`, `todo!` or only a `panic!`"
+        },
+        {
+          "name": "size",
+          "passed": true,
+          "detail": "655 lines of Rust for 276 lines of Python (2.4x)"
+        },
+        {
+          "name": "error cases",
+          "passed": true,
+          "detail": "the original fails on purpose nowhere"
+        },
+        {
+          "name": "panics",
+          "passed": true,
+          "detail": "no unwrap, expect or panic where the original returns an error"
+        },
+        {
+          "name": "build",
+          "passed": true,
+          "detail": "built C:\\Users\\Administrator\\Desktop\\A\\github\\Ferriton\\rust\\concrete-state-integration\\gated\\callback-removal-unit\\python\\ferriton_callback_removal"
+        },
+        {
+          "name": "api",
+          "passed": true,
+          "detail": "exports scenario, lea_scenario"
+        },
+        {
+          "name": "behavior",
+          "passed": true,
+          "detail": "4685/4685 recorded cases match"
+        }
+      ]
+    },
+    "callback-registration": {
+      "passed": true,
+      "checks": [
+        {
+          "name": "fmt",
+          "passed": true,
+          "detail": "formatted"
+        },
+        {
+          "name": "clippy",
+          "passed": true,
+          "detail": "no warnings"
+        },
+        {
+          "name": "cargo test",
+          "passed": true,
+          "detail": "passed"
+        },
+        {
+          "name": "unsafe",
+          "passed": true,
+          "detail": "0 unsafe uses, each with a `// SAFETY:` comment"
+        },
+        {
+          "name": "lockfile",
+          "passed": true,
+          "detail": "warning: Cargo.lock is out of date with Cargo.toml; keep the refreshed one the build wrote"
+        },
+        {
+          "name": "ported",
+          "passed": true,
+          "detail": "nothing in port.rs is `unimplemented!`, `todo!` or only a `panic!`"
+        },
+        {
+          "name": "size",
+          "passed": true,
+          "detail": "557 lines of Rust for 260 lines of Python (2.1x)"
+        },
+        {
+          "name": "error cases",
+          "passed": true,
+          "detail": "the original fails on purpose nowhere"
+        },
+        {
+          "name": "panics",
+          "passed": true,
+          "detail": "no unwrap, expect or panic where the original returns an error"
+        },
+        {
+          "name": "build",
+          "passed": true,
+          "detail": "built C:\\Users\\Administrator\\Desktop\\A\\github\\Ferriton\\rust\\concrete-state-integration\\gated\\callback-registration-unit\\python\\ferriton_callback_registration"
+        },
+        {
+          "name": "api",
+          "passed": true,
+          "detail": "exports scenario, lea_scenario"
+        },
+        {
+          "name": "behavior",
+          "passed": true,
+          "detail": "3415/3415 recorded cases match"
+        }
+      ]
+    },
+    "callback-mode": {
+      "passed": true,
+      "checks": [
+        {
+          "name": "fmt",
+          "passed": true,
+          "detail": "formatted"
+        },
+        {
+          "name": "clippy",
+          "passed": true,
+          "detail": "no warnings"
+        },
+        {
+          "name": "cargo test",
+          "passed": true,
+          "detail": "passed"
+        },
+        {
+          "name": "unsafe",
+          "passed": true,
+          "detail": "0 unsafe uses, each with a `// SAFETY:` comment"
+        },
+        {
+          "name": "lockfile",
+          "passed": true,
+          "detail": "warning: Cargo.lock is out of date with Cargo.toml; keep the refreshed one the build wrote"
+        },
+        {
+          "name": "ported",
+          "passed": true,
+          "detail": "nothing in port.rs is `unimplemented!`, `todo!` or only a `panic!`"
+        },
+        {
+          "name": "size",
+          "passed": true,
+          "detail": "388 lines of Rust for 189 lines of Python (2.1x)"
+        },
+        {
+          "name": "error cases",
+          "passed": true,
+          "detail": "the original fails on purpose nowhere"
+        },
+        {
+          "name": "panics",
+          "passed": true,
+          "detail": "no unwrap, expect or panic where the original returns an error"
+        },
+        {
+          "name": "build",
+          "passed": true,
+          "detail": "built C:\\Users\\Administrator\\Desktop\\A\\github\\Ferriton\\rust\\concrete-state-integration\\gated\\callback-mode-unit\\python\\ferriton_callback_mode"
+        },
+        {
+          "name": "api",
+          "passed": true,
+          "detail": "exports scenario"
+        },
+        {
+          "name": "behavior",
+          "passed": true,
+          "detail": "2783/2783 recorded cases match"
+        }
+      ]
+    },
+    "concretization-controls": {
+      "passed": true,
+      "checks": [
+        {
+          "name": "fmt",
+          "passed": true,
+          "detail": "formatted"
+        },
+        {
+          "name": "clippy",
+          "passed": true,
+          "detail": "no warnings"
+        },
+        {
+          "name": "cargo test",
+          "passed": true,
+          "detail": "passed"
+        },
+        {
+          "name": "unsafe",
+          "passed": true,
+          "detail": "0 unsafe uses, each with a `// SAFETY:` comment"
+        },
+        {
+          "name": "lockfile",
+          "passed": true,
+          "detail": "warning: Cargo.lock is out of date with Cargo.toml; keep the refreshed one the build wrote"
+        },
+        {
+          "name": "ported",
+          "passed": true,
+          "detail": "nothing in port.rs is `unimplemented!`, `todo!` or only a `panic!`"
+        },
+        {
+          "name": "size",
+          "passed": true,
+          "detail": "441 lines of Rust for 251 lines of Python (1.8x)"
+        },
+        {
+          "name": "error cases",
+          "passed": true,
+          "detail": "the original fails on purpose nowhere"
+        },
+        {
+          "name": "panics",
+          "passed": true,
+          "detail": "no unwrap, expect or panic where the original returns an error"
+        },
+        {
+          "name": "build",
+          "passed": true,
+          "detail": "built C:\\Users\\Administrator\\Desktop\\A\\github\\Ferriton\\rust\\concrete-state-integration\\gated\\concretization-controls-unit\\python\\ferriton_concretization_controls"
+        },
+        {
+          "name": "api",
+          "passed": true,
+          "detail": "exports scenario"
+        },
+        {
+          "name": "behavior",
+          "passed": true,
+          "detail": "2448/2448 recorded cases match"
+        }
+      ]
+    },
+    "register-symbolization": {
+      "passed": true,
+      "checks": [
+        {
+          "name": "fmt",
+          "passed": true,
+          "detail": "formatted"
+        },
+        {
+          "name": "clippy",
+          "passed": true,
+          "detail": "no warnings"
+        },
+        {
+          "name": "cargo test",
+          "passed": true,
+          "detail": "passed"
+        },
+        {
+          "name": "unsafe",
+          "passed": true,
+          "detail": "0 unsafe uses, each with a `// SAFETY:` comment"
+        },
+        {
+          "name": "lockfile",
+          "passed": true,
+          "detail": "warning: Cargo.lock is out of date with Cargo.toml; keep the refreshed one the build wrote"
+        },
+        {
+          "name": "ported",
+          "passed": true,
+          "detail": "nothing in port.rs is `unimplemented!`, `todo!` or only a `panic!`"
+        },
+        {
+          "name": "size",
+          "passed": true,
+          "detail": "498 lines of Rust for 259 lines of Python (1.9x)"
+        },
+        {
+          "name": "error cases",
+          "passed": true,
+          "detail": "the original fails on purpose nowhere"
+        },
+        {
+          "name": "panics",
+          "passed": true,
+          "detail": "no unwrap, expect or panic where the original returns an error"
+        },
+        {
+          "name": "build",
+          "passed": true,
+          "detail": "built C:\\Users\\Administrator\\Desktop\\A\\github\\Ferriton\\rust\\concrete-state-integration\\gated\\register-symbolization-unit\\python\\ferriton_register_symbolization"
+        },
+        {
+          "name": "api",
+          "passed": true,
+          "detail": "exports scenario"
+        },
+        {
+          "name": "behavior",
+          "passed": true,
+          "detail": "1659/1659 recorded cases match"
+        }
+      ]
+    },
+    "memory-symbolization": {
+      "passed": true,
+      "checks": [
+        {
+          "name": "fmt",
+          "passed": true,
+          "detail": "formatted"
+        },
+        {
+          "name": "clippy",
+          "passed": true,
+          "detail": "no warnings"
+        },
+        {
+          "name": "cargo test",
+          "passed": true,
+          "detail": "passed"
+        },
+        {
+          "name": "unsafe",
+          "passed": true,
+          "detail": "0 unsafe uses, each with a `// SAFETY:` comment"
+        },
+        {
+          "name": "lockfile",
+          "passed": true,
+          "detail": "warning: Cargo.lock is out of date with Cargo.toml; keep the refreshed one the build wrote"
+        },
+        {
+          "name": "ported",
+          "passed": true,
+          "detail": "nothing in port.rs is `unimplemented!`, `todo!` or only a `panic!`"
+        },
+        {
+          "name": "size",
+          "passed": true,
+          "detail": "618 lines of Rust for 274 lines of Python (2.3x)"
+        },
+        {
+          "name": "error cases",
+          "passed": true,
+          "detail": "the original fails on purpose nowhere"
+        },
+        {
+          "name": "panics",
+          "passed": true,
+          "detail": "no unwrap, expect or panic where the original returns an error"
+        },
+        {
+          "name": "build",
+          "passed": true,
+          "detail": "built C:\\Users\\Administrator\\Desktop\\A\\github\\Ferriton\\rust\\concrete-state-integration\\gated\\memory-symbolization-unit\\python\\ferriton_memory_symbolization"
+        },
+        {
+          "name": "api",
+          "passed": true,
+          "detail": "exports scenario"
+        },
+        {
+          "name": "behavior",
+          "passed": true,
+          "detail": "3819/3819 recorded cases match"
+        }
+      ]
+    },
+    "ir-nop": {
+      "passed": true,
+      "checks": [
+        {
+          "name": "fmt",
+          "passed": true,
+          "detail": "formatted"
+        },
+        {
+          "name": "clippy",
+          "passed": true,
+          "detail": "no warnings"
+        },
+        {
+          "name": "cargo test",
+          "passed": true,
+          "detail": "passed"
+        },
+        {
+          "name": "unsafe",
+          "passed": true,
+          "detail": "0 unsafe uses, each with a `// SAFETY:` comment"
+        },
+        {
+          "name": "lockfile",
+          "passed": true,
+          "detail": "warning: Cargo.lock is out of date with Cargo.toml; keep the refreshed one the build wrote"
+        },
+        {
+          "name": "ported",
+          "passed": true,
+          "detail": "nothing in port.rs is `unimplemented!`, `todo!` or only a `panic!`"
+        },
+        {
+          "name": "size",
+          "passed": true,
+          "detail": "686 lines of Rust for 470 lines of Python (1.5x)"
+        },
+        {
+          "name": "error cases",
+          "passed": true,
+          "detail": "the original fails on purpose nowhere"
+        },
+        {
+          "name": "panics",
+          "passed": true,
+          "detail": "no unwrap, expect or panic where the original returns an error"
+        },
+        {
+          "name": "build",
+          "passed": true,
+          "detail": "built C:\\Users\\Administrator\\Desktop\\A\\github\\Ferriton\\rust\\concrete-state-integration\\gated\\ir-nop-unit\\python\\ferriton_ir_nop"
+        },
+        {
+          "name": "api",
+          "passed": true,
+          "detail": "exports scenario"
+        },
+        {
+          "name": "behavior",
+          "passed": true,
+          "detail": "3087/3087 recorded cases match"
+        }
+      ]
+    },
+    "aarch64-dataflow": {
+      "passed": true,
+      "checks": [
+        {
+          "name": "fmt",
+          "passed": true,
+          "detail": "formatted"
+        },
+        {
+          "name": "clippy",
+          "passed": true,
+          "detail": "no warnings"
+        },
+        {
+          "name": "cargo test",
+          "passed": true,
+          "detail": "passed"
+        },
+        {
+          "name": "unsafe",
+          "passed": true,
+          "detail": "0 unsafe uses, each with a `// SAFETY:` comment"
+        },
+        {
+          "name": "lockfile",
+          "passed": true,
+          "detail": "warning: Cargo.lock is out of date with Cargo.toml; keep the refreshed one the build wrote"
+        },
+        {
+          "name": "ported",
+          "passed": true,
+          "detail": "nothing in port.rs is `unimplemented!`, `todo!` or only a `panic!`"
+        },
+        {
+          "name": "size",
+          "passed": true,
+          "detail": "435 lines of Rust for 4300 lines of Python (0.1x)"
+        },
+        {
+          "name": "error cases",
+          "passed": true,
+          "detail": "the original fails on purpose nowhere"
+        },
+        {
+          "name": "panics",
+          "passed": true,
+          "detail": "no unwrap, expect or panic where the original returns an error"
+        },
+        {
+          "name": "build",
+          "passed": true,
+          "detail": "built C:\\Users\\Administrator\\Desktop\\A\\github\\Ferriton\\rust\\concrete-state-integration\\gated\\aarch64-dataflow-unit\\python\\ferriton_aarch64_dataflow"
+        },
+        {
+          "name": "api",
+          "passed": true,
+          "detail": "exports scenario"
+        },
+        {
+          "name": "behavior",
+          "passed": true,
+          "detail": "5206/5206 recorded cases match"
+        }
+      ]
+    },
+    "arm32-execution": {
+      "passed": true,
+      "checks": [
+        {
+          "name": "fmt",
+          "passed": true,
+          "detail": "formatted"
+        },
+        {
+          "name": "clippy",
+          "passed": true,
+          "detail": "no warnings"
+        },
+        {
+          "name": "cargo test",
+          "passed": true,
+          "detail": "passed"
+        },
+        {
+          "name": "unsafe",
+          "passed": true,
+          "detail": "0 unsafe uses, each with a `// SAFETY:` comment"
+        },
+        {
+          "name": "lockfile",
+          "passed": true,
+          "detail": "warning: Cargo.lock is out of date with Cargo.toml; keep the refreshed one the build wrote"
+        },
+        {
+          "name": "ported",
+          "passed": true,
+          "detail": "nothing in port.rs is `unimplemented!`, `todo!` or only a `panic!`"
+        },
+        {
+          "name": "size",
+          "passed": true,
+          "detail": "447 lines of Rust for 3558 lines of Python (0.1x)"
+        },
+        {
+          "name": "error cases",
+          "passed": true,
+          "detail": "the original fails on purpose nowhere"
+        },
+        {
+          "name": "panics",
+          "passed": true,
+          "detail": "no unwrap, expect or panic where the original returns an error"
+        },
+        {
+          "name": "build",
+          "passed": true,
+          "detail": "built C:\\Users\\Administrator\\Desktop\\A\\github\\Ferriton\\rust\\concrete-state-integration\\gated\\arm32-execution-unit\\python\\ferriton_arm32_execution"
+        },
+        {
+          "name": "api",
+          "passed": true,
+          "detail": "exports scenario"
+        },
+        {
+          "name": "behavior",
+          "passed": true,
+          "detail": "13663/13663 recorded cases match"
+        }
+      ]
+    },
+    "instruction-memory-write": {
+      "passed": true,
+      "checks": [
+        {
+          "name": "fmt",
+          "passed": true,
+          "detail": "formatted"
+        },
+        {
+          "name": "clippy",
+          "passed": true,
+          "detail": "no warnings"
+        },
+        {
+          "name": "cargo test",
+          "passed": true,
+          "detail": "passed"
+        },
+        {
+          "name": "unsafe",
+          "passed": true,
+          "detail": "0 unsafe uses, each with a `// SAFETY:` comment"
+        },
+        {
+          "name": "lockfile",
+          "passed": true,
+          "detail": "warning: Cargo.lock is out of date with Cargo.toml; keep the refreshed one the build wrote"
+        },
+        {
+          "name": "ported",
+          "passed": true,
+          "detail": "nothing in port.rs is `unimplemented!`, `todo!` or only a `panic!`"
+        },
+        {
+          "name": "size",
+          "passed": true,
+          "detail": "748 lines of Rust for 289 lines of Python (2.6x)"
+        },
+        {
+          "name": "error cases",
+          "passed": true,
+          "detail": "the original fails on purpose nowhere"
+        },
+        {
+          "name": "panics",
+          "passed": true,
+          "detail": "no unwrap, expect or panic where the original returns an error"
+        },
+        {
+          "name": "build",
+          "passed": true,
+          "detail": "built C:\\Users\\Administrator\\Desktop\\A\\github\\Ferriton\\rust\\concrete-state-integration\\gated\\instruction-memory-write-unit\\python\\ferriton_instruction_memory_write"
+        },
+        {
+          "name": "api",
+          "passed": true,
+          "detail": "exports scenario"
+        },
+        {
+          "name": "behavior",
+          "passed": true,
+          "detail": "1641/1641 recorded cases match"
+        }
+      ]
+    },
+    "symbolic-assignment": {
+      "passed": true,
+      "checks": [
+        {
+          "name": "fmt",
+          "passed": true,
+          "detail": "formatted"
+        },
+        {
+          "name": "clippy",
+          "passed": true,
+          "detail": "no warnings"
+        },
+        {
+          "name": "cargo test",
+          "passed": true,
+          "detail": "passed"
+        },
+        {
+          "name": "unsafe",
+          "passed": true,
+          "detail": "0 unsafe uses, each with a `// SAFETY:` comment"
+        },
+        {
+          "name": "lockfile",
+          "passed": true,
+          "detail": "warning: Cargo.lock is out of date with Cargo.toml; keep the refreshed one the build wrote"
+        },
+        {
+          "name": "ported",
+          "passed": true,
+          "detail": "nothing in port.rs is `unimplemented!`, `todo!` or only a `panic!`"
+        },
+        {
+          "name": "size",
+          "passed": true,
+          "detail": "569 lines of Rust for 1810 lines of Python (0.3x)"
+        },
+        {
+          "name": "error cases",
+          "passed": true,
+          "detail": "the original fails on purpose nowhere"
+        },
+        {
+          "name": "panics",
+          "passed": true,
+          "detail": "no unwrap, expect or panic where the original returns an error"
+        },
+        {
+          "name": "build",
+          "passed": true,
+          "detail": "built C:\\Users\\Administrator\\Desktop\\A\\github\\Ferriton\\rust\\concrete-state-integration\\gated\\symbolic-assignment-unit\\python\\ferriton_symbolic_assignment"
+        },
+        {
+          "name": "api",
+          "passed": true,
+          "detail": "exports scenario, complete, lifetime"
+        },
+        {
+          "name": "behavior",
+          "passed": true,
+          "detail": "7561/7561 recorded cases match"
+        }
+      ]
+    },
+    "concolic": {
+      "passed": true,
+      "checks": [
+        {
+          "name": "fmt",
+          "passed": true,
+          "detail": "formatted"
+        },
+        {
+          "name": "clippy",
+          "passed": true,
+          "detail": "no warnings"
+        },
+        {
+          "name": "cargo test",
+          "passed": true,
+          "detail": "passed"
+        },
+        {
+          "name": "unsafe",
+          "passed": true,
+          "detail": "0 unsafe uses, each with a `// SAFETY:` comment"
+        },
+        {
+          "name": "lockfile",
+          "passed": true,
+          "detail": "warning: Cargo.lock is out of date with Cargo.toml; keep the refreshed one the build wrote"
+        },
+        {
+          "name": "ported",
+          "passed": true,
+          "detail": "nothing in port.rs is `unimplemented!`, `todo!` or only a `panic!`"
+        },
+        {
+          "name": "size",
+          "passed": true,
+          "detail": "453 lines of Rust for 1978 lines of Python (0.2x)"
+        },
+        {
+          "name": "error cases",
+          "passed": true,
+          "detail": "the original fails on purpose nowhere"
+        },
+        {
+          "name": "panics",
+          "passed": true,
+          "detail": "no unwrap, expect or panic where the original returns an error"
+        },
+        {
+          "name": "build",
+          "passed": true,
+          "detail": "built C:\\Users\\Administrator\\Desktop\\A\\github\\Ferriton\\rust\\concrete-state-integration\\gated\\concolic-unit\\python\\ferriton_concolic"
+        },
+        {
+          "name": "api",
+          "passed": true,
+          "detail": "exports scenario"
+        },
+        {
+          "name": "behavior",
+          "passed": true,
+          "detail": "1111/1111 recorded cases match"
+        }
+      ]
+    },
+    "context-taint": {
+      "passed": true,
+      "checks": [
+        {
+          "name": "fmt",
+          "passed": true,
+          "detail": "formatted"
+        },
+        {
+          "name": "clippy",
+          "passed": true,
+          "detail": "no warnings"
+        },
+        {
+          "name": "cargo test",
+          "passed": true,
+          "detail": "passed"
+        },
+        {
+          "name": "unsafe",
+          "passed": true,
+          "detail": "0 unsafe uses, each with a `// SAFETY:` comment"
+        },
+        {
+          "name": "lockfile",
+          "passed": true,
+          "detail": "warning: Cargo.lock is out of date with Cargo.toml; keep the refreshed one the build wrote"
+        },
+        {
+          "name": "ported",
+          "passed": true,
+          "detail": "nothing in port.rs is `unimplemented!`, `todo!` or only a `panic!`"
+        },
+        {
+          "name": "size",
+          "passed": true,
+          "detail": "530 lines of Rust for 2180 lines of Python (0.2x)"
+        },
+        {
+          "name": "error cases",
+          "passed": true,
+          "detail": "the original fails on purpose nowhere"
+        },
+        {
+          "name": "panics",
+          "passed": true,
+          "detail": "no unwrap, expect or panic where the original returns an error"
+        },
+        {
+          "name": "build",
+          "passed": true,
+          "detail": "built C:\\Users\\Administrator\\Desktop\\A\\github\\Ferriton\\rust\\concrete-state-integration\\gated\\context-taint-unit\\python\\ferriton_context_taint"
+        },
+        {
+          "name": "api",
+          "passed": true,
+          "detail": "exports scenario, complete"
+        },
+        {
+          "name": "behavior",
+          "passed": true,
+          "detail": "1870/1870 recorded cases match"
+        }
+      ]
+    },
+    "block-simplification": {
+      "passed": true,
+      "checks": [
+        {
+          "name": "fmt",
+          "passed": true,
+          "detail": "formatted"
+        },
+        {
+          "name": "clippy",
+          "passed": true,
+          "detail": "no warnings"
+        },
+        {
+          "name": "cargo test",
+          "passed": true,
+          "detail": "passed"
+        },
+        {
+          "name": "unsafe",
+          "passed": true,
+          "detail": "0 unsafe uses, each with a `// SAFETY:` comment"
+        },
+        {
+          "name": "lockfile",
+          "passed": true,
+          "detail": "warning: Cargo.lock is out of date with Cargo.toml; keep the refreshed one the build wrote"
+        },
+        {
+          "name": "ported",
+          "passed": true,
+          "detail": "nothing in port.rs is `unimplemented!`, `todo!` or only a `panic!`"
+        },
+        {
+          "name": "size",
+          "passed": true,
+          "detail": "334 lines of Rust for 95 lines of Python (3.5x)"
+        },
+        {
+          "name": "error cases",
+          "passed": true,
+          "detail": "the original fails on purpose nowhere"
+        },
+        {
+          "name": "panics",
+          "passed": true,
+          "detail": "no unwrap, expect or panic where the original returns an error"
+        },
+        {
+          "name": "build",
+          "passed": true,
+          "detail": "built C:\\Users\\Administrator\\Desktop\\A\\github\\Ferriton\\rust\\concrete-state-integration\\gated\\block-simplification-unit\\python\\ferriton_block_simplification"
+        },
+        {
+          "name": "api",
+          "passed": true,
+          "detail": "exports scenario"
+        },
+        {
+          "name": "behavior",
+          "passed": true,
+          "detail": "1748/1748 recorded cases match"
+        }
+      ]
+    }
+  },
+  "coverage": {
+    "passed": true,
+    "native_combinations": 1080,
+    "independent_checks": 9468,
+    "errors": [
+      "'TritonContext' object has no attribute 'getSizeOfPathConstraints'",
+      "AstContext::updateVariable(): Variable does not exist.",
+      "Context::setConcreteState(): Invalid architecture.",
+      "Context::setConcreteState(): Not the same architecture.",
+      "transplant read failure"
+    ],
+    "public_example": true
+  },
+  "measured-port-map": {
+    "root": "\\\\?\\C:\\Users\\Administrator\\Desktop\\A\\github\\Ferriton\\rust\\concrete-state-integration\\native-build\\map-dadd6d9109b5326c\\native-build\\map-reference",
+    "ports": [
+      {
+        "unit": "aarch64.py",
+        "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/concrete-state-integration/native-build/map-dadd6d9109b5326c/native-build/map-crates/aarch64-unit",
+        "language": "python",
+        "kind": "pyo3",
+        "in_rust": [
+          "scenario"
+        ],
+        "kept_in_original": [],
+        "cases": 201,
+        "last_diff": [
+          201,
+          201
+        ]
+      },
+      {
+        "unit": "aarch64_arithmetic.py",
+        "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/concrete-state-integration/native-build/map-dadd6d9109b5326c/native-build/map-crates/aarch64-arithmetic-unit",
+        "language": "python",
+        "kind": "pyo3",
+        "in_rust": [
+          "scenario"
+        ],
+        "kept_in_original": [],
+        "cases": 15091,
+        "last_diff": [
+          15091,
+          15091
+        ]
+      },
+      {
+        "unit": "aarch64_bitops.py",
+        "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/concrete-state-integration/native-build/map-dadd6d9109b5326c/native-build/map-crates/aarch64-bitops-unit",
+        "language": "python",
+        "kind": "pyo3",
+        "in_rust": [
+          "scenario"
+        ],
+        "kept_in_original": [],
+        "cases": 22411,
+        "last_diff": [
+          22411,
+          22411
+        ]
+      },
+      {
+        "unit": "aarch64_comparison.py",
+        "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/concrete-state-integration/native-build/map-dadd6d9109b5326c/native-build/map-crates/aarch64-comparison-unit",
+        "language": "python",
+        "kind": "pyo3",
+        "in_rust": [
+          "scenario"
+        ],
+        "kept_in_original": [],
+        "cases": 21139,
+        "last_diff": [
+          21139,
+          21139
+        ]
+      },
+      {
+        "unit": "aarch64_controlflow.py",
+        "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/concrete-state-integration/native-build/map-dadd6d9109b5326c/native-build/map-crates/aarch64-controlflow-unit",
+        "language": "python",
+        "kind": "pyo3",
+        "in_rust": [
+          "scenario"
+        ],
+        "kept_in_original": [],
+        "cases": 6811,
+        "last_diff": [
+          6811,
+          6811
+        ]
+      },
+      {
+        "unit": "aarch64_dataflow.py",
+        "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/concrete-state-integration/native-build/map-dadd6d9109b5326c/native-build/map-crates/aarch64-dataflow-unit",
+        "language": "python",
+        "kind": "pyo3",
+        "in_rust": [
+          "scenario"
+        ],
+        "kept_in_original": [],
+        "cases": 5206,
+        "last_diff": [
+          5206,
+          5206
+        ]
+      },
+      {
+        "unit": "aarch64_memory.py",
+        "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/concrete-state-integration/native-build/map-dadd6d9109b5326c/native-build/map-crates/aarch64-memory-unit",
+        "language": "python",
+        "kind": "pyo3",
+        "in_rust": [
+          "scenario"
+        ],
+        "kept_in_original": [],
+        "cases": 10561,
+        "last_diff": [
+          10561,
+          10561
+        ]
+      },
+      {
+        "unit": "aarch64_select.py",
+        "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/concrete-state-integration/native-build/map-dadd6d9109b5326c/native-build/map-crates/aarch64-select-unit",
+        "language": "python",
+        "kind": "pyo3",
+        "in_rust": [
+          "scenario"
+        ],
+        "kept_in_original": [],
+        "cases": 22099,
+        "last_diff": [
+          22099,
+          22099
+        ]
+      },
+      {
+        "unit": "aarch64_simd.py",
+        "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/concrete-state-integration/native-build/map-dadd6d9109b5326c/native-build/map-crates/aarch64-simd-unit",
+        "language": "python",
+        "kind": "pyo3",
+        "in_rust": [
+          "scenario"
+        ],
+        "kept_in_original": [],
+        "cases": 11491,
+        "last_diff": [
+          11491,
+          11491
+        ]
+      },
+      {
+        "unit": "aarch64_system.py",
+        "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/concrete-state-integration/native-build/map-dadd6d9109b5326c/native-build/map-crates/aarch64-system-unit",
+        "language": "python",
+        "kind": "pyo3",
+        "in_rust": [
+          "scenario"
+        ],
+        "kept_in_original": [],
+        "cases": 5395,
+        "last_diff": [
+          5395,
+          5395
+        ]
+      },
+      {
+        "unit": "architecture_values.py",
+        "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/concrete-state-integration/native-build/map-dadd6d9109b5326c/native-build/map-crates/architecture-values-unit",
+        "language": "python",
+        "kind": "pyo3",
+        "in_rust": [
+          "scenario"
+        ],
+        "kept_in_original": [],
+        "cases": 2049,
+        "last_diff": [
+          2049,
+          2049
+        ]
+      },
+      {
+        "unit": "arm32.py",
+        "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/concrete-state-integration/native-build/map-dadd6d9109b5326c/native-build/map-crates/arm32-unit",
+        "language": "python",
+        "kind": "pyo3",
+        "in_rust": [
+          "scenario"
+        ],
+        "kept_in_original": [],
+        "cases": 802,
+        "last_diff": [
+          802,
+          802
+        ]
+      },
+      {
+        "unit": "arm32_completion.py",
+        "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/concrete-state-integration/native-build/map-dadd6d9109b5326c/native-build/map-crates/arm32-completion-unit",
+        "language": "python",
+        "kind": "pyo3",
+        "in_rust": [
+          "scenario"
+        ],
+        "kept_in_original": [],
+        "cases": 5883,
+        "last_diff": [
+          5883,
+          5883
+        ]
+      },
+      {
+        "unit": "arm32_execution.py",
+        "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/concrete-state-integration/native-build/map-dadd6d9109b5326c/native-build/map-crates/arm32-execution-unit",
+        "language": "python",
+        "kind": "pyo3",
+        "in_rust": [
+          "scenario"
+        ],
+        "kept_in_original": [],
+        "cases": 13663,
+        "last_diff": [
+          13663,
+          13663
+        ]
+      },
+      {
+        "unit": "arm32_integer.py",
+        "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/concrete-state-integration/native-build/map-dadd6d9109b5326c/native-build/map-crates/arm32-integer-unit",
+        "language": "python",
+        "kind": "pyo3",
+        "in_rust": [
+          "scenario"
+        ],
+        "kept_in_original": [],
+        "cases": 17159,
+        "last_diff": [
+          17159,
+          17159
+        ]
+      },
+      {
+        "unit": "arm32_memory.py",
+        "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/concrete-state-integration/native-build/map-dadd6d9109b5326c/native-build/map-crates/arm32-memory-unit",
+        "language": "python",
+        "kind": "pyo3",
+        "in_rust": [
+          "scenario"
+        ],
+        "kept_in_original": [],
+        "cases": 9051,
+        "last_diff": [
+          9051,
+          9051
+        ]
+      },
+      {
+        "unit": "arm_fields.py",
+        "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/concrete-state-integration/native-build/map-dadd6d9109b5326c/native-build/map-crates/arm-field-unit",
+        "language": "python",
+        "kind": "pyo3",
+        "in_rust": [
+          "scenario"
+        ],
+        "kept_in_original": [],
+        "cases": 14879,
+        "last_diff": [
+          14879,
+          14879
+        ]
+      },
+      {
+        "unit": "arm_operands.py",
+        "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/concrete-state-integration/native-build/map-dadd6d9109b5326c/native-build/map-crates/arm-operands-unit",
+        "language": "python",
+        "kind": "pyo3",
+        "in_rust": [
+          "scenario"
+        ],
+        "kept_in_original": [],
+        "cases": 1815,
+        "last_diff": [
+          1815,
+          1815
+        ]
+      },
+      {
+        "unit": "ast_array.py",
+        "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/concrete-state-integration/native-build/map-dadd6d9109b5326c/native-build/map-crates/ast-array-unit",
+        "language": "python",
+        "kind": "pyo3",
+        "in_rust": [
+          "scenario"
+        ],
+        "kept_in_original": [],
+        "cases": 166,
+        "last_diff": [
+          166,
+          166
+        ]
+      },
+      {
+        "unit": "ast_bitvector.py",
+        "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/concrete-state-integration/native-build/map-dadd6d9109b5326c/native-build/map-crates/ast-bitvector-unit",
+        "language": "python",
+        "kind": "pyo3",
+        "in_rust": [
+          "scenario"
+        ],
+        "kept_in_original": [],
+        "cases": 3227,
+        "last_diff": [
+          3227,
+          3227
+        ]
+      },
+      {
+        "unit": "ast_foundation.py",
+        "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/concrete-state-integration/native-build/map-dadd6d9109b5326c/native-build/map-crates/ast-foundation-unit",
+        "language": "python",
+        "kind": "pyo3",
+        "in_rust": [
+          "scenario"
+        ],
+        "kept_in_original": [],
+        "cases": 879,
+        "last_diff": [
+          879,
+          879
+        ]
+      },
+      {
+        "unit": "ast_predicate.py",
+        "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/concrete-state-integration/native-build/map-dadd6d9109b5326c/native-build/map-crates/ast-predicate-unit",
+        "language": "python",
+        "kind": "pyo3",
+        "in_rust": [
+          "scenario"
+        ],
+        "kept_in_original": [],
+        "cases": 1554,
+        "last_diff": [
+          1554,
+          1554
+        ]
+      },
+      {
+        "unit": "ast_statement.py",
+        "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/concrete-state-integration/native-build/map-dadd6d9109b5326c/native-build/map-crates/ast-statement-unit",
+        "language": "python",
+        "kind": "pyo3",
+        "in_rust": [
+          "scenario"
+        ],
+        "kept_in_original": [],
+        "cases": 994,
+        "last_diff": [
+          994,
+          994
+        ]
+      },
+      {
+        "unit": "ast_transform.py",
+        "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/concrete-state-integration/native-build/map-dadd6d9109b5326c/native-build/map-crates/ast-transform-unit",
+        "language": "python",
+        "kind": "pyo3",
+        "in_rust": [
+          "scenario"
+        ],
+        "kept_in_original": [],
+        "cases": 2081,
+        "last_diff": [
+          2081,
+          2081
+        ]
+      },
+      {
+        "unit": "basic_block.py",
+        "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/concrete-state-integration/native-build/map-dadd6d9109b5326c/native-build/map-crates/basic-block-unit",
+        "language": "python",
+        "kind": "pyo3",
+        "in_rust": [
+          "scenario"
+        ],
+        "kept_in_original": [],
+        "cases": 1431,
+        "last_diff": [
+          1431,
+          1431
+        ]
+      },
+      {
+        "unit": "block_disassembly.py",
+        "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/concrete-state-integration/native-build/map-dadd6d9109b5326c/native-build/map-crates/block-disassembly-unit",
+        "language": "python",
+        "kind": "pyo3",
+        "in_rust": [
+          "scenario"
+        ],
+        "kept_in_original": [],
+        "cases": 1688,
+        "last_diff": [
+          1688,
+          1688
+        ]
+      },
+      {
+        "unit": "block_simplification.py",
+        "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/concrete-state-integration/native-build/map-dadd6d9109b5326c/native-build/map-crates/block-simplification-unit",
+        "language": "python",
+        "kind": "pyo3",
+        "in_rust": [
+          "scenario"
+        ],
+        "kept_in_original": [],
+        "cases": 1748,
+        "last_diff": [
+          1748,
+          1748
+        ]
+      },
+      {
+        "unit": "callback_architecture_clear.py",
+        "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/concrete-state-integration/native-build/map-dadd6d9109b5326c/native-build/map-crates/callback-architecture-clear-unit",
+        "language": "python",
+        "kind": "pyo3",
+        "in_rust": [
+          "scenario"
+        ],
+        "kept_in_original": [],
+        "cases": 809,
+        "last_diff": [
+          809,
+          809
+        ]
+      },
+      {
+        "unit": "callback_clear.py",
+        "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/concrete-state-integration/native-build/map-dadd6d9109b5326c/native-build/map-crates/callback-clear-unit",
+        "language": "python",
+        "kind": "pyo3",
+        "in_rust": [
+          "scenario"
+        ],
+        "kept_in_original": [],
+        "cases": 3500,
+        "last_diff": [
+          3500,
+          3500
+        ]
+      },
+      {
+        "unit": "callback_mode.py",
+        "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/concrete-state-integration/native-build/map-dadd6d9109b5326c/native-build/map-crates/callback-mode-unit",
+        "language": "python",
+        "kind": "pyo3",
+        "in_rust": [
+          "scenario"
+        ],
+        "kept_in_original": [],
+        "cases": 2783,
+        "last_diff": [
+          2783,
+          2783
+        ]
+      },
+      {
+        "unit": "callback_registration.py",
+        "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/concrete-state-integration/native-build/map-dadd6d9109b5326c/native-build/map-crates/callback-registration-unit",
+        "language": "python",
+        "kind": "pyo3",
+        "in_rust": [
+          "scenario",
+          "lea_scenario"
+        ],
+        "kept_in_original": [],
+        "cases": 3415,
+        "last_diff": [
+          3415,
+          3415
+        ]
+      },
+      {
+        "unit": "callback_removal.py",
+        "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/concrete-state-integration/native-build/map-dadd6d9109b5326c/native-build/map-crates/callback-removal-unit",
+        "language": "python",
+        "kind": "pyo3",
+        "in_rust": [
+          "scenario",
+          "lea_scenario"
+        ],
+        "kept_in_original": [],
+        "cases": 4685,
+        "last_diff": [
+          4685,
+          4685
+        ]
+      },
+      {
+        "unit": "callback_thumb.py",
+        "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/concrete-state-integration/native-build/map-dadd6d9109b5326c/native-build/map-crates/callback-thumb-unit",
+        "language": "python",
+        "kind": "pyo3",
+        "in_rust": [
+          "scenario"
+        ],
+        "kept_in_original": [],
+        "cases": 1412,
+        "last_diff": [
+          1412,
+          1412
+        ]
+      },
+      {
+        "unit": "concolic.py",
+        "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/concrete-state-integration/native-build/map-dadd6d9109b5326c/native-build/map-crates/concolic-unit",
+        "language": "python",
+        "kind": "pyo3",
+        "in_rust": [
+          "scenario"
+        ],
+        "kept_in_original": [],
+        "cases": 1111,
+        "last_diff": [
+          1111,
+          1111
+        ]
+      },
+      {
+        "unit": "concrete_cpu.py",
+        "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/concrete-state-integration/native-build/map-dadd6d9109b5326c/native-build/map-crates/concrete-cpu-unit",
+        "language": "python",
+        "kind": "pyo3",
+        "in_rust": [
+          "scenario"
+        ],
+        "kept_in_original": [],
+        "cases": 2131,
+        "last_diff": [
+          2131,
+          2131
+        ]
+      },
+      {
+        "unit": "concrete_state_complete.py",
+        "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/concrete-state-integration/native-build/map-dadd6d9109b5326c/native-build/map-crates/concrete-state-unit",
+        "language": "python",
+        "kind": "pyo3",
+        "in_rust": [
+          "scenario",
+          "complete"
+        ],
+        "kept_in_original": [],
+        "cases": 2596,
+        "last_diff": [
+          2596,
+          2596
+        ]
+      },
+      {
+        "unit": "concretization_controls.py",
+        "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/concrete-state-integration/native-build/map-dadd6d9109b5326c/native-build/map-crates/concretization-controls-unit",
+        "language": "python",
+        "kind": "pyo3",
+        "in_rust": [
+          "scenario"
+        ],
+        "kept_in_original": [],
+        "cases": 2448,
+        "last_diff": [
+          2448,
+          2448
+        ]
+      },
+      {
+        "unit": "context_callback.py",
+        "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/concrete-state-integration/native-build/map-dadd6d9109b5326c/native-build/map-crates/context-callback-unit",
+        "language": "python",
+        "kind": "pyo3",
+        "in_rust": [
+          "scenario"
+        ],
+        "kept_in_original": [],
+        "cases": 453,
+        "last_diff": [
+          453,
+          453
+        ]
+      },
+      {
+        "unit": "context_disassembly.py",
+        "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/concrete-state-integration/native-build/map-dadd6d9109b5326c/native-build/map-crates/context-disassembly-unit",
+        "language": "python",
+        "kind": "pyo3",
+        "in_rust": [
+          "scenario"
+        ],
+        "kept_in_original": [],
+        "cases": 2805,
+        "last_diff": [
+          2805,
+          2805
+        ]
+      },
+      {
+        "unit": "context_lea.py",
+        "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/concrete-state-integration/native-build/map-dadd6d9109b5326c/native-build/map-crates/context-lea-unit",
+        "language": "python",
+        "kind": "pyo3",
+        "in_rust": [
+          "scenario"
+        ],
+        "kept_in_original": [],
+        "cases": 471,
+        "last_diff": [
+          471,
+          471
+        ]
+      },
+      {
+        "unit": "context_taint_complete.py",
+        "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/concrete-state-integration/native-build/map-dadd6d9109b5326c/native-build/map-crates/context-taint-unit",
+        "language": "python",
+        "kind": "pyo3",
+        "in_rust": [
+          "scenario",
+          "complete"
+        ],
+        "kept_in_original": [],
+        "cases": 1870,
+        "last_diff": [
+          1870,
+          1870
+        ]
+      },
+      {
+        "unit": "control_flow_disassembly.py",
+        "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/concrete-state-integration/native-build/map-dadd6d9109b5326c/native-build/map-crates/control-flow-disassembly-unit",
+        "language": "python",
+        "kind": "pyo3",
+        "in_rust": [
+          "scenario"
+        ],
+        "kept_in_original": [],
+        "cases": 4590,
+        "last_diff": [
+          4590,
+          4590
+        ]
+      },
+      {
+        "unit": "filter_disassembly.py",
+        "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/concrete-state-integration/native-build/map-dadd6d9109b5326c/native-build/map-crates/filter-disassembly-unit",
+        "language": "python",
+        "kind": "pyo3",
+        "in_rust": [
+          "scenario"
+        ],
+        "kept_in_original": [],
+        "cases": 3718,
+        "last_diff": [
+          3718,
+          3718
+        ]
+      },
+      {
+        "unit": "instruction.py",
+        "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/concrete-state-integration/native-build/map-dadd6d9109b5326c/native-build/map-crates/instruction-unit",
+        "language": "python",
+        "kind": "pyo3",
+        "in_rust": [
+          "scenario"
+        ],
+        "kept_in_original": [],
+        "cases": 1245,
+        "last_diff": [
+          1245,
+          1245
+        ]
+      },
+      {
+        "unit": "instruction_expression.py",
+        "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/concrete-state-integration/native-build/map-dadd6d9109b5326c/native-build/map-crates/instruction-expression-unit",
+        "language": "python",
+        "kind": "pyo3",
+        "in_rust": [
+          "scenario"
+        ],
+        "kept_in_original": [],
+        "cases": 1221,
+        "last_diff": [
+          1221,
+          1221
+        ]
+      },
+      {
+        "unit": "instruction_memory_write.py",
+        "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/concrete-state-integration/native-build/map-dadd6d9109b5326c/native-build/map-crates/instruction-memory-write-unit",
+        "language": "python",
+        "kind": "pyo3",
+        "in_rust": [
+          "scenario"
+        ],
+        "kept_in_original": [],
+        "cases": 1641,
+        "last_diff": [
+          1641,
+          1641
+        ]
+      },
+      {
+        "unit": "instruction_read.py",
+        "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/concrete-state-integration/native-build/map-dadd6d9109b5326c/native-build/map-crates/instruction-read-unit",
+        "language": "python",
+        "kind": "pyo3",
+        "in_rust": [
+          "scenario"
+        ],
+        "kept_in_original": [],
+        "cases": 1514,
+        "last_diff": [
+          1514,
+          1514
+        ]
+      },
+      {
+        "unit": "ir_nop.py",
+        "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/concrete-state-integration/native-build/map-dadd6d9109b5326c/native-build/map-crates/ir-nop-unit",
+        "language": "python",
+        "kind": "pyo3",
+        "in_rust": [
+          "scenario"
+        ],
+        "kept_in_original": [],
+        "cases": 3087,
+        "last_diff": [
+          3087,
+          3087
+        ]
+      },
+      {
+        "unit": "lea_register_validity.py",
+        "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/concrete-state-integration/native-build/map-dadd6d9109b5326c/native-build/map-crates/lea-register-validity-unit",
+        "language": "python",
+        "kind": "pyo3",
+        "in_rust": [
+          "scenario"
+        ],
+        "kept_in_original": [],
+        "cases": 3064,
+        "last_diff": [
+          3064,
+          3064
+        ]
+      },
+      {
+        "unit": "lea_segment.py",
+        "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/concrete-state-integration/native-build/map-dadd6d9109b5326c/native-build/map-crates/lea-segment-unit",
+        "language": "python",
+        "kind": "pyo3",
+        "in_rust": [
+          "scenario"
+        ],
+        "kept_in_original": [],
+        "cases": 2573,
+        "last_diff": [
+          2573,
+          2573
+        ]
+      },
+      {
+        "unit": "memory_allocation.py",
+        "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/concrete-state-integration/native-build/map-dadd6d9109b5326c/native-build/map-crates/memory-allocation-unit",
+        "language": "python",
+        "kind": "pyo3",
+        "in_rust": [
+          "scenario"
+        ],
+        "kept_in_original": [],
+        "cases": 5443,
+        "last_diff": [
+          5443,
+          5443
+        ]
+      },
+      {
+        "unit": "memory_area_symbolization.py",
+        "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/concrete-state-integration/native-build/map-dadd6d9109b5326c/native-build/map-crates/memory-area-symbolization-unit",
+        "language": "python",
+        "kind": "pyo3",
+        "in_rust": [
+          "scenario"
+        ],
+        "kept_in_original": [],
+        "cases": 2940,
+        "last_diff": [
+          2940,
+          2940
+        ]
+      },
+      {
+        "unit": "memory_concretization.py",
+        "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/concrete-state-integration/native-build/map-dadd6d9109b5326c/native-build/map-crates/memory-concretization-unit",
+        "language": "python",
+        "kind": "pyo3",
+        "in_rust": [
+          "scenario"
+        ],
+        "kept_in_original": [],
+        "cases": 7461,
+        "last_diff": [
+          7461,
+          7461
+        ]
+      },
+      {
+        "unit": "memory_disassembly.py",
+        "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/concrete-state-integration/native-build/map-dadd6d9109b5326c/native-build/map-crates/memory-disassembly-unit",
+        "language": "python",
+        "kind": "pyo3",
+        "in_rust": [
+          "scenario"
+        ],
+        "kept_in_original": [],
+        "cases": 3773,
+        "last_diff": [
+          3773,
+          3773
+        ]
+      },
+      {
+        "unit": "memory_symbolization.py",
+        "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/concrete-state-integration/native-build/map-dadd6d9109b5326c/native-build/map-crates/memory-symbolization-unit",
+        "language": "python",
+        "kind": "pyo3",
+        "in_rust": [
+          "scenario"
+        ],
+        "kept_in_original": [],
+        "cases": 3819,
+        "last_diff": [
+          3819,
+          3819
+        ]
+      },
+      {
+        "unit": "modes.py",
+        "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/concrete-state-integration/native-build/map-dadd6d9109b5326c/native-build/map-crates/modes-unit",
+        "language": "python",
+        "kind": "pyo3",
+        "in_rust": [
+          "scenario"
+        ],
+        "kept_in_original": [],
+        "cases": 4707,
+        "last_diff": [
+          4707,
+          4707
+        ]
+      },
+      {
+        "unit": "numeric.py",
+        "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/concrete-state-integration/native-build/map-dadd6d9109b5326c/native-build/map-crates/numeric-unit",
+        "language": "python",
+        "kind": "pyo3",
+        "in_rust": [
+          "scenario"
+        ],
+        "kept_in_original": [],
+        "cases": 3409,
+        "last_diff": [
+          3409,
+          3409
+        ]
+      },
+      {
+        "unit": "operand_ast.py",
+        "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/concrete-state-integration/native-build/map-dadd6d9109b5326c/native-build/map-crates/operand-ast-unit",
+        "language": "python",
+        "kind": "pyo3",
+        "in_rust": [
+          "scenario"
+        ],
+        "kept_in_original": [],
+        "cases": 4917,
+        "last_diff": [
+          4917,
+          4917
+        ]
+      },
+      {
+        "unit": "path_constraint.py",
+        "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/concrete-state-integration/native-build/map-dadd6d9109b5326c/native-build/map-crates/path-constraint-unit",
+        "language": "python",
+        "kind": "pyo3",
+        "in_rust": [
+          "scenario"
+        ],
+        "kept_in_original": [],
+        "cases": 891,
+        "last_diff": [
+          891,
+          891
+        ]
+      },
+      {
+        "unit": "path_manager.py",
+        "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/concrete-state-integration/native-build/map-dadd6d9109b5326c/native-build/map-crates/path-manager-unit",
+        "language": "python",
+        "kind": "pyo3",
+        "in_rust": [
+          "scenario"
+        ],
+        "kept_in_original": [],
+        "cases": 278,
+        "last_diff": [
+          278,
+          278
+        ]
+      },
+      {
+        "unit": "register_allocation.py",
+        "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/concrete-state-integration/native-build/map-dadd6d9109b5326c/native-build/map-crates/register-allocation-unit",
+        "language": "python",
+        "kind": "pyo3",
+        "in_rust": [
+          "scenario"
+        ],
+        "kept_in_original": [],
+        "cases": 1361,
+        "last_diff": [
+          1361,
+          1361
+        ]
+      },
+      {
+        "unit": "register_symbolization.py",
+        "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/concrete-state-integration/native-build/map-dadd6d9109b5326c/native-build/map-crates/register-symbolization-unit",
+        "language": "python",
+        "kind": "pyo3",
+        "in_rust": [
+          "scenario"
+        ],
+        "kept_in_original": [],
+        "cases": 1659,
+        "last_diff": [
+          1659,
+          1659
+        ]
+      },
+      {
+        "unit": "symbolic_address.py",
+        "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/concrete-state-integration/native-build/map-dadd6d9109b5326c/native-build/map-crates/symbolic-address-unit",
+        "language": "python",
+        "kind": "pyo3",
+        "in_rust": [
+          "scenario"
+        ],
+        "kept_in_original": [],
+        "cases": 219,
+        "last_diff": [
+          219,
+          219
+        ]
+      },
+      {
+        "unit": "symbolic_allocation.py",
+        "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/concrete-state-integration/native-build/map-dadd6d9109b5326c/native-build/map-crates/symbolic-allocation-unit",
+        "language": "python",
+        "kind": "pyo3",
+        "in_rust": [
+          "scenario"
+        ],
+        "kept_in_original": [],
+        "cases": 325,
+        "last_diff": [
+          325,
+          325
+        ]
+      },
+      {
+        "unit": "symbolic_array_memory.py",
+        "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/concrete-state-integration/native-build/map-dadd6d9109b5326c/native-build/map-crates/symbolic-array-memory-unit",
+        "language": "python",
+        "kind": "pyo3",
+        "in_rust": [
+          "scenario"
+        ],
+        "kept_in_original": [],
+        "cases": 377,
+        "last_diff": [
+          377,
+          377
+        ]
+      },
+      {
+        "unit": "symbolic_assignment_lifetime.py",
+        "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/concrete-state-integration/native-build/map-dadd6d9109b5326c/native-build/map-crates/symbolic-assignment-unit",
+        "language": "python",
+        "kind": "pyo3",
+        "in_rust": [
+          "scenario",
+          "complete",
+          "lifetime"
+        ],
+        "kept_in_original": [],
+        "cases": 7561,
+        "last_diff": [
+          7561,
+          7561
+        ]
+      },
+      {
+        "unit": "symbolic_engine_copy.py",
+        "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/concrete-state-integration/native-build/map-dadd6d9109b5326c/native-build/map-crates/symbolic-engine-copy-unit",
+        "language": "python",
+        "kind": "pyo3",
+        "in_rust": [
+          "scenario"
+        ],
+        "kept_in_original": [],
+        "cases": 254,
+        "last_diff": [
+          254,
+          254
+        ]
+      },
+      {
+        "unit": "symbolic_export_complete.py",
+        "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/concrete-state-integration/native-build/map-dadd6d9109b5326c/native-build/map-crates/symbolic-export-unit",
+        "language": "python",
+        "kind": "pyo3",
+        "in_rust": [
+          "scenario",
+          "full_scenario"
+        ],
+        "kept_in_original": [],
+        "cases": 2774,
+        "last_diff": [
+          2774,
+          2774
+        ]
+      },
+      {
+        "unit": "symbolic_memory.py",
+        "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/concrete-state-integration/native-build/map-dadd6d9109b5326c/native-build/map-crates/symbolic-memory-unit",
+        "language": "python",
+        "kind": "pyo3",
+        "in_rust": [
+          "scenario"
+        ],
+        "kept_in_original": [],
+        "cases": 444,
+        "last_diff": [
+          444,
+          444
+        ]
+      },
+      {
+        "unit": "symbolic_memory_area.py",
+        "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/concrete-state-integration/native-build/map-dadd6d9109b5326c/native-build/map-crates/symbolic-memory-area-unit",
+        "language": "python",
+        "kind": "pyo3",
+        "in_rust": [
+          "scenario"
+        ],
+        "kept_in_original": [],
+        "cases": 493,
+        "last_diff": [
+          493,
+          493
+        ]
+      },
+      {
+        "unit": "symbolic_memory_removal.py",
+        "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/concrete-state-integration/native-build/map-dadd6d9109b5326c/native-build/map-crates/symbolic-memory-removal-unit",
+        "language": "python",
+        "kind": "pyo3",
+        "in_rust": [
+          "scenario"
+        ],
+        "kept_in_original": [],
+        "cases": 246,
+        "last_diff": [
+          246,
+          246
+        ]
+      },
+      {
+        "unit": "symbolic_register.py",
+        "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/concrete-state-integration/native-build/map-dadd6d9109b5326c/native-build/map-crates/symbolic-register-unit",
+        "language": "python",
+        "kind": "pyo3",
+        "in_rust": [
+          "scenario"
+        ],
+        "kept_in_original": [],
+        "cases": 217,
+        "last_diff": [
+          217,
+          217
+        ]
+      },
+      {
+        "unit": "symbolic_register_removal.py",
+        "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/concrete-state-integration/native-build/map-dadd6d9109b5326c/native-build/map-crates/symbolic-register-removal-unit",
+        "language": "python",
+        "kind": "pyo3",
+        "in_rust": [
+          "scenario"
+        ],
+        "kept_in_original": [],
+        "cases": 224,
+        "last_diff": [
+          224,
+          224
+        ]
+      },
+      {
+        "unit": "symbolic_registry.py",
+        "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/concrete-state-integration/native-build/map-dadd6d9109b5326c/native-build/map-crates/symbolic-registry-unit",
+        "language": "python",
+        "kind": "pyo3",
+        "in_rust": [
+          "scenario"
+        ],
+        "kept_in_original": [],
+        "cases": 739,
+        "last_diff": [
+          739,
+          739
+        ]
+      },
+      {
+        "unit": "symbolic_simplification.py",
+        "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/concrete-state-integration/native-build/map-dadd6d9109b5326c/native-build/map-crates/symbolic-simplification-unit",
+        "language": "python",
+        "kind": "pyo3",
+        "in_rust": [
+          "scenario"
+        ],
+        "kept_in_original": [],
+        "cases": 765,
+        "last_diff": [
+          765,
+          765
+        ]
+      },
+      {
+        "unit": "symbolic_variable.py",
+        "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/concrete-state-integration/native-build/map-dadd6d9109b5326c/native-build/map-crates/symbolic-variable-unit",
+        "language": "python",
+        "kind": "pyo3",
+        "in_rust": [
+          "scenario"
+        ],
+        "kept_in_original": [],
+        "cases": 2392,
+        "last_diff": [
+          2392,
+          2392
+        ]
+      },
+      {
+        "unit": "taint_engine.py",
+        "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/concrete-state-integration/native-build/map-dadd6d9109b5326c/native-build/map-crates/taint-engine-unit",
+        "language": "python",
+        "kind": "pyo3",
+        "in_rust": [
+          "scenario"
+        ],
+        "kept_in_original": [],
+        "cases": 674,
+        "last_diff": [
+          674,
+          674
+        ]
+      },
+      {
+        "unit": "taint_engine_copy.py",
+        "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/concrete-state-integration/native-build/map-dadd6d9109b5326c/native-build/map-crates/taint-engine-copy-unit",
+        "language": "python",
+        "kind": "pyo3",
+        "in_rust": [
+          "scenario"
+        ],
+        "kept_in_original": [],
+        "cases": 416,
+        "last_diff": [
+          416,
+          416
+        ]
+      }
+    ],
+    "not_ported": [],
+    "glue": []
+  },
+  "bench": [
+    {
+      "fn": "scenario",
+      "cases": 1298,
+      "original_ns": 839827.7349770574,
+      "rust_ns": 233391.91063184175,
+      "speedup": 3.598358369420193
+    },
+    {
+      "fn": "complete",
+      "cases": 1298,
+      "original_ns": 857979.738058358,
+      "rust_ns": 250037.13405254888,
+      "speedup": 3.4314092637057714
+    }
+  ],
+  "production_dependency_closure_has_no_python_or_original": true,
+  "source_sha256": {
+    "Cargo.toml": "2d1e7bf0fc55b77eba0ed8a4051b8bb727aed91faffc5257b8bc361b24a8274e",
+    "Cargo.lock": "6ac834e37509d984ba28e9e92cfdff98f60ba861fe4306f116b418f0d3755dd4",
+    "rust/arm-context-core/tests/concrete_state.rs": "eea9f294c805c9774385cea9944f71685d339e79b3b6a82dae0f405f126e6862",
+    "rust/arm-context-core/examples/concrete_state.rs": "d5d65d863d80d8544f7ac65ee96ab6076202dfb236dea3f1c1619b0bb64b8fb7",
+    "rust/research/concrete-state-transplant-contracts.md": "31c114d4a42ffd6d6e261002418838792e89ca34968f5df9e5ed9b5f5a277f55",
+    "rust/aarch64-unit/src/port.rs": "2b0ebaafba935de543194f9eb07c8e9eca1b9565b190bc4e3966f3e951c30976",
+    "rust/arm32-unit/src/port.rs": "83edf7e0cc22aac7e60886d5312488089c643035f445f4de3158ec041df926ff",
+    "rust/arm-context-core/src/concolic.rs": "9c3b7f3fb2d831560689fa474a928774f70c310105d2d6c7b7678401edc3219b",
+    "rust/arm-context-core/src/concrete_state.rs": "57598217874db841ab067cff4b417c2a5d3f5f6d91f38844668e2fd7d836e739",
+    "rust/arm-context-core/src/cpu.rs": "609b68e278170469e49b9321fd4a859c39752633b091bed7265a16fec2cfd8c2",
+    "rust/arm-context-core/src/execution.rs": "1df4af8143bb97f6d46f38f0cb6b02c1c2c4ab23674b317d9ab81c2bd46d0ea5",
+    "rust/arm-context-core/src/execution_arithmetic.rs": "b0a81522a3e315cb6634ced4244829d110d6093101e97e9ab63396a7a7e1d10f",
+    "rust/arm-context-core/src/execution_arm32.rs": "f40e34d21d083d384d0e05f8ecbd37106402e74abf3dadf859d557c7fa90761c",
+    "rust/arm-context-core/src/execution_arm32_completion.rs": "843fc9b07e1fa2229cc0ff6f37359f8e92c6a46c3d1a2cf552c6654b2d7dc011",
+    "rust/arm-context-core/src/execution_arm32_dataflow.rs": "4ee8a93b3cd351c9e042d24ecca2c8379060dceacfd5df18d612d08551a28774",
+    "rust/arm-context-core/src/execution_arm32_fields.rs": "10e5a6f217c12ad7502af96b03a070771703ed5fe871e30d359d5342c8d9bced",
+    "rust/arm-context-core/src/execution_arm32_logical.rs": "d7c9ef8a8891f7765ddb8475b8efb23c281d48059cb8fc103b4cc7fa4c6d2126",
+    "rust/arm-context-core/src/execution_arm32_memory.rs": "cf21d10028646538788f5bd26edb07634a91f40ce55d829264253d111b40774b",
+    "rust/arm-context-core/src/execution_arm32_multiply.rs": "84eee37861292c9187209535205c0bd2f44965b419c61c1157481621348970d3",
+    "rust/arm-context-core/src/execution_bitops.rs": "919a89c3e8e399c4a5553d2dd93966446af2519fc871458c734e958dad38fa4d",
+    "rust/arm-context-core/src/execution_comparison.rs": "e0a793b6b1c3889a1f754bd35f1bac0b0df88460ddf1fd1a0967576c35bce938",
+    "rust/arm-context-core/src/execution_controlflow.rs": "4426c327150d8f3b0a04b052687f1513bcc57e773b6591f1863424c944b344df",
+    "rust/arm-context-core/src/execution_fields.rs": "4d790c544da8796db50a3a2f114666c7105e4918fe047c2c046d6263dbfbfe4c",
+    "rust/arm-context-core/src/execution_memory.rs": "df09b1c05de213233733af7de349e7228a7ee2a1b4efeacc57071f7503d03fb2",
+    "rust/arm-context-core/src/execution_memory_load.rs": "407c719ae8115a42dd4849f24c62d22b81be718b6784489bac32185c3450d27a",
+    "rust/arm-context-core/src/execution_memory_store.rs": "629346db37a3a193dbc7c21c4cb124f012788189fb2499677be1642d98eff347",
+    "rust/arm-context-core/src/execution_select.rs": "e36ac68efd4542a219582dc298a2b64a80c564dcf5ec25a7602d788a0734101e",
+    "rust/arm-context-core/src/execution_simd.rs": "117881f0e7d3351d6ddef1b32460db4dd20a47820a7a21d9bde105f149577942",
+    "rust/arm-context-core/src/execution_system.rs": "1569c115e5e5fa6563581c04901762bb281572de83c10a443e424ea3a7c59ee3",
+    "rust/arm-context-core/src/lib.rs": "317d0d51d203b4687f29b16c52b8f31705611cda9366a66343701c2a739e3c21",
+    "rust/arm-context-core/src/simplification.rs": "8065b155ecf0a49fa9c50c025fc9a63f31c347f902eb880d4737a3a4c7700d8c",
+    "rust/arm-context-core/src/symbolic_assignment.rs": "ed2e2b8e2fdac7239257d3bdf65139e0cbbd1d08df9c8f79eb98eaacce19e37d",
+    "rust/arm-context-core/src/taint.rs": "65008a931e1c1bb62317b14185f99c7b62fd0bd4a418b869fc92c97730532ad6",
+    "rust/concrete-state-unit/src/lib.rs": "63ad51c590988cd653227219e0e8bbb030f99e57a0e74df78ae0d5c8e031f192",
+    "rust/concrete-state-unit/src/port.rs": "81fcd6cd2d0d777a05d6c8413f5cb0d456a4435d6142ad563a3fe041d8618c51",
+    "rust/concrete-state-unit/verify.py": "3b08a4a752f7f87127150fb5696b5f0d13f591c3494ebaa279f60e03d785f24b"
+  },
+  "native_recording": {
+    "cases": 1298,
+    "native_repeats": 2,
+    "sha256": {
+      "rust/concrete-state-unit/cases.jsonl": "5d084fb659cb5fbcb2fb208bd30b9670df98ecf3f3dd9fab79da9ccf9d3ce8bc",
+      "rust/concrete-state-unit/recorded-from.json": "ace86154e2f084628f5ef8713998f2498c77d2df9ae25fcc5599aa83e555aa0b",
+      "rust/reference/concrete_state.py": "0ba2a1ac1402bd31ef33adcd75c49f2c773d354481620ed5e03e39de8dda7fe4",
+      "rust/concrete-state-fixtures/inputs.jsonl": "d398dabb2a2cd8b2f055a09cd3476da9c47f82770706d8335c33be07cbc4e647",
+      "rust/concrete-state-fixtures/native/observe.cpp": "a65d9f09d7bbaae598af123c6bb1d9a3b0109ab1f908fa730a64deb145dfbb04",
+      "rust/concrete-state-fixtures/native-build/Release/_concrete_state_oracle.pyd": "fb9e936e7cee98b862e4a5a17c0810f824e059e6889b4fa7d60b23402bc35a78"
+    }
+  },
+  "complete_recording": {
+    "cases": 1298,
+    "native_repeats": 2,
+    "sha256": {
+      "rust/reference/concrete_state_complete.py": "4384604159cd7062660ddba18749696a50a767dc195c9c0f239ce1b25a9f68a2",
+      "rust/concrete-state-fixtures/complete-inputs.jsonl": "4d0b46caba7a32743a6e804be423d4a604a87895e146d17c03f190cf00db3a28",
+      "rust/concrete-state-integration/complete-record/cases.jsonl": "5aa8b0498b87863718c56ac9cdd1567dcb21a5d79e0c936b03b8c4c6761742af",
+      "rust/concrete-state-integration/complete-record/recorded-from.json": "71b3ac63c94674fbd8bbfca81c08226418699675b4fe2dd384b607fde99bfa50",
+      "rust/concrete-state-unit/cases.jsonl": "30966a705162eb7ab0853eb6c88d15606d5e6523e1f2b4ea06c9b7f9b412f72c",
+      "rust/concrete-state-unit/recorded-from.json": "71b3ac63c94674fbd8bbfca81c08226418699675b4fe2dd384b607fde99bfa50",
+      "rust/concrete-state-unit/rust-anything.json": "dadd6d9109b5326cd99321d80d284b9d617edee5a3187e9d49ab8144f7916595"
+    }
+  }
+}

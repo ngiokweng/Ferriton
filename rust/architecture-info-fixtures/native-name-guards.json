@@ -1,0 +1,47 @@
+{
+  "native_repeats": 2,
+  "rows": [
+    {
+      "name": "x0",
+      "result": [
+        "error",
+        "Architecture::getRegister(): You must define an architecture."
+      ]
+    },
+    {
+      "name": "r0",
+      "result": [
+        "error",
+        "Architecture::getRegister(): You must define an architecture."
+      ]
+    },
+    {
+      "name": "",
+      "result": [
+        "error",
+        "Architecture::getRegister(): You must define an architecture."
+      ]
+    },
+    {
+      "name": "NO_REGISTER",
+      "result": [
+        "error",
+        "Architecture::getRegister(): You must define an architecture."
+      ]
+    },
+    {
+      "name": "X0",
+      "result": [
+        "error",
+        "Architecture::getRegister(): You must define an architecture."
+      ]
+    },
+    {
+      "name": "x0\u0000other",
+      "result": [
+        "error",
+        "Architecture::getRegister(): You must define an architecture."
+      ]
+    }
+  ]
+}

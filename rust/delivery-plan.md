@@ -1,8 +1,8 @@
 # Capability-based Rust migration
 
-Current checkpoint: Context concolic replay and path inspection is complete
-under ADR-129. [Checkpoint](concolic-unit/CHECKPOINT.md) and
-[validation](concolic-integration/validation.json) contain current results.
+Current checkpoint: Explicit concrete callbacks and lazy inputs are complete
+under ADR-136. [Checkpoint](explicit-callback-unit/CHECKPOINT.md) and
+[validation](explicit-callback-integration/validation.json) contain current results.
 Whole-library migration remains open; retain capability-sized delivery.
 
 Active workflow: [ADR-112](DECISIONS.md#adr-112-deliver-capabilities-and-test-by-impact),

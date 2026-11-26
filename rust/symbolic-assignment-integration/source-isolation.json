@@ -1,0 +1,8 @@
+{
+  "production_detached": true,
+  "historical_entry_bytes_restored": true,
+  "checked": [
+    "rust/block-simplification-integration/native-build/map-crates/ast-foundation-unit/src/port.rs",
+    "rust/symbolic-export-integration/native-build/map-crates/ast-foundation-unit/src/port.rs"
+  ]
+}

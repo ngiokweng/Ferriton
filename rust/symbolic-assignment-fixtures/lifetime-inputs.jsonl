@@ -1,0 +1,8 @@
+{"fn": "lifetime", "args": ["{\"arch\": 0, \"memory\": 0, \"fold\": 0}"]}
+{"fn": "lifetime", "args": ["{\"arch\": 0, \"memory\": 0, \"fold\": 1}"]}
+{"fn": "lifetime", "args": ["{\"arch\": 0, \"memory\": 1, \"fold\": 0}"]}
+{"fn": "lifetime", "args": ["{\"arch\": 0, \"memory\": 1, \"fold\": 1}"]}
+{"fn": "lifetime", "args": ["{\"arch\": 1, \"memory\": 0, \"fold\": 0}"]}
+{"fn": "lifetime", "args": ["{\"arch\": 1, \"memory\": 0, \"fold\": 1}"]}
+{"fn": "lifetime", "args": ["{\"arch\": 1, \"memory\": 1, \"fold\": 0}"]}
+{"fn": "lifetime", "args": ["{\"arch\": 1, \"memory\": 1, \"fold\": 1}"]}

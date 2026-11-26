@@ -317,6 +317,18 @@ pub struct Aarch64Cpu {
 }
 
 impl Aarch64Cpu {
+    /// Copy `source` physical registers, sparse bytes and tags, preserving local decoder state.
+    pub fn assign_concrete_state(&mut self, source: &Self) {
+        self.cpu.registers.clone_from(&source.cpu.registers);
+        self.cpu.memory.clone_from(&source.cpu.memory);
+        self.cpu.exclusive.clone_from(&source.cpu.exclusive);
+    }
+
+    /// Borrow every defined physical byte, including explicitly stored zeros.
+    pub fn concrete_memory(&self) -> &BTreeMap<u64, u8> {
+        &self.cpu.memory
+    }
+
     /// Snapshot physical registers, sparse memory and exclusive tags into a fresh CPU.
     /// Verification event sinks are not part of native concrete CPU state.
     pub fn concrete_snapshot(&self) -> Self {

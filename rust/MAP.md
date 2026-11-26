@@ -1,5 +1,313 @@
 # Triton Rust port map
 
+## Current checkpoint: Explicit concrete callbacks (ADR-136)
+
+Explicit concrete callbacks and lazy ARM inputs are complete under ADR-136
+and `codex-explicit-callback-2026-11-26`. Owner/scoped Context APIs dispatch
+memory and register GET events directly, allowing external trace and emulator
+callers to populate inputs before execution. The binding-free example loads
+input 37 and memory 5 on AArch64, ARM and Thumb and produces 42.
+
+All 4,411 new native cases match; gate passes 12/12 and four
+shadow modes have zero mismatches. All 81 retained native/Rust
+corpora freshly match 327,859 cases. The same final build matches
+332,270 cases across 82 adapters, with source,
+recording and DLL hashes checked before and after replay. All
+5 affected gates, workspace fmt/check,
+warnings-denied Clippy, 1,313
+tests and debug/release builds pass. 10 public tests
+and three public execution workloads exercise the usable entry points;
+420 native program observations and
+20,988 independent guard/state/arithmetic checks
+validate the characterization domain.
+
+Complete-fixture timing is 383.949 us native versus
+55.060 us Rust (6.97x), including setup,
+callback dispatch, observations, JSON and the bridge. This does not measure
+isolated APIs or application performance.
+
+Explicit events use the Context's own callbacks, independently of a copied
+CPU's donor callback routing. They do not perform a physical read or require
+an architecture. Native global-defined guards, overload errors, memory LEA
+refresh, reentry and sticky failure suppression retain their native behavior.
+
+Earlier recordings, generated bindings, receipts and native source pins remain
+intact. No production dependency, tolerance, known difference, source activation
+or historical gate waiver is introduced. Whole-library migration remains
+incomplete; existing instruction-form, lifecycle/alias, solver/LLVM,
+DOT-equivalence and release-target boundaries remain. This capability claim
+is complete; no capability is currently claimed. Continue with one coherent
+capability under ADR-112.
+
+[Checkpoint](explicit-callback-unit/CHECKPOINT.md) |
+[Validation](explicit-callback-integration/validation.json).
+
+## Previous checkpoint: Sparse memory images (ADR-135)
+
+Sparse memory images and range invalidation are complete under ADR-135 and
+`codex-memory-image-2026-11-26`. Owner/scoped Context APIs query and clear raw
+address/length ranges beyond MemoryAccess's size limit, sharing existing CPU
+operations. The binding-free example loads a 96-byte image, executes input 37
+to produce 42, invalidates it and reloads a patch producing 43 on AArch64, ARM
+and Thumb. It executes instructions decoded from the loaded physical image.
+
+All 2,731 new native cases match; gate passes 12/12 and four
+shadow modes have zero mismatches. All 80 retained native/Rust
+corpora freshly match 325,128 cases. The same final build matches
+327,859 cases across 81 adapters, with source, recording
+and DLL hashes checked before/after replay. All 10
+affected gates, workspace fmt/check, warnings-denied Clippy,
+1,301 tests and debug/release builds
+pass. Six public tests include six image execution workloads; the native
+supplement repeats those six independently checked workloads twice. The range
+corpus adds 29,106 independent membership,
+read, retained-state and partial-write checks.
+
+Complete-fixture timing is 293.584 us native versus
+103.823 us Rust (2.83x), including owner setup,
+physical/symbolic memory, callbacks, range transactions, snapshots, JSON and
+the bridge. It does not measure isolated APIs or application performance.
+
+Empty ranges remain defined but require an architecture. Defined zero bytes,
+holes and wrapping 64-bit addresses retain native behavior on both CPUs.
+Physical clears preserve symbolic bindings, taint and exclusive tags and do
+not dispatch concrete callbacks. Detached CPUs still support inspection and
+invalidation. Failed reloads retain completed physical writes and native
+callback suppression; missing symbolic engines fail after physical publication.
+
+Earlier recordings, bindings, receipts and native source pins remain intact.
+Callback fixtures were separated from exported observers after a gate coverage
+diagnostic; the original reference/recording are archived, every expected byte
+is unchanged and both native recordings were repeated twice. Callback failures
+remain explicitly checked by differential cases and an independent partial-write
+model. No production dependency, tolerance, known difference, source activation
+or historical gate waiver is introduced.
+
+Whole-library migration remains incomplete. Existing instruction-form,
+lifecycle/alias, solver/LLVM, DOT-equivalence and release-target boundaries
+remain. This capability claim is complete; no capability is currently claimed.
+Continue with one coherent capability under ADR-112.
+
+[Checkpoint](memory-image-unit/CHECKPOINT.md) |
+[Validation](memory-image-integration/validation.json).
+
+## Previous checkpoint: Context engine lifecycle (ADR-134)
+
+Context engine lifecycle and reusable analysis sessions are complete under ADR-134
+and `codex-engine-lifecycle-2026-11-26`. Owner/scoped APIs remove and reinitialize
+analysis engines independently of the selected CPU, control AST representation
+and reset reusable sessions. The binding-free example runs two fresh symbolic
+analyses on AArch64, ARM and Thumb, preserving input 37 and producing 42 each time.
+
+All 1,939 new native cases match; gate passes 12/12 and four shadow
+modes have zero mismatches. All 79 retained native/Rust corpora freshly
+match 323,189 cases. The same final build matches 325,128 cases
+across 80 adapters, with source, recording and DLL hashes checked before
+and after replay. All 12 affected gates, workspace fmt/check,
+warnings-denied Clippy, 1,293 tests and debug/release
+builds pass. Eleven public lifecycle tests include nine independently checked
+execution iterations; native corpus checks add 8,208
+arithmetic and lifecycle assertions. A separate repeated native supplement
+checks displaced engine ownership, variable-width collisions, LEA suppression,
+unconfigured guards and active Thumb IT state.
+
+The complete fixture measures 358.021 us native versus
+124.919 us Rust (2.87x), including setup, retained
+graphs, rendering/lifting, callbacks, repeated analysis, observations, JSON and
+the bridge. This is not an isolated API or application speed measurement.
+
+Removing engines retains physical CPU state, Thumb decoder state, modes and
+callbacks while replacing AST context. Physical writes and concrete-state
+transplants commit before the missing-symbolic-engine error. Empty area writes
+remain successful. Direct initialization retains the current AST and displaced
+engine-owned graphs, restarting IDs with native variable-pool collisions.
+Displaced Rust owners are retained until the Context drops; native leaked-owner
+lifetime after Context destruction is outside the existing alias boundary.
+Four unconfigured symbolic facade guards now preserve native NO_SYMBOLIC errors.
+
+Prior artifacts, recordings, generated bindings and native source pins match
+their preserved seals. During integration, one historical corpus record failed
+its seal and native replay. Its anomalous bytes were archived; three independent
+backups agreed byte for byte with the original seal. The shared file and its
+hardlink aliases were restored from those exact bytes, with the cause still
+undetermined. Preservation and native/Rust replay then passed without changing
+expected behavior or verification criteria. See the integrity-repair receipt.
+No production dependency, tolerance, known difference, source activation
+or historical gate waiver is added. Whole-library migration remains incomplete:
+instruction-form coverage, arbitrary active lifecycle/destructor aliases,
+solver/LLVM inclusion, DOT equivalence and release targets retain their existing
+boundaries. Native processing after engine removal dereferences null IR; this
+undefined path is excluded from parity, and Rust returns its existing IR error.
+This capability claim is complete; no capability is currently claimed.
+Continue with one coherent capability under ADR-112.
+
+[Checkpoint](engine-lifecycle-unit/CHECKPOINT.md) |
+[Validation](engine-lifecycle-integration/validation.json).
+
+## Previous checkpoint: ARM architecture inspection (ADR-133)
+
+ARM architecture inspection and patch preparation are complete under ADR-133
+and `codex-architecture-info-2026-11-26`. Owner/scoped APIs expose runtime
+architecture validity, endianness, sizes, register/parent inventories, ID/value
+classification, parent resolution and raw NOP construction. The binding-free
+example selects AArch64, ARM and Thumb at runtime, executes a prepared NOP,
+preserves input 37 and advances PC by four, four and two bytes respectively.
+
+All 11,795 new native cases match; gate passes 12/12 and four shadow modes
+have zero mismatches. All 78 retained native/Rust corpora freshly match
+311,394 cases. The same final build matches 323,189 cases across
+79 adapters, bound to source, recording and DLL hashes before and after
+replay. All 9 affected gates, workspace fmt/check, warnings-denied Clippy,
+1,280 tests and debug/release builds pass. Eight new public tests include
+12 independent execution workloads; native audits add
+34,706 independent invariant/arithmetic checks.
+
+The complete fixture measures 135.323 us native versus
+3.744 us Rust (36.15x), including owner setup, queries,
+JSON, caller work and bridge. This does not measure isolated API or application speed.
+
+Unconfigured queries retain native zero/false defaults and distinct guards.
+Register count is the native global ID bound, not inventory length. Value-parent
+lookup honors the supplied parent ID; classification uses only the supplied ID.
+Inventories are owned Rust snapshots sorted by ID under the retained membership
+boundary; native unordered-map and pointer-set iteration order is not promised.
+The raw NOP factory leaves Thumb IT decoder state intact.
+
+Prior artifacts, recordings, generated bindings and native source pins remain
+intact. No new production dependency, tolerance, known difference, activation
+or historical gate waiver is introduced. Whole-library migration remains
+incomplete; instruction-form, lifecycle/alias, solver/LLVM, DOT and release-target
+boundaries remain. This capability claim is complete; no capability is claimed.
+Continue with one coherent capability under ADR-112.
+
+[Checkpoint](architecture-info-unit/CHECKPOINT.md) |
+[Validation](architecture-info-integration/validation.json).
+
+## Previous checkpoint: Concrete-state transplant (ADR-132)
+
+Concrete-state transplant and ARM consumers are complete under ADR-132 and
+`codex-concrete-state-2026-11-26`. Owner/scoped APIs copy physical registers,
+sparse memory and exclusive tags, clear destination symbolic bindings and run
+ARM32/Thumb/AArch64 consumers. The binding-free example imports register 37
+and memory 5, then executes a load/add/store program producing 42.
+
+All 2,596 new native cases match, gate passes 12/12 and four shadow modes
+have zero mismatches. All 77 retained native/Rust corpora freshly match
+308,798 cases. The unchanged final build matches 311,394 cases across
+78 adapters, bound to source, recording and DLL hashes before/after
+replay. All 21 affected gates, workspace fmt/check, warnings-denied Clippy,
+1,270 tests and debug/release builds pass. Twelve public tests include 18
+independent ARM integer workloads; native snapshots add 9,468 independent checks.
+
+Complete fixture timing is 857.980 us native versus
+250.037 us Rust (3.43x), including setup, symbolic
+state, transplant, execution, observations, JSON and bridge. This does not
+establish isolated API or application speed.
+
+Assignment retains target Thumb/IT decoder state, modes, variables, paths,
+taint and symbolic callbacks. Concrete accesses follow the callback object
+captured from the source CPU, including chained copies, late registration,
+donor changes and suppression on callback failure. Physical state is independent.
+The safe Rust API retains its donor with Rc and reports conflicting borrows.
+Pending register reads retain a physical snapshot if their CPU is replaced;
+the finite recorded observations match, without a general guarantee for native
+callbacks that destroy a suspended CPU or arbitrary lifecycle aliases.
+
+The initial missing Python-method corpus remains an exact byte prefix; the
+complete observer supplements it. Both native recordings were repeated twice.
+Callback fixtures were separated from exported observers and both corpora were
+rerecorded natively with every expected byte unchanged. Earlier artifacts,
+source pins, generated bindings and receipts remain intact. No new production
+dependency, tolerance, known difference, activation or historical gate waiver.
+
+Whole-library migration remains incomplete. Existing instruction-form,
+lifecycle/alias, solver/LLVM, DOT and release-target boundaries remain. This
+capability claim is complete; no capability is currently claimed. Continue
+with one coherent capability under ADR-112.
+
+[Checkpoint](concrete-state-unit/CHECKPOINT.md) |
+[Validation](concrete-state-integration/validation.json).
+
+## Previous checkpoint: Context symbolic assignment (ADR-131)
+
+Context manual symbolic state assignment and ARM consumers are complete under
+ADR-131 and `codex-symbolic-assignment-2026-11-26`. Owner/scoped APIs assign a
+retained expression to a parent register or memory and inspect symbolic byte
+membership. The binding-free ARM example injects input + 5 into both locations,
+then executes a load/add/store program: input 37 produces 84.
+
+All 7,561 new native cases match; gate passes 12/12 and four shadow modes
+have zero mismatches. All 76 retained native/Rust corpora freshly match
+301,237 cases. The unchanged final build matches 308,798 cases across
+77 adapters, bound to source, recording and DLL hashes before and after
+replay. All 18 affected gates, workspace fmt/check, warnings-denied Clippy,
+1,256 tests and debug/release builds pass. Fourteen public tests include
+84 independent ARM integer workloads; the native audit adds 17,874 independent
+integer/membership checks.
+
+Complete fixture timing is 935.355 us native versus
+355.271 us Rust (2.63x), including setup, assignments,
+execution, snapshots, JSON and the bridge. This is not isolated API or application speed.
+
+Memory assignment retains descending byte publication, live source-root
+replacement, branch-selected array publication, raw physical synchronization,
+native errors and partial state on callback failure. Immutable registers receive
+metadata changes without a physical write. Assignment does not propagate taint.
+The initial binding-error corpus remains an exact byte prefix; the complete
+observer supplements it. Both native recordings were repeated twice.
+An additional 219 independently recorded cases include eight exact native
+SET-callback lifetime checks; every recording was repeated twice.
+
+Production reuses the existing engines and contains neither Python nor the
+original Triton implementation in its dependency closure. No new production
+dependency, tolerance, known difference, source activation or historical gate
+waiver is introduced. Whole-library migration remains incomplete. Existing
+instruction-form, lifecycle/alias, solver/LLVM, DOT and release-target boundaries
+remain. The capability claim is complete; no capability is currently claimed.
+Keep subsequent work capability-sized under ADR-112.
+
+[Checkpoint](symbolic-assignment-unit/CHECKPOINT.md) |
+[Validation](symbolic-assignment-integration/validation.json).
+
+## Previous checkpoint: Context taint capability (ADR-130)
+
+Context taint inspection, propagation and callback callers are complete under
+ADR-130 and `codex-context-taint-2026-11-26`. Owner/scoped Context APIs expose
+live byte/register/expression inspection, generic/address setters and all six
+assignment/union operand pairs. Native taint-engine guard errors are preserved.
+The binding-free ARM caller computes 42 and observes tainted output.
+
+All 1,870 new native cases match; gate passes 12/12 and four shadow modes
+have zero mismatches. All 75 retained native/Rust corpora freshly match
+299,367 cases. The unchanged final build matches 301,237 cases across
+76 adapters, bound to source, recording and DLL hashes before and after
+replay. Twelve affected gates, workspace fmt/check, warnings-denied Clippy,
+1,241 tests and debug/release builds pass. Eight public tests include 36
+independent ARM arithmetic callers and 96 byte-range checks; the native corpus
+adds 4,182 independent expression/physical-state checks.
+
+The complete observation fixture measures 558.107 us native versus
+77.302 us Rust (7.22x), including setup, execution, queries,
+JSON and the bridge. This does not establish isolated API or application speed.
+
+Initial Python missing-method and invalid-kind errors remain recorded unchanged.
+A separate C++ observer exposes the omitted generic query/set and raw-range
+overloads; complete observations supplement the original corpus. Callback
+failures retain taint mutations and native suppression. Production shares the
+existing taint/symbolic/CPU owner; its dependency closure contains neither
+Python nor the original Triton implementation. No tolerance, known difference,
+source activation, production dependency or historical gate waiver is added.
+
+Whole-library migration remains incomplete. Existing finite instruction-form,
+lifecycle/alias, solver/LLVM, DOT-equivalence and release-target boundaries
+remain. The capability claim is complete; no capability is currently claimed.
+Keep subsequent migration work capability-sized under ADR-112.
+
+[Checkpoint](context-taint-unit/CHECKPOINT.md) |
+[Validation](context-taint-integration/validation.json).
+
+The following ADR-129 checkpoint is historical; ADR-112 remains the delivery policy.
+
 ## Active delivery policy (ADR-112, 2026-11-25)
 
 Context concolic replay and path inspection is complete under ADR-129 and
@@ -45,6 +353,13 @@ while preserving their behavior contracts and historical evidence.
 
 | Current item | State | Next action |
 | --- | --- | --- |
+| Explicit concrete callbacks and lazy inputs | Done, ADR-136; `codex-explicit-callback-2026-11-26` | [Capability and validation](explicit-callback-unit/CHECKPOINT.md). |
+| Sparse memory images and range invalidation | Done, ADR-135; `codex-memory-image-2026-11-26` | [Capability and validation](memory-image-unit/CHECKPOINT.md). |
+| Context engine lifecycle and reusable analysis sessions | Done, ADR-134; `codex-engine-lifecycle-2026-11-26` | [Capability and validation](engine-lifecycle-unit/CHECKPOINT.md). |
+| ARM architecture inspection and patch preparation | Done, ADR-133; `codex-architecture-info-2026-11-26` | [Capability and validation](architecture-info-unit/CHECKPOINT.md). |
+| Concrete-state transplant and ARM consumers | Done, ADR-132; `codex-concrete-state-2026-11-26` | [Capability and validation](concrete-state-unit/CHECKPOINT.md). |
+| Context manual symbolic state assignment | Done, ADR-131; `codex-symbolic-assignment-2026-11-26` | [Capability and validation](symbolic-assignment-unit/CHECKPOINT.md). |
+| Context taint inspection and propagation | Done, ADR-130; `codex-context-taint-2026-11-26` | [Capability and validation](context-taint-unit/CHECKPOINT.md). |
 | Context concolic replay and path inspection | Done, ADR-129; `codex-concolic-2026-11-26` | [Usable capability and validation](concolic-unit/CHECKPOINT.md). |
 | ARM basic-block simplification | Done, ADR-128; `codex-block-simplification-2026-11-25` | [Usable capability and validation](block-simplification-unit/CHECKPOINT.md): DSE, CPU snapshots, donor callbacks, address dependencies, padding and public callers together. |
 | Symbolic program export | Done, ADR-127; `codex-symbolic-export-2026-11-25` | [Usable Python/SMT exports and validation](symbolic-export-unit/CHECKPOINT.md); ARM callers and both formats form one capability. |

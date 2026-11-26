@@ -1,0 +1,6 @@
+{
+  "sha256": {
+    "rust/architecture-info-fixtures/native-name-guards.json": "82a2f97973aaa2c215dd53ccf0ab1f385ab29ea9047642e0ffe988e1f6188177",
+    "rust/architecture-info-fixtures/record_name_guards.py": "ef74565e767acbf7b6c8d44d605cb6f35d437afdab1b52b7cfdf6aedd752c8ac"
+  }
+}

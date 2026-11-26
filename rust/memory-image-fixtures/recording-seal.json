@@ -1,0 +1,14 @@
+{
+  "cases": 2731,
+  "combinations": 2520,
+  "native_repeats": 2,
+  "sha256": {
+    "rust/memory-image-unit/cases.jsonl": "5767024cd1572c9abf0842f01924c03c541753c645956b839a1cfcb5761ca4ea",
+    "rust/memory-image-unit/recorded-from.json": "7a0383d08c97469746e3094ded3255ffb395be206951db1ae52ae4153a6618fb",
+    "rust/reference/memory_image.py": "03e26f8f2d0190c0e6231ccb494bbf6d3cf49605a8522a129eb50d3a229a8fdf",
+    "rust/memory-image-fixtures/inputs.jsonl": "ab2cdcf642cdcaaf36a025b80e53872191098901725f3d5139141cf5ab61ecbf",
+    "rust/memory-image-fixtures/native/observe.cpp": "c4faed0a293608a5294445cbfa08f51e4b136557899b4046dcb226ff64f1dd6b",
+    "rust/memory-image-fixtures/native/CMakeLists.txt": "7a97d83fc2e22dc156c6a2ae5ea5ebb72d04e7fc15757920f19cdf3081772bcc",
+    "rust/memory-image-fixtures/native-build/Release/_memory_image_oracle.pyd": "f58639ebc0bc7a08abc40380bbf08fc1842e115334f69434d8ca6648e2c6af4e"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "cases": 1298,
+  "native_repeats": 2,
+  "sha256": {
+    "rust/concrete-state-unit/cases.jsonl": "5d084fb659cb5fbcb2fb208bd30b9670df98ecf3f3dd9fab79da9ccf9d3ce8bc",
+    "rust/concrete-state-unit/recorded-from.json": "ace86154e2f084628f5ef8713998f2498c77d2df9ae25fcc5599aa83e555aa0b",
+    "rust/reference/concrete_state.py": "0ba2a1ac1402bd31ef33adcd75c49f2c773d354481620ed5e03e39de8dda7fe4",
+    "rust/concrete-state-fixtures/inputs.jsonl": "d398dabb2a2cd8b2f055a09cd3476da9c47f82770706d8335c33be07cbc4e647",
+    "rust/concrete-state-fixtures/native/observe.cpp": "a65d9f09d7bbaae598af123c6bb1d9a3b0109ab1f908fa730a64deb145dfbb04",
+    "rust/concrete-state-fixtures/native-build/Release/_concrete_state_oracle.pyd": "fb9e936e7cee98b862e4a5a17c0810f824e059e6889b4fa7d60b23402bc35a78"
+  }
+}

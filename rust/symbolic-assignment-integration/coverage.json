@@ -1,0 +1,15 @@
+{
+  "passed": true,
+  "native_combinations": 3456,
+  "independent_checks": 17874,
+  "lifetime_checks": 8,
+  "errors": [
+    "Callbacks::processCallbacks(SYMBOLIC_SIMPLIFICATION): You must return a AstNode object.",
+    "ConcatNode::init(): Cannot take an array as argument.",
+    "SymbolicEngine::assignSymbolicExpressionToMemory(): The size of the symbolic expression is not equal to the memory access.",
+    "SymbolicEngine::assignSymbolicExpressionToRegister(): The size of the symbolic expression is not equal to the target register.",
+    "SymbolicEngine::assignSymbolicExpressionToRegister(): We can assign an expression only on parent registers.",
+    "assignment write blocked"
+  ],
+  "public_example": true
+}

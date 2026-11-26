@@ -1,0 +1,13 @@
+{
+  "cases": 11795,
+  "native_repeats": 2,
+  "sha256": {
+    "rust/architecture-info-unit/cases.jsonl": "e8a707f119d3adeca465de0cd821e4596a3c1f02286f2069317005fa592fcf66",
+    "rust/architecture-info-unit/recorded-from.json": "a58d1f36cc67a1d9d79a8a509b546a54d359c05a788af4eb02f6c626736b9966",
+    "rust/reference/architecture_info.py": "c3884235674549e1fee23251b0da0b9129346da2622f6cc687416e3eee9d73b2",
+    "rust/architecture-info-fixtures/inputs.jsonl": "413aae5f75cb59fc95c60cc33eb6edee5d9b03124e10ff0d5b451cb1ae811656",
+    "rust/architecture-info-fixtures/native/observe.cpp": "12558cb3bd35323447d1204d1390f88295f317ccbbf967a230a4fb8995b27f0c",
+    "rust/architecture-info-fixtures/native/CMakeLists.txt": "4a8cd458feeddf3e5401e5fdce2eeb04c20eab84eb71a6218d0cc746d75c8715",
+    "rust/architecture-info-fixtures/native-build/Release/_architecture_info_oracle.pyd": "9604832c81a442ba839841089e4b65c4c8d0ff16f0df03bc6fb5ac499bb00fd2"
+  }
+}
