@@ -11,13 +11,56 @@ integration milestone. See [delivery-plan.md](delivery-plan.md),
 [ADR-137](DECISIONS.md#adr-137-port-complete-modules-as-large-migration-units)
 and [port rules](RULES.md).
 
-This is a workflow update. ADR-136 remains the last completed implementation;
-no new module is claimed or implemented. Earlier capability checkpoints and
-their measurements below remain historical evidence. The previous handoff's
-custom-semantics lifecycle suggestion belongs inside a complete IR-builder /
-execution-integration module inventory, not another standalone API slice.
+ADR-138 completes the first whole-module delivery under this policy. Earlier
+capability checkpoints and their measurements remain historical evidence.
+The custom-semantics lifecycle suggestion was integrated into the complete
+IR-builder module contract.
 
-## Current checkpoint: Explicit concrete callbacks (ADR-136)
+## Current checkpoint: Complete ARM IR-builder module (ADR-138)
+
+The complete common ARM IR-builder module is delivered under ADR-138 and
+`codex-ir-builder-2026-11-26`, within the existing typed ARM contract.
+`IrBuilder` borrows the configured Context; owner/scoped APIs expose native
+pre/post phases, prepared instruction/block construction and shared cleanup.
+Existing ARM dispatch and engine ownership are reused. Custom symbolic
+register/store effects compute 37 + 5 = 42, and ordinary execution consumes
+that result to produce 43 on AArch64, ARM and Thumb.
+
+All 4,963 new native cases match; gate passes 12/12 and four
+shadow modes report zero mismatches. All 82
+retained native/Rust corpora freshly match 332,270
+cases. The same final build matches 337,233 cases across
+83 adapters, with source, recording and DLL fingerprints
+checked before and after replay. All 10 affected
+gates, workspace fmt/check, warnings-denied Clippy, 1,325
+tests and debug/release builds pass. 10 public tests,
+three standalone ARM workloads, 696 native
+consumer observations and 33,240 independent checks
+cover the module's declared contract.
+
+Complete-fixture timing is 418.629 us native versus
+99.802 us Rust (4.19x), including setup,
+custom effects, cleanup, callback observations, caller work, JSON and bridge.
+This does not measure isolated APIs or application performance.
+
+Direct pre clears effects before a zero-address PC callback and leaves LEAs,
+undefined registers and sticky metadata unchanged. Ordinary builds still
+initialize LEAs before pre. Post retains native mode precedence, expression
+removal, taint and garbage collection. Borrowed views retain Context ownership;
+null raw-pointer constructor inputs and injected allocation failure are outside
+the typed facade. Prior instruction-form, active lifecycle/alias, solver/LLVM,
+DOT and release-target boundaries remain; whole-library migration is incomplete.
+
+Historical artifacts, native sources and previous recordings remain intact.
+The new recording's callback fixture extraction preserves every expected byte
+and is archived with its initial source/seal and gate diagnostic. No behavior
+normalization, tolerance, known difference, gate waiver, production dependency
+or source activation is introduced. This module claim is complete; no next
+module is claimed. Continue with complete modules under ADR-137.
+
+[Checkpoint](ir-builder-unit/CHECKPOINT.md) | [Validation](ir-builder-integration/validation.json).
+
+## Previous checkpoint: Explicit concrete callbacks (ADR-136)
 
 Explicit concrete callbacks and lazy ARM inputs are complete under ADR-136
 and `codex-explicit-callback-2026-11-26`. Owner/scoped Context APIs dispatch

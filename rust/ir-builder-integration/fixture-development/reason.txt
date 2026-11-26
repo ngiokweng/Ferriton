@@ -1,0 +1,1 @@
+Before any Rust edits, repeat-native validation found pointer-order instability when stale and custom stores used the same memory key. Separate their input addresses before sealing ground truth; no expected Rust mismatch was involved.

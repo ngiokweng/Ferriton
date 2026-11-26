@@ -1,0 +1,1259 @@
+{
+  "root": "\\\\?\\C:\\Users\\Administrator\\Desktop\\A\\github\\Ferriton\\rust\\ir-builder-integration\\native-build\\map-afc9a0982c5eddb5\\native-build\\map-reference",
+  "ports": [
+    {
+      "unit": "aarch64.py",
+      "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/ir-builder-integration/native-build/map-afc9a0982c5eddb5/native-build/map-crates/aarch64-unit",
+      "language": "python",
+      "kind": "pyo3",
+      "in_rust": [
+        "scenario"
+      ],
+      "kept_in_original": [],
+      "cases": 201,
+      "last_diff": [
+        201,
+        201
+      ]
+    },
+    {
+      "unit": "aarch64_arithmetic.py",
+      "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/ir-builder-integration/native-build/map-afc9a0982c5eddb5/native-build/map-crates/aarch64-arithmetic-unit",
+      "language": "python",
+      "kind": "pyo3",
+      "in_rust": [
+        "scenario"
+      ],
+      "kept_in_original": [],
+      "cases": 15091,
+      "last_diff": [
+        15091,
+        15091
+      ]
+    },
+    {
+      "unit": "aarch64_bitops.py",
+      "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/ir-builder-integration/native-build/map-afc9a0982c5eddb5/native-build/map-crates/aarch64-bitops-unit",
+      "language": "python",
+      "kind": "pyo3",
+      "in_rust": [
+        "scenario"
+      ],
+      "kept_in_original": [],
+      "cases": 22411,
+      "last_diff": [
+        22411,
+        22411
+      ]
+    },
+    {
+      "unit": "aarch64_comparison.py",
+      "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/ir-builder-integration/native-build/map-afc9a0982c5eddb5/native-build/map-crates/aarch64-comparison-unit",
+      "language": "python",
+      "kind": "pyo3",
+      "in_rust": [
+        "scenario"
+      ],
+      "kept_in_original": [],
+      "cases": 21139,
+      "last_diff": [
+        21139,
+        21139
+      ]
+    },
+    {
+      "unit": "aarch64_controlflow.py",
+      "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/ir-builder-integration/native-build/map-afc9a0982c5eddb5/native-build/map-crates/aarch64-controlflow-unit",
+      "language": "python",
+      "kind": "pyo3",
+      "in_rust": [
+        "scenario"
+      ],
+      "kept_in_original": [],
+      "cases": 6811,
+      "last_diff": [
+        6811,
+        6811
+      ]
+    },
+    {
+      "unit": "aarch64_dataflow.py",
+      "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/ir-builder-integration/native-build/map-afc9a0982c5eddb5/native-build/map-crates/aarch64-dataflow-unit",
+      "language": "python",
+      "kind": "pyo3",
+      "in_rust": [
+        "scenario"
+      ],
+      "kept_in_original": [],
+      "cases": 5206,
+      "last_diff": [
+        5206,
+        5206
+      ]
+    },
+    {
+      "unit": "aarch64_memory.py",
+      "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/ir-builder-integration/native-build/map-afc9a0982c5eddb5/native-build/map-crates/aarch64-memory-unit",
+      "language": "python",
+      "kind": "pyo3",
+      "in_rust": [
+        "scenario"
+      ],
+      "kept_in_original": [],
+      "cases": 10561,
+      "last_diff": [
+        10561,
+        10561
+      ]
+    },
+    {
+      "unit": "aarch64_select.py",
+      "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/ir-builder-integration/native-build/map-afc9a0982c5eddb5/native-build/map-crates/aarch64-select-unit",
+      "language": "python",
+      "kind": "pyo3",
+      "in_rust": [
+        "scenario"
+      ],
+      "kept_in_original": [],
+      "cases": 22099,
+      "last_diff": [
+        22099,
+        22099
+      ]
+    },
+    {
+      "unit": "aarch64_simd.py",
+      "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/ir-builder-integration/native-build/map-afc9a0982c5eddb5/native-build/map-crates/aarch64-simd-unit",
+      "language": "python",
+      "kind": "pyo3",
+      "in_rust": [
+        "scenario"
+      ],
+      "kept_in_original": [],
+      "cases": 11491,
+      "last_diff": [
+        11491,
+        11491
+      ]
+    },
+    {
+      "unit": "aarch64_system.py",
+      "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/ir-builder-integration/native-build/map-afc9a0982c5eddb5/native-build/map-crates/aarch64-system-unit",
+      "language": "python",
+      "kind": "pyo3",
+      "in_rust": [
+        "scenario"
+      ],
+      "kept_in_original": [],
+      "cases": 5395,
+      "last_diff": [
+        5395,
+        5395
+      ]
+    },
+    {
+      "unit": "architecture_info.py",
+      "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/ir-builder-integration/native-build/map-afc9a0982c5eddb5/native-build/map-crates/architecture-info-unit",
+      "language": "python",
+      "kind": "pyo3",
+      "in_rust": [
+        "scenario"
+      ],
+      "kept_in_original": [],
+      "cases": 11795,
+      "last_diff": [
+        11795,
+        11795
+      ]
+    },
+    {
+      "unit": "architecture_values.py",
+      "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/ir-builder-integration/native-build/map-afc9a0982c5eddb5/native-build/map-crates/architecture-values-unit",
+      "language": "python",
+      "kind": "pyo3",
+      "in_rust": [
+        "scenario"
+      ],
+      "kept_in_original": [],
+      "cases": 2049,
+      "last_diff": [
+        2049,
+        2049
+      ]
+    },
+    {
+      "unit": "arm32.py",
+      "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/ir-builder-integration/native-build/map-afc9a0982c5eddb5/native-build/map-crates/arm32-unit",
+      "language": "python",
+      "kind": "pyo3",
+      "in_rust": [
+        "scenario"
+      ],
+      "kept_in_original": [],
+      "cases": 802,
+      "last_diff": [
+        802,
+        802
+      ]
+    },
+    {
+      "unit": "arm32_completion.py",
+      "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/ir-builder-integration/native-build/map-afc9a0982c5eddb5/native-build/map-crates/arm32-completion-unit",
+      "language": "python",
+      "kind": "pyo3",
+      "in_rust": [
+        "scenario"
+      ],
+      "kept_in_original": [],
+      "cases": 5883,
+      "last_diff": [
+        5883,
+        5883
+      ]
+    },
+    {
+      "unit": "arm32_execution.py",
+      "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/ir-builder-integration/native-build/map-afc9a0982c5eddb5/native-build/map-crates/arm32-execution-unit",
+      "language": "python",
+      "kind": "pyo3",
+      "in_rust": [
+        "scenario"
+      ],
+      "kept_in_original": [],
+      "cases": 13663,
+      "last_diff": [
+        13663,
+        13663
+      ]
+    },
+    {
+      "unit": "arm32_integer.py",
+      "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/ir-builder-integration/native-build/map-afc9a0982c5eddb5/native-build/map-crates/arm32-integer-unit",
+      "language": "python",
+      "kind": "pyo3",
+      "in_rust": [
+        "scenario"
+      ],
+      "kept_in_original": [],
+      "cases": 17159,
+      "last_diff": [
+        17159,
+        17159
+      ]
+    },
+    {
+      "unit": "arm32_memory.py",
+      "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/ir-builder-integration/native-build/map-afc9a0982c5eddb5/native-build/map-crates/arm32-memory-unit",
+      "language": "python",
+      "kind": "pyo3",
+      "in_rust": [
+        "scenario"
+      ],
+      "kept_in_original": [],
+      "cases": 9051,
+      "last_diff": [
+        9051,
+        9051
+      ]
+    },
+    {
+      "unit": "arm_fields.py",
+      "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/ir-builder-integration/native-build/map-afc9a0982c5eddb5/native-build/map-crates/arm-field-unit",
+      "language": "python",
+      "kind": "pyo3",
+      "in_rust": [
+        "scenario"
+      ],
+      "kept_in_original": [],
+      "cases": 14879,
+      "last_diff": [
+        14879,
+        14879
+      ]
+    },
+    {
+      "unit": "arm_operands.py",
+      "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/ir-builder-integration/native-build/map-afc9a0982c5eddb5/native-build/map-crates/arm-operands-unit",
+      "language": "python",
+      "kind": "pyo3",
+      "in_rust": [
+        "scenario"
+      ],
+      "kept_in_original": [],
+      "cases": 1815,
+      "last_diff": [
+        1815,
+        1815
+      ]
+    },
+    {
+      "unit": "ast_array.py",
+      "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/ir-builder-integration/native-build/map-afc9a0982c5eddb5/native-build/map-crates/ast-array-unit",
+      "language": "python",
+      "kind": "pyo3",
+      "in_rust": [
+        "scenario"
+      ],
+      "kept_in_original": [],
+      "cases": 166,
+      "last_diff": [
+        166,
+        166
+      ]
+    },
+    {
+      "unit": "ast_bitvector.py",
+      "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/ir-builder-integration/native-build/map-afc9a0982c5eddb5/native-build/map-crates/ast-bitvector-unit",
+      "language": "python",
+      "kind": "pyo3",
+      "in_rust": [
+        "scenario"
+      ],
+      "kept_in_original": [],
+      "cases": 3227,
+      "last_diff": [
+        3227,
+        3227
+      ]
+    },
+    {
+      "unit": "ast_foundation.py",
+      "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/ir-builder-integration/native-build/map-afc9a0982c5eddb5/native-build/map-crates/ast-foundation-unit",
+      "language": "python",
+      "kind": "pyo3",
+      "in_rust": [
+        "scenario"
+      ],
+      "kept_in_original": [],
+      "cases": 879,
+      "last_diff": [
+        879,
+        879
+      ]
+    },
+    {
+      "unit": "ast_predicate.py",
+      "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/ir-builder-integration/native-build/map-afc9a0982c5eddb5/native-build/map-crates/ast-predicate-unit",
+      "language": "python",
+      "kind": "pyo3",
+      "in_rust": [
+        "scenario"
+      ],
+      "kept_in_original": [],
+      "cases": 1554,
+      "last_diff": [
+        1554,
+        1554
+      ]
+    },
+    {
+      "unit": "ast_statement.py",
+      "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/ir-builder-integration/native-build/map-afc9a0982c5eddb5/native-build/map-crates/ast-statement-unit",
+      "language": "python",
+      "kind": "pyo3",
+      "in_rust": [
+        "scenario"
+      ],
+      "kept_in_original": [],
+      "cases": 994,
+      "last_diff": [
+        994,
+        994
+      ]
+    },
+    {
+      "unit": "ast_transform.py",
+      "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/ir-builder-integration/native-build/map-afc9a0982c5eddb5/native-build/map-crates/ast-transform-unit",
+      "language": "python",
+      "kind": "pyo3",
+      "in_rust": [
+        "scenario"
+      ],
+      "kept_in_original": [],
+      "cases": 2081,
+      "last_diff": [
+        2081,
+        2081
+      ]
+    },
+    {
+      "unit": "basic_block.py",
+      "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/ir-builder-integration/native-build/map-afc9a0982c5eddb5/native-build/map-crates/basic-block-unit",
+      "language": "python",
+      "kind": "pyo3",
+      "in_rust": [
+        "scenario"
+      ],
+      "kept_in_original": [],
+      "cases": 1431,
+      "last_diff": [
+        1431,
+        1431
+      ]
+    },
+    {
+      "unit": "block_disassembly.py",
+      "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/ir-builder-integration/native-build/map-afc9a0982c5eddb5/native-build/map-crates/block-disassembly-unit",
+      "language": "python",
+      "kind": "pyo3",
+      "in_rust": [
+        "scenario"
+      ],
+      "kept_in_original": [],
+      "cases": 1688,
+      "last_diff": [
+        1688,
+        1688
+      ]
+    },
+    {
+      "unit": "block_simplification.py",
+      "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/ir-builder-integration/native-build/map-afc9a0982c5eddb5/native-build/map-crates/block-simplification-unit",
+      "language": "python",
+      "kind": "pyo3",
+      "in_rust": [
+        "scenario"
+      ],
+      "kept_in_original": [],
+      "cases": 1748,
+      "last_diff": [
+        1748,
+        1748
+      ]
+    },
+    {
+      "unit": "callback_architecture_clear.py",
+      "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/ir-builder-integration/native-build/map-afc9a0982c5eddb5/native-build/map-crates/callback-architecture-clear-unit",
+      "language": "python",
+      "kind": "pyo3",
+      "in_rust": [
+        "scenario"
+      ],
+      "kept_in_original": [],
+      "cases": 809,
+      "last_diff": [
+        809,
+        809
+      ]
+    },
+    {
+      "unit": "callback_clear.py",
+      "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/ir-builder-integration/native-build/map-afc9a0982c5eddb5/native-build/map-crates/callback-clear-unit",
+      "language": "python",
+      "kind": "pyo3",
+      "in_rust": [
+        "scenario"
+      ],
+      "kept_in_original": [],
+      "cases": 3500,
+      "last_diff": [
+        3500,
+        3500
+      ]
+    },
+    {
+      "unit": "callback_mode.py",
+      "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/ir-builder-integration/native-build/map-afc9a0982c5eddb5/native-build/map-crates/callback-mode-unit",
+      "language": "python",
+      "kind": "pyo3",
+      "in_rust": [
+        "scenario"
+      ],
+      "kept_in_original": [],
+      "cases": 2783,
+      "last_diff": [
+        2783,
+        2783
+      ]
+    },
+    {
+      "unit": "callback_registration.py",
+      "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/ir-builder-integration/native-build/map-afc9a0982c5eddb5/native-build/map-crates/callback-registration-unit",
+      "language": "python",
+      "kind": "pyo3",
+      "in_rust": [
+        "scenario",
+        "lea_scenario"
+      ],
+      "kept_in_original": [],
+      "cases": 3415,
+      "last_diff": [
+        3415,
+        3415
+      ]
+    },
+    {
+      "unit": "callback_removal.py",
+      "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/ir-builder-integration/native-build/map-afc9a0982c5eddb5/native-build/map-crates/callback-removal-unit",
+      "language": "python",
+      "kind": "pyo3",
+      "in_rust": [
+        "scenario",
+        "lea_scenario"
+      ],
+      "kept_in_original": [],
+      "cases": 4685,
+      "last_diff": [
+        4685,
+        4685
+      ]
+    },
+    {
+      "unit": "callback_thumb.py",
+      "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/ir-builder-integration/native-build/map-afc9a0982c5eddb5/native-build/map-crates/callback-thumb-unit",
+      "language": "python",
+      "kind": "pyo3",
+      "in_rust": [
+        "scenario"
+      ],
+      "kept_in_original": [],
+      "cases": 1412,
+      "last_diff": [
+        1412,
+        1412
+      ]
+    },
+    {
+      "unit": "concolic.py",
+      "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/ir-builder-integration/native-build/map-afc9a0982c5eddb5/native-build/map-crates/concolic-unit",
+      "language": "python",
+      "kind": "pyo3",
+      "in_rust": [
+        "scenario"
+      ],
+      "kept_in_original": [],
+      "cases": 1111,
+      "last_diff": [
+        1111,
+        1111
+      ]
+    },
+    {
+      "unit": "concrete_cpu.py",
+      "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/ir-builder-integration/native-build/map-afc9a0982c5eddb5/native-build/map-crates/concrete-cpu-unit",
+      "language": "python",
+      "kind": "pyo3",
+      "in_rust": [
+        "scenario"
+      ],
+      "kept_in_original": [],
+      "cases": 2131,
+      "last_diff": [
+        2131,
+        2131
+      ]
+    },
+    {
+      "unit": "concrete_state_complete.py",
+      "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/ir-builder-integration/native-build/map-afc9a0982c5eddb5/native-build/map-crates/concrete-state-unit",
+      "language": "python",
+      "kind": "pyo3",
+      "in_rust": [
+        "scenario",
+        "complete"
+      ],
+      "kept_in_original": [],
+      "cases": 2596,
+      "last_diff": [
+        2596,
+        2596
+      ]
+    },
+    {
+      "unit": "concretization_controls.py",
+      "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/ir-builder-integration/native-build/map-afc9a0982c5eddb5/native-build/map-crates/concretization-controls-unit",
+      "language": "python",
+      "kind": "pyo3",
+      "in_rust": [
+        "scenario"
+      ],
+      "kept_in_original": [],
+      "cases": 2448,
+      "last_diff": [
+        2448,
+        2448
+      ]
+    },
+    {
+      "unit": "context_callback.py",
+      "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/ir-builder-integration/native-build/map-afc9a0982c5eddb5/native-build/map-crates/context-callback-unit",
+      "language": "python",
+      "kind": "pyo3",
+      "in_rust": [
+        "scenario"
+      ],
+      "kept_in_original": [],
+      "cases": 453,
+      "last_diff": [
+        453,
+        453
+      ]
+    },
+    {
+      "unit": "context_disassembly.py",
+      "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/ir-builder-integration/native-build/map-afc9a0982c5eddb5/native-build/map-crates/context-disassembly-unit",
+      "language": "python",
+      "kind": "pyo3",
+      "in_rust": [
+        "scenario"
+      ],
+      "kept_in_original": [],
+      "cases": 2805,
+      "last_diff": [
+        2805,
+        2805
+      ]
+    },
+    {
+      "unit": "context_lea.py",
+      "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/ir-builder-integration/native-build/map-afc9a0982c5eddb5/native-build/map-crates/context-lea-unit",
+      "language": "python",
+      "kind": "pyo3",
+      "in_rust": [
+        "scenario"
+      ],
+      "kept_in_original": [],
+      "cases": 471,
+      "last_diff": [
+        471,
+        471
+      ]
+    },
+    {
+      "unit": "context_taint_complete.py",
+      "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/ir-builder-integration/native-build/map-afc9a0982c5eddb5/native-build/map-crates/context-taint-unit",
+      "language": "python",
+      "kind": "pyo3",
+      "in_rust": [
+        "scenario",
+        "complete"
+      ],
+      "kept_in_original": [],
+      "cases": 1870,
+      "last_diff": [
+        1870,
+        1870
+      ]
+    },
+    {
+      "unit": "control_flow_disassembly.py",
+      "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/ir-builder-integration/native-build/map-afc9a0982c5eddb5/native-build/map-crates/control-flow-disassembly-unit",
+      "language": "python",
+      "kind": "pyo3",
+      "in_rust": [
+        "scenario"
+      ],
+      "kept_in_original": [],
+      "cases": 4590,
+      "last_diff": [
+        4590,
+        4590
+      ]
+    },
+    {
+      "unit": "engine_lifecycle.py",
+      "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/ir-builder-integration/native-build/map-afc9a0982c5eddb5/native-build/map-crates/engine-lifecycle-unit",
+      "language": "python",
+      "kind": "pyo3",
+      "in_rust": [
+        "scenario"
+      ],
+      "kept_in_original": [],
+      "cases": 1939,
+      "last_diff": [
+        1939,
+        1939
+      ]
+    },
+    {
+      "unit": "explicit_callback.py",
+      "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/ir-builder-integration/native-build/map-afc9a0982c5eddb5/native-build/map-crates/explicit-callback-unit",
+      "language": "python",
+      "kind": "pyo3",
+      "in_rust": [
+        "scenario"
+      ],
+      "kept_in_original": [],
+      "cases": 4411,
+      "last_diff": [
+        4411,
+        4411
+      ]
+    },
+    {
+      "unit": "filter_disassembly.py",
+      "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/ir-builder-integration/native-build/map-afc9a0982c5eddb5/native-build/map-crates/filter-disassembly-unit",
+      "language": "python",
+      "kind": "pyo3",
+      "in_rust": [
+        "scenario"
+      ],
+      "kept_in_original": [],
+      "cases": 3718,
+      "last_diff": [
+        3718,
+        3718
+      ]
+    },
+    {
+      "unit": "instruction.py",
+      "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/ir-builder-integration/native-build/map-afc9a0982c5eddb5/native-build/map-crates/instruction-unit",
+      "language": "python",
+      "kind": "pyo3",
+      "in_rust": [
+        "scenario"
+      ],
+      "kept_in_original": [],
+      "cases": 1245,
+      "last_diff": [
+        1245,
+        1245
+      ]
+    },
+    {
+      "unit": "instruction_expression.py",
+      "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/ir-builder-integration/native-build/map-afc9a0982c5eddb5/native-build/map-crates/instruction-expression-unit",
+      "language": "python",
+      "kind": "pyo3",
+      "in_rust": [
+        "scenario"
+      ],
+      "kept_in_original": [],
+      "cases": 1221,
+      "last_diff": [
+        1221,
+        1221
+      ]
+    },
+    {
+      "unit": "instruction_memory_write.py",
+      "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/ir-builder-integration/native-build/map-afc9a0982c5eddb5/native-build/map-crates/instruction-memory-write-unit",
+      "language": "python",
+      "kind": "pyo3",
+      "in_rust": [
+        "scenario"
+      ],
+      "kept_in_original": [],
+      "cases": 1641,
+      "last_diff": [
+        1641,
+        1641
+      ]
+    },
+    {
+      "unit": "instruction_read.py",
+      "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/ir-builder-integration/native-build/map-afc9a0982c5eddb5/native-build/map-crates/instruction-read-unit",
+      "language": "python",
+      "kind": "pyo3",
+      "in_rust": [
+        "scenario"
+      ],
+      "kept_in_original": [],
+      "cases": 1514,
+      "last_diff": [
+        1514,
+        1514
+      ]
+    },
+    {
+      "unit": "ir_builder.py",
+      "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/ir-builder-integration/native-build/map-afc9a0982c5eddb5/native-build/map-crates/ir-builder-unit",
+      "language": "python",
+      "kind": "pyo3",
+      "in_rust": [
+        "scenario"
+      ],
+      "kept_in_original": [],
+      "cases": 4963,
+      "last_diff": [
+        4963,
+        4963
+      ]
+    },
+    {
+      "unit": "ir_nop.py",
+      "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/ir-builder-integration/native-build/map-afc9a0982c5eddb5/native-build/map-crates/ir-nop-unit",
+      "language": "python",
+      "kind": "pyo3",
+      "in_rust": [
+        "scenario"
+      ],
+      "kept_in_original": [],
+      "cases": 3087,
+      "last_diff": [
+        3087,
+        3087
+      ]
+    },
+    {
+      "unit": "lea_register_validity.py",
+      "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/ir-builder-integration/native-build/map-afc9a0982c5eddb5/native-build/map-crates/lea-register-validity-unit",
+      "language": "python",
+      "kind": "pyo3",
+      "in_rust": [
+        "scenario"
+      ],
+      "kept_in_original": [],
+      "cases": 3064,
+      "last_diff": [
+        3064,
+        3064
+      ]
+    },
+    {
+      "unit": "lea_segment.py",
+      "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/ir-builder-integration/native-build/map-afc9a0982c5eddb5/native-build/map-crates/lea-segment-unit",
+      "language": "python",
+      "kind": "pyo3",
+      "in_rust": [
+        "scenario"
+      ],
+      "kept_in_original": [],
+      "cases": 2573,
+      "last_diff": [
+        2573,
+        2573
+      ]
+    },
+    {
+      "unit": "memory_allocation.py",
+      "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/ir-builder-integration/native-build/map-afc9a0982c5eddb5/native-build/map-crates/memory-allocation-unit",
+      "language": "python",
+      "kind": "pyo3",
+      "in_rust": [
+        "scenario"
+      ],
+      "kept_in_original": [],
+      "cases": 5443,
+      "last_diff": [
+        5443,
+        5443
+      ]
+    },
+    {
+      "unit": "memory_area_symbolization.py",
+      "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/ir-builder-integration/native-build/map-afc9a0982c5eddb5/native-build/map-crates/memory-area-symbolization-unit",
+      "language": "python",
+      "kind": "pyo3",
+      "in_rust": [
+        "scenario"
+      ],
+      "kept_in_original": [],
+      "cases": 2940,
+      "last_diff": [
+        2940,
+        2940
+      ]
+    },
+    {
+      "unit": "memory_concretization.py",
+      "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/ir-builder-integration/native-build/map-afc9a0982c5eddb5/native-build/map-crates/memory-concretization-unit",
+      "language": "python",
+      "kind": "pyo3",
+      "in_rust": [
+        "scenario"
+      ],
+      "kept_in_original": [],
+      "cases": 7461,
+      "last_diff": [
+        7461,
+        7461
+      ]
+    },
+    {
+      "unit": "memory_disassembly.py",
+      "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/ir-builder-integration/native-build/map-afc9a0982c5eddb5/native-build/map-crates/memory-disassembly-unit",
+      "language": "python",
+      "kind": "pyo3",
+      "in_rust": [
+        "scenario"
+      ],
+      "kept_in_original": [],
+      "cases": 3773,
+      "last_diff": [
+        3773,
+        3773
+      ]
+    },
+    {
+      "unit": "memory_image.py",
+      "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/ir-builder-integration/native-build/map-afc9a0982c5eddb5/native-build/map-crates/memory-image-unit",
+      "language": "python",
+      "kind": "pyo3",
+      "in_rust": [
+        "scenario"
+      ],
+      "kept_in_original": [],
+      "cases": 2731,
+      "last_diff": [
+        2731,
+        2731
+      ]
+    },
+    {
+      "unit": "memory_symbolization.py",
+      "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/ir-builder-integration/native-build/map-afc9a0982c5eddb5/native-build/map-crates/memory-symbolization-unit",
+      "language": "python",
+      "kind": "pyo3",
+      "in_rust": [
+        "scenario"
+      ],
+      "kept_in_original": [],
+      "cases": 3819,
+      "last_diff": [
+        3819,
+        3819
+      ]
+    },
+    {
+      "unit": "modes.py",
+      "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/ir-builder-integration/native-build/map-afc9a0982c5eddb5/native-build/map-crates/modes-unit",
+      "language": "python",
+      "kind": "pyo3",
+      "in_rust": [
+        "scenario"
+      ],
+      "kept_in_original": [],
+      "cases": 4707,
+      "last_diff": [
+        4707,
+        4707
+      ]
+    },
+    {
+      "unit": "numeric.py",
+      "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/ir-builder-integration/native-build/map-afc9a0982c5eddb5/native-build/map-crates/numeric-unit",
+      "language": "python",
+      "kind": "pyo3",
+      "in_rust": [
+        "scenario"
+      ],
+      "kept_in_original": [],
+      "cases": 3409,
+      "last_diff": [
+        3409,
+        3409
+      ]
+    },
+    {
+      "unit": "operand_ast.py",
+      "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/ir-builder-integration/native-build/map-afc9a0982c5eddb5/native-build/map-crates/operand-ast-unit",
+      "language": "python",
+      "kind": "pyo3",
+      "in_rust": [
+        "scenario"
+      ],
+      "kept_in_original": [],
+      "cases": 4917,
+      "last_diff": [
+        4917,
+        4917
+      ]
+    },
+    {
+      "unit": "path_constraint.py",
+      "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/ir-builder-integration/native-build/map-afc9a0982c5eddb5/native-build/map-crates/path-constraint-unit",
+      "language": "python",
+      "kind": "pyo3",
+      "in_rust": [
+        "scenario"
+      ],
+      "kept_in_original": [],
+      "cases": 891,
+      "last_diff": [
+        891,
+        891
+      ]
+    },
+    {
+      "unit": "path_manager.py",
+      "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/ir-builder-integration/native-build/map-afc9a0982c5eddb5/native-build/map-crates/path-manager-unit",
+      "language": "python",
+      "kind": "pyo3",
+      "in_rust": [
+        "scenario"
+      ],
+      "kept_in_original": [],
+      "cases": 278,
+      "last_diff": [
+        278,
+        278
+      ]
+    },
+    {
+      "unit": "register_allocation.py",
+      "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/ir-builder-integration/native-build/map-afc9a0982c5eddb5/native-build/map-crates/register-allocation-unit",
+      "language": "python",
+      "kind": "pyo3",
+      "in_rust": [
+        "scenario"
+      ],
+      "kept_in_original": [],
+      "cases": 1361,
+      "last_diff": [
+        1361,
+        1361
+      ]
+    },
+    {
+      "unit": "register_symbolization.py",
+      "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/ir-builder-integration/native-build/map-afc9a0982c5eddb5/native-build/map-crates/register-symbolization-unit",
+      "language": "python",
+      "kind": "pyo3",
+      "in_rust": [
+        "scenario"
+      ],
+      "kept_in_original": [],
+      "cases": 1659,
+      "last_diff": [
+        1659,
+        1659
+      ]
+    },
+    {
+      "unit": "symbolic_address.py",
+      "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/ir-builder-integration/native-build/map-afc9a0982c5eddb5/native-build/map-crates/symbolic-address-unit",
+      "language": "python",
+      "kind": "pyo3",
+      "in_rust": [
+        "scenario"
+      ],
+      "kept_in_original": [],
+      "cases": 219,
+      "last_diff": [
+        219,
+        219
+      ]
+    },
+    {
+      "unit": "symbolic_allocation.py",
+      "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/ir-builder-integration/native-build/map-afc9a0982c5eddb5/native-build/map-crates/symbolic-allocation-unit",
+      "language": "python",
+      "kind": "pyo3",
+      "in_rust": [
+        "scenario"
+      ],
+      "kept_in_original": [],
+      "cases": 325,
+      "last_diff": [
+        325,
+        325
+      ]
+    },
+    {
+      "unit": "symbolic_array_memory.py",
+      "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/ir-builder-integration/native-build/map-afc9a0982c5eddb5/native-build/map-crates/symbolic-array-memory-unit",
+      "language": "python",
+      "kind": "pyo3",
+      "in_rust": [
+        "scenario"
+      ],
+      "kept_in_original": [],
+      "cases": 377,
+      "last_diff": [
+        377,
+        377
+      ]
+    },
+    {
+      "unit": "symbolic_assignment_lifetime.py",
+      "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/ir-builder-integration/native-build/map-afc9a0982c5eddb5/native-build/map-crates/symbolic-assignment-unit",
+      "language": "python",
+      "kind": "pyo3",
+      "in_rust": [
+        "scenario",
+        "complete",
+        "lifetime"
+      ],
+      "kept_in_original": [],
+      "cases": 7561,
+      "last_diff": [
+        7561,
+        7561
+      ]
+    },
+    {
+      "unit": "symbolic_engine_copy.py",
+      "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/ir-builder-integration/native-build/map-afc9a0982c5eddb5/native-build/map-crates/symbolic-engine-copy-unit",
+      "language": "python",
+      "kind": "pyo3",
+      "in_rust": [
+        "scenario"
+      ],
+      "kept_in_original": [],
+      "cases": 254,
+      "last_diff": [
+        254,
+        254
+      ]
+    },
+    {
+      "unit": "symbolic_export_complete.py",
+      "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/ir-builder-integration/native-build/map-afc9a0982c5eddb5/native-build/map-crates/symbolic-export-unit",
+      "language": "python",
+      "kind": "pyo3",
+      "in_rust": [
+        "scenario",
+        "full_scenario"
+      ],
+      "kept_in_original": [],
+      "cases": 2774,
+      "last_diff": [
+        2774,
+        2774
+      ]
+    },
+    {
+      "unit": "symbolic_memory.py",
+      "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/ir-builder-integration/native-build/map-afc9a0982c5eddb5/native-build/map-crates/symbolic-memory-unit",
+      "language": "python",
+      "kind": "pyo3",
+      "in_rust": [
+        "scenario"
+      ],
+      "kept_in_original": [],
+      "cases": 444,
+      "last_diff": [
+        444,
+        444
+      ]
+    },
+    {
+      "unit": "symbolic_memory_area.py",
+      "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/ir-builder-integration/native-build/map-afc9a0982c5eddb5/native-build/map-crates/symbolic-memory-area-unit",
+      "language": "python",
+      "kind": "pyo3",
+      "in_rust": [
+        "scenario"
+      ],
+      "kept_in_original": [],
+      "cases": 493,
+      "last_diff": [
+        493,
+        493
+      ]
+    },
+    {
+      "unit": "symbolic_memory_removal.py",
+      "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/ir-builder-integration/native-build/map-afc9a0982c5eddb5/native-build/map-crates/symbolic-memory-removal-unit",
+      "language": "python",
+      "kind": "pyo3",
+      "in_rust": [
+        "scenario"
+      ],
+      "kept_in_original": [],
+      "cases": 246,
+      "last_diff": [
+        246,
+        246
+      ]
+    },
+    {
+      "unit": "symbolic_register.py",
+      "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/ir-builder-integration/native-build/map-afc9a0982c5eddb5/native-build/map-crates/symbolic-register-unit",
+      "language": "python",
+      "kind": "pyo3",
+      "in_rust": [
+        "scenario"
+      ],
+      "kept_in_original": [],
+      "cases": 217,
+      "last_diff": [
+        217,
+        217
+      ]
+    },
+    {
+      "unit": "symbolic_register_removal.py",
+      "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/ir-builder-integration/native-build/map-afc9a0982c5eddb5/native-build/map-crates/symbolic-register-removal-unit",
+      "language": "python",
+      "kind": "pyo3",
+      "in_rust": [
+        "scenario"
+      ],
+      "kept_in_original": [],
+      "cases": 224,
+      "last_diff": [
+        224,
+        224
+      ]
+    },
+    {
+      "unit": "symbolic_registry.py",
+      "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/ir-builder-integration/native-build/map-afc9a0982c5eddb5/native-build/map-crates/symbolic-registry-unit",
+      "language": "python",
+      "kind": "pyo3",
+      "in_rust": [
+        "scenario"
+      ],
+      "kept_in_original": [],
+      "cases": 739,
+      "last_diff": [
+        739,
+        739
+      ]
+    },
+    {
+      "unit": "symbolic_simplification.py",
+      "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/ir-builder-integration/native-build/map-afc9a0982c5eddb5/native-build/map-crates/symbolic-simplification-unit",
+      "language": "python",
+      "kind": "pyo3",
+      "in_rust": [
+        "scenario"
+      ],
+      "kept_in_original": [],
+      "cases": 765,
+      "last_diff": [
+        765,
+        765
+      ]
+    },
+    {
+      "unit": "symbolic_variable.py",
+      "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/ir-builder-integration/native-build/map-afc9a0982c5eddb5/native-build/map-crates/symbolic-variable-unit",
+      "language": "python",
+      "kind": "pyo3",
+      "in_rust": [
+        "scenario"
+      ],
+      "kept_in_original": [],
+      "cases": 2392,
+      "last_diff": [
+        2392,
+        2392
+      ]
+    },
+    {
+      "unit": "taint_engine.py",
+      "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/ir-builder-integration/native-build/map-afc9a0982c5eddb5/native-build/map-crates/taint-engine-unit",
+      "language": "python",
+      "kind": "pyo3",
+      "in_rust": [
+        "scenario"
+      ],
+      "kept_in_original": [],
+      "cases": 674,
+      "last_diff": [
+        674,
+        674
+      ]
+    },
+    {
+      "unit": "taint_engine_copy.py",
+      "crate": "//?/C:/Users/Administrator/Desktop/A/github/Ferriton/rust/ir-builder-integration/native-build/map-afc9a0982c5eddb5/native-build/map-crates/taint-engine-copy-unit",
+      "language": "python",
+      "kind": "pyo3",
+      "in_rust": [
+        "scenario"
+      ],
+      "kept_in_original": [],
+      "cases": 416,
+      "last_diff": [
+        416,
+        416
+      ]
+    }
+  ],
+  "not_ported": [],
+  "glue": []
+}

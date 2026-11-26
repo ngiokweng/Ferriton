@@ -1,0 +1,12 @@
+{
+  "passed": true,
+  "native_cases": 4963,
+  "valid_cases": 4752,
+  "combinations": 4752,
+  "native_repeats": 2,
+  "independent_checks": 33240,
+  "native_execution_workloads": 696,
+  "public_tests": 10,
+  "public_execution_workloads": 3,
+  "public_example": true
+}

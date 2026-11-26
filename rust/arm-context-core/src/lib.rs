@@ -7,12 +7,14 @@ mod concrete_state;
 mod cpu;
 mod execution;
 mod explicit_callbacks;
+mod ir_builder;
 mod simplification;
 mod sparse_memory;
 mod symbolic_assignment;
 mod taint;
 
 pub use execution::ExecutionFault;
+pub use ir_builder::IrBuilder;
 
 use std::{cell::RefCell, rc::Rc};
 

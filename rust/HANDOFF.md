@@ -1,6 +1,51 @@
 # Handoff
 
-## Active handoff: Complete-module migration (ADR-137, 2026-11-26)
+## Active handoff: Complete ARM IR-builder module (ADR-138, 2026-11-26)
+
+Load rust-anything, [port rules](RULES.md) and [delivery-plan.md](delivery-plan.md).
+[Checkpoint](ir-builder-unit/CHECKPOINT.md) | [Validation](ir-builder-integration/validation.json).
+
+The complete common ARM IR-builder module is delivered under ADR-138 and
+`codex-ir-builder-2026-11-26`, within the existing typed ARM contract.
+`IrBuilder` borrows the configured Context; owner/scoped APIs expose native
+pre/post phases, prepared instruction/block construction and shared cleanup.
+Existing ARM dispatch and engine ownership are reused. Custom symbolic
+register/store effects compute 37 + 5 = 42, and ordinary execution consumes
+that result to produce 43 on AArch64, ARM and Thumb.
+
+All 4,963 new native cases match; gate passes 12/12 and four
+shadow modes report zero mismatches. All 82
+retained native/Rust corpora freshly match 332,270
+cases. The same final build matches 337,233 cases across
+83 adapters, with source, recording and DLL fingerprints
+checked before and after replay. All 10 affected
+gates, workspace fmt/check, warnings-denied Clippy, 1,325
+tests and debug/release builds pass. 10 public tests,
+three standalone ARM workloads, 696 native
+consumer observations and 33,240 independent checks
+cover the module's declared contract.
+
+Complete-fixture timing is 418.629 us native versus
+99.802 us Rust (4.19x), including setup,
+custom effects, cleanup, callback observations, caller work, JSON and bridge.
+This does not measure isolated APIs or application performance.
+
+Direct pre clears effects before a zero-address PC callback and leaves LEAs,
+undefined registers and sticky metadata unchanged. Ordinary builds still
+initialize LEAs before pre. Post retains native mode precedence, expression
+removal, taint and garbage collection. Borrowed views retain Context ownership;
+null raw-pointer constructor inputs and injected allocation failure are outside
+the typed facade. Prior instruction-form, active lifecycle/alias, solver/LLVM,
+DOT and release-target boundaries remain; whole-library migration is incomplete.
+
+Historical artifacts, native sources and previous recordings remain intact.
+The new recording's callback fixture extraction preserves every expected byte
+and is archived with its initial source/seal and gate diagnostic. No behavior
+normalization, tolerance, known difference, gate waiver, production dependency
+or source activation is introduced. This module claim is complete; no next
+module is claimed. Continue with complete modules under ADR-137.
+
+## Previous handoff: Complete-module migration (ADR-137, 2026-11-26)
 
 Load rust-anything, [port rules](RULES.md) and
 [delivery-plan.md](delivery-plan.md). The user explicitly requires a complete

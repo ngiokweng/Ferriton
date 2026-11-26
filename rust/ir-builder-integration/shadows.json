@@ -1,0 +1,22 @@
+{
+  "old": {
+    "cases": 4963,
+    "calls": 0,
+    "mismatches": 0
+  },
+  "shadow": {
+    "cases": 4963,
+    "calls": 4963,
+    "mismatches": 0
+  },
+  "new": {
+    "cases": 4963,
+    "calls": 0,
+    "mismatches": 0
+  },
+  "original-override": {
+    "cases": 4963,
+    "calls": 0,
+    "mismatches": 0
+  }
+}

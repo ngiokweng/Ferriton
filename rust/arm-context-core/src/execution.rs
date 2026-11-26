@@ -299,6 +299,13 @@ impl ArmContext {
                 })??;
             }
         }
+        self.pre_ir_init_live(live)
+    }
+
+    pub(super) fn pre_ir_init_live(
+        &mut self,
+        live: &mut LiveInstruction<'_>,
+    ) -> Result<(), String> {
         let zero = live.edit(|i| {
             i.expressions_mut().clear();
             clear_instruction_effects(i);

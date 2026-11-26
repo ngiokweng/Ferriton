@@ -6,7 +6,7 @@ Active migration cadence:
 Earlier per-API and smaller capability checkpoints are historical where
 superseded by ADR-137; behavior contracts still apply.
 
-Latest completed capability: [Explicit concrete callbacks / ADR-136](explicit-callback-unit/CHECKPOINT.md).
+Latest completed module: [ARM IR Builder / ADR-138](ir-builder-unit/CHECKPOINT.md).
 
 ## ADR-001: Rust library and architecture scope
 
@@ -6683,3 +6683,57 @@ Validation: Workflow/documentation only. ADR-136 remains the latest completed
 implementation, with its evidence preserved. No production source, generated
 binding, dependency, native source, recording or verification runner changes;
 no new Rust test, diff, gate or benchmark result is claimed.
+
+## ADR-138: Complete the ARM IR-builder module
+
+Status: complete (2026-11-26).
+
+Decision: Under the user's continuation and ADR-137, complete the native
+IrBuilder module for the accepted ARM scope, reusing existing semantics
+routes and cores. Deliver its full contract inventory, borrowed Rust builder,
+owner/scoped pre/post APIs, shared preparation/cleanup and executable custom
+semantics consumers together. [Plan](ir-builder-plan.md).
+
+Preserve native behavior, callback order, state before failures and historical
+evidence. Existing source instruction/form, alias, solver/LLVM and release
+boundaries remain. No new production dependency or source activation.
+
+The complete common ARM IR-builder module is delivered under ADR-138 and
+`codex-ir-builder-2026-11-26`, within the existing typed ARM contract.
+`IrBuilder` borrows the configured Context; owner/scoped APIs expose native
+pre/post phases, prepared instruction/block construction and shared cleanup.
+Existing ARM dispatch and engine ownership are reused. Custom symbolic
+register/store effects compute 37 + 5 = 42, and ordinary execution consumes
+that result to produce 43 on AArch64, ARM and Thumb.
+
+All 4,963 new native cases match; gate passes 12/12 and four
+shadow modes report zero mismatches. All 82
+retained native/Rust corpora freshly match 332,270
+cases. The same final build matches 337,233 cases across
+83 adapters, with source, recording and DLL fingerprints
+checked before and after replay. All 10 affected
+gates, workspace fmt/check, warnings-denied Clippy, 1,325
+tests and debug/release builds pass. 10 public tests,
+three standalone ARM workloads, 696 native
+consumer observations and 33,240 independent checks
+cover the module's declared contract.
+
+Complete-fixture timing is 418.629 us native versus
+99.802 us Rust (4.19x), including setup,
+custom effects, cleanup, callback observations, caller work, JSON and bridge.
+This does not measure isolated APIs or application performance.
+
+Direct pre clears effects before a zero-address PC callback and leaves LEAs,
+undefined registers and sticky metadata unchanged. Ordinary builds still
+initialize LEAs before pre. Post retains native mode precedence, expression
+removal, taint and garbage collection. Borrowed views retain Context ownership;
+null raw-pointer constructor inputs and injected allocation failure are outside
+the typed facade. Prior instruction-form, active lifecycle/alias, solver/LLVM,
+DOT and release-target boundaries remain; whole-library migration is incomplete.
+
+Historical artifacts, native sources and previous recordings remain intact.
+The new recording's callback fixture extraction preserves every expected byte
+and is archived with its initial source/seal and gate diagnostic. No behavior
+normalization, tolerance, known difference, gate waiver, production dependency
+or source activation is introduced. This module claim is complete; no next
+module is claimed. Continue with complete modules under ADR-137.
