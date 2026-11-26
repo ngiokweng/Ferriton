@@ -1,0 +1,21 @@
+{
+  "passed": true,
+  "native_cases": 958,
+  "complete_image_bytes": 79935,
+  "native_symbols": 79,
+  "native_repeats": 2,
+  "independent_checks": 81855,
+  "native_execution_workloads": 192,
+  "routine_names": [
+    "abs",
+    "atoi",
+    "ffs",
+    "memcpy",
+    "memset",
+    "strcmp",
+    "strlen",
+    "toupper"
+  ],
+  "public_tests": 6,
+  "public_example": true
+}

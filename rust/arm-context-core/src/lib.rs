@@ -13,6 +13,8 @@ mod sparse_memory;
 mod symbolic_assignment;
 mod taint;
 
+pub mod stubs;
+
 pub use execution::ExecutionFault;
 pub use ir_builder::IrBuilder;
 

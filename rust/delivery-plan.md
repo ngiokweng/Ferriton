@@ -1,9 +1,10 @@
 # Module-based Rust migration
 
-Current checkpoint: The complete common ARM IR-builder module is delivered
-under ADR-138. [Checkpoint](ir-builder-unit/CHECKPOINT.md) and
-[validation](ir-builder-integration/validation.json) contain current results.
-Whole-library migration remains open; continue with complete modules.
+Current checkpoint: The complete ARM libc-stubs module is delivered under
+ADR-139. [Checkpoint](libc-stubs-unit/CHECKPOINT.md) and
+[validation](libc-stubs-integration/validation.json) contain measured evidence,
+including the slower full-image execution benchmark. Whole-library migration
+remains open; continue with complete modules.
 
 Active workflow: [ADR-137](DECISIONS.md#adr-137-port-complete-modules-as-large-migration-units),
 accepted 2026-11-26, extends

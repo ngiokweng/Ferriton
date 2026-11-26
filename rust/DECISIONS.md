@@ -6,7 +6,7 @@ Active migration cadence:
 Earlier per-API and smaller capability checkpoints are historical where
 superseded by ADR-137; behavior contracts still apply.
 
-Latest completed module: [ARM IR Builder / ADR-138](ir-builder-unit/CHECKPOINT.md).
+Latest completed module: [ARM libc stubs / ADR-139](libc-stubs-unit/CHECKPOINT.md).
 
 ## ADR-001: Rust library and architecture scope
 
@@ -6737,3 +6737,64 @@ and is archived with its initial source/seal and gate diagnostic. No behavior
 normalization, tolerance, known difference, gate waiver, production dependency
 or source activation is introduced. This module claim is complete; no next
 module is claimed. Continue with complete modules under ADR-137.
+
+## ADR-139: Port the complete ARM libc-stubs module
+
+Status: complete (2026-11-26).
+
+Decision: Complete the original ARM stubs module under ADR-137. Preserve the
+complete AArch64 libc guest-code image and every symbol/offset, expose them
+through the existing binding-free library, and integrate real memory-loaded
+calls. Native `stubs.hpp` has no ARM32 libc image. x86 remains excluded.
+Use existing memory and instruction engines; no new production dependency,
+source activation, host execution, normalization or behavior waiver.
+[Plan](libc-stubs-plan.md).
+
+The complete ARM libc-stubs module is delivered under ADR-139 and
+`codex-libc-stubs-2026-11-26`. The binding-free ARM Context library exposes the
+entire original AArch64 libc guest image (79,935
+bytes), all 79 symbols in native name order, wrapping
+symbol relocation and independent mutable `StubImage` snapshots. Source/image
+provenance and the upstream license accompany the embedded guest asset.
+The native ARM32 namespace has no libc stub; x86 remains outside ADR-001.
+
+All 958 new native cases match, including every guest byte
+and every symbol; gate passes 12/12
+and four shadow modes have zero mismatches.
+All 83 retained native/Rust corpora freshly
+match 337,233 cases. The same final build matches
+338,191 cases across 84 adapters, with source,
+embedded data, recording and DLL hashes checked before and after replay.
+All 4 affected gates, workspace fmt/check,
+warnings-denied Clippy, 1,333
+tests and debug/release builds pass. Six public tests, a binding-free strlen
+example, 192 native guest-call observations
+and 81,855 independent data/result checks validate
+the complete data contract and declared caller domain.
+
+The eight executed guest routines are abs, atoi, ffs, memcpy, memset, strcmp,
+strlen and toupper. Loading the real image and executing strlen(Ferriton)
+returns 8 through the existing memory and instruction engines. Exact native
+atoi sign extension and ffs's concrete result dependence are preserved.
+All 79 symbol entries and the complete image are available; finite execution
+cases do not establish every input to every libc routine.
+
+The complete-fixture benchmark is 1.112 ms native
+versus 2.130 ms Rust (0.52x). Rust is
+1.92x slower for this measured workload.
+It includes a fresh full-image load, execution, state observations, JSON and
+the bridge; it does not measure isolated static lookup APIs or application
+performance. This migration is delivered with that limitation recorded and
+does not activate a source-language replacement.
+
+Earlier work, historical recordings, generated bindings, receipts and native
+source pins remain intact. An initial observer's absent Python count method
+was corrected before Rust implementation; the initial source/recording remain
+archived. A native tail-slice supplement covers the entire large image and
+preserves every prior valid recorded byte as an exact prefix. No tolerance,
+known difference, normalization, production dependency or gate waiver is added.
+Existing instruction-form, lifecycle/alias, solver/LLVM, DOT-equivalence and
+release-target boundaries remain; whole-library migration is incomplete.
+This complete-module claim is closed; no next module is claimed.
+
+Consequences: Continue with complete modules under ADR-137.
