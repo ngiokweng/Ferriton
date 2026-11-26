@@ -1,9 +1,10 @@
 # Decisions
 
 Active migration cadence:
-[ADR-112](#adr-112-deliver-capabilities-and-test-by-impact) and
-[delivery-plan.md](delivery-plan.md). Earlier per-API checkpoint rules are
-historical where superseded by ADR-112; behavior contracts still apply.
+[ADR-137](#adr-137-port-complete-modules-as-large-migration-units) and
+[delivery-plan.md](delivery-plan.md), retaining ADR-112's test-impact cadence.
+Earlier per-API and smaller capability checkpoints are historical where
+superseded by ADR-137; behavior contracts still apply.
 
 Latest completed capability: [Explicit concrete callbacks / ADR-136](explicit-callback-unit/CHECKPOINT.md).
 
@@ -6632,3 +6633,53 @@ is complete; no capability is currently claimed. Continue with one coherent
 capability under ADR-112.
 
 Consequences: This capability is complete; ADR-112 and the existing scope/compatibility decisions remain.
+
+## ADR-137: Port complete modules as large migration units
+
+Status: accepted workflow (2026-11-26).
+
+Context: The user explicitly requests complete modules as the units of future
+Rust migration because function-by-function porting is too slow and wasteful.
+ADR-112 grouped APIs into capabilities, but subsequent deliveries still split
+related work into small capability checkpoints. Complete-module boundaries
+are now required.
+
+Decision: Use one complete source module as each migration and delivery unit.
+Include its related public APIs, internal functions, shared state, callers
+and required integration, spanning tightly coupled files where appropriate.
+Inventory the original module's full in-scope contract, existing Rust coverage,
+missing behavior, errors and dependencies before implementation. Record one
+module claim and acceptance checklist in MAP. Reuse existing implementations,
+recordings and characterization adapters; adapter/crate boundaries do not
+dictate the delivery size.
+
+Functions, overloads, instruction families and individual usable scenarios
+are internal implementation steps when the module contract remains unfinished.
+Do not create separate plans, approvals, adapters, crates, delivery checkpoints
+or full regression runs for each function/API. Within an authorized module,
+continue through these steps until its accepted contract and integration are
+complete. Preserve focused differential checks and affected tests during
+development, expanding immediately when shared changes make impact uncertain.
+
+At the module integration milestone, complete the contract checklist and
+ADR-112's required full retained regression, workspace checks/tests/builds,
+integration/shadow checks, measured map, bridge-inclusive benchmark and gates
+for new/changed verification units. A module is complete only when its
+in-scope contract is implemented and every required check passes. Passing
+a small adapter or a single workload is supporting evidence, not completion
+of the module.
+
+Consequences: [delivery-plan.md](delivery-plan.md), [port rules](RULES.md),
+MAP and HANDOFF carry this policy. Earlier small-unit stopping instructions
+are historical where superseded; existing native behavior, scope decisions,
+recordings and validation requirements remain. Previously completed ports do
+not need to be mechanically merged. The prior custom-semantics lifecycle
+suggestion must be considered within a complete IR-builder / execution-
+integration module inventory rather than delivered as another API slice.
+This request establishes delivery policy; it does not select a new module
+implementation or change accepted behavior.
+
+Validation: Workflow/documentation only. ADR-136 remains the latest completed
+implementation, with its evidence preserved. No production source, generated
+binding, dependency, native source, recording or verification runner changes;
+no new Rust test, diff, gate or benchmark result is claimed.

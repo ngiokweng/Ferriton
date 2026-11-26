@@ -1,13 +1,16 @@
-# Capability-based Rust migration
+# Module-based Rust migration
 
 Current checkpoint: Explicit concrete callbacks and lazy inputs are complete
 under ADR-136. [Checkpoint](explicit-callback-unit/CHECKPOINT.md) and
 [validation](explicit-callback-integration/validation.json) contain current results.
-Whole-library migration remains open; retain capability-sized delivery.
+Whole-library migration remains open; use complete modules for future delivery.
 
-Active workflow: [ADR-112](DECISIONS.md#adr-112-deliver-capabilities-and-test-by-impact),
-accepted 2026-11-25. This governs future work over the historical per-API
-checkpoint instructions in MAP, HANDOFF and the older semantics plans.
+Active workflow: [ADR-137](DECISIONS.md#adr-137-port-complete-modules-as-large-migration-units),
+accepted 2026-11-26, extends
+[ADR-112](DECISIONS.md#adr-112-deliver-capabilities-and-test-by-impact).
+Complete modules now govern migration boundaries; ADR-112's test-impact
+cadence remains. These rules supersede historical per-API and smaller
+capability checkpoints in MAP, HANDOFF and the older semantics plans.
 
 F1 is complete under ADR-113:
 [AArch64 integer data-flow blocks](aarch64-dataflow-unit/CHECKPOINT.md).
@@ -23,34 +26,50 @@ F4f is complete under ADR-121: [ARM field parsing and packing programs](arm-fiel
 F4g is complete under ADR-122: [AArch64 memory programs](aarch64-memory-unit/CHECKPOINT.md).
 F4h is complete under ADR-123: [AArch64 system and authenticated control programs](aarch64-system-unit/CHECKPOINT.md).
 F4i is complete under ADR-124: [Native AArch64 SIMD programs](aarch64-simd-unit/CHECKPOINT.md).
-Other F4 families remain open. Use MAP for the current claim and implementation state.
+Use MAP for the current claim and implementation state. The historical F1-F4
+breakdown below records delivered work; future units follow whole-module
+inventory rather than continuing its small family-by-family schedule.
 
 
 Historical ADR-124 state: F4i delivers the remaining native AArch64 SIMD
 handlers and recorded shared vector forms. All 175 native-dispatched AArch64
 IDs have Rust routes, with finite decoded-form coverage and explicit source
-limits. Keep capability-sized units when inventorying remaining ARM32/Thumb work.
+limits. Inventory remaining ARM32/Thumb work within its complete source module.
 
 ## Delivery boundary
 
-One migration unit is a usable capability: related APIs, their callers,
-shared state and the integration needed to run a real scenario together.
-Individual functions remain useful debugging boundaries inside that unit.
-They do not each need a separate plan, adapter, crate, approval or full
-regression run. Prefer the existing binding-free production cores and one
-capability-level characterization adapter; add a production crate only for
-a real dependency or packaging boundary.
+One migration unit is a complete source module: its related public APIs,
+internal functions, shared state, callers and required integration move
+together. Determine the boundary from the original class/module and its
+dependencies, including multiple tightly coupled files when necessary.
+A single overload, helper, instruction family or newly usable scenario is
+an internal step when it leaves that module's accepted contract unfinished.
 
-At the start of a unit, record in MAP:
+Inventory the whole module before editing: native entry points and errors,
+existing Rust implementations, missing behavior, state ownership and callers.
+The completion checklist must cover every in-scope entry point and shared
+behavior, with explicit reasons for exclusions under existing scope decisions.
+One successful workload alone does not establish module completion.
 
-- The capability and an executable acceptance scenario, including inputs,
-  outputs, supported instruction forms and explicit limits.
+Individual functions remain debugging boundaries inside the module. They
+do not each need a separate plan, adapter, crate, approval, delivery checkpoint
+or full regression run. Continue through internal steps within an authorized
+module. Prefer the existing binding-free production cores and a module-level
+characterization adapter; reuse existing adapters and recordings. Add a
+production crate only for a real dependency or packaging boundary. Existing
+small verification crates need not be merged to change the delivery cadence.
+
+At the start of a module, record in MAP:
+
+- The complete module boundary, source files/classes and contract inventory,
+  plus executable acceptance scenarios with inputs, outputs, supported
+  instruction forms and explicit limits.
 - The related APIs, implementation dependencies and shared state that must
   move together. Internal steps stay within this claim.
 - A test-impact list: changed code, callers, existing corpora/tests to run,
   cross-architecture consumers and the reason each is affected.
-- The integration milestone, its full regression checks and the evidence
-  required to call the capability complete.
+- One module integration milestone, its full regression checks and the
+  evidence required to mark every in-scope contract item complete.
 
 Use existing source research, recordings and tools. Fill actual coverage
 gaps before changing the corresponding behavior; a new planning-only
@@ -63,11 +82,11 @@ the underlying C++ library.
 
 | Stage | Required work | Completion meaning |
 | --- | --- | --- |
-| Development | Run the failing case or focused test while debugging, then all affected Rust tests and recorded differential cases before integrating the change. Include callers and consumers of changed shared code. | An internal step works; the capability remains in progress. |
-| Capability integration milestone | Run every corpus for the capability and affected retained units, their gates, workspace fmt/check/Clippy/tests and debug/release builds, then all retained differential corpora and relevant shadow/integration checks. Refresh the measured port map and benchmark the capability with the bridge included. | A complete capability can be delivered when every required check passes. |
+| Development | Run the failing case or focused test while debugging, then all affected Rust tests and recorded differential cases before integrating the change. Include callers and consumers of changed shared code. | An internal step works; the module remains in progress. |
+| Module integration milestone | Complete the module contract checklist. Run every corpus for the module and affected retained units, their gates, workspace fmt/check/Clippy/tests and debug/release builds, then all retained differential corpora and relevant shadow/integration checks. Refresh the measured port map and benchmark the module with the bridge included. | A complete module can be delivered when every required check passes. |
 | Failure or uncertain impact | Expand tests to the dependency boundary implicated by the failure. Changes to shared AST/numeric/CPU/callback behavior can affect both architectures and require broader checks immediately. | Resolve the uncertainty before relying on a focused result. |
 
-Full regression belongs at a capability integration milestone, before its
+Full regression belongs at a module integration milestone, before its
 delivery, and sooner when shared changes make test impact uncertain. It is
 not repeated after each API edit. Do not use a narrow test selection to
 avoid a known failure. A change after final validation invalidates the
@@ -99,9 +118,10 @@ cargo build --workspace --locked --offline
 cargo build --workspace --release --locked --offline
 ```
 
-For every new or changed verification unit, use rust-anything
-`build`, `diff`, `bench`, `shadow` and `gate`; a delivered port must pass
-gate with every recorded case matched. Run the retained-corpus checks
+Use rust-anything `build` and `diff` for affected verification units during
+development. At module delivery, complete `build`, `diff`, `bench`, `shadow`
+and `gate` for every new or changed verification unit; a delivered port must
+pass gate with every recorded case matched. Run the retained-corpus checks
 through a current milestone verifier. Historical `verify.py` scripts
 contain frozen file/count/preservation assertions: preserve them as
 historical evidence and reuse their runners where suitable, rather than
@@ -109,14 +129,14 @@ rewrite or reseal their receipts to claim they validate new work.
 
 ADR-112 was a workflow-only change; ADR-111's results were its historical
 baseline. F1's current evidence is in its checkpoint and validation receipt;
-adapter, case and test totals are measured at each capability milestone.
+adapter, case and test totals are measured at each module milestone.
 
-## Next capability sequence
+## Historical capability sequence
 
-The following is the capability delivery order within the accepted ARM
-execution scope, replacing the former API-by-API breakdown. F1 and F2 are complete;
-F3 and F4a are complete; other F4 families remain open. Source inventory at each capability's start must
-settle its exact instruction/form coverage.
+The following records the earlier capability delivery order within the
+accepted ARM execution scope. It is historical under ADR-137, not a schedule
+for more small units. Source inventory must settle the next complete module's
+remaining contract and exact instruction/form coverage before implementation.
 
 | Unit | APIs and behavior delivered together | Usable acceptance scenario |
 | --- | --- | --- |
@@ -151,20 +171,22 @@ its supported domain; a migration gap must never silently succeed.
 Resolve required cross-API borrowing/reentry rules within the capability
 instead of indefinitely deferring necessary behavior. A genuinely new
 compatibility decision needs user input; routine implementation choices
-and internal steps within an authorized capability do not need renewed
+and internal steps within an authorized module do not need renewed
 approval. This workflow request does not approve new error semantics,
 behavior differences, source activation, solver/LLVM inclusion or release
 targets. Those remain governed by the existing decisions.
 
 ## Delivery receipt
 
-At each capability milestone, report the usable scenario and public API,
+At each module milestone, report the source module and completed contract
+inventory, usable scenarios and public API,
 changed files, supported instruction/forms and remaining limits, focused
 and full regression results with revisions/counts, gate/diff/shadow results
 and measured benchmark scope. Mark the unit done only after these checks
 pass. Cite prior evidence as historical when it was not rerun. Keep a
-single current claim and concise handoff; count completed capabilities,
-not adapter or API count, as migration progress.
+single current module claim and concise handoff; report completed modules
+and remaining module contracts as migration progress. Adapter, API and
+individual workload counts are supporting evidence.
 
 F4j is complete under ADR-125: [ARM32 packet memory and exclusive updates](arm32-memory-unit/CHECKPOINT.md).
 AArch64 has 175/175 native handler routes; ARM32 has 77/92. Remaining forms and handler limits are recorded in the current MAP.

@@ -1,6 +1,29 @@
 # Handoff
 
-## Active handoff: Explicit concrete callbacks complete (ADR-136, 2026-11-26)
+## Active handoff: Complete-module migration (ADR-137, 2026-11-26)
+
+Load rust-anything, [port rules](RULES.md) and
+[delivery-plan.md](delivery-plan.md). The user explicitly requires a complete
+module as each large migration unit. ADR-137 supersedes the smaller delivery
+boundaries in earlier handoffs, retaining exact behavior and ADR-112's
+test-impact cadence.
+
+Inventory the next whole source module: its public/internal entry points,
+existing Rust coverage, missing behavior, shared state, callers and integration.
+Record one module claim and acceptance checklist in [MAP.md](MAP.md). Within
+an authorized module, continue through functions and APIs without separate
+plans, approvals or delivery checkpoints. Use focused differential and
+affected tests while developing; complete full regression, benchmarks,
+shadows and required gates at the module integration milestone.
+
+The earlier custom instruction-semantics lifecycle candidate below is an
+internal part of a full IR-builder / execution-integration module inventory,
+not the next standalone delivery. Its exact module boundary remains to be
+settled from source. This workflow update claims no module and adds no Rust
+implementation or validation result. ADR-136 remains the latest completed
+implementation; its evidence below is retained.
+
+## Previous handoff: Explicit concrete callbacks complete (ADR-136, 2026-11-26)
 
 Load rust-anything and [delivery-plan.md](delivery-plan.md).
 [Checkpoint](explicit-callback-unit/CHECKPOINT.md) | [Validation](explicit-callback-integration/validation.json).

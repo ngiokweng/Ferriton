@@ -1,5 +1,22 @@
 # Triton Rust port map
 
+## Active delivery policy: Complete modules (ADR-137)
+
+Future migration units are complete source modules, including related APIs,
+internal functions, shared state, callers and required integration. Record
+one module contract inventory and claim; finish its internal steps without
+per-function or per-API delivery checkpoints. Run focused affected checks
+during development and the required full regression and gates at the module
+integration milestone. See [delivery-plan.md](delivery-plan.md),
+[ADR-137](DECISIONS.md#adr-137-port-complete-modules-as-large-migration-units)
+and [port rules](RULES.md).
+
+This is a workflow update. ADR-136 remains the last completed implementation;
+no new module is claimed or implemented. Earlier capability checkpoints and
+their measurements below remain historical evidence. The previous handoff's
+custom-semantics lifecycle suggestion belongs inside a complete IR-builder /
+execution-integration module inventory, not another standalone API slice.
+
 ## Current checkpoint: Explicit concrete callbacks (ADR-136)
 
 Explicit concrete callbacks and lazy ARM inputs are complete under ADR-136
