@@ -316,6 +316,21 @@ pub struct Aarch64Cpu {
     cpu: Cpu,
 }
 
+impl Aarch64Cpu {
+    /// Snapshot physical registers, sparse memory and exclusive tags into a fresh CPU.
+    /// Verification event sinks are not part of native concrete CPU state.
+    pub fn concrete_snapshot(&self) -> Self {
+        Self {
+            cpu: Cpu {
+                registers: self.cpu.registers.clone(),
+                memory: self.cpu.memory.clone(),
+                exclusive: self.cpu.exclusive.clone(),
+                ..Cpu::default()
+            },
+        }
+    }
+}
+
 impl ferriton_architecture_values_core::RegisterSource for Aarch64Cpu {
     fn get_register(
         &self,

@@ -1,0 +1,19 @@
+{
+  "recorded_cases": 5883,
+  "native_repeat_matches": 5883,
+  "errors": {
+    "controlflow-read-stop": 192,
+    "controlflow-write-stop": 298,
+    "controlflow-simplify-stop": 192,
+    "memory-write-stop": 58,
+    "memory-read-stop": 86
+  },
+  "sha256": {
+    "rust/reference/arm32_completion.py": "6c35dcf38de7b87cc0b25dec3fb88758f47e4d29baa83faaba94f77e18b8f620",
+    "rust/arm32-completion-fixtures/programs.json": "c2046c2107134b5bc29cf18045d8551b6ad5d19b5103b6e48e9f0759dc413235",
+    "rust/arm32-completion-fixtures/inputs.jsonl": "1eddd603e33149e437167d69f3d661e9530e3ad522d967fc0977897d6cd4d6db",
+    "rust/arm32-completion-unit/cases.jsonl": "f8eca1b0b5a05f11b99754615693983157bfdaddd867deb0275278d92dc8680d",
+    "rust/arm32-completion-unit/recorded-from.json": "6c5918024d4d523bc14cff3938467e46741e658a1adbd7d2e2624dacfa7f96e1",
+    "rust/arm32-completion-unit/src/lib.rs": "0fec0c758115ea57835824c16395595f53502c6f7df353791774114ee04d6a68"
+  }
+}

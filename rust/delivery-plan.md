@@ -1,5 +1,10 @@
 # Capability-based Rust migration
 
+Current checkpoint: Context concolic replay and path inspection is complete
+under ADR-129. [Checkpoint](concolic-unit/CHECKPOINT.md) and
+[validation](concolic-integration/validation.json) contain current results.
+Whole-library migration remains open; retain capability-sized delivery.
+
 Active workflow: [ADR-112](DECISIONS.md#adr-112-deliver-capabilities-and-test-by-impact),
 accepted 2026-11-25. This governs future work over the historical per-API
 checkpoint instructions in MAP, HANDOFF and the older semantics plans.
@@ -16,14 +21,15 @@ F4d is complete under ADR-119: [AArch64 conditional comparison programs](aarch64
 F4e is complete under ADR-120: [ARM32/Thumb integer programs](arm32-integer-unit/CHECKPOINT.md).
 F4f is complete under ADR-121: [ARM field parsing and packing programs](arm-field-unit/CHECKPOINT.md).
 F4g is complete under ADR-122: [AArch64 memory programs](aarch64-memory-unit/CHECKPOINT.md).
+F4h is complete under ADR-123: [AArch64 system and authenticated control programs](aarch64-system-unit/CHECKPOINT.md).
+F4i is complete under ADR-124: [Native AArch64 SIMD programs](aarch64-simd-unit/CHECKPOINT.md).
 Other F4 families remain open. Use MAP for the current claim and implementation state.
 
 
-Current priority (2026-11-25): complete the AArch64 architecture before
-further ARM32/Thumb porting. Keep capability-sized units. AArch64 W-register
-forms remain part of the 64-bit architecture. F4g groups scalar memory families,
-pairs and exclusive programs; remaining AArch64 system/control and SIMD groups
-follow before resuming 32-bit coverage.
+Historical ADR-124 state: F4i delivers the remaining native AArch64 SIMD
+handlers and recorded shared vector forms. All 175 native-dispatched AArch64
+IDs have Rust routes, with finite decoded-form coverage and explicit source
+limits. Keep capability-sized units when inventorying remaining ARM32/Thumb work.
 
 ## Delivery boundary
 
@@ -159,3 +165,6 @@ and measured benchmark scope. Mark the unit done only after these checks
 pass. Cite prior evidence as historical when it was not rerun. Keep a
 single current claim and concise handoff; count completed capabilities,
 not adapter or API count, as migration progress.
+
+F4j is complete under ADR-125: [ARM32 packet memory and exclusive updates](arm32-memory-unit/CHECKPOINT.md).
+AArch64 has 175/175 native handler routes; ARM32 has 77/92. Remaining forms and handler limits are recorded in the current MAP.

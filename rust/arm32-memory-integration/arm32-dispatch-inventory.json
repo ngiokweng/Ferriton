@@ -1,0 +1,30 @@
+{
+  "passed": true,
+  "native_dispatched_ids": 92,
+  "rust_routed_ids": 77,
+  "missing": {
+    "3": "ID_INS_ADR",
+    "59": "ID_INS_LDM",
+    "94": "ID_INS_PKHBT",
+    "95": "ID_INS_PKHTB",
+    "144": "ID_INS_SMLABB",
+    "145": "ID_INS_SMLABT",
+    "155": "ID_INS_SMLATB",
+    "156": "ID_INS_SMLATT",
+    "202": "ID_INS_STM",
+    "203": "ID_INS_STMIB",
+    "240": "ID_INS_UMAAL",
+    "419": "ID_INS_TBB",
+    "420": "ID_INS_TBH",
+    "423": "ID_INS_POP",
+    "424": "ID_INS_PUSH"
+  },
+  "source_sha256": {
+    "rust/oracle-native/triton-pinned/src/libtriton/includes/triton/arm32Specifications.hpp": "ba68817cabdde64752a1d379f54306a810a807f8440e438871b06d588c73d9d9",
+    "rust/oracle-native/triton-pinned/src/libtriton/arch/arm/arm32/arm32Semantics.cpp": "09cc7a32ca64c5807b862d65c3553acc8a67f9440921da88349f66f44343648c",
+    "rust/arm-context-core/src/execution_arm32.rs": "7442103df46f4089f721c7060faedb40225013f696a56cae6902f68e1c595de1",
+    "rust/arm-context-core/src/execution_arm32_fields.rs": "10e5a6f217c12ad7502af96b03a070771703ed5fe871e30d359d5342c8d9bced",
+    "rust/arm-context-core/src/execution_arm32_memory.rs": "cf21d10028646538788f5bd26edb07634a91f40ce55d829264253d111b40774b"
+  },
+  "limits": "Static native handler routing; finite recorded forms and native errors define behavioral coverage."
+}

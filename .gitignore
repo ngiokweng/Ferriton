@@ -19,6 +19,10 @@ __pycache__/
 # Oversized native recording; regenerate with rust/aarch64-comparison-fixtures/setup.py.
 /rust/aarch64-comparison-unit/cases.jsonl
 
+# Oversized native recordings; retain inputs and recording scripts for regeneration.
+/rust/aarch64-simd-unit/cases.jsonl
+/rust/block-simplification-unit/cases.jsonl
+
 # Local command output; keep structured verification receipts and fixtures.
 *.log
 /*.latest

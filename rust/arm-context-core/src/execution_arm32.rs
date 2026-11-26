@@ -14,12 +14,24 @@ mod multiply;
 #[path = "execution_arm32_fields.rs"]
 mod fields;
 
+#[path = "execution_arm32_memory.rs"]
+mod packet_memory;
+
+#[path = "execution_arm32_completion.rs"]
+mod completion;
+
 impl ArmContext {
     pub(super) fn validate_arm32_operands(
         &self,
         live: &mut LiveInstruction<'_>,
         kind: u32,
     ) -> Result<(), String> {
+        if completion::supports(kind) {
+            return self.validate_arm32_completion_operands(live, kind);
+        }
+        if packet_memory::supports(kind) {
+            return self.validate_arm32_memory_operands(live, kind);
+        }
         if fields::supports(kind) {
             return self.validate_arm32_field_operands(live, kind);
         }
@@ -93,6 +105,8 @@ impl ArmContext {
         kind: u32,
     ) -> Result<(), String> {
         match kind {
+            kind if completion::supports(kind) => self.arm32_completion(live, kind),
+            kind if packet_memory::supports(kind) => self.arm32_packet_memory(live, kind),
             kind if fields::supports(kind) => self.arm32_fields(live, kind),
             412 | 425 => self.execution_pc(live),
             13..=15 | 17 | 421 | 422 => self.arm32_branch(live, kind),

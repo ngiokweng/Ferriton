@@ -1,0 +1,394 @@
+[
+  {
+    "program": 0,
+    "seed": 0,
+    "exit": 0,
+    "stdout": "DONE 2651",
+    "stderr": ""
+  },
+  {
+    "program": 0,
+    "seed": 1,
+    "exit": 0,
+    "stdout": "DONE 2928",
+    "stderr": ""
+  },
+  {
+    "program": 0,
+    "seed": 2,
+    "exit": 0,
+    "stdout": "DONE 3207",
+    "stderr": ""
+  },
+  {
+    "program": 0,
+    "seed": 3,
+    "exit": 0,
+    "stdout": "DONE 2706",
+    "stderr": ""
+  },
+  {
+    "program": 0,
+    "seed": 4,
+    "exit": 0,
+    "stdout": "DONE 3207",
+    "stderr": ""
+  },
+  {
+    "program": 0,
+    "seed": 6,
+    "exit": 0,
+    "stdout": "DONE 2659",
+    "stderr": ""
+  },
+  {
+    "program": 0,
+    "seed": 7,
+    "exit": 0,
+    "stdout": "DONE 3205",
+    "stderr": ""
+  },
+  {
+    "program": 1,
+    "seed": 0,
+    "exit": 3221225477,
+    "stdout": "",
+    "stderr": "Windows fatal exception: access violation\n\nCurrent thread 0x00000a70 (most recent call first):\n  File \"C:\\Users\\Administrator\\Desktop\\A\\github\\Ferriton\\rust/reference\\arm32_completion.py\", line 133 in _run\n  File \"C:\\Users\\Administrator\\Desktop\\A\\github\\Ferriton\\rust/reference\\arm32_completion.py\", line 182 in _execute\n  File \"C:\\Users\\Administrator\\Desktop\\A\\github\\Ferriton\\rust/reference\\arm32_completion.py\", line 213 in scenario\n  File \"<string>\", line 1 in <module>\n\nCurrent thread's C stack trace (most recent call first):\n  <cannot get C stack on this system>\n"
+  },
+  {
+    "program": 1,
+    "seed": 1,
+    "exit": 0,
+    "stdout": "DONE 2796",
+    "stderr": ""
+  },
+  {
+    "program": 1,
+    "seed": 2,
+    "exit": 0,
+    "stdout": "DONE 3102",
+    "stderr": ""
+  },
+  {
+    "program": 1,
+    "seed": 3,
+    "exit": 3221225477,
+    "stdout": "",
+    "stderr": "Windows fatal exception: access violation\n\nCurrent thread 0x000001f4 (most recent call first):\n  File \"C:\\Users\\Administrator\\Desktop\\A\\github\\Ferriton\\rust/reference\\arm32_completion.py\", line 133 in _run\n  File \"C:\\Users\\Administrator\\Desktop\\A\\github\\Ferriton\\rust/reference\\arm32_completion.py\", line 182 in _execute\n  File \"C:\\Users\\Administrator\\Desktop\\A\\github\\Ferriton\\rust/reference\\arm32_completion.py\", line 213 in scenario\n  File \"<string>\", line 1 in <module>\n\nCurrent thread's C stack trace (most recent call first):\n  <cannot get C stack on this system>\n"
+  },
+  {
+    "program": 1,
+    "seed": 4,
+    "exit": 0,
+    "stdout": "DONE 3066",
+    "stderr": ""
+  },
+  {
+    "program": 1,
+    "seed": 6,
+    "exit": 3221225477,
+    "stdout": "",
+    "stderr": "Windows fatal exception: access violation\n\nCurrent thread 0x00004fb8 (most recent call first):\n  File \"C:\\Users\\Administrator\\Desktop\\A\\github\\Ferriton\\rust/reference\\arm32_completion.py\", line 133 in _run\n  File \"C:\\Users\\Administrator\\Desktop\\A\\github\\Ferriton\\rust/reference\\arm32_completion.py\", line 182 in _execute\n  File \"C:\\Users\\Administrator\\Desktop\\A\\github\\Ferriton\\rust/reference\\arm32_completion.py\", line 213 in scenario\n  File \"<string>\", line 1 in <module>\n\nCurrent thread's C stack trace (most recent call first):\n  <cannot get C stack on this system>\n"
+  },
+  {
+    "program": 1,
+    "seed": 7,
+    "exit": 0,
+    "stdout": "DONE 3064",
+    "stderr": ""
+  },
+  {
+    "program": 3,
+    "seed": 0,
+    "exit": 0,
+    "stdout": "DONE 2651",
+    "stderr": ""
+  },
+  {
+    "program": 3,
+    "seed": 1,
+    "exit": 0,
+    "stdout": "DONE 2931",
+    "stderr": ""
+  },
+  {
+    "program": 3,
+    "seed": 2,
+    "exit": 0,
+    "stdout": "DONE 3210",
+    "stderr": ""
+  },
+  {
+    "program": 3,
+    "seed": 3,
+    "exit": 0,
+    "stdout": "DONE 2706",
+    "stderr": ""
+  },
+  {
+    "program": 3,
+    "seed": 4,
+    "exit": 0,
+    "stdout": "DONE 3210",
+    "stderr": ""
+  },
+  {
+    "program": 3,
+    "seed": 6,
+    "exit": 0,
+    "stdout": "DONE 2659",
+    "stderr": ""
+  },
+  {
+    "program": 3,
+    "seed": 7,
+    "exit": 0,
+    "stdout": "DONE 3208",
+    "stderr": ""
+  },
+  {
+    "program": 4,
+    "seed": 0,
+    "exit": 3221225477,
+    "stdout": "",
+    "stderr": "Windows fatal exception: access violation\n\nCurrent thread 0x00009230 (most recent call first):\n  File \"C:\\Users\\Administrator\\Desktop\\A\\github\\Ferriton\\rust/reference\\arm32_completion.py\", line 133 in _run\n  File \"C:\\Users\\Administrator\\Desktop\\A\\github\\Ferriton\\rust/reference\\arm32_completion.py\", line 182 in _execute\n  File \"C:\\Users\\Administrator\\Desktop\\A\\github\\Ferriton\\rust/reference\\arm32_completion.py\", line 213 in scenario\n  File \"<string>\", line 1 in <module>\n\nCurrent thread's C stack trace (most recent call first):\n  <cannot get C stack on this system>\n"
+  },
+  {
+    "program": 4,
+    "seed": 1,
+    "exit": 0,
+    "stdout": "DONE 2799",
+    "stderr": ""
+  },
+  {
+    "program": 4,
+    "seed": 2,
+    "exit": 0,
+    "stdout": "DONE 3105",
+    "stderr": ""
+  },
+  {
+    "program": 4,
+    "seed": 3,
+    "exit": 3221225477,
+    "stdout": "",
+    "stderr": "Windows fatal exception: access violation\n\nCurrent thread 0x00008b04 (most recent call first):\n  File \"C:\\Users\\Administrator\\Desktop\\A\\github\\Ferriton\\rust/reference\\arm32_completion.py\", line 133 in _run\n  File \"C:\\Users\\Administrator\\Desktop\\A\\github\\Ferriton\\rust/reference\\arm32_completion.py\", line 182 in _execute\n  File \"C:\\Users\\Administrator\\Desktop\\A\\github\\Ferriton\\rust/reference\\arm32_completion.py\", line 213 in scenario\n  File \"<string>\", line 1 in <module>\n\nCurrent thread's C stack trace (most recent call first):\n  <cannot get C stack on this system>\n"
+  },
+  {
+    "program": 4,
+    "seed": 4,
+    "exit": 0,
+    "stdout": "DONE 3069",
+    "stderr": ""
+  },
+  {
+    "program": 4,
+    "seed": 6,
+    "exit": 3221225477,
+    "stdout": "",
+    "stderr": "Windows fatal exception: access violation\n\nCurrent thread 0x00008b20 (most recent call first):\n  File \"C:\\Users\\Administrator\\Desktop\\A\\github\\Ferriton\\rust/reference\\arm32_completion.py\", line 133 in _run\n  File \"C:\\Users\\Administrator\\Desktop\\A\\github\\Ferriton\\rust/reference\\arm32_completion.py\", line 182 in _execute\n  File \"C:\\Users\\Administrator\\Desktop\\A\\github\\Ferriton\\rust/reference\\arm32_completion.py\", line 213 in scenario\n  File \"<string>\", line 1 in <module>\n\nCurrent thread's C stack trace (most recent call first):\n  <cannot get C stack on this system>\n"
+  },
+  {
+    "program": 4,
+    "seed": 7,
+    "exit": 0,
+    "stdout": "DONE 3067",
+    "stderr": ""
+  },
+  {
+    "program": 6,
+    "seed": 0,
+    "exit": 0,
+    "stdout": "DONE 2651",
+    "stderr": ""
+  },
+  {
+    "program": 6,
+    "seed": 1,
+    "exit": 0,
+    "stdout": "DONE 2650",
+    "stderr": ""
+  },
+  {
+    "program": 6,
+    "seed": 2,
+    "exit": 0,
+    "stdout": "DONE 3210",
+    "stderr": ""
+  },
+  {
+    "program": 6,
+    "seed": 3,
+    "exit": 0,
+    "stdout": "DONE 3191",
+    "stderr": ""
+  },
+  {
+    "program": 6,
+    "seed": 4,
+    "exit": 0,
+    "stdout": "DONE 3210",
+    "stderr": ""
+  },
+  {
+    "program": 6,
+    "seed": 6,
+    "exit": 0,
+    "stdout": "DONE 2659",
+    "stderr": ""
+  },
+  {
+    "program": 6,
+    "seed": 7,
+    "exit": 0,
+    "stdout": "DONE 3208",
+    "stderr": ""
+  },
+  {
+    "program": 7,
+    "seed": 0,
+    "exit": 3221225477,
+    "stdout": "",
+    "stderr": "Windows fatal exception: access violation\n\nCurrent thread 0x00009168 (most recent call first):\n  File \"C:\\Users\\Administrator\\Desktop\\A\\github\\Ferriton\\rust/reference\\arm32_completion.py\", line 133 in _run\n  File \"C:\\Users\\Administrator\\Desktop\\A\\github\\Ferriton\\rust/reference\\arm32_completion.py\", line 182 in _execute\n  File \"C:\\Users\\Administrator\\Desktop\\A\\github\\Ferriton\\rust/reference\\arm32_completion.py\", line 213 in scenario\n  File \"<string>\", line 1 in <module>\n\nCurrent thread's C stack trace (most recent call first):\n  <cannot get C stack on this system>\n"
+  },
+  {
+    "program": 7,
+    "seed": 1,
+    "exit": 3221225477,
+    "stdout": "",
+    "stderr": "Windows fatal exception: access violation\n\nCurrent thread 0x00008230 (most recent call first):\n  File \"C:\\Users\\Administrator\\Desktop\\A\\github\\Ferriton\\rust/reference\\arm32_completion.py\", line 133 in _run\n  File \"C:\\Users\\Administrator\\Desktop\\A\\github\\Ferriton\\rust/reference\\arm32_completion.py\", line 182 in _execute\n  File \"C:\\Users\\Administrator\\Desktop\\A\\github\\Ferriton\\rust/reference\\arm32_completion.py\", line 213 in scenario\n  File \"<string>\", line 1 in <module>\n\nCurrent thread's C stack trace (most recent call first):\n  <cannot get C stack on this system>\n"
+  },
+  {
+    "program": 7,
+    "seed": 2,
+    "exit": 0,
+    "stdout": "DONE 3105",
+    "stderr": ""
+  },
+  {
+    "program": 7,
+    "seed": 3,
+    "exit": 0,
+    "stdout": "DONE 3095",
+    "stderr": ""
+  },
+  {
+    "program": 7,
+    "seed": 4,
+    "exit": 0,
+    "stdout": "DONE 3069",
+    "stderr": ""
+  },
+  {
+    "program": 7,
+    "seed": 6,
+    "exit": 3221225477,
+    "stdout": "",
+    "stderr": "Windows fatal exception: access violation\n\nCurrent thread 0x00007b98 (most recent call first):\n  File \"C:\\Users\\Administrator\\Desktop\\A\\github\\Ferriton\\rust/reference\\arm32_completion.py\", line 133 in _run\n  File \"C:\\Users\\Administrator\\Desktop\\A\\github\\Ferriton\\rust/reference\\arm32_completion.py\", line 182 in _execute\n  File \"C:\\Users\\Administrator\\Desktop\\A\\github\\Ferriton\\rust/reference\\arm32_completion.py\", line 213 in scenario\n  File \"<string>\", line 1 in <module>\n\nCurrent thread's C stack trace (most recent call first):\n  <cannot get C stack on this system>\n"
+  },
+  {
+    "program": 7,
+    "seed": 7,
+    "exit": 0,
+    "stdout": "DONE 3067",
+    "stderr": ""
+  },
+  {
+    "program": 9,
+    "seed": 0,
+    "exit": 0,
+    "stdout": "DONE 2651",
+    "stderr": ""
+  },
+  {
+    "program": 9,
+    "seed": 1,
+    "exit": 0,
+    "stdout": "DONE 2650",
+    "stderr": ""
+  },
+  {
+    "program": 9,
+    "seed": 2,
+    "exit": 0,
+    "stdout": "DONE 3213",
+    "stderr": ""
+  },
+  {
+    "program": 9,
+    "seed": 3,
+    "exit": 0,
+    "stdout": "DONE 3194",
+    "stderr": ""
+  },
+  {
+    "program": 9,
+    "seed": 4,
+    "exit": 0,
+    "stdout": "DONE 3213",
+    "stderr": ""
+  },
+  {
+    "program": 9,
+    "seed": 6,
+    "exit": 0,
+    "stdout": "DONE 2659",
+    "stderr": ""
+  },
+  {
+    "program": 9,
+    "seed": 7,
+    "exit": 0,
+    "stdout": "DONE 3211",
+    "stderr": ""
+  },
+  {
+    "program": 10,
+    "seed": 0,
+    "exit": 3221225477,
+    "stdout": "",
+    "stderr": "Windows fatal exception: access violation\n\nCurrent thread 0x00006ff4 (most recent call first):\n  File \"C:\\Users\\Administrator\\Desktop\\A\\github\\Ferriton\\rust/reference\\arm32_completion.py\", line 133 in _run\n  File \"C:\\Users\\Administrator\\Desktop\\A\\github\\Ferriton\\rust/reference\\arm32_completion.py\", line 182 in _execute\n  File \"C:\\Users\\Administrator\\Desktop\\A\\github\\Ferriton\\rust/reference\\arm32_completion.py\", line 213 in scenario\n  File \"<string>\", line 1 in <module>\n\nCurrent thread's C stack trace (most recent call first):\n  <cannot get C stack on this system>\n"
+  },
+  {
+    "program": 10,
+    "seed": 1,
+    "exit": 3221225477,
+    "stdout": "",
+    "stderr": "Windows fatal exception: access violation\n\nCurrent thread 0x00009100 (most recent call first):\n  File \"C:\\Users\\Administrator\\Desktop\\A\\github\\Ferriton\\rust/reference\\arm32_completion.py\", line 133 in _run\n  File \"C:\\Users\\Administrator\\Desktop\\A\\github\\Ferriton\\rust/reference\\arm32_completion.py\", line 182 in _execute\n  File \"C:\\Users\\Administrator\\Desktop\\A\\github\\Ferriton\\rust/reference\\arm32_completion.py\", line 213 in scenario\n  File \"<string>\", line 1 in <module>\n\nCurrent thread's C stack trace (most recent call first):\n  <cannot get C stack on this system>\n"
+  },
+  {
+    "program": 10,
+    "seed": 2,
+    "exit": 0,
+    "stdout": "DONE 3108",
+    "stderr": ""
+  },
+  {
+    "program": 10,
+    "seed": 3,
+    "exit": 0,
+    "stdout": "DONE 3098",
+    "stderr": ""
+  },
+  {
+    "program": 10,
+    "seed": 4,
+    "exit": 0,
+    "stdout": "DONE 3072",
+    "stderr": ""
+  },
+  {
+    "program": 10,
+    "seed": 6,
+    "exit": 3221225477,
+    "stdout": "",
+    "stderr": "Windows fatal exception: access violation\n\nCurrent thread 0x0000373c (most recent call first):\n  File \"C:\\Users\\Administrator\\Desktop\\A\\github\\Ferriton\\rust/reference\\arm32_completion.py\", line 133 in _run\n  File \"C:\\Users\\Administrator\\Desktop\\A\\github\\Ferriton\\rust/reference\\arm32_completion.py\", line 182 in _execute\n  File \"C:\\Users\\Administrator\\Desktop\\A\\github\\Ferriton\\rust/reference\\arm32_completion.py\", line 213 in scenario\n  File \"<string>\", line 1 in <module>\n\nCurrent thread's C stack trace (most recent call first):\n  <cannot get C stack on this system>\n"
+  },
+  {
+    "program": 10,
+    "seed": 7,
+    "exit": 0,
+    "stdout": "DONE 3070",
+    "stderr": ""
+  }
+]

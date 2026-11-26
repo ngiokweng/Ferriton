@@ -1,0 +1,16 @@
+{
+  "passed": true,
+  "concrete_checks": 3306,
+  "modeled_forms": 112,
+  "models": [
+    "byte deinterleave",
+    "repeated-byte replication",
+    "post-index integer address",
+    "immediate lane replication",
+    "low-half narrowing",
+    "packed widening product",
+    "packed carry",
+    "IEEE bits"
+  ],
+  "uses_recorded_expectations": false
+}

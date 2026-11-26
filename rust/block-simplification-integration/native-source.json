@@ -1,0 +1,10 @@
+{
+  "passed": true,
+  "revision": "0ff0315021c416995e169334b25eb84f818caaeb",
+  "sha256": {
+    "rust/oracle-native/triton-pinned/src/libtriton/engines/symbolic/symbolicSimplification.cpp": "be62c61dee37a028d174c6f7aa6a6d2ed2cfeb67814001c96ccc693d399e5c50",
+    "rust/oracle-native/triton-pinned/src/libtriton/arch/arm/arm32/arm32Cpu.cpp": "d058f98226135e81b226497f7767bb4e4136b505a1f21a884fb5db9e4cb2893f",
+    "rust/oracle-native/triton-pinned/src/libtriton/arch/arm/aarch64/aarch64Cpu.cpp": "d164db94a0f54f8eccedfdea61b2cea4c6bb3950fb31505e99f2096fe33ecfc9",
+    "rust/oracle-native/triton-pinned/src/libtriton/callbacks/callbacks.cpp": "0f0b1dc25c12b4b669431de4e988da951bd85b67c21d49e26b7d9df47e7d14d8"
+  }
+}

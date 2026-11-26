@@ -1,0 +1,14 @@
+{
+  "revision": "0ff0315021c416995e169334b25eb84f818caaeb",
+  "clean": true,
+  "sha256": {
+    "rust/oracle-native/triton-pinned/src/libtriton/context/context.cpp": "be54fe36ef109005a64f0c4e46b571cb1c137cd22428877676afcfd1201e2f8f",
+    "rust/oracle-native/triton-pinned/src/libtriton/engines/symbolic/symbolicEngine.cpp": "8f99a1f616880a51c68105b81e56d36acc0100748d96145a29f47171a224db62",
+    "rust/oracle-native/triton-pinned/src/libtriton/engines/symbolic/pathManager.cpp": "09e780872285aabe7d97e7322930bf592e7cd5b16ea97e6f6c246beba04ecf60",
+    "rust/concolic-fixtures/native/observe.cpp": "727286d20848ddd9468fd9465127bdb72a03ecdba4856368cffd490140f29b2f",
+    "rust/concolic-fixtures/native/CMakeLists.txt": "39c809861780d72e486b8cf9acf35ccb0ed27f8405e0726ca894f3223680449c",
+    "rust/concolic-fixtures/native-build/Release/_concolic_oracle.pyd": "ab858809d364dac7c2703841d0d545039ec3bb80d966fd4e7df3c48ccb2dc7e1",
+    "rust/reference/concolic.py": "87d7ab6facc955abcd4cca72bbc6deb92ac3a0b4da1ea76cda16ff1e98fc1df2",
+    "rust/reference/concolic_callbacks.py": "dfd41042540a0687c5a69f792c48e51f7a904f9dec0e0275fac05d2efa007bfb"
+  }
+}

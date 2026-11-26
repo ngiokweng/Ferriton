@@ -1,8 +1,10 @@
 //! ARM Context lifecycle, concrete access and direct solver-free AST simplification.
 #![forbid(unsafe_code)]
 
+mod concolic;
 mod cpu;
 mod execution;
+mod simplification;
 
 pub use execution::ExecutionFault;
 
@@ -28,11 +30,12 @@ const NO_SYMBOLIC: &str = "Context::checkSymbolic(): Symbolic engine is undefine
 /// Release borrowed guards before invoking Context methods that publish instruction state.
 pub type InstructionHandle = Rc<RefCell<Instruction>>;
 
-/// Native fault values returned by the bounded NOP/invalid-type execution unit.
+/// Native fault values returned by the supported instruction execution APIs.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 #[repr(u32)]
 pub enum NopFault {
     NoFault = 0,
+    Breakpoint = 2,
     UndefinedInstruction = 3,
 }
 
@@ -196,6 +199,7 @@ struct Configured {
     cpu: Cpu,
     symbolic: SymbolicRegistry,
     taint: TaintEngine,
+    aarch64_fault: NopFault,
 }
 
 /// Owns the active CPU and the symbolic, taint, mode and callback state.
@@ -205,6 +209,7 @@ pub struct ArmContext {
     ast: ContextHandle,
     callbacks: Callbacks,
     suppressed: [bool; 4],
+    concrete_callback_owner: Option<Rc<RefCell<ArmContext>>>,
 }
 
 impl Default for ArmContext {
@@ -214,6 +219,39 @@ impl Default for ArmContext {
 }
 
 impl ArmContext {
+    /// Export `expression` and its complete SSA slice as Python source.
+    /// Optionally append instruction disassembly; return native text or a lifter error.
+    pub fn lift_to_python(
+        &self,
+        expression: Option<&ExpressionHandle>,
+        instruction_comments: bool,
+    ) -> Result<String, String> {
+        self.check_lifting()?;
+        ferriton_ast_foundation_core::lift_to_python(&self.ast, expression, instruction_comments)
+    }
+
+    /// Export `expression` and dependencies as SMT-LIB, optionally asserting root conjuncts.
+    /// Return native text or an error; query generation does not invoke a solver.
+    pub fn lift_to_smt(
+        &self,
+        expression: Option<&ExpressionHandle>,
+        assertions: bool,
+        instruction_comments: bool,
+    ) -> Result<String, String> {
+        self.check_lifting()?;
+        ferriton_ast_foundation_core::lift_to_smt(
+            &self.ast,
+            expression,
+            assertions,
+            instruction_comments,
+        )
+    }
+
+    fn check_lifting(&self) -> Result<(), String> {
+        self.state.as_ref().map(|_| ()).ok_or_else(||
+            "Context::checkLifting(): Lifting engine is undefined, you should define an architecture first.".into())
+    }
+
     /// Decode the live `instruction`, then execute NOP or native invalid type 0.
     /// Return its fault or decoder/callback error, retaining completed mutations.
     /// Other decoded types return the explicit migration-unit error before IR mutations.
@@ -241,11 +279,21 @@ impl ArmContext {
             return Err(NON_NOP.into());
         }
         self.pre_execution_ir(&mut live)?;
+        if arch == Architecture::Aarch64 {
+            self.state_mut()?.aarch64_fault = NopFault::NoFault;
+        }
         let fault = if kind == 0 {
+            if arch == Architecture::Aarch64 {
+                self.state_mut()?.aarch64_fault = NopFault::UndefinedInstruction;
+            }
             NopFault::UndefinedInstruction
         } else {
             self.execution_pc(&mut live)?;
-            NopFault::NoFault
+            if arch == Architecture::Aarch64 {
+                self.state()?.aarch64_fault
+            } else {
+                NopFault::NoFault
+            }
         };
         self.post_execution_ir(&mut live)?;
         Ok(fault)
@@ -444,6 +492,7 @@ impl ArmContext {
             modes,
             callbacks: Callbacks::default(),
             suppressed: [false; 4],
+            concrete_callback_owner: None,
         }
     }
 
@@ -490,6 +539,7 @@ impl ArmContext {
             cpu,
             symbolic,
             taint,
+            aarch64_fault: NopFault::NoFault,
         });
     }
 
@@ -726,6 +776,12 @@ impl ArmContext {
         select: fn(&Callbacks) -> &Entries<F>,
         call: impl Fn(&F, &mut CallbackContext<'_>) -> Result<(), String>,
     ) -> Result<(), String> {
+        if enabled && let Some(owner) = self.concrete_callback_owner.clone() {
+            return owner
+                .try_borrow_mut()
+                .map_err(|_| "Concrete callback owner is already borrowed.")?
+                .dispatch(enabled, kind, select, call);
+        }
         let slot = match kind {
             CallbackKind::MemoryRead => 0,
             CallbackKind::RegisterRead => 1,
@@ -826,6 +882,13 @@ impl ArmContext {
         memory: &mut MemoryAccess,
         callbacks: bool,
     ) -> Result<(), String> {
+        if callbacks && let Some(owner) = self.concrete_callback_owner.clone() {
+            // The copied CPU retains the donor's callbacks, including donor LEA refresh.
+            return owner
+                .try_borrow_mut()
+                .map_err(|_| "Concrete callback owner is already borrowed.")?
+                .dispatch_memory_read(memory, callbacks);
+        }
         let slot = CallbackKind::MemoryRead as usize;
         if callbacks && !self.suppressed[slot] {
             let mut index = 0;
@@ -1235,8 +1298,9 @@ impl ArmContext {
     ) -> Result<Vec<u8>, String> {
         let cpu = &self.state()?.cpu;
         if !callbacks
-            || self.suppressed[CallbackKind::MemoryRead as usize]
-            || self.callbacks.memory_read.is_empty()
+            || (self.concrete_callback_owner.is_none()
+                && (self.suppressed[CallbackKind::MemoryRead as usize]
+                    || self.callbacks.memory_read.is_empty()))
         {
             return Ok(cpu.read_concrete_memory_area(address, size));
         }
@@ -1287,8 +1351,9 @@ impl ArmContext {
     ) -> Result<(), String> {
         self.state()?;
         if callbacks
-            && !self.suppressed[CallbackKind::MemoryWrite as usize]
-            && !self.callbacks.memory_write.is_empty()
+            && (self.concrete_callback_owner.is_some()
+                || (!self.suppressed[CallbackKind::MemoryWrite as usize]
+                    && !self.callbacks.memory_write.is_empty()))
         {
             for (at, &byte) in addresses(address, bytes.len()).zip(bytes) {
                 self.write_physical(&MemoryAccess::new(at, 1)?, &BigUint::from(byte), true)?;
@@ -1681,6 +1746,26 @@ pub struct CallbackContext<'a> {
 }
 
 impl CallbackContext<'_> {
+    /// Export `expression` through the live owner's Python lifter, returning its text or error.
+    pub fn lift_to_python(
+        &self,
+        expression: Option<&ExpressionHandle>,
+        instruction_comments: bool,
+    ) -> Result<String, String> {
+        self.owner.lift_to_python(expression, instruction_comments)
+    }
+
+    /// Export `expression` through the live owner's SMT lifter with optional assertions/comments.
+    pub fn lift_to_smt(
+        &self,
+        expression: Option<&ExpressionHandle>,
+        assertions: bool,
+        instruction_comments: bool,
+    ) -> Result<String, String> {
+        self.owner
+            .lift_to_smt(expression, assertions, instruction_comments)
+    }
+
     /// Decode `address` through the owner with its live mutable `filter` and current CPU.
     /// Return a block or error with the owner's cursor, copy, capacity and retained-state rules.
     pub fn disassemble_with_filter<F>(

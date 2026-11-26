@@ -1,0 +1,7 @@
+{
+  "previous_cases": 8691,
+  "added_cases": 360,
+  "native_repeat_matches": 360,
+  "previous_sha256": "79bc8e60d6394cfc6f8d47365f05e02bfd374e0ba43b00a6bcad0c2f77ab9f3f",
+  "reason": "A recovered setup attempt appended three duplicate input aliases before recording. Retain its 360 valid observations and record the first three aliases too; no expected output is removed or rewritten."
+}

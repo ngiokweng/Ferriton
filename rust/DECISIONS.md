@@ -5,7 +5,7 @@ Active migration cadence:
 [delivery-plan.md](delivery-plan.md). Earlier per-API checkpoint rules are
 historical where superseded by ADR-112; behavior contracts still apply.
 
-Latest completed capability: [F4a / ADR-116](aarch64-bitops-unit/CHECKPOINT.md).
+Latest completed capability: [Context concolic replay / ADR-129](concolic-unit/CHECKPOINT.md).
 
 ## ADR-001: Rust library and architecture scope
 
@@ -5867,3 +5867,381 @@ vector forms of shared handlers). Source and oracle/decoder support must be
 inventoried before claiming each group. LDAXP/STLXP have enum values but no
 native dispatch. Solver/LLVM, active lifecycle aliases and new release targets
 retain their existing scope decisions. Whole-library migration is incomplete.
+
+## ADR-123: Deliver AArch64 system and authenticated control programs
+
+Status: accepted and implemented (2026-11-25).
+
+Context: The user continued rust-anything and reiterated capability-sized units.
+ADR-112 and ADR-122 retain AArch64-first scope.
+
+Decision: Existing binding-free owner/scoped instruction and block processing and prepared
+semantics now execute all 21 native address/system/authentication handlers:
+ADR/ADRP, MRS/MSR, DMB/DSB/ISB, BRK/SVC, PACIA/PACIB/PACIZA/PACIZB and eight
+authenticated branch/call forms. Public programs access position-independent
+data, transfer symbolic/tainted system registers, cross barriers, stop at a
+breakpoint and run authenticated calls through RET to SVC.
+
+The port preserves native resolved-address ASTs with live PC taint, independent
+64-bit NZCV, PAC pointer passthrough and ignored branch modifiers. BRK publishes
+PC before returning Breakpoint; SVC returns NoFault. The owner fault latch is
+reset after pre-IR and can be replaced by callback reentry. Existing BR/BLR
+publication, taint and path ordering is reused. No production crate, dependency
+or unsafe code is added; ARM32 execution handlers are unchanged.
+
+All 5,395 new recorded cases match; gate passes 12/12.
+Four shadow modes have zero mismatches. All 68 retained adapters
+freshly match 261,914 native/Rust cases; all 11 affected execution/NOP
+gates pass. The measured map has 69 adapters and
+267,309 cases with unchanged recording source pins.
+Fourteen public system/control tests and one transport test join
+1,130 passing workspace tests. Workspace fmt, locked offline
+all-target check, warnings-denied Clippy and debug/release builds pass.
+Independent native word/integer/byte models pass 1,728 checks.
+Characterization fixture timing is 797.523 us native versus
+225.217 us Rust, 3.54x including setup, observations,
+JSON, traversal and bridge. This measures the fixture, not application speed.
+
+The corpus covers 108 input-only programs, 5,184 structured requests and 211
+generated invalid requests; six public routes, eight mode combinations and
+eleven callback configurations. All eight calibrated authenticated callers
+execute the target block and RET across all six routes. Thirteen representative
+system-register names include independent NZCV, TLS, counter and control state.
+This does not claim every system-register encoding, arbitrary prepared operand
+mutation, PAC cryptography, hardware privilege or concurrent barrier ordering.
+
+The initial 4,771 cases were sealed before dispatch wiring. A native-only
+supplement adds 624 cases with exact architectural ADR encodings after discovering
+Keystone's displacement convention. Every initial input program, request and
+expected result retains its bytes; the corpus remains an exact prefix. Both
+seals and the supplemental receipt are retained and checked. Prepared block
+routes compose the native per-instruction APIs. ADR-029 effect membership is
+retained. No behavior difference, tolerance, source activation or gate waiver.
+
+Consequences: F1-F3 and F4a-F4h are delivered. AArch64 remains the priority before further
+ARM32/Thumb work. Remaining native AArch64 scope is SIMD, including LD3/LD4
+structure loads, MOVI/FMOV/UMOV/XTN and vector forms of shared handlers.
+Inventory decoder/oracle forms before claiming that capability. Native-unsupported
+PAC/AUT aliases, PSTATE forms and LDAXP/STLXP remain explicit source/decoder
+limits. Solver/LLVM, lifecycle aliases and new release targets retain their
+existing decisions. Whole-library migration is incomplete.
+
+## ADR-124: Deliver native AArch64 SIMD programs
+
+Status: accepted and implemented (2026-11-25).
+
+Context: The user authorized the next rust-anything unit after F4h; ADR-112 and ADR-122 retain capability-sized, AArch64-first scope.
+
+Decision: Existing binding-free owner/scoped instruction and BasicBlock processing and
+prepared-semantics APIs now execute the eight remaining dedicated native SIMD
+handlers: FMOV, LD3/LD3R/LD4/LD4R, MOVI, UMOV and XTN. Shared MOV, ADD/SUB,
+MUL/SMULL/UMULL/NEG, logical and bit-transform handlers accept the recorded
+vector forms and scalar D forms. Public workloads deinterleave data, transform
+and store a symbolic vector, replicate/narrow packed data and extract scalars.
+
+Native packed arithmetic, fixed-32-bit multiply extension, source lane width
+errors, AND/EOR/ORR short-arrangement truncation, dropped MSL decoration,
+unlinked UMOV reads, nested XTN concat shape, repeated replicate reads,
+expression-only structure-load taint and live post-index base reads are preserved.
+No production crate, dependency, unsafe code or public entry point is added.
+
+All 11,491 new recorded cases match; gate passes 12/12.
+Four shadow modes have zero mismatches. All 69 retained native
+corpora freshly match 267,309 cases; the final rebuilt Rust replay matches
+all 278,800 cases across 70 adapters, bound to final source and DLL hashes.
+All 12 affected execution/NOP gates pass. The measured map has
+70 adapters and 278,800 cases with unchanged source pins.
+Sixteen public SIMD tests and one transport test join 1,147 passing
+workspace tests. Fmt, locked offline all-target check, warnings-denied Clippy and
+debug/release builds pass. Independent native models pass
+3,306 byte/integer/IEEE checks.
+Characterization fixtures average 1111.248 us native versus
+515.814 us Rust, 2.15x including setup, observations,
+JSON, traversal and bridge. This measures the fixtures, not application speed.
+
+The corpus covers 201 immutable input programs, 11,280 structured requests and
+211 generated invalid requests; six public routes, eight mode combinations and
+fifteen hook configurations. Three complete caller programs finish across all
+six routes. 180 programs have successful native executions; 21 intentionally
+reach native errors. Static dispatch coverage is separate from this finite
+behavioral evidence and does not claim a hardware NEON implementation.
+
+The original 9,883 cases remain an exact byte prefix. A first native-only
+supplement adds 768 actual parent-Q-register publication failure/live-base cases;
+a second adds 840 widening/scalar-D/multiply-lane cases before widening routes
+are wired. Every earlier program and expected observation retains its bytes or
+an exact frozen copy. Sources, recordings, bindings and receipts retain entry
+bytes or before-images; reproducible Cargo caches are excluded. No tolerance,
+known difference, source activation or historical gate waiver is introduced.
+
+Consequences: F1-F3 and F4a-F4i are delivered. Static source inventory finds Rust routes for
+all 175 instruction IDs in the pinned native AArch64 dispatch. This is handler
+routing coverage, not all-encoding or arbitrary prepared-operand conformance.
+The recorded forms and explicit native errors remain the supported boundary.
+Native-unsupported SIMD families (including LD1/LD2, DUP, XTN2 and floating
+arithmetic), PAC/AUT aliases, PSTATE and LDAXP/STLXP remain source/decoder limits.
+Remaining ARM32/Thumb families can be inventoried for the next capability;
+solver/LLVM, lifecycle aliases and new release targets retain existing decisions.
+Whole-library migration is incomplete. No capability is currently claimed.
+
+## ADR-125: Deliver ARM32/Thumb packet memory and exclusive updates
+
+Status: accepted and implemented (2026-11-25).
+
+Context: The user authorized the next rust-anything unit and ARM/Thumb after native AArch64 completion. ADR-112's capability workflow applies.
+
+Decision: The existing binding-free owner/scoped Instruction and BasicBlock processing
+and prepared-semantics APIs execute ten additional native handlers:
+LDRB/LDRH/LDRSB/LDRSH, STRB/STRH, LDRD/STRD and LDREX/STREX. ARM and Thumb
+programs decode signed packet fields, copy two symbolic words, and perform
+successful/failed/repeated exclusive word updates with native-equivalent taint,
+condition/IT state, live-base writeback, callbacks and partial failures.
+
+The port preserves signed-load pre-index comments, fixed-address pair reads,
+LDRD's old-first-register second state update, unconditional tag updates,
+failed STREX memory publication/taint and separately observed status/tag order.
+No production crate, dependency, unsafe code or new public entry point is added.
+
+All 9,051 new recorded cases match; gate passes 12/12.
+Four shadow modes have zero mismatches. All 70 retained native/Rust
+corpora freshly match 278,800 cases; the final rebuilt Rust replay
+matches 287,851 cases across 71 adapters, bound to final source
+and DLL hashes. All 13 retained execution/NOP gates pass.
+Workspace fmt, locked offline all-target check, warnings-denied Clippy, all
+1,160 tests and debug/release builds pass.
+Twelve new public Rust tests and one transport test are included; the width
+test independently checks 2,048 signed/unsigned results. Native-only byte and
+integer models pass 1,392 checks.
+The bridge-inclusive fixture benchmark measures 496.688 us native
+versus 394.521 us Rust (1.26x). These numbers include setup,
+JSON, AST observation and transport; they do not establish application speed.
+
+The corpus contains 146 immutable input program entries, 8,840 structured requests and
+211 generated invalid inputs. Six caller programs finish across all six public
+routes; eight mode combinations and thirteen hook configurations are observed.
+Every original recording, binding and historical receipt retains its entry
+bytes or a shared-file before-image. No tolerance, known difference, source
+activation or gate waiver is introduced. The initial 8,331 cases remain an exact
+prefix; native-only STRH register post-index supplements add 720 cases. A recovered
+setup attempt left three duplicate input aliases; their valid recordings and
+the original aliases are all retained with procedural receipts, without rewriting
+any expected output. Hardware atomicity, other exclusive
+sizes and arbitrary prepared-operand mutations are outside this finite contract.
+
+Consequences: AArch64 retains routes for all 175 native-dispatched IDs (ADR-124's finite
+form limits still apply). ARM32 now routes 77 of 92 native-dispatched IDs.
+F4j is complete; the 15 open ARM32 IDs are ADR, LDM/STM/STMIB/PUSH/POP,
+TBB/TBH, PKHBT/PKHTB, SMLABB/SMLABT/SMLATB/SMLATT and UMAAL. Inventory a
+coherent stack/multi-register or packed-integer capability next. Whole-library
+migration remains incomplete; no capability is currently claimed. Solver/LLVM,
+lifecycle aliases and release-target decisions retain their existing boundaries.
+
+## ADR-126: Deliver remaining native ARM32 stack, table dispatch and DSP programs
+
+Status: accepted and implemented (2026-11-25).
+
+Context: The user requested continued rust-anything migration without overly fine units. ADR-112 applies.
+
+Decision: The existing binding-free owner/scoped Instruction and BasicBlock processing
+and prepared-semantics APIs execute the fifteen remaining native ARM32 handlers:
+ADR, LDM/STM/STMIB/PUSH/POP, TBB/TBH, PKHBT/PKHTB,
+SMLABB/SMLABT/SMLATB/SMLATT and UMAAL. ARM/Thumb caller programs save/restore
+symbolic registers, compute signed packed products, copy register sets, return
+through a loaded PC and execute byte/halfword table-selected target blocks.
+
+Preserve native false-PUSH address stores, live stack/base observations,
+multi-load PC/interworking behavior, packed AST widths, accumulator-taint
+omissions and UMAAL's two separate destination addends. Reuse the shared paired
+multiply path and existing engines. Add one verification adapter; no production
+crate/dependency, unsafe code or public entry point is added.
+
+All 5,883 recorded cases match; gate passes 12/12.
+Four shadow modes have zero mismatches. All 71 retained native/Rust
+corpora freshly match 287,851 cases; final rebuilt Rust replay matches
+293,734 cases across 72 adapters, bound to final source
+and DLL hashes. All 14 retained execution/NOP gates pass.
+Workspace fmt, locked offline all-target check, warnings-denied Clippy,
+1,173 tests and debug/release builds pass.
+Twelve new public Rust tests and one transport test are included. Public integer
+models check 512 signed products, 64 UMAAL word results and 64 packed results;
+native-only integer/byte models pass 2,412 checks.
+The bridge-inclusive fixture benchmark measures 614.396 us native
+versus 479.725 us Rust (1.28x), including setup,
+JSON, AST observations and transport. This does not establish application speed.
+
+The corpus covers 96 input programs, 5,672 structured requests and 211 generated
+invalid requests, six public routes, eight mode combinations and thirteen hook
+configurations. Ten complete callers finish on all six routes. The initial
+5,019 cases and 84 programs remain unchanged; a native-only supplement appends
+864 cases and twelve complete-return/table/IT/overlap/unaligned-PC programs.
+
+Native-only probes identify access violations for optimized overlapping SMLA
+forms when an AST collapses to a reference without children. Those combinations
+are outside this finite corpus; overlapping forms in other modes and optimized
+nonoverlapping forms remain covered. Rust reports malformed operands safely;
+no native-crash equivalence or all-encoding/hardware conformance is claimed.
+The initial failed DLL-runtime recording is retained separately as a failed
+setup artifact. Initial native ground truth was repeated and sealed before
+production wiring, with the supplemental corpus recorded separately.
+
+All historical sources, recordings, bindings and receipts retain entry bytes
+or exact shared-file before-images; reproducible Cargo caches are excluded.
+No tolerance, known difference, source activation or historical gate waiver.
+
+Consequences: AArch64 has Rust routes for all 175 native-dispatched instruction IDs and
+ARM32/Thumb for all 92, subject to the finite recorded-form boundaries and
+explicit native source/decoder limits. This completes native ARM instruction
+handler routing, not the whole library. Solver/LLVM integration, lifecycle
+aliases and release-target decisions retain their existing boundaries.
+No capability is currently claimed; continue with one coherent capability
+under ADR-112 after the next user continuation.
+
+## ADR-127: Deliver complete symbolic program Python/SMT export
+
+Status: accepted and implemented (2026-11-25).
+
+Context: The user requested continued rust-anything migration without overly
+fine units. Native ARM instruction routing is complete under ADR-126, while
+complete symbolic-expression export remains absent from the Rust front-facing
+API. Python/SMT text generation is solver-free and uses the accepted graph,
+expression registry and representation machinery.
+
+Decision: Deliver one capability comprising complete sorted SSA slices,
+transitive variables, Python arrays and helper definitions, expression comments,
+instruction disassembly and SMT direct-conjunct assertion output. Expose it
+through the existing binding-free AST, ArmContext and CallbackContext APIs;
+include ARM32, Thumb and AArch64 execution callers and a runnable public example.
+Reuse current graph/render/search/slice functions and add one verification
+package, with no new production crate, registry dependency or unsafe code.
+
+Preserve native representation changes before errors, success-only restoration,
+duplicate conjuncts, forward-ID behavior, raw string output, expression comments
+when disassembly is disabled, and Python/SMT's different array handling. This
+does not invoke or add a solver and does not change the pinned original.
+
+The initial 1,375-case Python-binding recording remains an exact byte prefix.
+Its three-argument SMT call reaches a native binding parser defect, so it cannot
+establish C++ SMT behavior. A separate, length-aware C++ observer adds 1,399
+native cases covering all SMT flags, null-expression priority, errors/mode
+changes and NUL-containing metadata. Both native recordings were repeated
+twice. The existing expected outputs remain unchanged, with no tolerance,
+known difference, source activation or historical gate waiver.
+
+All 2,774 new cases match, gate passes 12/12 and four shadow modes are clean.
+All 72 retained native/Rust corpora freshly match 293,734 cases; the final rebuilt
+Rust replay matches 296,508 cases across 73 adapters, bound to final source and
+DLL hashes. Eight affected gates pass. Workspace fmt, locked offline all-target check, warnings-denied
+Clippy, 1,209 tests and debug/release builds pass. Thirty-two independent
+integer and 36 ARM-program Python executions match their models, and the
+public example produces result 3 for input 37.
+
+The complete C++ fixture benchmark measures 540.111 us native versus
+50.267 us Rust (10.74x), including graph/program construction, three exports,
+JSON and the bridge. This does not establish application or isolated-export speed.
+
+Consequences: Complete Python/SMT export is available from the Rust library.
+The final source-bound replay and validation receipt pass; no capability is
+currently claimed. DOT embeds native pointers and persistent lifter state;
+its equivalence policy remains open. Solver/LLVM, lifecycle aliases and release
+targets retain existing decisions. Whole-library migration is incomplete.
+Subsequent work remains capability-sized under ADR-112.
+
+## ADR-128: Deliver solver-free ARM basic-block simplification
+
+Status: implemented and verified under the accepted continuation scope (2026-11-25).
+
+Context: The user requested continuing rust-anything with larger migration
+units. Native ARM handler routing and Python/SMT program export were delivered.
+The native BasicBlock simplifier is a solver-free execution consumer, and its
+snapshot, callback and liveness dependencies belong to one usable capability.
+
+Decision: Deliver native dead-store elimination through owner and scoped
+`simplify_block` APIs. Include physical CPU snapshots and exclusive tags, fresh
+temporary engines/modes, donor-owned concrete callbacks and LEA refresh,
+transitive register/memory and access-address liveness, native fault/exception
+behavior, address sorting/rebasing and raw NOP padding. Reuse existing production
+cores and one verification package, with no new registry package or unsafe code.
+
+Preserve native ARM32 assignment's omission of Thumb/IT state. Callbacks mutate
+the donor while execution reads copied CPU values; failed callbacks retain
+donor suppression. The temporary engine does not inherit donor symbolic
+simplification hooks or modes. Preserve duplicate-address first-match behavior,
+compressed output gaps and the absence of trailing padding. The source's
+UDF default-dispatch fault is now reached through common IR instead of the
+previous Rust migration-range error; the new native recordings expose this
+existing gap. This introduces no intentional difference from the pinned source.
+
+The initial 1,723 recorded cases remain an exact byte prefix. Extracting private
+callback scaffolding from the observer changed no expected bytes and refreshed
+source provenance. Native callback errors remain JSON observations with explicit
+coverage checks. Another 25 recorded transport inputs establish Python integer
+token and duplicate-key behavior. Both recordings were repeated twice. No
+normalization, tolerance, known difference, source activation or gate waiver.
+
+All 1,748 new cases, four shadow modes and gate 12/12 pass. All 73 retained
+native/Rust corpora freshly match 296,508 cases and all 16 affected gates pass.
+Workspace fmt/check, warnings-denied Clippy, 1,223 tests and debug/release builds
+pass; twelve public tests include 64 independent optimized-program integer checks.
+The public example reduces three overwritten instructions to one.
+
+The full fixture benchmark is 3,717.994 us native versus 534.395 us Rust (6.96x),
+including setup, two simplifications, AST/result observation, JSON and the bridge.
+This does not establish application or isolated-optimizer speed. The final
+rebuilt Rust replay matches all 298,256 cases across 74 adapters, bound to final
+source and DLL hashes; the combined validation receipt passes.
+
+Consequences: Block simplification is implemented within the established native
+instruction-form, copy/lifecycle and release-target boundaries. Arbitrary PC-
+relative relocation equivalence is not claimed. Whole-library completion, DOT
+equivalence and solver/LLVM decisions remain open. The capability claim is
+complete and no capability is currently claimed. Subsequent work remains
+capability-sized under ADR-112.
+
+## ADR-129: Deliver Context concolic replay and path inspection together
+
+Status: complete (2026-11-26).
+
+Context: The user requested continuing rust-anything with larger migration
+units after ADR-128. Symbolic execution existed, but input replay, value
+inspection and path editing required callers to combine lower-level engines.
+
+Decision: Deliver free/register/memory input updates, symbolic values,
+expression/variable lookup and slicing, path queries/edits and scoped callback
+entry points as one usable capability. Reuse production cores and one
+characterization seam. Preserve graph-before-physical callback ordering,
+native failures and original path metadata, without a solver or program rerun.
+
+Context concolic replay and path inspection is complete under ADR-129 and
+`codex-concolic-2026-11-26`. One capability includes 26 owner APIs and matching
+scoped callback entry points: symbolic input updates, register/memory
+reevaluation, expression/variable lookup and slicing, path queries and edits.
+The binding-free example changes an input from 37 to 1 to 100 and obtains
+symbolic results 42, 6 and 105 while the physical result remains 42.
+
+All 1,111 new native cases match; gate passes 12/12 and four shadow modes
+have zero mismatches. All 74 retained native/Rust corpora freshly match
+298,256 cases. Final rebuilt Rust replay matches 299,367 cases across
+75 adapters, bound to final source and DLL hashes. Nine affected gates,
+workspace fmt/check, warnings-denied Clippy, 1,232 tests and debug/release
+builds pass. Eight public tests and 5,400 independent native integer/path
+checks cover the acceptance scenarios. Production dependencies contain neither
+Python nor the original Triton implementation.
+
+Complete fixture timing is 794.584 us native versus 496.470 us Rust (1.60x), including program setup,
+execution, repeated graph/path observations, JSON and the bridge. This does
+not establish isolated API or application speed.
+
+Input changes reevaluate retained ASTs and synchronize the input's original
+physical location; they do not rerun the program or replace recorded taken
+metadata. Callback failures preserve updated graph values before the physical
+write and retain native callback suppression. Earlier recordings, source pins,
+generated bindings and receipts remain intact. No tolerance, known difference
+or source activation is introduced. Existing instruction-form, lifecycle,
+duplicate-alias, solver/LLVM, DOT-equivalence and release-target boundaries
+remain. Whole-library migration is incomplete; no capability is currently
+claimed. Keep subsequent units capability-sized under ADR-112.
+
+Consequences: The capability claim is complete. Existing native-form,
+lifecycle, alias-order, DOT, solver/LLVM and target decisions remain in force.
+No new registry package, source activation or behavior exception is approved.
+Subsequent migration work remains capability-sized under ADR-112.

@@ -29,6 +29,13 @@ fn native_error(error: String) -> String {
 }
 
 impl Cpu {
+    pub(super) fn concrete_snapshot(&self) -> Self {
+        match self {
+            Self::Arm32(cpu) => Self::Arm32(cpu.concrete_snapshot()),
+            Self::Aarch64(cpu) => Self::Aarch64(cpu.concrete_snapshot()),
+        }
+    }
+
     pub(super) fn disassemble_updates(
         &mut self,
         code: &[u8],

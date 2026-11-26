@@ -1,0 +1,10 @@
+{
+  "passed": true,
+  "initial_files": 8187,
+  "before_images": 9,
+  "historical_recordings_bindings_verifiers_unchanged": true,
+  "generated_cargo_caches_excluded": true,
+  "native_recording_sealed_before_dispatch_wiring": true,
+  "only_new_verification_package_in_lockfile": true,
+  "initial_corpus_and_supplement_are_immutable_prefixes": true
+}

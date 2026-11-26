@@ -1,0 +1,20 @@
+{
+  "passed": true,
+  "initial_files": 8046,
+  "checked_source_recording_receipt_files": 8046,
+  "generated_cargo_and_archived_build_caches_excluded": true,
+  "before_images": 11,
+  "initial_recording_sealed_before_dispatch_wiring": true,
+  "native_only_supplement": {
+    "initial_cases": 4771,
+    "total_cases": 5395,
+    "added_programs": 13,
+    "initial_cases_exact_byte_prefix": true,
+    "initial_sha256": "0d8cb1dc483c2ad4bf124e35e108ce99d0e5820619e642f1fefb6facdaabceae",
+    "native_repeat_matches": 5395,
+    "reason": "Keystone ADR operands resolve as displacements. Append exact architectural target encodings; preserve every old input and expected result."
+  },
+  "historical_recordings_bindings_verifiers_unchanged": true,
+  "generated_cache_updates": {},
+  "only_new_verification_package_in_lockfile": true
+}

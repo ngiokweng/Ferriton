@@ -1,0 +1,6 @@
+{
+  "passed": true,
+  "independent_native_cases": 1728,
+  "programs": 108,
+  "model": "Independent architectural word fields, integer registers and little-endian byte memory; no native disassembly, AST or recorded results used to compute expected state."
+}

@@ -464,6 +464,14 @@ impl NodeHandle {
         self.rc().borrow().children.clone()
     }
 
+    /// Return this reference's shared expression, or None for other kinds or a null target.
+    pub fn referenced_expression(&self) -> Option<ExpressionHandle> {
+        match &self.rc().borrow().kind {
+            NodeKind::Reference(expression) => expression.clone(),
+            _ => None,
+        }
+    }
+
     pub fn context(&self) -> ContextHandle {
         self.rc().borrow().context.clone()
     }
@@ -4266,6 +4274,281 @@ impl SymbolicExpression {
         } else {
             Ok(format!("{text} {}", self.formatted_comment()?))
         }
+    }
+}
+
+const PYTHON_EXPORT_HELPERS: &str = r#"def select(mem, index):
+    return mem[index]
+
+def store(mem, index, value):
+    mem[index] = value
+    return mem
+
+def sx(bits, value):
+    sign_bit = 1 << (bits - 1)
+    return (value & (sign_bit - 1)) - (value & sign_bit)
+
+def rol(value, rot, bits):
+    return ((value << rot) | (value >> (bits - rot))) & ((0b1 << bits) - 1)
+
+def ror(value, rot, bits):
+    return ((value >> rot) | (value << (bits - rot))) & ((0b1 << bits) - 1)
+
+def forall(variables, expr):
+    return True
+
+def bswap(value, size):
+    v = value & 0xff
+    for index in range(8, size, 8):
+        v <<= 8
+        v |= (value >> index) & 0xff
+    return v
+
+"#;
+
+const SMT_EXPORT_HELPERS: &str = r#"(define-fun bswap8 ((value (_ BitVec 8))) (_ BitVec 8)
+    value
+)
+
+(define-fun bswap16 ((value (_ BitVec 16))) (_ BitVec 16)
+  (bvor
+    (bvshl
+      (bvand value (_ bv255 16))
+      (_ bv8 16)
+    )
+    (bvand (bvlshr value (_ bv8 16)) (_ bv255 16))
+  )
+)
+
+(define-fun bswap32 ((value (_ BitVec 32))) (_ BitVec 32)
+  (bvor
+    (bvshl
+      (bvor
+        (bvshl
+          (bvor
+            (bvshl
+              (bvand value (_ bv255 32))
+              (_ bv8 32)
+            )
+            (bvand (bvlshr value (_ bv8 32)) (_ bv255 32))
+          )
+          (_ bv8 32)
+        )
+        (bvand (bvlshr value (_ bv16 32)) (_ bv255 32))
+      )
+      (_ bv8 32)
+    )
+    (bvand (bvlshr value (_ bv24 32)) (_ bv255 32))
+  )
+)
+
+(define-fun bswap64 ((value (_ BitVec 64))) (_ BitVec 64)
+  (bvor
+    (bvshl
+      (bvor
+        (bvshl
+          (bvor
+            (bvshl
+              (bvor
+                (bvshl
+                  (bvor
+                    (bvshl
+                      (bvor
+                        (bvshl
+                          (bvor
+                            (bvshl
+                              (bvand value (_ bv255 64))
+                              (_ bv8 64)
+                            )
+                            (bvand (bvlshr value (_ bv8 64)) (_ bv255 64))
+                          )
+                          (_ bv8 64)
+                        )
+                        (bvand (bvlshr value (_ bv16 64)) (_ bv255 64))
+                      )
+                      (_ bv8 64)
+                    )
+                    (bvand (bvlshr value (_ bv24 64)) (_ bv255 64))
+                  )
+                  (_ bv8 64)
+                )
+                (bvand (bvlshr value (_ bv32 64)) (_ bv255 64))
+              )
+              (_ bv8 64)
+            )
+            (bvand (bvlshr value (_ bv40 64)) (_ bv255 64))
+          )
+          (_ bv8 64)
+        )
+        (bvand (bvlshr value (_ bv48 64)) (_ bv255 64))
+      )
+      (_ bv8 64)
+    )
+    (bvand (bvlshr value (_ bv56 64)) (_ bv255 64))
+  )
+)
+
+"#;
+
+/// Export `expression` and its SSA dependencies as native Python source.
+/// `context` owns declarations and representation; `instruction_comments` appends disassembly.
+/// Return exact text or the native error, retaining the target representation on failure.
+pub fn lift_to_python(
+    context: &ContextHandle,
+    expression: Option<&ExpressionHandle>,
+    instruction_comments: bool,
+) -> Result<String, String> {
+    lift_symbolic_expression(context, expression, true, false, instruction_comments)
+}
+
+/// Export `expression` and its SSA dependencies as native SMT-LIB text.
+/// `assertions` emits root conjuncts and solver commands; comments optionally append disassembly.
+/// This formats a query without invoking a solver. Errors retain the SMT representation.
+pub fn lift_to_smt(
+    context: &ContextHandle,
+    expression: Option<&ExpressionHandle>,
+    assertions: bool,
+    instruction_comments: bool,
+) -> Result<String, String> {
+    lift_symbolic_expression(context, expression, false, assertions, instruction_comments)
+}
+
+fn lift_symbolic_expression(
+    context: &ContextHandle,
+    expression: Option<&ExpressionHandle>,
+    python: bool,
+    assertions: bool,
+    instruction_comments: bool,
+) -> Result<String, String> {
+    let saved = context.borrow().representation();
+    context.borrow_mut().set_representation(u32::from(python))?;
+    let slice = SymbolicRegistry::slice_expressions(expression)?;
+    // slice_expressions checks null before we access the requested root.
+    let expression = expression
+        .ok_or_else(|| "SymbolicEngine::sliceExpressions(): expr cannot be null.".to_owned())?;
+    let root = expression.root()?;
+    let mut variables = BTreeMap::new();
+    for node in search(&root, Some(NodeType::Variable))? {
+        if let NodeKind::Variable(variable) = &node.rc().borrow().kind {
+            variables.insert(variable.borrow().get_id(), variable.clone());
+        }
+    }
+    let mut output = String::from(if python {
+        PYTHON_EXPORT_HELPERS
+    } else {
+        SMT_EXPORT_HELPERS
+    });
+    if python {
+        for array in search(&root, Some(NodeType::Array))? {
+            output.push_str(&print_node(&AstContext::declare(context, &array)?)?);
+            output.push('\n');
+        }
+    }
+    for variable in variables.into_values() {
+        let node = AstContext::variable(context, variable)?;
+        output.push_str(&print_node(&AstContext::declare(context, &node)?)?);
+        output.push('\n');
+    }
+    let mut expressions: Vec<_> = slice.into_iter().collect();
+    expressions.sort_by_key(|(id, _)| *id);
+    if assertions {
+        // Native removes the greatest ID, even when a mutated root references a newer expression.
+        expressions.pop();
+    }
+    for (_, expression) in expressions {
+        output.push_str(&expression.formatted_expression()?);
+        let disassembly = expression.disassembly();
+        if instruction_comments && !disassembly.is_empty() {
+            output.push_str(if !expression.comment().is_empty() {
+                " - "
+            } else if python {
+                " # "
+            } else {
+                " ; "
+            });
+            output.push_str(&disassembly);
+        }
+        output.push('\n');
+    }
+    if assertions {
+        let mut pending = vec![root];
+        let mut conjuncts = Vec::new();
+        while let Some(node) = pending.pop() {
+            if node.node_type() == NodeType::Land {
+                pending.extend(node.children().into_iter().flatten());
+            } else {
+                conjuncts.push(node);
+            }
+        }
+        // Flatten direct LAND children only, retaining duplicates and the native leaf order.
+        for node in conjuncts.into_iter().rev() {
+            output.push_str(&print_node(&AstContext::assert_(context, &node)?)?);
+            output.push('\n');
+        }
+        output.push_str("(check-sat)\n(get-model)\n");
+    }
+    // The native lifters restore only after successful output; error paths deliberately skip this.
+    context.borrow_mut().set_representation(saved)?;
+    Ok(output)
+}
+
+#[cfg(test)]
+mod symbolic_export_tests {
+    use super::*;
+
+    #[test]
+    fn forward_reference_assertion_removes_greatest_id_and_keeps_requested_root() {
+        let ctx = Rc::new(RefCell::new(AstContext::new(AstContext::default_modes())));
+        let n = AstContext::bitvector(&ctx, 1u32.into(), 8).unwrap();
+        let p = AstContext::equal(&ctx, &n, &n).unwrap();
+        let early = SymbolicExpression::new(Some(p.clone()), 2, 2, "early".into());
+        let late = SymbolicExpression::new(Some(p), 9, 2, "late".into());
+        let reference = AstContext::reference(&ctx, late).unwrap();
+        early.set_root(&reference).unwrap();
+        let smt = lift_to_smt(&ctx, Some(&early), true, false).unwrap();
+        assert!(smt.contains("(define-fun ref!2"));
+        assert!(!smt.contains("(define-fun ref!9"));
+        assert!(smt.ends_with("(assert ref!9)\n(check-sat)\n(get-model)\n"));
+    }
+
+    #[test]
+    fn native_metadata_is_length_aware_and_original_comment_survives_flag() {
+        let ctx = Rc::new(RefCell::new(AstContext::new(AstContext::default_modes())));
+        let n = AstContext::bitvector(&ctx, 42u32.into(), 8).unwrap();
+        let expression = SymbolicExpression::new(Some(n), 0, 2, "註解\0tail".into());
+        expression.set_disassembly("0x4000: mov x0, #42\0尾端".into());
+        assert!(
+            lift_to_python(&ctx, Some(&expression), true)
+                .unwrap()
+                .ends_with("ref_0 = 0x2a # 註解\0tail - 0x4000: mov x0, #42\0尾端\n")
+        );
+        assert!(
+            lift_to_smt(&ctx, Some(&expression), false, false)
+                .unwrap()
+                .ends_with("(define-fun ref!0 () (_ BitVec 8) (_ bv42 8)) ; 註解\0tail\n")
+        );
+    }
+
+    #[test]
+    fn deep_reference_slice_exports_iteratively_on_a_small_stack() {
+        std::thread::Builder::new()
+            .stack_size(256 * 1024)
+            .spawn(|| {
+                let ctx = Rc::new(RefCell::new(AstContext::new(AstContext::default_modes())));
+                let root = AstContext::bitvector(&ctx, 7u32.into(), 8).unwrap();
+                let mut expression = SymbolicExpression::new(Some(root), 0, 2, String::new());
+                for id in 1..20_001 {
+                    let reference = AstContext::reference(&ctx, expression).unwrap();
+                    expression = SymbolicExpression::new(Some(reference), id, 2, String::new());
+                }
+                let python = lift_to_python(&ctx, Some(&expression), false).unwrap();
+                assert_eq!(python.matches("ref_").count(), 40_001);
+                let smt = lift_to_smt(&ctx, Some(&expression), false, false).unwrap();
+                assert_eq!(smt.matches("define-fun ref!").count(), 20_001);
+            })
+            .unwrap()
+            .join()
+            .unwrap();
     }
 }
 

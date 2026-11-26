@@ -1,0 +1,9 @@
+{
+  "added_programs": 15,
+  "added_cases": 840,
+  "previous_programs": 186,
+  "previous_cases_sha256": "312e1fda52fca0488fa71cad0c2acc239b42ba121acb2856cd48d70516e7485e",
+  "previous_programs_sha256": "c993eda12d45f12351eb99e2c626aebd97175fb1d61333edfd916fa54b70cb2f",
+  "recorded_before_widening_dispatch": true,
+  "native_repeat_matches": 840
+}

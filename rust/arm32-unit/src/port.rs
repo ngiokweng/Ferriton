@@ -276,6 +276,21 @@ pub struct Arm32Cpu {
     cpu: Cpu,
 }
 
+impl Arm32Cpu {
+    /// Snapshot physical registers, memory and exclusive tags, with fresh ARM decoder state.
+    /// Native CPU assignment omits Thumb and IT state; copying them changes block simplification.
+    pub fn concrete_snapshot(&self) -> Self {
+        Self {
+            cpu: Cpu {
+                registers: self.cpu.registers.clone(),
+                memory: self.cpu.memory.clone(),
+                exclusive: self.cpu.exclusive.clone(),
+                ..Cpu::default()
+            },
+        }
+    }
+}
+
 impl ferriton_architecture_values_core::RegisterSource for Arm32Cpu {
     fn get_register(
         &self,

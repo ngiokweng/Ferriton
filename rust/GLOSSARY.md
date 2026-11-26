@@ -144,3 +144,42 @@ than projecting expression dependencies onto retained bits.
   success requires any tagged byte in the access; ordinary stores retain tags.
 - **AArch64-first delivery**: finish AArch64 capability groups before additional
   ARM32/Thumb coverage; W-register forms remain AArch64. ADR-122.
+
+- **AArch64 system/control capability**: F4h's 21 native address, system, barrier, fault and authenticated control handlers.
+- **AArch64 fault latch**: ISA-owned exception state reset after pre-IR; callback reentry may replace the outer returned fault.
+- **Native pointer authentication model**: signing preserves pointer identity, branches use the unmodified target and ignore modifiers.
+
+- **Native SIMD capability**: F4i's eight dedicated AArch64 handlers and shared vector forms, preserving the pinned library's packed rather than hardware per-lane behavior.
+- **Structure-load expression taint**: native LD3/LD4/replicate handlers mark the resulting expressions without changing register-taint engine state.
+- **Dispatch-ID coverage**: static routing evidence for the native handler table; distinct from decoded-form behavioral conformance.
+
+- **ARM32 packet memory capability (F4j):** Native narrow, paired and word-exclusive memory programs through the six existing public execution routes; preserves symbolic/taint, conditional publication, writeback and callback effects. Hardware atomicity is outside this contract.
+
+- **ARM32 completion capability (ADR-126)**: stack/multi-register transfers, table dispatch and packed DSP through `execution_arm32_completion`; UMAAL shares the existing paired-multiply engine.
+- **Native instruction routing coverage**: a Rust route for each handler in the pinned native switch; distinct from all-encoding, arbitrary-prepared-operand or hardware conformance.
+
+## Symbolic program export additions (ADR-127)
+
+| Native term | Meaning | Rust API |
+| --- | --- | --- |
+| `liftToPython` | Complete SSA slice as Python text with helper and input declarations. | `lift_to_python` in the AST core, `ArmContext` and `CallbackContext`. |
+| `liftToSMT` | Complete SMT-LIB slice, optionally asserting direct LAND conjuncts; formatting does not invoke a solver. | `lift_to_smt` in the same cores and callers. |
+| `icomment` | Append instruction disassembly; existing expression comments always remain. | `instruction_comments` argument. |
+## Block simplification capability
+
+- **Dead-store elimination**: native solver-free retention of instructions from
+  final register/memory expression slices and memory-access dependencies;
+  `ArmContext::simplify_block` / `CallbackContext::simplify_block`.
+- **Concrete snapshot**: physical register bytes, sparse memory and exclusive
+  tags copied into a fresh CPU; `concrete_snapshot`. ARM32 Thumb/IT decoder
+  state is deliberately fresh, matching native assignment.
+- **Concrete callback donor**: the original Context whose callbacks and
+  suppression remain active while a temporary CPU executes its own snapshot;
+  private `concrete_callback_owner` routing.
+- **Raw NOP padding**: undecoded architecture/mode NOP values inserted before
+  retained instructions, using native BasicBlock rebasing and no trailing fill.
+
+- **Concolic input replay**: `ArmContext::set_concrete_variable_value` changes a
+  retained symbolic input and its original physical location. Value/path APIs
+  reevaluate retained graphs; recorded taken metadata and physical output stay
+  tied to the earlier execution until the caller executes or writes again.

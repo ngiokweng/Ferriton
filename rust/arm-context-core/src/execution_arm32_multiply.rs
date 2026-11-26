@@ -11,7 +11,7 @@ impl ArmContext {
     ) -> Result<(), String> {
         match kind {
             124 | 233 => self.arm32_divide(live, kind == 124),
-            148 | 173 | 241 | 242 => self.arm32_long_multiply(live, kind),
+            148 | 173 | 240 | 241 | 242 => self.arm32_long_multiply(live, kind),
             _ => self.arm32_short_multiply(live, kind),
         }
     }
@@ -137,7 +137,7 @@ impl ArmContext {
         let dst_hi = Self::operand_live(live, 1)?;
         let a = self.arm32_source_at(live, 2)?;
         let b = self.arm32_source_at(live, 3)?;
-        let accumulate = matches!(kind, 148 | 241);
+        let accumulate = matches!(kind, 148 | 240 | 241);
         let accumulator = if accumulate {
             let lo = self.arm32_source_at(live, 0)?;
             let hi = self.arm32_source_at(live, 1)?;
@@ -159,12 +159,20 @@ impl ArmContext {
             &extend(&self.ast, extra, &b)?,
         )?;
         let value = if let Some((lo, hi)) = accumulator {
-            AstContext::binary(
-                &self.ast,
-                BinaryOp::Add,
-                &product,
-                &AstContext::concat_many(&self.ast, &[hi, lo])?,
-            )?
+            if kind == 240 {
+                // UMAAL adds each destination as an unsigned word, unlike UMLAL's concatenation.
+                let upper = AstContext::zx(&self.ast, 32, &hi)?;
+                let lower = AstContext::zx(&self.ast, 32, &lo)?;
+                let sum = AstContext::binary(&self.ast, BinaryOp::Add, &product, &upper)?;
+                AstContext::binary(&self.ast, BinaryOp::Add, &sum, &lower)?
+            } else {
+                AstContext::binary(
+                    &self.ast,
+                    BinaryOp::Add,
+                    &product,
+                    &AstContext::concat_many(&self.ast, &[hi, lo])?,
+                )?
+            }
         } else {
             product
         };
@@ -178,6 +186,7 @@ impl ArmContext {
         let name = match kind {
             148 => "SMLAL",
             173 => "SMULL",
+            240 => "UMAAL",
             241 => "UMLAL",
             _ => "UMULL",
         };
@@ -185,13 +194,19 @@ impl ArmContext {
             live,
             &node_lo,
             &dst_lo,
-            &format!("{name}(S) operation - Lower 32 bits of the result."),
+            &format!(
+                "{name}{} operation - Lower 32 bits of the result.",
+                if kind == 240 { "" } else { "(S)" }
+            ),
         )?;
         let expr_hi = self.expression_live(
             live,
             &node_hi,
             &dst_hi,
-            &format!("{name}(S) operation - Upper 32 bits of the result."),
+            &format!(
+                "{name}{} operation - Upper 32 bits of the result.",
+                if kind == 240 { "" } else { "(S)" }
+            ),
         )?;
         let mut tainted = self.arm32_multiply_sources_taint(live, 2)?;
         if accumulate {
@@ -202,7 +217,7 @@ impl ArmContext {
             tainted = self.arm32_multiply_sources_taint(live, 2)?;
         }
         self.arm32_spread(live, &condition, &expr_hi, &dst_hi, tainted)?;
-        if live.edit(|i| i.is_update_flag())? {
+        if kind != 240 && live.edit(|i| i.is_update_flag())? {
             self.arm32_long_flags(live, &condition, (&expr_lo, &expr_hi), (&dst_lo, &dst_hi))?;
         }
         if condition.evaluate() != BigUint::default() {

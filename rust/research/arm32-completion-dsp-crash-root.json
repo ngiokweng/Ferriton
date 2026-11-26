@@ -1,0 +1,5 @@
+{
+  "exit": 3221225477,
+  "stdout": "BEGIN\nSIMPLIFY ref!0 TYPE 229 CHILDREN 0\n",
+  "stderr": "Windows fatal exception: access violation\n\nCurrent thread 0x000080e4 (most recent call first):\n  File \"<string>\", line 10 in <module>\n\nCurrent thread's C stack trace (most recent call first):\n  <cannot get C stack on this system>\n"
+}

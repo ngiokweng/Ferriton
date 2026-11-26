@@ -1,0 +1,3579 @@
+[
+  {
+    "name": "chain-1-0",
+    "ops": [
+      [
+        "var",
+        "x",
+        1,
+        ""
+      ],
+      [
+        "bv",
+        "one",
+        "1",
+        1
+      ],
+      [
+        "bvadd",
+        "sum",
+        "x",
+        "one"
+      ],
+      [
+        "expr",
+        "first",
+        "sum",
+        "stage α"
+      ],
+      [
+        "ref",
+        "r",
+        "first"
+      ],
+      [
+        "bvxor",
+        "mix",
+        "r",
+        "x"
+      ],
+      [
+        "expr",
+        "dead",
+        "one",
+        "unused"
+      ],
+      [
+        "expr",
+        "e",
+        "mix",
+        "result"
+      ]
+    ],
+    "target": "e"
+  },
+  {
+    "name": "chain-1-1",
+    "ops": [
+      [
+        "var",
+        "x",
+        1,
+        "input"
+      ],
+      [
+        "bv",
+        "one",
+        "1",
+        1
+      ],
+      [
+        "bvadd",
+        "sum",
+        "x",
+        "one"
+      ],
+      [
+        "expr",
+        "first",
+        "sum",
+        "stage α"
+      ],
+      [
+        "ref",
+        "r",
+        "first"
+      ],
+      [
+        "bvxor",
+        "mix",
+        "r",
+        "x"
+      ],
+      [
+        "expr",
+        "dead",
+        "one",
+        "unused"
+      ],
+      [
+        "expr",
+        "e",
+        "mix",
+        "result"
+      ]
+    ],
+    "target": "e"
+  },
+  {
+    "name": "chain-1-2",
+    "ops": [
+      [
+        "var",
+        "x",
+        1,
+        "資料_🙂"
+      ],
+      [
+        "bv",
+        "one",
+        "1",
+        1
+      ],
+      [
+        "bvadd",
+        "sum",
+        "x",
+        "one"
+      ],
+      [
+        "expr",
+        "first",
+        "sum",
+        "stage α"
+      ],
+      [
+        "ref",
+        "r",
+        "first"
+      ],
+      [
+        "bvxor",
+        "mix",
+        "r",
+        "x"
+      ],
+      [
+        "expr",
+        "dead",
+        "one",
+        "unused"
+      ],
+      [
+        "expr",
+        "e",
+        "mix",
+        "result"
+      ]
+    ],
+    "target": "e"
+  },
+  {
+    "name": "chain-1-3",
+    "ops": [
+      [
+        "var",
+        "x",
+        1,
+        "a\u0000b\n;comment"
+      ],
+      [
+        "bv",
+        "one",
+        "1",
+        1
+      ],
+      [
+        "bvadd",
+        "sum",
+        "x",
+        "one"
+      ],
+      [
+        "expr",
+        "first",
+        "sum",
+        "stage α"
+      ],
+      [
+        "ref",
+        "r",
+        "first"
+      ],
+      [
+        "bvxor",
+        "mix",
+        "r",
+        "x"
+      ],
+      [
+        "expr",
+        "dead",
+        "one",
+        "unused"
+      ],
+      [
+        "expr",
+        "e",
+        "mix",
+        "result"
+      ]
+    ],
+    "target": "e"
+  },
+  {
+    "name": "chain-8-4",
+    "ops": [
+      [
+        "var",
+        "x",
+        8,
+        ""
+      ],
+      [
+        "bv",
+        "one",
+        "1",
+        8
+      ],
+      [
+        "bvadd",
+        "sum",
+        "x",
+        "one"
+      ],
+      [
+        "expr",
+        "first",
+        "sum",
+        "stage α"
+      ],
+      [
+        "ref",
+        "r",
+        "first"
+      ],
+      [
+        "bvxor",
+        "mix",
+        "r",
+        "x"
+      ],
+      [
+        "expr",
+        "dead",
+        "one",
+        "unused"
+      ],
+      [
+        "expr",
+        "e",
+        "mix",
+        "result"
+      ]
+    ],
+    "target": "e"
+  },
+  {
+    "name": "chain-8-5",
+    "ops": [
+      [
+        "var",
+        "x",
+        8,
+        "input"
+      ],
+      [
+        "bv",
+        "one",
+        "1",
+        8
+      ],
+      [
+        "bvadd",
+        "sum",
+        "x",
+        "one"
+      ],
+      [
+        "expr",
+        "first",
+        "sum",
+        "stage α"
+      ],
+      [
+        "ref",
+        "r",
+        "first"
+      ],
+      [
+        "bvxor",
+        "mix",
+        "r",
+        "x"
+      ],
+      [
+        "expr",
+        "dead",
+        "one",
+        "unused"
+      ],
+      [
+        "expr",
+        "e",
+        "mix",
+        "result"
+      ]
+    ],
+    "target": "e"
+  },
+  {
+    "name": "chain-8-6",
+    "ops": [
+      [
+        "var",
+        "x",
+        8,
+        "資料_🙂"
+      ],
+      [
+        "bv",
+        "one",
+        "1",
+        8
+      ],
+      [
+        "bvadd",
+        "sum",
+        "x",
+        "one"
+      ],
+      [
+        "expr",
+        "first",
+        "sum",
+        "stage α"
+      ],
+      [
+        "ref",
+        "r",
+        "first"
+      ],
+      [
+        "bvxor",
+        "mix",
+        "r",
+        "x"
+      ],
+      [
+        "expr",
+        "dead",
+        "one",
+        "unused"
+      ],
+      [
+        "expr",
+        "e",
+        "mix",
+        "result"
+      ]
+    ],
+    "target": "e"
+  },
+  {
+    "name": "chain-8-7",
+    "ops": [
+      [
+        "var",
+        "x",
+        8,
+        "a\u0000b\n;comment"
+      ],
+      [
+        "bv",
+        "one",
+        "1",
+        8
+      ],
+      [
+        "bvadd",
+        "sum",
+        "x",
+        "one"
+      ],
+      [
+        "expr",
+        "first",
+        "sum",
+        "stage α"
+      ],
+      [
+        "ref",
+        "r",
+        "first"
+      ],
+      [
+        "bvxor",
+        "mix",
+        "r",
+        "x"
+      ],
+      [
+        "expr",
+        "dead",
+        "one",
+        "unused"
+      ],
+      [
+        "expr",
+        "e",
+        "mix",
+        "result"
+      ]
+    ],
+    "target": "e"
+  },
+  {
+    "name": "chain-16-8",
+    "ops": [
+      [
+        "var",
+        "x",
+        16,
+        ""
+      ],
+      [
+        "bv",
+        "one",
+        "1",
+        16
+      ],
+      [
+        "bvadd",
+        "sum",
+        "x",
+        "one"
+      ],
+      [
+        "expr",
+        "first",
+        "sum",
+        "stage α"
+      ],
+      [
+        "ref",
+        "r",
+        "first"
+      ],
+      [
+        "bvxor",
+        "mix",
+        "r",
+        "x"
+      ],
+      [
+        "expr",
+        "dead",
+        "one",
+        "unused"
+      ],
+      [
+        "expr",
+        "e",
+        "mix",
+        "result"
+      ]
+    ],
+    "target": "e"
+  },
+  {
+    "name": "chain-16-9",
+    "ops": [
+      [
+        "var",
+        "x",
+        16,
+        "input"
+      ],
+      [
+        "bv",
+        "one",
+        "1",
+        16
+      ],
+      [
+        "bvadd",
+        "sum",
+        "x",
+        "one"
+      ],
+      [
+        "expr",
+        "first",
+        "sum",
+        "stage α"
+      ],
+      [
+        "ref",
+        "r",
+        "first"
+      ],
+      [
+        "bvxor",
+        "mix",
+        "r",
+        "x"
+      ],
+      [
+        "expr",
+        "dead",
+        "one",
+        "unused"
+      ],
+      [
+        "expr",
+        "e",
+        "mix",
+        "result"
+      ]
+    ],
+    "target": "e"
+  },
+  {
+    "name": "chain-16-10",
+    "ops": [
+      [
+        "var",
+        "x",
+        16,
+        "資料_🙂"
+      ],
+      [
+        "bv",
+        "one",
+        "1",
+        16
+      ],
+      [
+        "bvadd",
+        "sum",
+        "x",
+        "one"
+      ],
+      [
+        "expr",
+        "first",
+        "sum",
+        "stage α"
+      ],
+      [
+        "ref",
+        "r",
+        "first"
+      ],
+      [
+        "bvxor",
+        "mix",
+        "r",
+        "x"
+      ],
+      [
+        "expr",
+        "dead",
+        "one",
+        "unused"
+      ],
+      [
+        "expr",
+        "e",
+        "mix",
+        "result"
+      ]
+    ],
+    "target": "e"
+  },
+  {
+    "name": "chain-16-11",
+    "ops": [
+      [
+        "var",
+        "x",
+        16,
+        "a\u0000b\n;comment"
+      ],
+      [
+        "bv",
+        "one",
+        "1",
+        16
+      ],
+      [
+        "bvadd",
+        "sum",
+        "x",
+        "one"
+      ],
+      [
+        "expr",
+        "first",
+        "sum",
+        "stage α"
+      ],
+      [
+        "ref",
+        "r",
+        "first"
+      ],
+      [
+        "bvxor",
+        "mix",
+        "r",
+        "x"
+      ],
+      [
+        "expr",
+        "dead",
+        "one",
+        "unused"
+      ],
+      [
+        "expr",
+        "e",
+        "mix",
+        "result"
+      ]
+    ],
+    "target": "e"
+  },
+  {
+    "name": "chain-32-12",
+    "ops": [
+      [
+        "var",
+        "x",
+        32,
+        ""
+      ],
+      [
+        "bv",
+        "one",
+        "1",
+        32
+      ],
+      [
+        "bvadd",
+        "sum",
+        "x",
+        "one"
+      ],
+      [
+        "expr",
+        "first",
+        "sum",
+        "stage α"
+      ],
+      [
+        "ref",
+        "r",
+        "first"
+      ],
+      [
+        "bvxor",
+        "mix",
+        "r",
+        "x"
+      ],
+      [
+        "expr",
+        "dead",
+        "one",
+        "unused"
+      ],
+      [
+        "expr",
+        "e",
+        "mix",
+        "result"
+      ]
+    ],
+    "target": "e"
+  },
+  {
+    "name": "chain-32-13",
+    "ops": [
+      [
+        "var",
+        "x",
+        32,
+        "input"
+      ],
+      [
+        "bv",
+        "one",
+        "1",
+        32
+      ],
+      [
+        "bvadd",
+        "sum",
+        "x",
+        "one"
+      ],
+      [
+        "expr",
+        "first",
+        "sum",
+        "stage α"
+      ],
+      [
+        "ref",
+        "r",
+        "first"
+      ],
+      [
+        "bvxor",
+        "mix",
+        "r",
+        "x"
+      ],
+      [
+        "expr",
+        "dead",
+        "one",
+        "unused"
+      ],
+      [
+        "expr",
+        "e",
+        "mix",
+        "result"
+      ]
+    ],
+    "target": "e"
+  },
+  {
+    "name": "chain-32-14",
+    "ops": [
+      [
+        "var",
+        "x",
+        32,
+        "資料_🙂"
+      ],
+      [
+        "bv",
+        "one",
+        "1",
+        32
+      ],
+      [
+        "bvadd",
+        "sum",
+        "x",
+        "one"
+      ],
+      [
+        "expr",
+        "first",
+        "sum",
+        "stage α"
+      ],
+      [
+        "ref",
+        "r",
+        "first"
+      ],
+      [
+        "bvxor",
+        "mix",
+        "r",
+        "x"
+      ],
+      [
+        "expr",
+        "dead",
+        "one",
+        "unused"
+      ],
+      [
+        "expr",
+        "e",
+        "mix",
+        "result"
+      ]
+    ],
+    "target": "e"
+  },
+  {
+    "name": "chain-32-15",
+    "ops": [
+      [
+        "var",
+        "x",
+        32,
+        "a\u0000b\n;comment"
+      ],
+      [
+        "bv",
+        "one",
+        "1",
+        32
+      ],
+      [
+        "bvadd",
+        "sum",
+        "x",
+        "one"
+      ],
+      [
+        "expr",
+        "first",
+        "sum",
+        "stage α"
+      ],
+      [
+        "ref",
+        "r",
+        "first"
+      ],
+      [
+        "bvxor",
+        "mix",
+        "r",
+        "x"
+      ],
+      [
+        "expr",
+        "dead",
+        "one",
+        "unused"
+      ],
+      [
+        "expr",
+        "e",
+        "mix",
+        "result"
+      ]
+    ],
+    "target": "e"
+  },
+  {
+    "name": "chain-64-16",
+    "ops": [
+      [
+        "var",
+        "x",
+        64,
+        ""
+      ],
+      [
+        "bv",
+        "one",
+        "1",
+        64
+      ],
+      [
+        "bvadd",
+        "sum",
+        "x",
+        "one"
+      ],
+      [
+        "expr",
+        "first",
+        "sum",
+        "stage α"
+      ],
+      [
+        "ref",
+        "r",
+        "first"
+      ],
+      [
+        "bvxor",
+        "mix",
+        "r",
+        "x"
+      ],
+      [
+        "expr",
+        "dead",
+        "one",
+        "unused"
+      ],
+      [
+        "expr",
+        "e",
+        "mix",
+        "result"
+      ]
+    ],
+    "target": "e"
+  },
+  {
+    "name": "chain-64-17",
+    "ops": [
+      [
+        "var",
+        "x",
+        64,
+        "input"
+      ],
+      [
+        "bv",
+        "one",
+        "1",
+        64
+      ],
+      [
+        "bvadd",
+        "sum",
+        "x",
+        "one"
+      ],
+      [
+        "expr",
+        "first",
+        "sum",
+        "stage α"
+      ],
+      [
+        "ref",
+        "r",
+        "first"
+      ],
+      [
+        "bvxor",
+        "mix",
+        "r",
+        "x"
+      ],
+      [
+        "expr",
+        "dead",
+        "one",
+        "unused"
+      ],
+      [
+        "expr",
+        "e",
+        "mix",
+        "result"
+      ]
+    ],
+    "target": "e"
+  },
+  {
+    "name": "chain-64-18",
+    "ops": [
+      [
+        "var",
+        "x",
+        64,
+        "資料_🙂"
+      ],
+      [
+        "bv",
+        "one",
+        "1",
+        64
+      ],
+      [
+        "bvadd",
+        "sum",
+        "x",
+        "one"
+      ],
+      [
+        "expr",
+        "first",
+        "sum",
+        "stage α"
+      ],
+      [
+        "ref",
+        "r",
+        "first"
+      ],
+      [
+        "bvxor",
+        "mix",
+        "r",
+        "x"
+      ],
+      [
+        "expr",
+        "dead",
+        "one",
+        "unused"
+      ],
+      [
+        "expr",
+        "e",
+        "mix",
+        "result"
+      ]
+    ],
+    "target": "e"
+  },
+  {
+    "name": "chain-64-19",
+    "ops": [
+      [
+        "var",
+        "x",
+        64,
+        "a\u0000b\n;comment"
+      ],
+      [
+        "bv",
+        "one",
+        "1",
+        64
+      ],
+      [
+        "bvadd",
+        "sum",
+        "x",
+        "one"
+      ],
+      [
+        "expr",
+        "first",
+        "sum",
+        "stage α"
+      ],
+      [
+        "ref",
+        "r",
+        "first"
+      ],
+      [
+        "bvxor",
+        "mix",
+        "r",
+        "x"
+      ],
+      [
+        "expr",
+        "dead",
+        "one",
+        "unused"
+      ],
+      [
+        "expr",
+        "e",
+        "mix",
+        "result"
+      ]
+    ],
+    "target": "e"
+  },
+  {
+    "name": "chain-128-20",
+    "ops": [
+      [
+        "var",
+        "x",
+        128,
+        ""
+      ],
+      [
+        "bv",
+        "one",
+        "1",
+        128
+      ],
+      [
+        "bvadd",
+        "sum",
+        "x",
+        "one"
+      ],
+      [
+        "expr",
+        "first",
+        "sum",
+        "stage α"
+      ],
+      [
+        "ref",
+        "r",
+        "first"
+      ],
+      [
+        "bvxor",
+        "mix",
+        "r",
+        "x"
+      ],
+      [
+        "expr",
+        "dead",
+        "one",
+        "unused"
+      ],
+      [
+        "expr",
+        "e",
+        "mix",
+        "result"
+      ]
+    ],
+    "target": "e"
+  },
+  {
+    "name": "chain-128-21",
+    "ops": [
+      [
+        "var",
+        "x",
+        128,
+        "input"
+      ],
+      [
+        "bv",
+        "one",
+        "1",
+        128
+      ],
+      [
+        "bvadd",
+        "sum",
+        "x",
+        "one"
+      ],
+      [
+        "expr",
+        "first",
+        "sum",
+        "stage α"
+      ],
+      [
+        "ref",
+        "r",
+        "first"
+      ],
+      [
+        "bvxor",
+        "mix",
+        "r",
+        "x"
+      ],
+      [
+        "expr",
+        "dead",
+        "one",
+        "unused"
+      ],
+      [
+        "expr",
+        "e",
+        "mix",
+        "result"
+      ]
+    ],
+    "target": "e"
+  },
+  {
+    "name": "chain-128-22",
+    "ops": [
+      [
+        "var",
+        "x",
+        128,
+        "資料_🙂"
+      ],
+      [
+        "bv",
+        "one",
+        "1",
+        128
+      ],
+      [
+        "bvadd",
+        "sum",
+        "x",
+        "one"
+      ],
+      [
+        "expr",
+        "first",
+        "sum",
+        "stage α"
+      ],
+      [
+        "ref",
+        "r",
+        "first"
+      ],
+      [
+        "bvxor",
+        "mix",
+        "r",
+        "x"
+      ],
+      [
+        "expr",
+        "dead",
+        "one",
+        "unused"
+      ],
+      [
+        "expr",
+        "e",
+        "mix",
+        "result"
+      ]
+    ],
+    "target": "e"
+  },
+  {
+    "name": "chain-128-23",
+    "ops": [
+      [
+        "var",
+        "x",
+        128,
+        "a\u0000b\n;comment"
+      ],
+      [
+        "bv",
+        "one",
+        "1",
+        128
+      ],
+      [
+        "bvadd",
+        "sum",
+        "x",
+        "one"
+      ],
+      [
+        "expr",
+        "first",
+        "sum",
+        "stage α"
+      ],
+      [
+        "ref",
+        "r",
+        "first"
+      ],
+      [
+        "bvxor",
+        "mix",
+        "r",
+        "x"
+      ],
+      [
+        "expr",
+        "dead",
+        "one",
+        "unused"
+      ],
+      [
+        "expr",
+        "e",
+        "mix",
+        "result"
+      ]
+    ],
+    "target": "e"
+  },
+  {
+    "name": "chain-256-24",
+    "ops": [
+      [
+        "var",
+        "x",
+        256,
+        ""
+      ],
+      [
+        "bv",
+        "one",
+        "1",
+        256
+      ],
+      [
+        "bvadd",
+        "sum",
+        "x",
+        "one"
+      ],
+      [
+        "expr",
+        "first",
+        "sum",
+        "stage α"
+      ],
+      [
+        "ref",
+        "r",
+        "first"
+      ],
+      [
+        "bvxor",
+        "mix",
+        "r",
+        "x"
+      ],
+      [
+        "expr",
+        "dead",
+        "one",
+        "unused"
+      ],
+      [
+        "expr",
+        "e",
+        "mix",
+        "result"
+      ]
+    ],
+    "target": "e"
+  },
+  {
+    "name": "chain-256-25",
+    "ops": [
+      [
+        "var",
+        "x",
+        256,
+        "input"
+      ],
+      [
+        "bv",
+        "one",
+        "1",
+        256
+      ],
+      [
+        "bvadd",
+        "sum",
+        "x",
+        "one"
+      ],
+      [
+        "expr",
+        "first",
+        "sum",
+        "stage α"
+      ],
+      [
+        "ref",
+        "r",
+        "first"
+      ],
+      [
+        "bvxor",
+        "mix",
+        "r",
+        "x"
+      ],
+      [
+        "expr",
+        "dead",
+        "one",
+        "unused"
+      ],
+      [
+        "expr",
+        "e",
+        "mix",
+        "result"
+      ]
+    ],
+    "target": "e"
+  },
+  {
+    "name": "chain-256-26",
+    "ops": [
+      [
+        "var",
+        "x",
+        256,
+        "資料_🙂"
+      ],
+      [
+        "bv",
+        "one",
+        "1",
+        256
+      ],
+      [
+        "bvadd",
+        "sum",
+        "x",
+        "one"
+      ],
+      [
+        "expr",
+        "first",
+        "sum",
+        "stage α"
+      ],
+      [
+        "ref",
+        "r",
+        "first"
+      ],
+      [
+        "bvxor",
+        "mix",
+        "r",
+        "x"
+      ],
+      [
+        "expr",
+        "dead",
+        "one",
+        "unused"
+      ],
+      [
+        "expr",
+        "e",
+        "mix",
+        "result"
+      ]
+    ],
+    "target": "e"
+  },
+  {
+    "name": "chain-256-27",
+    "ops": [
+      [
+        "var",
+        "x",
+        256,
+        "a\u0000b\n;comment"
+      ],
+      [
+        "bv",
+        "one",
+        "1",
+        256
+      ],
+      [
+        "bvadd",
+        "sum",
+        "x",
+        "one"
+      ],
+      [
+        "expr",
+        "first",
+        "sum",
+        "stage α"
+      ],
+      [
+        "ref",
+        "r",
+        "first"
+      ],
+      [
+        "bvxor",
+        "mix",
+        "r",
+        "x"
+      ],
+      [
+        "expr",
+        "dead",
+        "one",
+        "unused"
+      ],
+      [
+        "expr",
+        "e",
+        "mix",
+        "result"
+      ]
+    ],
+    "target": "e"
+  },
+  {
+    "name": "chain-512-28",
+    "ops": [
+      [
+        "var",
+        "x",
+        512,
+        ""
+      ],
+      [
+        "bv",
+        "one",
+        "1",
+        512
+      ],
+      [
+        "bvadd",
+        "sum",
+        "x",
+        "one"
+      ],
+      [
+        "expr",
+        "first",
+        "sum",
+        "stage α"
+      ],
+      [
+        "ref",
+        "r",
+        "first"
+      ],
+      [
+        "bvxor",
+        "mix",
+        "r",
+        "x"
+      ],
+      [
+        "expr",
+        "dead",
+        "one",
+        "unused"
+      ],
+      [
+        "expr",
+        "e",
+        "mix",
+        "result"
+      ]
+    ],
+    "target": "e"
+  },
+  {
+    "name": "chain-512-29",
+    "ops": [
+      [
+        "var",
+        "x",
+        512,
+        "input"
+      ],
+      [
+        "bv",
+        "one",
+        "1",
+        512
+      ],
+      [
+        "bvadd",
+        "sum",
+        "x",
+        "one"
+      ],
+      [
+        "expr",
+        "first",
+        "sum",
+        "stage α"
+      ],
+      [
+        "ref",
+        "r",
+        "first"
+      ],
+      [
+        "bvxor",
+        "mix",
+        "r",
+        "x"
+      ],
+      [
+        "expr",
+        "dead",
+        "one",
+        "unused"
+      ],
+      [
+        "expr",
+        "e",
+        "mix",
+        "result"
+      ]
+    ],
+    "target": "e"
+  },
+  {
+    "name": "chain-512-30",
+    "ops": [
+      [
+        "var",
+        "x",
+        512,
+        "資料_🙂"
+      ],
+      [
+        "bv",
+        "one",
+        "1",
+        512
+      ],
+      [
+        "bvadd",
+        "sum",
+        "x",
+        "one"
+      ],
+      [
+        "expr",
+        "first",
+        "sum",
+        "stage α"
+      ],
+      [
+        "ref",
+        "r",
+        "first"
+      ],
+      [
+        "bvxor",
+        "mix",
+        "r",
+        "x"
+      ],
+      [
+        "expr",
+        "dead",
+        "one",
+        "unused"
+      ],
+      [
+        "expr",
+        "e",
+        "mix",
+        "result"
+      ]
+    ],
+    "target": "e"
+  },
+  {
+    "name": "chain-512-31",
+    "ops": [
+      [
+        "var",
+        "x",
+        512,
+        "a\u0000b\n;comment"
+      ],
+      [
+        "bv",
+        "one",
+        "1",
+        512
+      ],
+      [
+        "bvadd",
+        "sum",
+        "x",
+        "one"
+      ],
+      [
+        "expr",
+        "first",
+        "sum",
+        "stage α"
+      ],
+      [
+        "ref",
+        "r",
+        "first"
+      ],
+      [
+        "bvxor",
+        "mix",
+        "r",
+        "x"
+      ],
+      [
+        "expr",
+        "dead",
+        "one",
+        "unused"
+      ],
+      [
+        "expr",
+        "e",
+        "mix",
+        "result"
+      ]
+    ],
+    "target": "e"
+  },
+  {
+    "name": "bvadd",
+    "ops": [
+      [
+        "var",
+        "x",
+        64,
+        "source"
+      ],
+      [
+        "bv",
+        "y",
+        "3",
+        64
+      ],
+      [
+        "bvadd",
+        "z",
+        "x",
+        "y"
+      ],
+      [
+        "expr",
+        "e",
+        "z",
+        ""
+      ]
+    ],
+    "target": "e"
+  },
+  {
+    "name": "bvsub",
+    "ops": [
+      [
+        "var",
+        "x",
+        64,
+        "source"
+      ],
+      [
+        "bv",
+        "y",
+        "3",
+        64
+      ],
+      [
+        "bvsub",
+        "z",
+        "x",
+        "y"
+      ],
+      [
+        "expr",
+        "e",
+        "z",
+        ""
+      ]
+    ],
+    "target": "e"
+  },
+  {
+    "name": "bvmul",
+    "ops": [
+      [
+        "var",
+        "x",
+        64,
+        "source"
+      ],
+      [
+        "bv",
+        "y",
+        "3",
+        64
+      ],
+      [
+        "bvmul",
+        "z",
+        "x",
+        "y"
+      ],
+      [
+        "expr",
+        "e",
+        "z",
+        ""
+      ]
+    ],
+    "target": "e"
+  },
+  {
+    "name": "bvand",
+    "ops": [
+      [
+        "var",
+        "x",
+        64,
+        "source"
+      ],
+      [
+        "bv",
+        "y",
+        "3",
+        64
+      ],
+      [
+        "bvand",
+        "z",
+        "x",
+        "y"
+      ],
+      [
+        "expr",
+        "e",
+        "z",
+        ""
+      ]
+    ],
+    "target": "e"
+  },
+  {
+    "name": "bvor",
+    "ops": [
+      [
+        "var",
+        "x",
+        64,
+        "source"
+      ],
+      [
+        "bv",
+        "y",
+        "3",
+        64
+      ],
+      [
+        "bvor",
+        "z",
+        "x",
+        "y"
+      ],
+      [
+        "expr",
+        "e",
+        "z",
+        ""
+      ]
+    ],
+    "target": "e"
+  },
+  {
+    "name": "bvxor",
+    "ops": [
+      [
+        "var",
+        "x",
+        64,
+        "source"
+      ],
+      [
+        "bv",
+        "y",
+        "3",
+        64
+      ],
+      [
+        "bvxor",
+        "z",
+        "x",
+        "y"
+      ],
+      [
+        "expr",
+        "e",
+        "z",
+        ""
+      ]
+    ],
+    "target": "e"
+  },
+  {
+    "name": "bvnand",
+    "ops": [
+      [
+        "var",
+        "x",
+        64,
+        "source"
+      ],
+      [
+        "bv",
+        "y",
+        "3",
+        64
+      ],
+      [
+        "bvnand",
+        "z",
+        "x",
+        "y"
+      ],
+      [
+        "expr",
+        "e",
+        "z",
+        ""
+      ]
+    ],
+    "target": "e"
+  },
+  {
+    "name": "bvnor",
+    "ops": [
+      [
+        "var",
+        "x",
+        64,
+        "source"
+      ],
+      [
+        "bv",
+        "y",
+        "3",
+        64
+      ],
+      [
+        "bvnor",
+        "z",
+        "x",
+        "y"
+      ],
+      [
+        "expr",
+        "e",
+        "z",
+        ""
+      ]
+    ],
+    "target": "e"
+  },
+  {
+    "name": "bvxnor",
+    "ops": [
+      [
+        "var",
+        "x",
+        64,
+        "source"
+      ],
+      [
+        "bv",
+        "y",
+        "3",
+        64
+      ],
+      [
+        "bvxnor",
+        "z",
+        "x",
+        "y"
+      ],
+      [
+        "expr",
+        "e",
+        "z",
+        ""
+      ]
+    ],
+    "target": "e"
+  },
+  {
+    "name": "bvudiv",
+    "ops": [
+      [
+        "var",
+        "x",
+        64,
+        "source"
+      ],
+      [
+        "bv",
+        "y",
+        "3",
+        64
+      ],
+      [
+        "bvudiv",
+        "z",
+        "x",
+        "y"
+      ],
+      [
+        "expr",
+        "e",
+        "z",
+        ""
+      ]
+    ],
+    "target": "e"
+  },
+  {
+    "name": "bvsdiv",
+    "ops": [
+      [
+        "var",
+        "x",
+        64,
+        "source"
+      ],
+      [
+        "bv",
+        "y",
+        "3",
+        64
+      ],
+      [
+        "bvsdiv",
+        "z",
+        "x",
+        "y"
+      ],
+      [
+        "expr",
+        "e",
+        "z",
+        ""
+      ]
+    ],
+    "target": "e"
+  },
+  {
+    "name": "bvurem",
+    "ops": [
+      [
+        "var",
+        "x",
+        64,
+        "source"
+      ],
+      [
+        "bv",
+        "y",
+        "3",
+        64
+      ],
+      [
+        "bvurem",
+        "z",
+        "x",
+        "y"
+      ],
+      [
+        "expr",
+        "e",
+        "z",
+        ""
+      ]
+    ],
+    "target": "e"
+  },
+  {
+    "name": "bvsrem",
+    "ops": [
+      [
+        "var",
+        "x",
+        64,
+        "source"
+      ],
+      [
+        "bv",
+        "y",
+        "3",
+        64
+      ],
+      [
+        "bvsrem",
+        "z",
+        "x",
+        "y"
+      ],
+      [
+        "expr",
+        "e",
+        "z",
+        ""
+      ]
+    ],
+    "target": "e"
+  },
+  {
+    "name": "bvsmod",
+    "ops": [
+      [
+        "var",
+        "x",
+        64,
+        "source"
+      ],
+      [
+        "bv",
+        "y",
+        "3",
+        64
+      ],
+      [
+        "bvsmod",
+        "z",
+        "x",
+        "y"
+      ],
+      [
+        "expr",
+        "e",
+        "z",
+        ""
+      ]
+    ],
+    "target": "e"
+  },
+  {
+    "name": "bvshl",
+    "ops": [
+      [
+        "var",
+        "x",
+        64,
+        "source"
+      ],
+      [
+        "bv",
+        "y",
+        "3",
+        64
+      ],
+      [
+        "bvshl",
+        "z",
+        "x",
+        "y"
+      ],
+      [
+        "expr",
+        "e",
+        "z",
+        ""
+      ]
+    ],
+    "target": "e"
+  },
+  {
+    "name": "bvlshr",
+    "ops": [
+      [
+        "var",
+        "x",
+        64,
+        "source"
+      ],
+      [
+        "bv",
+        "y",
+        "3",
+        64
+      ],
+      [
+        "bvlshr",
+        "z",
+        "x",
+        "y"
+      ],
+      [
+        "expr",
+        "e",
+        "z",
+        ""
+      ]
+    ],
+    "target": "e"
+  },
+  {
+    "name": "bvashr",
+    "ops": [
+      [
+        "var",
+        "x",
+        64,
+        "source"
+      ],
+      [
+        "bv",
+        "y",
+        "3",
+        64
+      ],
+      [
+        "bvashr",
+        "z",
+        "x",
+        "y"
+      ],
+      [
+        "expr",
+        "e",
+        "z",
+        ""
+      ]
+    ],
+    "target": "e"
+  },
+  {
+    "name": "equal",
+    "ops": [
+      [
+        "var",
+        "x",
+        64,
+        "source"
+      ],
+      [
+        "bv",
+        "y",
+        "3",
+        64
+      ],
+      [
+        "equal",
+        "z",
+        "x",
+        "y"
+      ],
+      [
+        "expr",
+        "e",
+        "z",
+        ""
+      ]
+    ],
+    "target": "e"
+  },
+  {
+    "name": "distinct",
+    "ops": [
+      [
+        "var",
+        "x",
+        64,
+        "source"
+      ],
+      [
+        "bv",
+        "y",
+        "3",
+        64
+      ],
+      [
+        "distinct",
+        "z",
+        "x",
+        "y"
+      ],
+      [
+        "expr",
+        "e",
+        "z",
+        ""
+      ]
+    ],
+    "target": "e"
+  },
+  {
+    "name": "bvsge",
+    "ops": [
+      [
+        "var",
+        "x",
+        64,
+        "source"
+      ],
+      [
+        "bv",
+        "y",
+        "3",
+        64
+      ],
+      [
+        "bvsge",
+        "z",
+        "x",
+        "y"
+      ],
+      [
+        "expr",
+        "e",
+        "z",
+        ""
+      ]
+    ],
+    "target": "e"
+  },
+  {
+    "name": "bvsgt",
+    "ops": [
+      [
+        "var",
+        "x",
+        64,
+        "source"
+      ],
+      [
+        "bv",
+        "y",
+        "3",
+        64
+      ],
+      [
+        "bvsgt",
+        "z",
+        "x",
+        "y"
+      ],
+      [
+        "expr",
+        "e",
+        "z",
+        ""
+      ]
+    ],
+    "target": "e"
+  },
+  {
+    "name": "bvsle",
+    "ops": [
+      [
+        "var",
+        "x",
+        64,
+        "source"
+      ],
+      [
+        "bv",
+        "y",
+        "3",
+        64
+      ],
+      [
+        "bvsle",
+        "z",
+        "x",
+        "y"
+      ],
+      [
+        "expr",
+        "e",
+        "z",
+        ""
+      ]
+    ],
+    "target": "e"
+  },
+  {
+    "name": "bvslt",
+    "ops": [
+      [
+        "var",
+        "x",
+        64,
+        "source"
+      ],
+      [
+        "bv",
+        "y",
+        "3",
+        64
+      ],
+      [
+        "bvslt",
+        "z",
+        "x",
+        "y"
+      ],
+      [
+        "expr",
+        "e",
+        "z",
+        ""
+      ]
+    ],
+    "target": "e"
+  },
+  {
+    "name": "bvuge",
+    "ops": [
+      [
+        "var",
+        "x",
+        64,
+        "source"
+      ],
+      [
+        "bv",
+        "y",
+        "3",
+        64
+      ],
+      [
+        "bvuge",
+        "z",
+        "x",
+        "y"
+      ],
+      [
+        "expr",
+        "e",
+        "z",
+        ""
+      ]
+    ],
+    "target": "e"
+  },
+  {
+    "name": "bvugt",
+    "ops": [
+      [
+        "var",
+        "x",
+        64,
+        "source"
+      ],
+      [
+        "bv",
+        "y",
+        "3",
+        64
+      ],
+      [
+        "bvugt",
+        "z",
+        "x",
+        "y"
+      ],
+      [
+        "expr",
+        "e",
+        "z",
+        ""
+      ]
+    ],
+    "target": "e"
+  },
+  {
+    "name": "bvule",
+    "ops": [
+      [
+        "var",
+        "x",
+        64,
+        "source"
+      ],
+      [
+        "bv",
+        "y",
+        "3",
+        64
+      ],
+      [
+        "bvule",
+        "z",
+        "x",
+        "y"
+      ],
+      [
+        "expr",
+        "e",
+        "z",
+        ""
+      ]
+    ],
+    "target": "e"
+  },
+  {
+    "name": "bvult",
+    "ops": [
+      [
+        "var",
+        "x",
+        64,
+        "source"
+      ],
+      [
+        "bv",
+        "y",
+        "3",
+        64
+      ],
+      [
+        "bvult",
+        "z",
+        "x",
+        "y"
+      ],
+      [
+        "expr",
+        "e",
+        "z",
+        ""
+      ]
+    ],
+    "target": "e"
+  },
+  {
+    "name": "bvneg",
+    "ops": [
+      [
+        "var",
+        "x",
+        64,
+        "source"
+      ],
+      [
+        "bvneg",
+        "z",
+        "x"
+      ],
+      [
+        "expr",
+        "e",
+        "z",
+        ""
+      ]
+    ],
+    "target": "e"
+  },
+  {
+    "name": "bvnot",
+    "ops": [
+      [
+        "var",
+        "x",
+        64,
+        "source"
+      ],
+      [
+        "bvnot",
+        "z",
+        "x"
+      ],
+      [
+        "expr",
+        "e",
+        "z",
+        ""
+      ]
+    ],
+    "target": "e"
+  },
+  {
+    "name": "bswap",
+    "ops": [
+      [
+        "var",
+        "x",
+        64,
+        "source"
+      ],
+      [
+        "bswap",
+        "z",
+        "x"
+      ],
+      [
+        "expr",
+        "e",
+        "z",
+        ""
+      ]
+    ],
+    "target": "e"
+  },
+  {
+    "name": "land",
+    "ops": [
+      [
+        "var",
+        "x",
+        8,
+        "x"
+      ],
+      [
+        "var",
+        "y",
+        8,
+        "y"
+      ],
+      [
+        "equal",
+        "p",
+        "x",
+        "y"
+      ],
+      [
+        "distinct",
+        "q",
+        "x",
+        "y"
+      ],
+      [
+        "land",
+        "z",
+        "p",
+        "q"
+      ],
+      [
+        "expr",
+        "e",
+        "z",
+        "logic"
+      ]
+    ],
+    "target": "e"
+  },
+  {
+    "name": "lor",
+    "ops": [
+      [
+        "var",
+        "x",
+        8,
+        "x"
+      ],
+      [
+        "var",
+        "y",
+        8,
+        "y"
+      ],
+      [
+        "equal",
+        "p",
+        "x",
+        "y"
+      ],
+      [
+        "distinct",
+        "q",
+        "x",
+        "y"
+      ],
+      [
+        "lor",
+        "z",
+        "p",
+        "q"
+      ],
+      [
+        "expr",
+        "e",
+        "z",
+        "logic"
+      ]
+    ],
+    "target": "e"
+  },
+  {
+    "name": "lxor",
+    "ops": [
+      [
+        "var",
+        "x",
+        8,
+        "x"
+      ],
+      [
+        "var",
+        "y",
+        8,
+        "y"
+      ],
+      [
+        "equal",
+        "p",
+        "x",
+        "y"
+      ],
+      [
+        "distinct",
+        "q",
+        "x",
+        "y"
+      ],
+      [
+        "lxor",
+        "z",
+        "p",
+        "q"
+      ],
+      [
+        "expr",
+        "e",
+        "z",
+        "logic"
+      ]
+    ],
+    "target": "e"
+  },
+  {
+    "name": "iff",
+    "ops": [
+      [
+        "var",
+        "x",
+        8,
+        "x"
+      ],
+      [
+        "var",
+        "y",
+        8,
+        "y"
+      ],
+      [
+        "equal",
+        "p",
+        "x",
+        "y"
+      ],
+      [
+        "distinct",
+        "q",
+        "x",
+        "y"
+      ],
+      [
+        "iff",
+        "z",
+        "p",
+        "q"
+      ],
+      [
+        "expr",
+        "e",
+        "z",
+        "logic"
+      ]
+    ],
+    "target": "e"
+  },
+  {
+    "name": "nested-conjuncts",
+    "ops": [
+      [
+        "var",
+        "x",
+        8,
+        "x"
+      ],
+      [
+        "var",
+        "y",
+        8,
+        "y"
+      ],
+      [
+        "equal",
+        "p",
+        "x",
+        "y"
+      ],
+      [
+        "distinct",
+        "q",
+        "x",
+        "y"
+      ],
+      [
+        "land",
+        "a",
+        "p",
+        "q"
+      ],
+      [
+        "land",
+        "z",
+        "a",
+        "p"
+      ],
+      [
+        "expr",
+        "e",
+        "z",
+        ""
+      ]
+    ],
+    "target": "e"
+  },
+  {
+    "name": "referenced-conjuncts",
+    "ops": [
+      [
+        "var",
+        "x",
+        8,
+        "x"
+      ],
+      [
+        "var",
+        "y",
+        8,
+        "y"
+      ],
+      [
+        "equal",
+        "p",
+        "x",
+        "y"
+      ],
+      [
+        "distinct",
+        "q",
+        "x",
+        "y"
+      ],
+      [
+        "land",
+        "a",
+        "p",
+        "q"
+      ],
+      [
+        "expr",
+        "aexpr",
+        "a",
+        ""
+      ],
+      [
+        "ref",
+        "r",
+        "aexpr"
+      ],
+      [
+        "land",
+        "z",
+        "r",
+        "p"
+      ],
+      [
+        "expr",
+        "e",
+        "z",
+        ""
+      ]
+    ],
+    "target": "e"
+  },
+  {
+    "name": "forward-id-root",
+    "ops": [
+      [
+        "var",
+        "x",
+        8,
+        "x"
+      ],
+      [
+        "var",
+        "y",
+        8,
+        "y"
+      ],
+      [
+        "equal",
+        "p",
+        "x",
+        "y"
+      ],
+      [
+        "distinct",
+        "q",
+        "x",
+        "y"
+      ],
+      [
+        "expr",
+        "e",
+        "p",
+        "old root"
+      ],
+      [
+        "expr",
+        "later",
+        "q",
+        "later"
+      ],
+      [
+        "ref",
+        "r",
+        "later"
+      ],
+      [
+        "replace",
+        "e",
+        "r"
+      ]
+    ],
+    "target": "e"
+  },
+  {
+    "name": "ite",
+    "ops": [
+      [
+        "var",
+        "x",
+        8,
+        "x"
+      ],
+      [
+        "var",
+        "y",
+        8,
+        "y"
+      ],
+      [
+        "equal",
+        "p",
+        "x",
+        "y"
+      ],
+      [
+        "distinct",
+        "q",
+        "x",
+        "y"
+      ],
+      [
+        "ite",
+        "z",
+        "p",
+        "x",
+        "y"
+      ],
+      [
+        "expr",
+        "e",
+        "z",
+        "choice"
+      ]
+    ],
+    "target": "e"
+  },
+  {
+    "name": "forall",
+    "ops": [
+      [
+        "var",
+        "x",
+        8,
+        "x"
+      ],
+      [
+        "var",
+        "y",
+        8,
+        "y"
+      ],
+      [
+        "equal",
+        "p",
+        "x",
+        "y"
+      ],
+      [
+        "distinct",
+        "q",
+        "x",
+        "y"
+      ],
+      [
+        "forall",
+        "z",
+        "x",
+        "p"
+      ],
+      [
+        "expr",
+        "e",
+        "z",
+        "quantified"
+      ]
+    ],
+    "target": "e"
+  },
+  {
+    "name": "lnot",
+    "ops": [
+      [
+        "var",
+        "x",
+        8,
+        "x"
+      ],
+      [
+        "var",
+        "y",
+        8,
+        "y"
+      ],
+      [
+        "equal",
+        "p",
+        "x",
+        "y"
+      ],
+      [
+        "distinct",
+        "q",
+        "x",
+        "y"
+      ],
+      [
+        "lnot",
+        "z",
+        "p"
+      ],
+      [
+        "expr",
+        "e",
+        "z",
+        ""
+      ]
+    ],
+    "target": "e"
+  },
+  {
+    "name": "sx",
+    "ops": [
+      [
+        "var",
+        "x",
+        8,
+        "v"
+      ],
+      [
+        "sx",
+        "z",
+        8,
+        "x"
+      ],
+      [
+        "expr",
+        "e",
+        "z",
+        ""
+      ]
+    ],
+    "target": "e"
+  },
+  {
+    "name": "zx",
+    "ops": [
+      [
+        "var",
+        "x",
+        8,
+        "v"
+      ],
+      [
+        "zx",
+        "z",
+        8,
+        "x"
+      ],
+      [
+        "expr",
+        "e",
+        "z",
+        ""
+      ]
+    ],
+    "target": "e"
+  },
+  {
+    "name": "bvrol",
+    "ops": [
+      [
+        "var",
+        "x",
+        8,
+        "v"
+      ],
+      [
+        "bvrol",
+        "z",
+        3,
+        "x"
+      ],
+      [
+        "expr",
+        "e",
+        "z",
+        ""
+      ]
+    ],
+    "target": "e"
+  },
+  {
+    "name": "bvror",
+    "ops": [
+      [
+        "var",
+        "x",
+        8,
+        "v"
+      ],
+      [
+        "bvror",
+        "z",
+        3,
+        "x"
+      ],
+      [
+        "expr",
+        "e",
+        "z",
+        ""
+      ]
+    ],
+    "target": "e"
+  },
+  {
+    "name": "extract-concat",
+    "ops": [
+      [
+        "var",
+        "x",
+        16,
+        "wide"
+      ],
+      [
+        "extract",
+        "lo",
+        7,
+        0,
+        "x"
+      ],
+      [
+        "concat",
+        "z",
+        "lo",
+        "lo"
+      ],
+      [
+        "expr",
+        "e",
+        "z",
+        ""
+      ]
+    ],
+    "target": "e"
+  },
+  {
+    "name": "array-read-8",
+    "ops": [
+      [
+        "array",
+        "a",
+        8
+      ],
+      [
+        "var",
+        "v",
+        8,
+        "byte"
+      ],
+      [
+        "store",
+        "s",
+        "a",
+        4,
+        "v"
+      ],
+      [
+        "expr",
+        "saved",
+        "s",
+        "array"
+      ],
+      [
+        "ref",
+        "r",
+        "saved"
+      ],
+      [
+        "select",
+        "z",
+        "r",
+        4
+      ],
+      [
+        "expr",
+        "e",
+        "z",
+        ""
+      ]
+    ],
+    "target": "e"
+  },
+  {
+    "name": "array-root-8",
+    "ops": [
+      [
+        "array",
+        "a",
+        8
+      ],
+      [
+        "expr",
+        "e",
+        "a",
+        "memory"
+      ]
+    ],
+    "target": "e"
+  },
+  {
+    "name": "array-read-32",
+    "ops": [
+      [
+        "array",
+        "a",
+        32
+      ],
+      [
+        "var",
+        "v",
+        8,
+        "byte"
+      ],
+      [
+        "store",
+        "s",
+        "a",
+        4,
+        "v"
+      ],
+      [
+        "expr",
+        "saved",
+        "s",
+        "array"
+      ],
+      [
+        "ref",
+        "r",
+        "saved"
+      ],
+      [
+        "select",
+        "z",
+        "r",
+        4
+      ],
+      [
+        "expr",
+        "e",
+        "z",
+        ""
+      ]
+    ],
+    "target": "e"
+  },
+  {
+    "name": "array-root-32",
+    "ops": [
+      [
+        "array",
+        "a",
+        32
+      ],
+      [
+        "expr",
+        "e",
+        "a",
+        "memory"
+      ]
+    ],
+    "target": "e"
+  },
+  {
+    "name": "array-read-64",
+    "ops": [
+      [
+        "array",
+        "a",
+        64
+      ],
+      [
+        "var",
+        "v",
+        8,
+        "byte"
+      ],
+      [
+        "store",
+        "s",
+        "a",
+        4,
+        "v"
+      ],
+      [
+        "expr",
+        "saved",
+        "s",
+        "array"
+      ],
+      [
+        "ref",
+        "r",
+        "saved"
+      ],
+      [
+        "select",
+        "z",
+        "r",
+        4
+      ],
+      [
+        "expr",
+        "e",
+        "z",
+        ""
+      ]
+    ],
+    "target": "e"
+  },
+  {
+    "name": "array-root-64",
+    "ops": [
+      [
+        "array",
+        "a",
+        64
+      ],
+      [
+        "expr",
+        "e",
+        "a",
+        "memory"
+      ]
+    ],
+    "target": "e"
+  },
+  {
+    "name": "multiple-arrays",
+    "ops": [
+      [
+        "array",
+        "a",
+        32
+      ],
+      [
+        "array",
+        "b",
+        64
+      ],
+      [
+        "select",
+        "a0",
+        "a",
+        0
+      ],
+      [
+        "select",
+        "b0",
+        "b",
+        0
+      ],
+      [
+        "bvadd",
+        "z",
+        "a0",
+        "b0"
+      ],
+      [
+        "expr",
+        "e",
+        "z",
+        ""
+      ]
+    ],
+    "target": "e"
+  },
+  {
+    "name": "unconfigured",
+    "ops": [
+      [
+        "bv",
+        "x",
+        "1",
+        8
+      ],
+      [
+        "expr",
+        "e",
+        "x",
+        ""
+      ]
+    ],
+    "target": "e",
+    "unconfigured": true
+  },
+  {
+    "name": "comments",
+    "ops": [
+      [
+        "bv",
+        "x",
+        "42",
+        8
+      ],
+      [
+        "expr",
+        "e",
+        "x",
+        ""
+      ]
+    ],
+    "target": "e"
+  },
+  {
+    "name": "comments",
+    "ops": [
+      [
+        "bv",
+        "x",
+        "42",
+        8
+      ],
+      [
+        "expr",
+        "e",
+        "x",
+        "hello"
+      ]
+    ],
+    "target": "e"
+  },
+  {
+    "name": "comments",
+    "ops": [
+      [
+        "bv",
+        "x",
+        "42",
+        8
+      ],
+      [
+        "expr",
+        "e",
+        "x",
+        "註解🙂\nnext\u0000line"
+      ]
+    ],
+    "target": "e"
+  },
+  {
+    "name": "program-aarch64-False-0",
+    "ops": [],
+    "target": "e",
+    "arch": "aarch64",
+    "thumb": false,
+    "code": [
+      "20040091",
+      "000001ca"
+    ],
+    "register": "x0",
+    "mode": 0
+  },
+  {
+    "name": "program-aarch64-False-1",
+    "ops": [],
+    "target": "e",
+    "arch": "aarch64",
+    "thumb": false,
+    "code": [
+      "20040091",
+      "000001ca"
+    ],
+    "register": "x0",
+    "mode": 1
+  },
+  {
+    "name": "program-aarch64-False-2",
+    "ops": [],
+    "target": "e",
+    "arch": "aarch64",
+    "thumb": false,
+    "code": [
+      "20040091",
+      "000001ca"
+    ],
+    "register": "x0",
+    "mode": 2
+  },
+  {
+    "name": "program-arm32-False-0",
+    "ops": [],
+    "target": "e",
+    "arch": "arm32",
+    "thumb": false,
+    "code": [
+      "051080e2",
+      "002021e0"
+    ],
+    "register": "r2",
+    "mode": 0
+  },
+  {
+    "name": "program-arm32-False-1",
+    "ops": [],
+    "target": "e",
+    "arch": "arm32",
+    "thumb": false,
+    "code": [
+      "051080e2",
+      "002021e0"
+    ],
+    "register": "r2",
+    "mode": 1
+  },
+  {
+    "name": "program-arm32-False-2",
+    "ops": [],
+    "target": "e",
+    "arch": "arm32",
+    "thumb": false,
+    "code": [
+      "051080e2",
+      "002021e0"
+    ],
+    "register": "r2",
+    "mode": 2
+  },
+  {
+    "name": "program-arm32-True-0",
+    "ops": [],
+    "target": "e",
+    "arch": "arm32",
+    "thumb": true,
+    "code": [
+      "0130",
+      "4040"
+    ],
+    "register": "r0",
+    "mode": 0
+  },
+  {
+    "name": "program-arm32-True-1",
+    "ops": [],
+    "target": "e",
+    "arch": "arm32",
+    "thumb": true,
+    "code": [
+      "0130",
+      "4040"
+    ],
+    "register": "r0",
+    "mode": 1
+  },
+  {
+    "name": "program-arm32-True-2",
+    "ops": [],
+    "target": "e",
+    "arch": "arm32",
+    "thumb": true,
+    "code": [
+      "0130",
+      "4040"
+    ],
+    "register": "r0",
+    "mode": 2
+  }
+]

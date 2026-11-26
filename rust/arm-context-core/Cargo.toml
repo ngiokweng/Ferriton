@@ -14,3 +14,4 @@ ferriton-ast-foundation-core = { path = "../ast-foundation-core" }
 ferriton-modes-core = { path = "../modes-core" }
 ferriton-numeric-core = { path = "../numeric-core" }
 num-bigint = "0.4"
+ferriton-symbolic-variable-core = { path = "../symbolic-variable-core" }

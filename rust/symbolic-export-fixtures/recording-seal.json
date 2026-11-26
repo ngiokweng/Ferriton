@@ -1,0 +1,11 @@
+{
+  "cases": 1375,
+  "native_repeats": 2,
+  "sha256": {
+    "rust/symbolic-export-unit/cases.jsonl": "b1bae5c72e62b564e4af4e47609b6de7130cff52e0a25ca722692dc994553972",
+    "rust/symbolic-export-unit/recorded-from.json": "5531f6b0af610629fa5a43b5084622ac76d994df0b270eda482c58438301c112",
+    "rust/reference/symbolic_export.py": "2518f902fe8bd9674b9227207b7322c5f604a3d1564c4457e9e3cf409c49fa37",
+    "rust/symbolic-export-fixtures/programs.json": "65586e8ac3dca5756f69aab570044036c4c3e6e6db354d7415aca90fe99989ef",
+    "rust/symbolic-export-fixtures/inputs.jsonl": "afda6cf4b6b1366fd401dd8c0bf21d7294d53915a0581b94940aed69374bce2e"
+  }
+}

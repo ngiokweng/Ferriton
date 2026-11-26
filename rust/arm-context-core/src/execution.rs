@@ -27,6 +27,12 @@ mod fields;
 #[path = "execution_memory.rs"]
 mod memory;
 
+#[path = "execution_system.rs"]
+mod system;
+
+#[path = "execution_simd.rs"]
+mod simd;
+
 /// Native faults for the currently supported execution domain.
 pub type ExecutionFault = NopFault;
 
@@ -109,21 +115,26 @@ impl ArmContext {
         } else {
             42
         };
-        if arch == Architecture::Arm32 && kind != 0 && kind != nop {
+        let vector = arch == Architecture::Aarch64 && simd::handles(live, kind)?;
+        // Capstone decodes UDF, while native ARM dispatch reports FAULT_UD after common IR.
+        let undefined_arm = arch == Architecture::Arm32 && kind == 232;
+        if arch == Architecture::Arm32 && kind != 0 && kind != nop && !undefined_arm {
             self.validate_arm32_operands(live, kind)?;
             self.pre_execution_ir(live)?;
             self.arm32_execution(live, kind)?;
             self.post_execution_ir(live)?;
             return Ok(ExecutionFault::NoFault);
         }
-        if kind != 0 && kind != nop {
+        if kind != 0 && kind != nop && !undefined_arm {
             if arch != Architecture::Aarch64
-                || !(bitops::supports(kind)
+                || !(vector
+                    || bitops::supports(kind)
                     || arithmetic::supports(kind)
                     || select::supports(kind)
                     || comparison::supports(kind)
                     || fields::supports(kind)
                     || memory::supports(kind)
+                    || system::supports(kind)
                     || matches!(
                         kind,
                         6 | 16
@@ -151,7 +162,9 @@ impl ArmContext {
             {
                 return Err(OUTSIDE.into());
             }
-            if bitops::supports(kind) {
+            if vector {
+                self.validate_simd_operands(live, kind)?;
+            } else if bitops::supports(kind) {
                 self.validate_bitops_operands(live, kind)?;
             } else if arithmetic::supports(kind) {
                 self.validate_arithmetic_operands(live, kind)?;
@@ -163,16 +176,25 @@ impl ArmContext {
                 self.validate_field_operands(live, kind)?;
             } else if memory::supports(kind) {
                 self.validate_memory_operands(live, kind)?;
+            } else if system::supports(kind) {
+                self.validate_system_operands(live, kind)?;
             } else {
                 self.validate_integer_operands(live, kind)?;
             }
         }
         self.pre_execution_ir(live)?;
-        if kind == 0 {
+        // The native ISA owns this latch; a nested callback execution can replace it.
+        // Pre-IR callbacks run before the outer instruction resets the latch.
+        self.state_mut()?.aarch64_fault = ExecutionFault::NoFault;
+        if kind == 0 || undefined_arm {
+            self.state_mut()?.aarch64_fault = ExecutionFault::UndefinedInstruction;
             self.post_execution_ir(live)?;
             return Ok(ExecutionFault::UndefinedInstruction);
         }
-        if kind != nop {
+        let mut advance = true;
+        if vector {
+            advance = self.simd_live(live, kind)?;
+        } else if kind != nop {
             match kind {
                 kind if bitops::supports(kind) => self.bitops_live(live, kind)?,
                 kind if arithmetic::supports(kind) => self.extended_arithmetic_live(live, kind)?,
@@ -180,6 +202,7 @@ impl ArmContext {
                 kind if comparison::supports(kind) => self.comparison_live(live, kind)?,
                 kind if fields::supports(kind) => self.fields_live(live, kind)?,
                 kind if memory::supports(kind) => self.memory_live(live, kind)?,
+                kind if system::supports(kind) => self.system_live(live, kind)?,
                 6 | 375 | 471 | 482 | 214 | 490 => self.arithmetic_live(live, kind)?,
                 16 | 21 | 22 | 27 | 34 | 35 | 241 | 381 | 383 => {
                     self.controlflow_live(live, kind)?;
@@ -188,11 +211,15 @@ impl ArmContext {
                 _ => self.move_live(live, kind)?,
             }
         }
-        if !matches!(kind, 16 | 21 | 22 | 27 | 34 | 35 | 241 | 381 | 383) {
+        if advance
+            && !matches!(kind, 16 | 21 | 22 | 27 | 34 | 35 | 241 | 381 | 383)
+            && !system::branches(kind)
+        {
             self.execution_pc(live)?;
         }
+        let fault = self.state()?.aarch64_fault;
         self.post_execution_ir(live)?;
-        Ok(ExecutionFault::NoFault)
+        Ok(fault)
     }
 
     fn validate_integer_operands(

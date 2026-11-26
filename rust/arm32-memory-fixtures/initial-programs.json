@@ -1,0 +1,1851 @@
+[
+  {
+    "name": "arm-ldrb-plain",
+    "thumb": false,
+    "assembly": "ldrb r2, [r11]",
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "0020dbe5"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "arm-ldrb-offset",
+    "thumb": false,
+    "assembly": "ldrb r2, [r11, #2]",
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "0220dbe5"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "arm-ldrb-negative",
+    "thumb": false,
+    "assembly": "ldrb r2, [r11, #-2]",
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "02205be5"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "arm-ldrb-pre",
+    "thumb": false,
+    "assembly": "ldrb r2, [r11, #2]!",
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "0220fbe5"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "arm-ldrb-post",
+    "thumb": false,
+    "assembly": "ldrb r2, [r11], #2",
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "0220dbe4"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "arm-ldrb-post-negative",
+    "thumb": false,
+    "assembly": "ldrb r2, [r11], #-2",
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "02205be4"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "arm-ldrb-register",
+    "thumb": false,
+    "assembly": "ldrb r2, [r11, r3]",
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "0320dbe7"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "arm-ldrb-conditional",
+    "thumb": false,
+    "assembly": "ldrbeq r2, [r11, #1]!",
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "0120fb05"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "arm-ldrb-post-reg",
+    "thumb": false,
+    "assembly": "ldrb r2, [r11], r3",
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "0320dbe6"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "arm-ldrh-plain",
+    "thumb": false,
+    "assembly": "ldrh r2, [r11]",
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "b020dbe1"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "arm-ldrh-offset",
+    "thumb": false,
+    "assembly": "ldrh r2, [r11, #2]",
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "b220dbe1"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "arm-ldrh-negative",
+    "thumb": false,
+    "assembly": "ldrh r2, [r11, #-2]",
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "b2205be1"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "arm-ldrh-pre",
+    "thumb": false,
+    "assembly": "ldrh r2, [r11, #2]!",
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "b220fbe1"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "arm-ldrh-post",
+    "thumb": false,
+    "assembly": "ldrh r2, [r11], #2",
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "b220dbe0"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "arm-ldrh-post-negative",
+    "thumb": false,
+    "assembly": "ldrh r2, [r11], #-2",
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "b2205be0"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "arm-ldrh-register",
+    "thumb": false,
+    "assembly": "ldrh r2, [r11, r3]",
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "b3209be1"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "arm-ldrh-conditional",
+    "thumb": false,
+    "assembly": "ldrheq r2, [r11, #1]!",
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "b120fb01"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "arm-ldrh-post-reg",
+    "thumb": false,
+    "assembly": "ldrh r2, [r11], r3",
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "b3209be0"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "arm-ldrsb-plain",
+    "thumb": false,
+    "assembly": "ldrsb r2, [r11]",
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "d020dbe1"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "arm-ldrsb-offset",
+    "thumb": false,
+    "assembly": "ldrsb r2, [r11, #2]",
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "d220dbe1"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "arm-ldrsb-negative",
+    "thumb": false,
+    "assembly": "ldrsb r2, [r11, #-2]",
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "d2205be1"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "arm-ldrsb-pre",
+    "thumb": false,
+    "assembly": "ldrsb r2, [r11, #2]!",
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "d220fbe1"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "arm-ldrsb-post",
+    "thumb": false,
+    "assembly": "ldrsb r2, [r11], #2",
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "d220dbe0"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "arm-ldrsb-post-negative",
+    "thumb": false,
+    "assembly": "ldrsb r2, [r11], #-2",
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "d2205be0"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "arm-ldrsb-register",
+    "thumb": false,
+    "assembly": "ldrsb r2, [r11, r3]",
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "d3209be1"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "arm-ldrsb-conditional",
+    "thumb": false,
+    "assembly": "ldrsbeq r2, [r11, #1]!",
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "d120fb01"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "arm-ldrsb-post-reg",
+    "thumb": false,
+    "assembly": "ldrsb r2, [r11], r3",
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "d3209be0"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "arm-ldrsh-plain",
+    "thumb": false,
+    "assembly": "ldrsh r2, [r11]",
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "f020dbe1"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "arm-ldrsh-offset",
+    "thumb": false,
+    "assembly": "ldrsh r2, [r11, #2]",
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "f220dbe1"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "arm-ldrsh-negative",
+    "thumb": false,
+    "assembly": "ldrsh r2, [r11, #-2]",
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "f2205be1"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "arm-ldrsh-pre",
+    "thumb": false,
+    "assembly": "ldrsh r2, [r11, #2]!",
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "f220fbe1"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "arm-ldrsh-post",
+    "thumb": false,
+    "assembly": "ldrsh r2, [r11], #2",
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "f220dbe0"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "arm-ldrsh-post-negative",
+    "thumb": false,
+    "assembly": "ldrsh r2, [r11], #-2",
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "f2205be0"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "arm-ldrsh-register",
+    "thumb": false,
+    "assembly": "ldrsh r2, [r11, r3]",
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "f3209be1"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "arm-ldrsh-conditional",
+    "thumb": false,
+    "assembly": "ldrsheq r2, [r11, #1]!",
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "f120fb01"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "arm-ldrsh-post-reg",
+    "thumb": false,
+    "assembly": "ldrsh r2, [r11], r3",
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "f3209be0"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "arm-strb-plain",
+    "thumb": false,
+    "assembly": "strb r2, [r11]",
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "0020cbe5"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "arm-strb-offset",
+    "thumb": false,
+    "assembly": "strb r2, [r11, #2]",
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "0220cbe5"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "arm-strb-negative",
+    "thumb": false,
+    "assembly": "strb r2, [r11, #-2]",
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "02204be5"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "arm-strb-pre",
+    "thumb": false,
+    "assembly": "strb r2, [r11, #2]!",
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "0220ebe5"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "arm-strb-post",
+    "thumb": false,
+    "assembly": "strb r2, [r11], #2",
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "0220cbe4"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "arm-strb-post-negative",
+    "thumb": false,
+    "assembly": "strb r2, [r11], #-2",
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "02204be4"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "arm-strb-register",
+    "thumb": false,
+    "assembly": "strb r2, [r11, r3]",
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "0320cbe7"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "arm-strb-conditional",
+    "thumb": false,
+    "assembly": "strbeq r2, [r11, #1]!",
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "0120eb05"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "arm-strh-plain",
+    "thumb": false,
+    "assembly": "strh r2, [r11]",
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "b020cbe1"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "arm-strh-offset",
+    "thumb": false,
+    "assembly": "strh r2, [r11, #2]",
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "b220cbe1"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "arm-strh-negative",
+    "thumb": false,
+    "assembly": "strh r2, [r11, #-2]",
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "b2204be1"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "arm-strh-pre",
+    "thumb": false,
+    "assembly": "strh r2, [r11, #2]!",
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "b220ebe1"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "arm-strh-post",
+    "thumb": false,
+    "assembly": "strh r2, [r11], #2",
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "b220cbe0"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "arm-strh-post-negative",
+    "thumb": false,
+    "assembly": "strh r2, [r11], #-2",
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "b2204be0"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "arm-strh-register",
+    "thumb": false,
+    "assembly": "strh r2, [r11, r3]",
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "b3208be1"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "arm-strh-conditional",
+    "thumb": false,
+    "assembly": "strheq r2, [r11, #1]!",
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "b120eb01"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "arm-ldrd-plain",
+    "thumb": false,
+    "assembly": "ldrd r2, r3, [r11]",
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "d020cbe1"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "arm-ldrd-offset",
+    "thumb": false,
+    "assembly": "ldrd r2, r3, [r11, #8]",
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "d820cbe1"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "arm-ldrd-negative",
+    "thumb": false,
+    "assembly": "ldrd r2, r3, [r11, #-8]",
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "d8204be1"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "arm-ldrd-pre",
+    "thumb": false,
+    "assembly": "ldrd r2, r3, [r11, #8]!",
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "d820ebe1"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "arm-ldrd-post",
+    "thumb": false,
+    "assembly": "ldrd r2, r3, [r11], #8",
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "d820cbe0"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "arm-ldrd-post-negative",
+    "thumb": false,
+    "assembly": "ldrd r2, r3, [r11], #-8",
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "d8204be0"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "arm-ldrd-conditional",
+    "thumb": false,
+    "assembly": "ldrdeq r2, r3, [r11]",
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "d020cb01"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "arm-strd-plain",
+    "thumb": false,
+    "assembly": "strd r2, r3, [r11]",
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "f020cbe1"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "arm-strd-offset",
+    "thumb": false,
+    "assembly": "strd r2, r3, [r11, #8]",
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "f820cbe1"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "arm-strd-negative",
+    "thumb": false,
+    "assembly": "strd r2, r3, [r11, #-8]",
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "f8204be1"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "arm-strd-pre",
+    "thumb": false,
+    "assembly": "strd r2, r3, [r11, #8]!",
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "f820ebe1"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "arm-strd-post",
+    "thumb": false,
+    "assembly": "strd r2, r3, [r11], #8",
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "f820cbe0"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "arm-strd-post-negative",
+    "thumb": false,
+    "assembly": "strd r2, r3, [r11], #-8",
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "f8204be0"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "arm-strd-conditional",
+    "thumb": false,
+    "assembly": "strdeq r2, r3, [r11]",
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "f020cb01"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "arm-exclusive-success",
+    "thumb": false,
+    "assembly": "ldrex r2, [r11]; add r2, r2, #1; strex r0, r2, [r11]; strex r0, r1, [r11]",
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "9f2f9be1",
+          "012082e2",
+          "920f8be1",
+          "910f8be1"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "arm-exclusive-failure",
+    "thumb": false,
+    "assembly": "strex r0, r1, [r11]",
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "910f8be1"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "arm-exclusive-different-address",
+    "thumb": false,
+    "assembly": "ldrex r2, [r11]; add r11, r11, #4; strex r0, r1, [r11]",
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "9f2f9be1",
+          "04b08be2",
+          "910f8be1"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "arm-packet",
+    "thumb": false,
+    "assembly": "ldrsb r2, [r11]; ldrh r3, [r11, #2]; add r2, r2, r3; strh r2, [r11, #8]; strb r2, [r11, #10]",
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "d020dbe1",
+          "b230dbe1",
+          "032082e0",
+          "b820cbe1",
+          "0a20cbe5"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "arm-pair-copy",
+    "thumb": false,
+    "assembly": "ldrd r2, r3, [r11], #8; strd r2, r3, [r11]",
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "d820cbe0",
+          "f020cbe1"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "thumb-ldrb-plain",
+    "thumb": true,
+    "assembly": "ldrb r2, [r11]",
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "9bf80020"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "thumb-ldrb-offset",
+    "thumb": true,
+    "assembly": "ldrb r2, [r11, #2]",
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "9bf80220"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "thumb-ldrb-negative",
+    "thumb": true,
+    "assembly": "ldrb r2, [r11, #-2]",
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "1bf8022c"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "thumb-ldrb-pre",
+    "thumb": true,
+    "assembly": "ldrb r2, [r11, #2]!",
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "1bf8022f"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "thumb-ldrb-post",
+    "thumb": true,
+    "assembly": "ldrb r2, [r11], #2",
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "1bf8022b"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "thumb-ldrb-post-negative",
+    "thumb": true,
+    "assembly": "ldrb r2, [r11], #-2",
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "1bf80229"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "thumb-ldrb-register",
+    "thumb": true,
+    "assembly": "ldrb r2, [r11, r3]",
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "1bf80320"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "thumb-it-ldrb",
+    "thumb": true,
+    "assembly": "it eq; ldrbeq r2, [r11]",
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "08bf",
+          "9bf80020"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "thumb-ldrh-plain",
+    "thumb": true,
+    "assembly": "ldrh r2, [r11]",
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "bbf80020"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "thumb-ldrh-offset",
+    "thumb": true,
+    "assembly": "ldrh r2, [r11, #2]",
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "bbf80220"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "thumb-ldrh-negative",
+    "thumb": true,
+    "assembly": "ldrh r2, [r11, #-2]",
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "3bf8022c"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "thumb-ldrh-pre",
+    "thumb": true,
+    "assembly": "ldrh r2, [r11, #2]!",
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "3bf8022f"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "thumb-ldrh-post",
+    "thumb": true,
+    "assembly": "ldrh r2, [r11], #2",
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "3bf8022b"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "thumb-ldrh-post-negative",
+    "thumb": true,
+    "assembly": "ldrh r2, [r11], #-2",
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "3bf80229"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "thumb-ldrh-register",
+    "thumb": true,
+    "assembly": "ldrh r2, [r11, r3]",
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "3bf80320"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "thumb-it-ldrh",
+    "thumb": true,
+    "assembly": "it eq; ldrheq r2, [r11]",
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "08bf",
+          "bbf80020"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "thumb-ldrsb-plain",
+    "thumb": true,
+    "assembly": "ldrsb r2, [r11]",
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "9bf90020"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "thumb-ldrsb-offset",
+    "thumb": true,
+    "assembly": "ldrsb r2, [r11, #2]",
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "9bf90220"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "thumb-ldrsb-negative",
+    "thumb": true,
+    "assembly": "ldrsb r2, [r11, #-2]",
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "1bf9022c"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "thumb-ldrsb-pre",
+    "thumb": true,
+    "assembly": "ldrsb r2, [r11, #2]!",
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "1bf9022f"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "thumb-ldrsb-post",
+    "thumb": true,
+    "assembly": "ldrsb r2, [r11], #2",
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "1bf9022b"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "thumb-ldrsb-post-negative",
+    "thumb": true,
+    "assembly": "ldrsb r2, [r11], #-2",
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "1bf90229"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "thumb-ldrsb-register",
+    "thumb": true,
+    "assembly": "ldrsb r2, [r11, r3]",
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "1bf90320"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "thumb-it-ldrsb",
+    "thumb": true,
+    "assembly": "it eq; ldrsbeq r2, [r11]",
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "08bf",
+          "9bf90020"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "thumb-ldrsh-plain",
+    "thumb": true,
+    "assembly": "ldrsh r2, [r11]",
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "bbf90020"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "thumb-ldrsh-offset",
+    "thumb": true,
+    "assembly": "ldrsh r2, [r11, #2]",
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "bbf90220"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "thumb-ldrsh-negative",
+    "thumb": true,
+    "assembly": "ldrsh r2, [r11, #-2]",
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "3bf9022c"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "thumb-ldrsh-pre",
+    "thumb": true,
+    "assembly": "ldrsh r2, [r11, #2]!",
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "3bf9022f"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "thumb-ldrsh-post",
+    "thumb": true,
+    "assembly": "ldrsh r2, [r11], #2",
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "3bf9022b"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "thumb-ldrsh-post-negative",
+    "thumb": true,
+    "assembly": "ldrsh r2, [r11], #-2",
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "3bf90229"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "thumb-ldrsh-register",
+    "thumb": true,
+    "assembly": "ldrsh r2, [r11, r3]",
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "3bf90320"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "thumb-it-ldrsh",
+    "thumb": true,
+    "assembly": "it eq; ldrsheq r2, [r11]",
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "08bf",
+          "bbf90020"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "thumb-strb-plain",
+    "thumb": true,
+    "assembly": "strb r2, [r11]",
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "8bf80020"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "thumb-strb-offset",
+    "thumb": true,
+    "assembly": "strb r2, [r11, #2]",
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "8bf80220"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "thumb-strb-negative",
+    "thumb": true,
+    "assembly": "strb r2, [r11, #-2]",
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "0bf8022c"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "thumb-strb-pre",
+    "thumb": true,
+    "assembly": "strb r2, [r11, #2]!",
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "0bf8022f"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "thumb-strb-post",
+    "thumb": true,
+    "assembly": "strb r2, [r11], #2",
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "0bf8022b"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "thumb-strb-post-negative",
+    "thumb": true,
+    "assembly": "strb r2, [r11], #-2",
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "0bf80229"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "thumb-strb-register",
+    "thumb": true,
+    "assembly": "strb r2, [r11, r3]",
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "0bf80320"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "thumb-it-strb",
+    "thumb": true,
+    "assembly": "it eq; strbeq r2, [r11]",
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "08bf",
+          "8bf80020"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "thumb-strh-plain",
+    "thumb": true,
+    "assembly": "strh r2, [r11]",
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "abf80020"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "thumb-strh-offset",
+    "thumb": true,
+    "assembly": "strh r2, [r11, #2]",
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "abf80220"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "thumb-strh-negative",
+    "thumb": true,
+    "assembly": "strh r2, [r11, #-2]",
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "2bf8022c"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "thumb-strh-pre",
+    "thumb": true,
+    "assembly": "strh r2, [r11, #2]!",
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "2bf8022f"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "thumb-strh-post",
+    "thumb": true,
+    "assembly": "strh r2, [r11], #2",
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "2bf8022b"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "thumb-strh-post-negative",
+    "thumb": true,
+    "assembly": "strh r2, [r11], #-2",
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "2bf80229"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "thumb-strh-register",
+    "thumb": true,
+    "assembly": "strh r2, [r11, r3]",
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "2bf80320"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "thumb-it-strh",
+    "thumb": true,
+    "assembly": "it eq; strheq r2, [r11]",
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "08bf",
+          "abf80020"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "thumb-ldrd-plain",
+    "thumb": true,
+    "assembly": "ldrd r2, r3, [r11]",
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "dbe90023"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "thumb-ldrd-offset",
+    "thumb": true,
+    "assembly": "ldrd r2, r3, [r11, #8]",
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "dbe90223"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "thumb-ldrd-negative",
+    "thumb": true,
+    "assembly": "ldrd r2, r3, [r11, #-8]",
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "5be90223"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "thumb-ldrd-pre",
+    "thumb": true,
+    "assembly": "ldrd r2, r3, [r11, #8]!",
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "fbe90223"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "thumb-ldrd-post",
+    "thumb": true,
+    "assembly": "ldrd r2, r3, [r11], #8",
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "fbe80223"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "thumb-ldrd-post-negative",
+    "thumb": true,
+    "assembly": "ldrd r2, r3, [r11], #-8",
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "7be80223"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "thumb-strd-plain",
+    "thumb": true,
+    "assembly": "strd r2, r3, [r11]",
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "cbe90023"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "thumb-strd-offset",
+    "thumb": true,
+    "assembly": "strd r2, r3, [r11, #8]",
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "cbe90223"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "thumb-strd-negative",
+    "thumb": true,
+    "assembly": "strd r2, r3, [r11, #-8]",
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "4be90223"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "thumb-strd-pre",
+    "thumb": true,
+    "assembly": "strd r2, r3, [r11, #8]!",
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "ebe90223"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "thumb-strd-post",
+    "thumb": true,
+    "assembly": "strd r2, r3, [r11], #8",
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "ebe80223"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "thumb-strd-post-negative",
+    "thumb": true,
+    "assembly": "strd r2, r3, [r11], #-8",
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "6be80223"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "thumb-exclusive-success",
+    "thumb": true,
+    "assembly": "ldrex r2, [r11]; add r2, r2, #1; strex r0, r2, [r11]; strex r0, r1, [r11]",
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "5be8002f",
+          "02f10102",
+          "4be80020",
+          "4be80010"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "thumb-exclusive-failure",
+    "thumb": true,
+    "assembly": "strex r0, r1, [r11]",
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "4be80010"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "thumb-exclusive-different-address",
+    "thumb": true,
+    "assembly": "ldrex r2, [r11]; add r11, r11, #4; strex r0, r1, [r11]",
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "5be8002f",
+          "0bf1040b",
+          "4be80010"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "thumb-packet",
+    "thumb": true,
+    "assembly": "ldrsb r2, [r11]; ldrh r3, [r11, #2]; add r2, r2, r3; strh r2, [r11, #8]; strb r2, [r11, #10]",
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "9bf90020",
+          "bbf80230",
+          "1a44",
+          "abf80820",
+          "8bf80a20"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "thumb-pair-copy",
+    "thumb": true,
+    "assembly": "ldrd r2, r3, [r11], #8; strd r2, r3, [r11]",
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "fbe80223",
+          "cbe90023"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "arm-false-exclusive-load",
+    "thumb": false,
+    "assembly": "ldrexeq r2, [r11]; strex r0, r1, [r11]",
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "9f2f9b01",
+          "910f8be1"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "arm-false-exclusive-store",
+    "thumb": false,
+    "assembly": "ldrex r2, [r11]; strexeq r0, r1, [r11]; strex r0, r1, [r11]",
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "9f2f9be1",
+          "910f8b01",
+          "910f8be1"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "arm-narrow-base-overlap",
+    "thumb": false,
+    "assembly": "ldrb r11, [r11], #1",
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "01b0dbe4"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "arm-pair-register-post",
+    "thumb": false,
+    "assembly": "strd r2, r3, [r11], r1",
+    "blocks": [
+      {
+        "address": 16384,
+        "code": [
+          "f1208be0"
+        ]
+      }
+    ]
+  }
+]

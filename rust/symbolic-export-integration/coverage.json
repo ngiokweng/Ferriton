@@ -1,0 +1,36 @@
+{
+  "passed": true,
+  "fixture_programs": 97,
+  "structured_requests": 2352,
+  "native_error_messages": [
+    "AssertNode::init(): Must take a logical node as argument.",
+    "Context::checkLifting(): Lifting engine is undefined, you should define an architecture first.",
+    "SymbolicEngine::sliceExpressions(): expr cannot be null.",
+    "TritonContext::liftToSMT(): Invalid number of arguments"
+  ],
+  "independent_python_integer_checks": 32,
+  "independent_arm_program_python_checks": 36,
+  "public_arm_routes": [
+    "aarch64",
+    "arm32",
+    "thumb"
+  ],
+  "starting_representations": [
+    0,
+    1,
+    2
+  ],
+  "comment_flags": [
+    false,
+    true
+  ],
+  "assertion_flags": [
+    false,
+    true
+  ],
+  "repeat_sequence": [
+    "python",
+    "smt",
+    "python"
+  ]
+}

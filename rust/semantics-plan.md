@@ -1,5 +1,10 @@
 # ARM execution semantics migration plan
 
+Current checkpoint: Context concolic replay and path inspection is complete
+under ADR-129. [Checkpoint](concolic-unit/CHECKPOINT.md) and
+[validation](concolic-integration/validation.json) contain current results.
+Whole-library migration remains open; retain capability-sized delivery.
+
 Current delivery granularity and test cadence are governed by
 [ADR-112](DECISIONS.md#adr-112-deliver-capabilities-and-test-by-impact) and
 [delivery-plan.md](delivery-plan.md). The dependency analysis below remains
@@ -8,9 +13,14 @@ Use [MAP.md](MAP.md) for current state and capability claims.
 F1 integer data flow (ADR-113) and F2 conditional execution paths (ADR-114)
 and F3 ARM32/Thumb program execution (ADR-115) are complete. F4a AArch64 bit manipulation programs (ADR-116) is also complete. Other F4
 instruction families remain open; see the
-[latest checkpoint](arm-field-unit/CHECKPOINT.md). F4b arithmetic (ADR-117) and F4c conditional selection (ADR-118) are complete. F4d conditional comparison (ADR-119) and F4e ARM32/Thumb integer programs (ADR-120) are complete.
+[latest checkpoint](aarch64-simd-unit/CHECKPOINT.md). F4b arithmetic (ADR-117) and F4c conditional selection (ADR-118) are complete. F4d conditional comparison (ADR-119) and F4e ARM32/Thumb integer programs (ADR-120) are complete.
 
 F4f field parsing/packing (ADR-121) is complete across both ARM architectures.
+
+F4g memory (ADR-122) and F4h system/authenticated control (ADR-123) are complete.
+F4i native AArch64 SIMD (ADR-124) is complete. All 175 native dispatch IDs
+have Rust routes; the checkpoint states finite form/source limits. Remaining
+ARM32/Thumb capabilities are subject to the next inventory.
 
 Planning checkpoint: 2026-11-21. Scope expansion is accepted by the user in
 [ADR-005](DECISIONS.md); the plan and first unit were approved in ADR-006.
@@ -192,3 +202,6 @@ gate/test results remain historical; they are not represented as newly executed.
 F4g is complete under ADR-122: [AArch64 memory programs](aarch64-memory-unit/CHECKPOINT.md).
 Continue AArch64 system/control/authentication and SIMD before further ARM32,
 using one capability claim under ADR-112.
+
+F4j is complete under ADR-125: [ARM32 packet memory and exclusive updates](arm32-memory-unit/CHECKPOINT.md).
+AArch64 has 175/175 native handler routes; ARM32 has 77/92. Remaining forms and handler limits are recorded in the current MAP.

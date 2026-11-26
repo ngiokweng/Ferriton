@@ -1,0 +1,5 @@
+{
+  "passed": true,
+  "independent_checks": 1392,
+  "scope": "Integer sign/zero extension, byte packet stores, pair-copy bytes, repeated exclusive updates and conditional register post-index arithmetic; sealed native recordings only, no Rust results."
+}

@@ -129,13 +129,13 @@ impl ArmContext {
         Ok(Some(predicate))
     }
 
-    fn branch_register_live(
+    pub(super) fn branch_register_live(
         &mut self,
         live: &mut LiveInstruction<'_>,
         kind: u32,
     ) -> Result<(), String> {
         let pc = self.register("pc")?;
-        let call = matches!(kind, 21 | 22);
+        let call = matches!(kind, 21..=26);
         let source = if kind == 241 && live.edit(|i| i.operands().is_empty())? {
             OperandWrapper::from_register(&self.register("x30")?)
         } else {
@@ -150,7 +150,15 @@ impl ArmContext {
         let mnemonic = match kind {
             21 => "BL",
             22 => "BLR",
+            23 => "BLRAA",
+            24 => "BLRAAZ",
+            25 => "BLRAB",
+            26 => "BLRABZ",
             27 => "BR",
+            28 => "BRAA",
+            29 => "BRAAZ",
+            30 => "BRAB",
+            31 => "BRABZ",
             _ => "RET",
         };
         let link = if let Some(next) = next {

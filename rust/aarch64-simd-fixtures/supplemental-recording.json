@@ -1,0 +1,7 @@
+{
+  "initial_cases": 9883,
+  "added_cases": 768,
+  "initial_sha256": "d2d852489732c8db1e3db2844bd7a94bb7dc58ef25c491cbcd5f2dfa704defbf",
+  "native_repeat_matches": 10651,
+  "reason": "Native writes use parent q-registers; add actual publication failure and live-base callback cases."
+}

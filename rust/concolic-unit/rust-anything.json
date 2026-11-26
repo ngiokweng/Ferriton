@@ -1,0 +1,35 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "C:\\Users\\Administrator\\Desktop\\A\\github\\Ferriton\\rust\\reference",
+  "unit": "concolic.py",
+  "language": "python",
+  "kind": "pyo3",
+  "crate_name": "ferriton-concolic",
+  "exports": [
+    {
+      "name": "scenario",
+      "file": "concolic.py",
+      "line": 11,
+      "params": [
+        {
+          "name": "request",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    }
+  ],
+  "classes": [],
+  "js_only": [],
+  "size_sources": [
+    "../oracle-native/triton-pinned/src/libtriton/context/context.cpp",
+    "../oracle-native/triton-pinned/src/libtriton/engines/symbolic/symbolicEngine.cpp",
+    "../oracle-native/triton-pinned/src/libtriton/engines/symbolic/pathManager.cpp"
+  ]
+}

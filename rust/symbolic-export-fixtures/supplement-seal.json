@@ -1,0 +1,16 @@
+{
+  "initial_cases": 1375,
+  "supplemental_cases": 1399,
+  "native_repeats": 2,
+  "original_cases_exact_prefix": true,
+  "sha256": {
+    "rust/symbolic-export-unit/cases.jsonl": "61c19409a3596343968e54d372069d7c7a2ecdb6a9bb93f048ff22ca58d0d83b",
+    "rust/symbolic-export-unit/recorded-from.json": "c542753216dd1e78fc1cef1ab6d4a32613e7f13eea4133e4fd6775af67c1a8df",
+    "rust/reference/symbolic_export_complete.py": "bfaa432400e80d19e1b6d2216a64a8d1048dc25a9001770fb9cc2ddd6c54fe88",
+    "rust/symbolic-export-fixtures/supplement-inputs.jsonl": "d71a55664a0ce4cbd47c8a7855ddc04867702491f3a3d8d3e7228fbe0d74ef90",
+    "rust/symbolic-export-fixtures/native/observe.cpp": "fc863f692e2a874400d58eb6a4161a1a9affd2d2b4a28f7ce5c6093e2e4fa03d",
+    "rust/symbolic-export-fixtures/native/CMakeLists.txt": "63abf1361b603736eb94e7a3df47e8bfc9bb0f984fe1804ec74aad4cfa11a9c0",
+    "rust/symbolic-export-fixtures/native-build/Release/_symbolic_export_oracle.pyd": "c6c9368844c716e4c9e9567167eb73c7399cba4f2715639fc6eb60d4bedf5443",
+    "rust/oracle-native/triton-507-build/src/libtriton/Release/triton.dll": "1aab167d882f40eefcd1d958cc7252453d37d33caaeec07bb766d2a6dc24df62"
+  }
+}
