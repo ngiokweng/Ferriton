@@ -1,6 +1,29 @@
 # Triton Rust port map
 
-## Current checkpoint: Complete Synthesis (ADR-141, 2026-11-27)
+## Current checkpoint: Complete LLVM conversion and simplification (ADR-142, 2026-11-27)
+
+The approved [complete LLVM module](llvm-plan.md) is delivered: forward/reverse
+converters, direct value/module APIs, persistent state, O3, stream/expression
+exports and owner/scoped ARM Context integration. [Checkpoint](llvm-unit/CHECKPOINT.md),
+[implementation/build contracts](research/llvm-implementation.md) and
+[validation](llvm-integration/validation.json) retain the final evidence.
+
+1,481 exact new cases, 282 direct API scenarios, three original enabled LLVM
+tests, three ARM producer/consumer programs, 14/14 gate, four clean shadows
+and eight affected gates pass. All eight LLVM/Z3/Bitwuzla combinations and
+workspace fmt/check/Clippy, 1,363 tests and Debug/Release builds pass.
+All 345,285 retained cases match; the final native/Rust replay totals
+346,766 cases across 87 adapters with current source/recording/DLL pins.
+
+The full bridge corpus measures 404.044 microseconds native versus 179.918
+microseconds Rust per call (2.246x). LLVM 20.1.8 remains a native dependency;
+Inkwell 0.11.0 links its dynamic C API. The `llvm` feature defaults off,
+independent of SMT. Production uses no Python/original fallback. Native
+undefined inputs, Windows-only validation and existing ISA/ownership limits
+are documented in the checkpoint. Whole-library migration remains incomplete.
+Claim `codex-llvm-2026-11-27` is closed; no next module is claimed.
+
+## Previous checkpoint: Complete Synthesis (ADR-141, 2026-11-27)
 
 The approved [Synthesis module](synthesis-plan.md) is delivered: direct engine,
 result/entry types, all 760 original oracle samples, unary/binary/constant/opaque

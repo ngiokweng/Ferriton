@@ -1,0 +1,1 @@
+define <2 x i8> @f(<2 x i8> %x) { entry: ret <2 x i8> %x }

@@ -1,0 +1,34 @@
+{
+  "disabled": {
+    "passed": true,
+    "passed_tests": 579
+  },
+  "llvm": {
+    "passed": true,
+    "passed_tests": 581
+  },
+  "z3": {
+    "passed": true,
+    "passed_tests": 583
+  },
+  "bitwuzla": {
+    "passed": true,
+    "passed_tests": 582
+  },
+  "llvm-z3": {
+    "passed": true,
+    "passed_tests": 585
+  },
+  "llvm-bitwuzla": {
+    "passed": true,
+    "passed_tests": 584
+  },
+  "z3-bitwuzla": {
+    "passed": true,
+    "passed_tests": 583
+  },
+  "llvm-z3-bitwuzla": {
+    "passed": true,
+    "passed_tests": 585
+  }
+}

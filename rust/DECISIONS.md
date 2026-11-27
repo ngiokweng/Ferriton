@@ -1,12 +1,37 @@
 # Decisions
 
+## ADR-142: Port the complete LLVM conversion and simplification module
+
+Status: complete (2026-11-27); claim `codex-llvm-2026-11-27` closed.
+
+The user approved the [complete module plan](llvm-plan.md). Both direct
+converters, persistent state, lifter, O3, nullable reverse results and
+owner/scoped ARM Context integration are delivered together under ADR-137.
+The optional default-off feature uses matching LLVM 20.1.8 and Inkwell
+0.11.0. Rust links dynamic LLVM-C to avoid mixing the SDK static MT CRT
+with Rust; the isolated enabled reference uses MT static libraries.
+[Implementation/build contracts](research/llvm-implementation.md) record
+this resolved build choice and the native-defined compatibility boundary.
+
+[Checkpoint](llvm-unit/CHECKPOINT.md) and [validation](llvm-integration/validation.json):
+1,481 exact new cases, 282 direct API scenarios, three enabled original tests,
+three ARM programs, 14/14 gate, four clean shadows, eight affected gates and
+eight backend feature configurations pass. Workspace fmt/check/Clippy,
+1,363 tests and Debug/Release builds pass. All 345,285 retained cases match;
+the complete native/Rust replay is 346,766 across 87 adapters. Existing
+sources, recordings, receipts and dependency pins remain intact. The full
+bridge corpus measures 404.044 microseconds native versus 179.918 microseconds
+Rust per call (2.246x); this is not an application-speed claim. No source
+activation, known difference, tolerance or original fallback is introduced.
+The module is complete; no next module is claimed.
+
 Active migration cadence:
 [ADR-137](#adr-137-port-complete-modules-as-large-migration-units) and
 [delivery-plan.md](delivery-plan.md), retaining ADR-112's test-impact cadence.
 Earlier per-API and smaller capability checkpoints are historical where
 superseded by ADR-137; behavior contracts still apply.
 
-Latest completed module: [Synthesis / ADR-141](synthesis-unit/CHECKPOINT.md).
+Latest completed module: [LLVM / ADR-142](llvm-unit/CHECKPOINT.md).
 
 ## ADR-001: Rust library and architecture scope
 

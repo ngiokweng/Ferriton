@@ -8,6 +8,7 @@ mod cpu;
 mod execution;
 mod explicit_callbacks;
 mod ir_builder;
+mod llvm;
 mod simplification;
 mod solver;
 mod sparse_memory;

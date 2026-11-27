@@ -8,10 +8,12 @@ description = "ARM32 and AArch64 Context for concrete access and callbacks"
 
 [features]
 default = []
+llvm = ["ferriton-llvm-core/llvm"]
 z3 = ["ferriton-solver-core/z3", "ferriton-synthesis-core/z3"]
 bitwuzla = ["ferriton-solver-core/bitwuzla", "ferriton-synthesis-core/bitwuzla"]
 
 [dependencies]
+ferriton-llvm-core = { path = "../llvm-core" }
 ferriton-synthesis-core = { path = "../synthesis-core" }
 ferriton-solver-core = { path = "../solver-core" }
 ferriton-aarch64-core = { path = "../aarch64-core" }

@@ -1,0 +1,1 @@
+define {i8, i8} @f({i8, i8} %x) { entry: ret {i8, i8} %x }

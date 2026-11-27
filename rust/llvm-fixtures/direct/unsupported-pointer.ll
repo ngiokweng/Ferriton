@@ -1,0 +1,1 @@
+define ptr @f(ptr %p) { entry: ret ptr %p }

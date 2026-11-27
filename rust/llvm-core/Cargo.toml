@@ -1,0 +1,20 @@
+[package]
+name = "ferriton-llvm-core"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.97"
+publish = false
+description = "Triton AST conversion and simplification with a version-matched LLVM backend"
+
+[features]
+default = []
+llvm = ["dep:inkwell"]
+
+[dependencies]
+ferriton-ast-foundation-core = { path = "../ast-foundation-core" }
+ferriton-numeric-core = { path = "../numeric-core" }
+num-bigint = "0.4"
+inkwell = { version = "=0.11.0", optional = true, default-features = false, features = ["llvm20-1-no-llvm-linking"] }
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }

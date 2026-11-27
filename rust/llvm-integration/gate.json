@@ -1,0 +1,75 @@
+{
+  "passed": true,
+  "checks": [
+    {
+      "name": "fmt",
+      "passed": true,
+      "detail": "formatted"
+    },
+    {
+      "name": "clippy",
+      "passed": true,
+      "detail": "no warnings"
+    },
+    {
+      "name": "cargo test",
+      "passed": true,
+      "detail": "passed"
+    },
+    {
+      "name": "unsafe",
+      "passed": true,
+      "detail": "0 unsafe uses, each with a `// SAFETY:` comment"
+    },
+    {
+      "name": "lockfile",
+      "passed": true,
+      "detail": "warning: no Cargo.lock yet; keep the one the build writes, so builds are reproducible"
+    },
+    {
+      "name": "ported",
+      "passed": true,
+      "detail": "nothing in port.rs is `unimplemented!`, `todo!` or only a `panic!`"
+    },
+    {
+      "name": "size",
+      "passed": true,
+      "detail": "373 lines of Rust for 109 lines of Python (3.4x)"
+    },
+    {
+      "name": "literals",
+      "passed": true,
+      "detail": "no recorded values written into the port"
+    },
+    {
+      "name": "tests",
+      "passed": true,
+      "detail": "2 tests, 3 assertions; saved as the baseline once gate passes"
+    },
+    {
+      "name": "error cases",
+      "passed": true,
+      "detail": "each of the 1 functions that fail in the original has a recorded failing case"
+    },
+    {
+      "name": "panics",
+      "passed": true,
+      "detail": "no unwrap, expect or panic where the original returns an error"
+    },
+    {
+      "name": "build",
+      "passed": true,
+      "detail": "built C:\\Users\\Administrator\\Desktop\\A\\github\\Ferriton\\rust\\llvm-unit\\python\\ferriton_llvm"
+    },
+    {
+      "name": "api",
+      "passed": true,
+      "detail": "exports scenario"
+    },
+    {
+      "name": "behavior",
+      "passed": true,
+      "detail": "1481/1481 recorded cases match"
+    }
+  ]
+}

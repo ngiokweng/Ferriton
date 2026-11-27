@@ -1,6 +1,41 @@
 # Handoff
 
-## Latest completed handoff: Complete Synthesis (ADR-141, 2026-11-27)
+## Latest completed handoff: Complete LLVM conversion and simplification (ADR-142, 2026-11-27)
+
+The complete approved LLVM module is delivered. Claim
+`codex-llvm-2026-11-27` is closed; no next module is claimed.
+See [checkpoint](llvm-unit/CHECKPOINT.md), [plan](llvm-plan.md),
+[implementation/build contracts](research/llvm-implementation.md) and
+[validation](llvm-integration/validation.json). Both direct converters,
+persistent modules/name caches, target-independent O3, stream/expression
+exports and owner/scoped ARM Context callers reuse the existing AST/registry.
+Reverse results preserve native top-level null with `Option<NodeHandle>`.
+
+1,481/1,481 new cases, 14/14 gate, four clean shadow modes, eight affected
+gates and all eight LLVM/Z3/Bitwuzla configurations pass. Workspace
+fmt/check/Clippy, 1,363 tests and Debug/Release builds pass. The independent
+native/Rust replay totals 346,766 across 87 adapters, including all 345,285
+retained cases. The 10,306-file baseline, original 958-case prefix and old
+dependency versions/checksums remain intact. 282 direct API scenarios,
+three enabled original tests (50 actual captured calls) and three real ARM
+producer/conversion/consumer programs complete the contract evidence.
+
+The complete bridge corpus is 404.044 microseconds native versus 179.918
+microseconds Rust per call (2.246x). Warmed successful raw/O3/reverse subsets
+are 5.425x/3.287x/2.992x with different case weights. These are scenario/bridge
+measurements; no application-speed claim or source activation is made.
+
+Production defaults to LLVM off and has no Python/original fallback.
+Dot-source `llvm-fixtures/dev-env.ps1`; run `python rust/llvm-unit/verify.py`.
+Inkwell 0.11.0 uses LLVM 20.1.8 via dynamic LLVM-C; keep the DLL on PATH.
+The isolated original reference uses matching MT static LLVM libraries.
+Historical disabled/SMT oracles, recordings and successful verifiers remain
+unchanged. Native uninitialized limbs, nested null dereferences and invalid
+zero-width LLVM construction remain outside defined compatibility. Other
+platforms, general control-flow lifting, JIT and whole-library migration
+remain outside this module. Continue only with another authorized module.
+
+## Previous handoff: Complete Synthesis (ADR-141, 2026-11-27)
 
 The complete approved Synthesis module is delivered. Claim
 `codex-synthesis-2026-11-27` is closed; no next module is claimed.

@@ -1,0 +1,11 @@
+{
+  "cases": 958,
+  "repeat_differences": [],
+  "sha256": {
+    "cases.jsonl": "844fb88a0f4cdbc3b907f4797cad5c04f9d641924dc537fb545e3c2e2bcc1583",
+    "recorded-from.json": "bed1bc2ad354659f5c44cb4a731d36d22b8160d868ea7fa5322876681c1f1cdf",
+    "rust-anything.json": "fcae8289aefacba5b2a6cf7e647e03828e5815b242863e4942ea990604a1969a",
+    "src/lib.rs": "26a1537855ac549fb6bff93f74ec2b632c6ebf4c33d74f3dcf0f68cdee283062",
+    "build.rs": "619d6658e2e4e542a13fb43d8ccbc9403567002142b21f2bcc84c8d7a41eca50"
+  }
+}

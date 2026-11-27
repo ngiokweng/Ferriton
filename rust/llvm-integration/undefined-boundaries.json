@@ -1,0 +1,113 @@
+{
+  "passed": true,
+  "classification": "C++ uninitialized arr64 limb reads for widths >64 not divisible by 64; no defined output contract",
+  "source": "rust/oracle-native/triton-pinned/src/libtriton/ast/llvm/tritonToLLVM.cpp:283",
+  "runs": [
+    {
+      "width": 65,
+      "runs": [
+        {
+          "exit": 0,
+          "stdout": "{\"input_before\":{\"text\":\"(_ bv1 65)\",\"value\":\"1\",\"hash\":\"43815030890390664214109345280920723950774605410700063516439439944241307476661054038873650435120466713790564392377098329\",\"level\":2,\"width\":65,\"type\":139,\"symbolized\":false,\"logical\":false,\"variable_ids\":[]},\"input_after\":{\"text\":\"(_ bv1 65)\",\"value\":\"1\",\"hash\":\"43815030890390664214109345280920723950774605410700063516439439944241307476661054038873650435120466713790564392377098329\",\"level\":2,\"width\":65,\"type\":139,\"symbolized\":false,\"logical\":false,\"variable_ids\":[]},\"ir\":\"; ModuleID = 'tritonModule'\\nsource_filename = \\\"tritonModule\\\"\\n\\ndefine i65 @__triton() {\\nentry:\\n  ret i65 1\\n}\\n\",\"output\":null,\"values_after\":[],\"live_ids\":[],\"next_id\":0,\"updated_values\":[]}\n",
+          "stderr": ""
+        },
+        {
+          "exit": 0,
+          "stdout": "{\"input_before\":{\"text\":\"(_ bv1 65)\",\"value\":\"1\",\"hash\":\"43815030890390664214109345280920723950774605410700063516439439944241307476661054038873650435120466713790564392377098329\",\"level\":2,\"width\":65,\"type\":139,\"symbolized\":false,\"logical\":false,\"variable_ids\":[]},\"input_after\":{\"text\":\"(_ bv1 65)\",\"value\":\"1\",\"hash\":\"43815030890390664214109345280920723950774605410700063516439439944241307476661054038873650435120466713790564392377098329\",\"level\":2,\"width\":65,\"type\":139,\"symbolized\":false,\"logical\":false,\"variable_ids\":[]},\"ir\":\"; ModuleID = 'tritonModule'\\nsource_filename = \\\"tritonModule\\\"\\n\\ndefine i65 @__triton() {\\nentry:\\n  ret i65 1\\n}\\n\",\"output\":null,\"values_after\":[],\"live_ids\":[],\"next_id\":0,\"updated_values\":[]}\n",
+          "stderr": ""
+        },
+        {
+          "exit": 0,
+          "stdout": "{\"input_before\":{\"text\":\"(_ bv1 65)\",\"value\":\"1\",\"hash\":\"43815030890390664214109345280920723950774605410700063516439439944241307476661054038873650435120466713790564392377098329\",\"level\":2,\"width\":65,\"type\":139,\"symbolized\":false,\"logical\":false,\"variable_ids\":[]},\"input_after\":{\"text\":\"(_ bv1 65)\",\"value\":\"1\",\"hash\":\"43815030890390664214109345280920723950774605410700063516439439944241307476661054038873650435120466713790564392377098329\",\"level\":2,\"width\":65,\"type\":139,\"symbolized\":false,\"logical\":false,\"variable_ids\":[]},\"ir\":\"; ModuleID = 'tritonModule'\\nsource_filename = \\\"tritonModule\\\"\\n\\ndefine i65 @__triton() {\\nentry:\\n  ret i65 1\\n}\\n\",\"output\":null,\"values_after\":[],\"live_ids\":[],\"next_id\":0,\"updated_values\":[]}\n",
+          "stderr": ""
+        }
+      ],
+      "distinct_outputs": 1
+    },
+    {
+      "width": 72,
+      "runs": [
+        {
+          "exit": 0,
+          "stdout": "{\"input_before\":{\"text\":\"(_ bv1 72)\",\"value\":\"1\",\"hash\":\"1408419551544994011302560514320094418707863804931929\",\"level\":2,\"width\":72,\"type\":139,\"symbolized\":false,\"logical\":false,\"variable_ids\":[]},\"input_after\":{\"text\":\"(_ bv1 72)\",\"value\":\"1\",\"hash\":\"1408419551544994011302560514320094418707863804931929\",\"level\":2,\"width\":72,\"type\":139,\"symbolized\":false,\"logical\":false,\"variable_ids\":[]},\"ir\":\"; ModuleID = 'tritonModule'\\nsource_filename = \\\"tritonModule\\\"\\n\\ndefine i72 @__triton() {\\nentry:\\n  ret i72 -885443715538058477567\\n}\\n\",\"output\":null,\"values_after\":[],\"live_ids\":[],\"next_id\":0,\"updated_values\":[]}\n",
+          "stderr": ""
+        },
+        {
+          "exit": 0,
+          "stdout": "{\"input_before\":{\"text\":\"(_ bv1 72)\",\"value\":\"1\",\"hash\":\"1408419551544994011302560514320094418707863804931929\",\"level\":2,\"width\":72,\"type\":139,\"symbolized\":false,\"logical\":false,\"variable_ids\":[]},\"input_after\":{\"text\":\"(_ bv1 72)\",\"value\":\"1\",\"hash\":\"1408419551544994011302560514320094418707863804931929\",\"level\":2,\"width\":72,\"type\":139,\"symbolized\":false,\"logical\":false,\"variable_ids\":[]},\"ir\":\"; ModuleID = 'tritonModule'\\nsource_filename = \\\"tritonModule\\\"\\n\\ndefine i72 @__triton() {\\nentry:\\n  ret i72 -1475739525896764129279\\n}\\n\",\"output\":null,\"values_after\":[],\"live_ids\":[],\"next_id\":0,\"updated_values\":[]}\n",
+          "stderr": ""
+        },
+        {
+          "exit": 0,
+          "stdout": "{\"input_before\":{\"text\":\"(_ bv1 72)\",\"value\":\"1\",\"hash\":\"1408419551544994011302560514320094418707863804931929\",\"level\":2,\"width\":72,\"type\":139,\"symbolized\":false,\"logical\":false,\"variable_ids\":[]},\"input_after\":{\"text\":\"(_ bv1 72)\",\"value\":\"1\",\"hash\":\"1408419551544994011302560514320094418707863804931929\",\"level\":2,\"width\":72,\"type\":139,\"symbolized\":false,\"logical\":false,\"variable_ids\":[]},\"ir\":\"; ModuleID = 'tritonModule'\\nsource_filename = \\\"tritonModule\\\"\\n\\ndefine i72 @__triton() {\\nentry:\\n  ret i72 885443715538058477569\\n}\\n\",\"output\":null,\"values_after\":[],\"live_ids\":[],\"next_id\":0,\"updated_values\":[]}\n",
+          "stderr": ""
+        }
+      ],
+      "distinct_outputs": 3
+    },
+    {
+      "width": 127,
+      "runs": [
+        {
+          "exit": 0,
+          "stdout": "{\"input_before\":{\"text\":\"(_ bv1 127)\",\"value\":\"1\",\"hash\":\"43815030890390663625055384462795791411161220978427780772390077353308297009141691025208733384057861911373508361822996569\",\"level\":2,\"width\":127,\"type\":139,\"symbolized\":false,\"logical\":false,\"variable_ids\":[]},\"input_after\":{\"text\":\"(_ bv1 127)\",\"value\":\"1\",\"hash\":\"43815030890390663625055384462795791411161220978427780772390077353308297009141691025208733384057861911373508361822996569\",\"level\":2,\"width\":127,\"type\":139,\"symbolized\":false,\"logical\":false,\"variable_ids\":[]},\"ir\":\"; ModuleID = 'tritonModule'\\nsource_filename = \\\"tritonModule\\\"\\n\\ndefine i127 @__triton() {\\nentry:\\n  ret i127 16251636874778146300758551691265\\n}\\n\",\"output\":null,\"values_after\":[],\"live_ids\":[],\"next_id\":0,\"updated_values\":[]}\n",
+          "stderr": ""
+        },
+        {
+          "exit": 0,
+          "stdout": "{\"input_before\":{\"text\":\"(_ bv1 127)\",\"value\":\"1\",\"hash\":\"43815030890390663625055384462795791411161220978427780772390077353308297009141691025208733384057861911373508361822996569\",\"level\":2,\"width\":127,\"type\":139,\"symbolized\":false,\"logical\":false,\"variable_ids\":[]},\"input_after\":{\"text\":\"(_ bv1 127)\",\"value\":\"1\",\"hash\":\"43815030890390663625055384462795791411161220978427780772390077353308297009141691025208733384057861911373508361822996569\",\"level\":2,\"width\":127,\"type\":139,\"symbolized\":false,\"logical\":false,\"variable_ids\":[]},\"ir\":\"; ModuleID = 'tritonModule'\\nsource_filename = \\\"tritonModule\\\"\\n\\ndefine i127 @__triton() {\\nentry:\\n  ret i127 4409038250348932504949023047681\\n}\\n\",\"output\":null,\"values_after\":[],\"live_ids\":[],\"next_id\":0,\"updated_values\":[]}\n",
+          "stderr": ""
+        },
+        {
+          "exit": 0,
+          "stdout": "{\"input_before\":{\"text\":\"(_ bv1 127)\",\"value\":\"1\",\"hash\":\"43815030890390663625055384462795791411161220978427780772390077353308297009141691025208733384057861911373508361822996569\",\"level\":2,\"width\":127,\"type\":139,\"symbolized\":false,\"logical\":false,\"variable_ids\":[]},\"input_after\":{\"text\":\"(_ bv1 127)\",\"value\":\"1\",\"hash\":\"43815030890390663625055384462795791411161220978427780772390077353308297009141691025208733384057861911373508361822996569\",\"level\":2,\"width\":127,\"type\":139,\"symbolized\":false,\"logical\":false,\"variable_ids\":[]},\"ir\":\"; ModuleID = 'tritonModule'\\nsource_filename = \\\"tritonModule\\\"\\n\\ndefine i127 @__triton() {\\nentry:\\n  ret i127 11482163403473940610787944955905\\n}\\n\",\"output\":null,\"values_after\":[],\"live_ids\":[],\"next_id\":0,\"updated_values\":[]}\n",
+          "stderr": ""
+        }
+      ],
+      "distinct_outputs": 3
+    },
+    {
+      "width": 129,
+      "runs": [
+        {
+          "exit": 0,
+          "stdout": "{\"input_before\":{\"text\":\"(_ bv1 129)\",\"value\":\"1\",\"hash\":\"43815030890390662389942240811888694079060726274286006678417357037970989279140732007575040524050218769674852166571632729\",\"level\":2,\"width\":129,\"type\":139,\"symbolized\":false,\"logical\":false,\"variable_ids\":[]},\"input_after\":{\"text\":\"(_ bv1 129)\",\"value\":\"1\",\"hash\":\"43815030890390662389942240811888694079060726274286006678417357037970989279140732007575040524050218769674852166571632729\",\"level\":2,\"width\":129,\"type\":139,\"symbolized\":false,\"logical\":false,\"variable_ids\":[]},\"ir\":\"; ModuleID = 'tritonModule'\\nsource_filename = \\\"tritonModule\\\"\\n\\ndefine i129 @__triton() {\\nentry:\\n  ret i129 1\\n}\\n\",\"output\":null,\"values_after\":[],\"live_ids\":[],\"next_id\":0,\"updated_values\":[]}\n",
+          "stderr": ""
+        },
+        {
+          "exit": 0,
+          "stdout": "{\"input_before\":{\"text\":\"(_ bv1 129)\",\"value\":\"1\",\"hash\":\"43815030890390662389942240811888694079060726274286006678417357037970989279140732007575040524050218769674852166571632729\",\"level\":2,\"width\":129,\"type\":139,\"symbolized\":false,\"logical\":false,\"variable_ids\":[]},\"input_after\":{\"text\":\"(_ bv1 129)\",\"value\":\"1\",\"hash\":\"43815030890390662389942240811888694079060726274286006678417357037970989279140732007575040524050218769674852166571632729\",\"level\":2,\"width\":129,\"type\":139,\"symbolized\":false,\"logical\":false,\"variable_ids\":[]},\"ir\":\"; ModuleID = 'tritonModule'\\nsource_filename = \\\"tritonModule\\\"\\n\\ndefine i129 @__triton() {\\nentry:\\n  ret i129 1\\n}\\n\",\"output\":null,\"values_after\":[],\"live_ids\":[],\"next_id\":0,\"updated_values\":[]}\n",
+          "stderr": ""
+        },
+        {
+          "exit": 0,
+          "stdout": "{\"input_before\":{\"text\":\"(_ bv1 129)\",\"value\":\"1\",\"hash\":\"43815030890390662389942240811888694079060726274286006678417357037970989279140732007575040524050218769674852166571632729\",\"level\":2,\"width\":129,\"type\":139,\"symbolized\":false,\"logical\":false,\"variable_ids\":[]},\"input_after\":{\"text\":\"(_ bv1 129)\",\"value\":\"1\",\"hash\":\"43815030890390662389942240811888694079060726274286006678417357037970989279140732007575040524050218769674852166571632729\",\"level\":2,\"width\":129,\"type\":139,\"symbolized\":false,\"logical\":false,\"variable_ids\":[]},\"ir\":\"; ModuleID = 'tritonModule'\\nsource_filename = \\\"tritonModule\\\"\\n\\ndefine i129 @__triton() {\\nentry:\\n  ret i129 1\\n}\\n\",\"output\":null,\"values_after\":[],\"live_ids\":[],\"next_id\":0,\"updated_values\":[]}\n",
+          "stderr": ""
+        }
+      ],
+      "distinct_outputs": 1
+    },
+    {
+      "width": 511,
+      "runs": [
+        {
+          "exit": 0,
+          "stdout": "{\"input_before\":{\"text\":\"(_ bv1 511)\",\"value\":\"1\",\"hash\":\"43815030890390664841166787442150497374409995960153583864368191719958306724921796397564587901623976083446959450930657369\",\"level\":2,\"width\":511,\"type\":139,\"symbolized\":false,\"logical\":false,\"variable_ids\":[]},\"input_after\":{\"text\":\"(_ bv1 511)\",\"value\":\"1\",\"hash\":\"43815030890390664841166787442150497374409995960153583864368191719958306724921796397564587901623976083446959450930657369\",\"level\":2,\"width\":511,\"type\":139,\"symbolized\":false,\"logical\":false,\"variable_ids\":[]},\"ir\":\"; ModuleID = 'tritonModule'\\nsource_filename = \\\"tritonModule\\\"\\n\\ndefine i511 @__triton() {\\nentry:\\n  ret i511 102286951069366378541203639904693345591698589361909267852873669700867888297130236232007379245940363621769920236279390460499538204123799337590098755585\\n}\\n\",\"output\":null,\"values_after\":[],\"live_ids\":[],\"next_id\":0,\"updated_values\":[]}\n",
+          "stderr": ""
+        },
+        {
+          "exit": 0,
+          "stdout": "{\"input_before\":{\"text\":\"(_ bv1 511)\",\"value\":\"1\",\"hash\":\"43815030890390664841166787442150497374409995960153583864368191719958306724921796397564587901623976083446959450930657369\",\"level\":2,\"width\":511,\"type\":139,\"symbolized\":false,\"logical\":false,\"variable_ids\":[]},\"input_after\":{\"text\":\"(_ bv1 511)\",\"value\":\"1\",\"hash\":\"43815030890390664841166787442150497374409995960153583864368191719958306724921796397564587901623976083446959450930657369\",\"level\":2,\"width\":511,\"type\":139,\"symbolized\":false,\"logical\":false,\"variable_ids\":[]},\"ir\":\"; ModuleID = 'tritonModule'\\nsource_filename = \\\"tritonModule\\\"\\n\\ndefine i511 @__triton() {\\nentry:\\n  ret i511 102286951069366378541203639904693345591698589361909267852873669700867888297130236232007379245940363621769920236279390460499538204123799337590098755585\\n}\\n\",\"output\":null,\"values_after\":[],\"live_ids\":[],\"next_id\":0,\"updated_values\":[]}\n",
+          "stderr": ""
+        },
+        {
+          "exit": 0,
+          "stdout": "{\"input_before\":{\"text\":\"(_ bv1 511)\",\"value\":\"1\",\"hash\":\"43815030890390664841166787442150497374409995960153583864368191719958306724921796397564587901623976083446959450930657369\",\"level\":2,\"width\":511,\"type\":139,\"symbolized\":false,\"logical\":false,\"variable_ids\":[]},\"input_after\":{\"text\":\"(_ bv1 511)\",\"value\":\"1\",\"hash\":\"43815030890390664841166787442150497374409995960153583864368191719958306724921796397564587901623976083446959450930657369\",\"level\":2,\"width\":511,\"type\":139,\"symbolized\":false,\"logical\":false,\"variable_ids\":[]},\"ir\":\"; ModuleID = 'tritonModule'\\nsource_filename = \\\"tritonModule\\\"\\n\\ndefine i511 @__triton() {\\nentry:\\n  ret i511 102286951069366378541203639904693345591698589361909267852873669700867888297130236232007379245940363621769920236279390460499538204123799337590098755585\\n}\\n\",\"output\":null,\"values_after\":[],\"live_ids\":[],\"next_id\":0,\"updated_values\":[]}\n",
+          "stderr": ""
+        }
+      ],
+      "distinct_outputs": 1
+    }
+  ],
+  "compatibility_exceptions_added": 0
+}
