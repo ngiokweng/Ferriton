@@ -1,6 +1,30 @@
 # Triton Rust port map
 
-## Current checkpoint: Complete Solver engine (ADR-140, 2026-11-27)
+## Current checkpoint: Complete Synthesis (ADR-141, 2026-11-27)
+
+The approved [Synthesis module](synthesis-plan.md) is delivered: direct engine,
+result/entry types, all 760 original oracle samples, unary/binary/constant/opaque
+and children passes, persistent substitution maps and owner/scoped ARM Context
+integration. [Checkpoint](synthesis-unit/CHECKPOINT.md),
+[contracts/build](research/synthesis-contracts.md) and
+[validation](synthesis-integration/validation.json) retain the evidence.
+
+All 1,068 new cases match; gate is 14/14, four shadow modes are clean, seven
+affected gates and all four backend configurations pass. Workspace fmt/check/
+Clippy, 1,357 tests and Debug/Release builds pass. All 85 retained adapters match
+344,217 cases; the final native/Rust replay totals 345,285 across 86 adapters,
+with unchanged source/recording/DLL fingerprints. Three actual ARM32/Thumb/
+AArch64 producer-synthesis-consumer programs and live result-time checks pass.
+
+The complete-case bridge benchmark is 3.355 ms native versus 3.422 ms Rust
+(0.980x), approximately 2% slower. Warmed successful-path subsets measure
+1.035–2.476x; these different workloads do not establish application performance.
+Production has no Python/original fallback. Constant/opaque passes require Z3;
+oracle/children passes also work without it. Native SMT dependencies and the
+existing lifecycle/ISA boundaries remain. Whole-library migration is incomplete.
+Claim `codex-synthesis-2026-11-27` is closed; no next module is claimed.
+
+## Previous checkpoint: Complete Solver engine (ADR-140, 2026-11-27)
 
 The approved [Solver module](solver-plan.md) is delivered under ADR-140 and
 `codex-solver-2026-11-26`: safe Rust model/interface/engine ownership, both

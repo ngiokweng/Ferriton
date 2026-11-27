@@ -8,10 +8,11 @@ description = "ARM32 and AArch64 Context for concrete access and callbacks"
 
 [features]
 default = []
-z3 = ["ferriton-solver-core/z3"]
-bitwuzla = ["ferriton-solver-core/bitwuzla"]
+z3 = ["ferriton-solver-core/z3", "ferriton-synthesis-core/z3"]
+bitwuzla = ["ferriton-solver-core/bitwuzla", "ferriton-synthesis-core/bitwuzla"]
 
 [dependencies]
+ferriton-synthesis-core = { path = "../synthesis-core" }
 ferriton-solver-core = { path = "../solver-core" }
 ferriton-aarch64-core = { path = "../aarch64-core" }
 ferriton-architecture-values-core = { path = "../architecture-values-core" }
@@ -21,3 +22,6 @@ ferriton-modes-core = { path = "../modes-core" }
 ferriton-numeric-core = { path = "../numeric-core" }
 num-bigint = "0.4"
 ferriton-symbolic-variable-core = { path = "../symbolic-variable-core" }
+
+[dev-dependencies]
+serde_json = "1"

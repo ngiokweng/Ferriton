@@ -310,7 +310,9 @@ dependencies = [
  "ferriton-numeric-core",
  "ferriton-solver-core",
  "ferriton-symbolic-variable-core",
+ "ferriton-synthesis-core",
  "num-bigint",
+ "serde_json",
 ]
 
 [[package]]
@@ -1377,6 +1379,31 @@ dependencies = [
 [[package]]
 name = "ferriton-symbolic-variable-core"
 version = "0.1.0"
+
+[[package]]
+name = "ferriton-synthesis"
+version = "0.1.0"
+dependencies = [
+ "ferriton-arm-context-core",
+ "ferriton-ast-foundation-core",
+ "ferriton-modes-core",
+ "ferriton-numeric-core",
+ "num-bigint",
+ "pyo3",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "ferriton-synthesis-core"
+version = "0.1.0"
+dependencies = [
+ "ferriton-ast-foundation-core",
+ "ferriton-numeric-core",
+ "ferriton-solver-core",
+ "ferriton-symbolic-variable-core",
+ "num-bigint",
+]
 
 [[package]]
 name = "ferriton-taint-engine"

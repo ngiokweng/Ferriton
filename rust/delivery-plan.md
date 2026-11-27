@@ -1,12 +1,13 @@
 # Module-based Rust migration
 
-Current checkpoint: The complete Solver module is delivered under ADR-140,
-including Z3, Bitwuzla and ARM Context integration.
-[Checkpoint](solver-unit/CHECKPOINT.md) and
-[validation](solver-integration/validation.json) contain 6,026 exact new cases,
-338,191 retained cases, all feature/gate/build checks and the measured Z3
-simplification slowdown. Whole-library migration remains open; no next module
-is claimed. Continue with complete modules.
+Current checkpoint: The complete Synthesis module is delivered under ADR-141,
+including every synthesis pass, result/oracle contracts and ARM Context callers.
+[Checkpoint](synthesis-unit/CHECKPOINT.md) and
+[validation](synthesis-integration/validation.json) contain 1,068 exact new cases,
+344,217 retained cases, all feature/gate/build checks and the measured overall
+2% bridge-workload slowdown. The final native/Rust replay totals 345,285 cases
+across 86 adapters. Whole-library migration remains open; no next module is
+claimed. Continue with complete modules.
 
 Active workflow: [ADR-137](DECISIONS.md#adr-137-port-complete-modules-as-large-migration-units),
 accepted 2026-11-26, extends

@@ -1,0 +1,20 @@
+# Migration recordings and snapshots must retain their sealed bytes on checkout.
+/rust/synthesis-*/** -text
+/rust/synthesis-plan.md -text
+/rust/reference/synthesis.py -text
+/rust/research/synthesis-contracts.md -text
+/rust/arm-context-core/examples/synthesis.rs -text
+/rust/arm-context-core/src/synthesis.rs -text
+/rust/arm-context-core/tests/synthesis.rs -text
+
+# Keep the verified checkout form without changing the existing canonical blobs.
+/.gitattributes text eol=lf
+/Cargo.lock text eol=lf
+/Cargo.toml text eol=crlf
+/rust/DECISIONS.md text eol=crlf
+/rust/HANDOFF.md text eol=crlf
+/rust/MAP.md text eol=crlf
+/rust/PORT_MAP.md text eol=lf
+/rust/arm-context-core/Cargo.toml text eol=crlf
+/rust/arm-context-core/src/lib.rs text eol=lf
+/rust/delivery-plan.md text eol=crlf

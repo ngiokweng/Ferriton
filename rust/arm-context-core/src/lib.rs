@@ -12,12 +12,14 @@ mod simplification;
 mod solver;
 mod sparse_memory;
 mod symbolic_assignment;
+mod synthesis;
 mod taint;
 
 pub mod stubs;
 
 pub use execution::ExecutionFault;
 pub use ir_builder::IrBuilder;
+pub use synthesis::{SynthesisResult, Synthesizer};
 
 use std::{cell::RefCell, rc::Rc};
 

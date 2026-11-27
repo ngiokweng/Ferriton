@@ -1,0 +1,94 @@
+{
+  "passed": true,
+  "native": {
+    "samples": [
+      {
+        "reported_ms": 12,
+        "enclosing_us": 12929
+      },
+      {
+        "reported_ms": 11,
+        "enclosing_us": 11113
+      },
+      {
+        "reported_ms": 10,
+        "enclosing_us": 10965
+      },
+      {
+        "reported_ms": 11,
+        "enclosing_us": 11012
+      },
+      {
+        "reported_ms": 10,
+        "enclosing_us": 10927
+      },
+      {
+        "reported_ms": 11,
+        "enclosing_us": 11072
+      },
+      {
+        "reported_ms": 10,
+        "enclosing_us": 10972
+      },
+      {
+        "reported_ms": 11,
+        "enclosing_us": 11229
+      },
+      {
+        "reported_ms": 11,
+        "enclosing_us": 11003
+      }
+    ]
+  },
+  "rust": {
+    "process_global_tables_shared": true,
+    "samples": [
+      {
+        "reported_ms": 19,
+        "enclosing_us": 19135
+      },
+      {
+        "reported_ms": 11,
+        "enclosing_us": 11756
+      },
+      {
+        "reported_ms": 12,
+        "enclosing_us": 12432
+      },
+      {
+        "reported_ms": 12,
+        "enclosing_us": 12429
+      },
+      {
+        "reported_ms": 12,
+        "enclosing_us": 12137
+      },
+      {
+        "reported_ms": 11,
+        "enclosing_us": 11960
+      },
+      {
+        "reported_ms": 11,
+        "enclosing_us": 11531
+      },
+      {
+        "reported_ms": 11,
+        "enclosing_us": 11553
+      },
+      {
+        "reported_ms": 11,
+        "enclosing_us": 11550
+      }
+    ]
+  },
+  "source_sha256": {
+    "rust/synthesis-integration/timing.py": "179cceafde99a8cac56f349e8112919f4c7ce880d9a1338b2a3eb35b40716ba8",
+    "target/synthesis-timing-native/Release/synthesis_timing.exe": "ca771d3c11a53da3b21460e0a26f9bc4d56f99597f170dea30089ab47899ae38",
+    "target/synthesis-timing-rust/debug/ferriton-synthesis-timing-consumer.exe": "213614413139e43799c00342649bd6d2799e275411b2b48f91e94239021c8af9",
+    "rust/synthesis-integration/timing/Cargo.lock": "b90508260a7b865049077f8dd97aab3cf7d34c18133c23219212d8e6ac7a4214",
+    "rust/synthesis-integration/timing/Cargo.toml": "ee0eae2b0b622f95206c008333f6a86cd2c7980d9b192a935a03f3fe45181d99",
+    "rust/synthesis-integration/timing/CMakeLists.txt": "094c678d4a000e37e82988dbc0b7d2ce0df67b22a0680edcde0b8dcdb57cf3d1",
+    "rust/synthesis-integration/timing/native.cpp": "7e09c526d76e6b319a1f2d4489eda62a581dba5cc50554eca76ee6ede7c1ffe9",
+    "rust/synthesis-integration/timing/src/main.rs": "87a63e341eacc54f5f1e611befa707cae3eb393c9717e6ae29e44266c3a33459"
+  }
+}

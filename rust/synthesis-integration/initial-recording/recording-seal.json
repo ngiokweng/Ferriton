@@ -1,0 +1,13 @@
+{
+  "cases": 1009,
+  "repeat_differences": [],
+  "sha256": {
+    "rust/reference/synthesis.py": "0e7a592d482644da831463a24f83fa907e12d6fa697bbd96cc5f984b0dd3e3f5",
+    "rust/synthesis-unit/cases.jsonl": "c152706bed37c7189ad90f2935ee5335e6279c48225e6a41e50dc41e0869a596",
+    "rust/synthesis-unit/recorded-from.json": "74bdb982eba36244dcaec82a7f10e9eae75b75aac5b0f95fb6cbd8e8d6265c18",
+    "rust/synthesis-unit/rust-anything.json": "df23cf336d265078c6bd4fbb05032c0c61f77835012de8785acb4142e075895a",
+    "rust/synthesis-unit/src/lib.rs": "eba7dac2bf5f01005a8dfe859a832ce77eaffbf7c1cd78ba49de68c6a463ee13",
+    "rust/synthesis-unit/build.rs": "619d6658e2e4e542a13fb43d8ccbc9403567002142b21f2bcc84c8d7a41eca50",
+    "rust/synthesis-unit/python/ferriton_synthesis/__init__.py": "85f8256afdb66662106ea04eef91e2bbcd0e777db28561ce8031b2283a97684e"
+  }
+}

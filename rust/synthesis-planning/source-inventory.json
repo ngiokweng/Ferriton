@@ -1,0 +1,137 @@
+{
+  "status": "planning only; implementation awaits module plan approval",
+  "source_revision": "0ff0315021c416995e169334b25eb84f818caaeb",
+  "native_worktree_status": [],
+  "source_sha256": {
+    "rust/oracle-native/triton-pinned/src/libtriton/engines/synthesis/synthesizer.cpp": "e171a910dddb792d3c3bfb645ea6acf931c43c4e32167a0e1061c4de757f16fa",
+    "rust/oracle-native/triton-pinned/src/libtriton/engines/synthesis/synthesisResult.cpp": "37f798310bc21df760d8c00248f01397f983e23b687fc5a140c77bfd3a8050f6",
+    "rust/oracle-native/triton-pinned/src/libtriton/engines/synthesis/oracleTable.cpp": "eb09fbf1edfb7ec8f9490b7186bfb4555d7ebedbfd5394dbb5c88f07d5bbe356",
+    "rust/oracle-native/triton-pinned/src/libtriton/includes/triton/synthesizer.hpp": "de67839e7b7af4516f204fc1d335b4c84c1e627d01ddefbb3febc1b51b6789af",
+    "rust/oracle-native/triton-pinned/src/libtriton/includes/triton/synthesisResult.hpp": "63113ddca503f12b38d7f6f78aee002f97484135fdcfc8be4cd37bebbc4f338f",
+    "rust/oracle-native/triton-pinned/src/libtriton/includes/triton/oracleEntry.hpp": "8f7134dcd0b5483d57e11a62e56065be8176bfd37e961a853715ddbacb4562e2",
+    "rust/oracle-native/triton-pinned/src/libtriton/includes/triton/astEnums.hpp": "ac32520731837852f0666f6325c7ed6d3480d1a2bddf61d94536cb1b0e3d0e69",
+    "rust/oracle-native/triton-pinned/src/libtriton/context/context.cpp": "be54fe36ef109005a64f0c4e46b571cb1c137cd22428877676afcfd1201e2f8f",
+    "rust/oracle-native/triton-pinned/src/libtriton/includes/triton/context.hpp": "32394b81fc7353d1c7f2279cd6dbebf08f0b23035e93f9b0a9c165c4436665d6",
+    "rust/oracle-native/triton-pinned/src/libtriton/bindings/python/objects/pyTritonContext.cpp": "0d5cd08f293aeb60f5a471a037d6990076effabd0cb18a564876b2684091b3c7",
+    "rust/oracle-native/triton-pinned/src/libtriton/ast/ast.cpp": "96bd69f506470ed66bf55009a71c2c8f5a60f22089fa5bbfb0bb6e0ea782f881",
+    "rust/oracle-native/triton-pinned/src/testers/unittests/test_synthesizer.py": "33145ab24f46987b857c7c2e81409fdfa039761f01a3bc221288d07bac203bf5",
+    "rust/oracle-native/triton-pinned/src/examples/python/synthesizing_obfuscated_expressions.py": "4ae7928d4e4601afdc5c717aab81ce9da3fd346b3dcc672c685583b827e2fb54",
+    "rust/oracle-native/triton-pinned/src/examples/python/synthesizing_obfuscated_code.py": "81268768e833fb683cb48ff013d5f3b3d56989c1521694ab3987ef603d559b52",
+    "rust/oracle-native/triton-pinned/src/scripts/gen_oracle_table.py": "9f7106cf790c8ab7e4677cb49f05d074a22cd12d1a9cc6b8b5598cb3a31d288f",
+    "rust/solver-core/Cargo.toml": "a84a09252477afd79311b5602024e37eca17e7ac2bd4e478294e06f0df107210",
+    "rust/solver-core/src/lib.rs": "9f00304813e824358d1ecd00ff004acf0bf8a69baca0621b6b4e17f1c7ebc8ce",
+    "rust/arm-context-core/Cargo.toml": "9302a6788ea393a419e16d5600cfad0f3a1fd74a553a24a58ba264b08a1d99a7",
+    "rust/arm-context-core/src/lib.rs": "3774d4d2eb98b25c917bb9c4cbe5bce7ebc3f9a4c6721bc9cfab7bcf7c43d311",
+    "rust/arm-context-core/src/solver.rs": "6bbb307eafd5c1bf3551d809bdf2ad550c7a8f6aad7ba922d2bf55a6acdfd8a8",
+    "rust/arm-context-core/src/engine_lifecycle.rs": "bbc25dfa6e5545cda6d9197a23aeb06e918220c76637ccea3b529ea0d3add48c",
+    "rust/ast-foundation-core/Cargo.toml": "a63ab35ad28f718305a4487cdb4fbe040093b55de25b121361a6ca83c8812cd2",
+    "rust/ast-foundation-unit/src/port.rs": "5ad46a571462f02259883f7a3eded7989eb0903b94b21641cecec0b1f249a83a",
+    "rust/RULES.md": "2beb9ffabd90ace08ab456e39450c87419cfcea5e3072a563d7da7c7018e7fcf"
+  },
+  "contracts": {
+    "src/libtriton/engines/synthesis/synthesizer.cpp": [
+      {
+        "line": 25,
+        "declaration": "Synthesizer::Synthesizer(triton::engines::symbolic::SymbolicEngine* symbolic)"
+      },
+      {
+        "line": 33,
+        "declaration": "SynthesisResult Synthesizer::synthesize(const triton::ast::SharedAbstractNode& input, bool constant, bool subexpr, bool opaque) {"
+      },
+      {
+        "line": 67,
+        "declaration": "bool Synthesizer::do_synthesize(const triton::ast::SharedAbstractNode& node, bool constant, bool opaque, SynthesisResult& result) {"
+      },
+      {
+        "line": 97,
+        "declaration": "bool Synthesizer::opaqueConstantSynthesis(const std::deque<triton::ast::SharedAbstractNode>& vars, const triton::ast::SharedAbstractNode& node, SynthesisResult& result) {"
+      },
+      {
+        "line": 121,
+        "declaration": "bool Synthesizer::constantSynthesis(const std::deque<triton::ast::SharedAbstractNode>& vars, const triton::ast::SharedAbstractNode& node, SynthesisResult& result) {"
+      },
+      {
+        "line": 173,
+        "declaration": "bool Synthesizer::unaryOperatorSynthesis(const std::deque<triton::ast::SharedAbstractNode>& vars, const triton::ast::SharedAbstractNode& node, SynthesisResult& result) {"
+      },
+      {
+        "line": 248,
+        "declaration": "bool Synthesizer::binaryOperatorSynthesis(const std::deque<triton::ast::SharedAbstractNode>& vars, const triton::ast::SharedAbstractNode& node, SynthesisResult& result) {"
+      },
+      {
+        "line": 333,
+        "declaration": "bool Synthesizer::childrenSynthesis(const triton::ast::SharedAbstractNode& node, bool constant, bool opaque, SynthesisResult& result) {"
+      },
+      {
+        "line": 386,
+        "declaration": "triton::ast::SharedAbstractNode Synthesizer::symbolizeSubExpression(const triton::ast::SharedAbstractNode& node, SynthesisResult& tmpResult) {"
+      },
+      {
+        "line": 406,
+        "declaration": "void Synthesizer::substituteSubExpression(const triton::ast::SharedAbstractNode& node) {"
+      }
+    ],
+    "src/libtriton/engines/synthesis/synthesisResult.cpp": [
+      {
+        "line": 16,
+        "declaration": "SynthesisResult::SynthesisResult() {"
+      },
+      {
+        "line": 24,
+        "declaration": "SynthesisResult::SynthesisResult(const SynthesisResult& other) {"
+      },
+      {
+        "line": 32,
+        "declaration": "SynthesisResult& SynthesisResult::operator=(const SynthesisResult& other) {"
+      },
+      {
+        "line": 42,
+        "declaration": "void SynthesisResult::setInput(const triton::ast::SharedAbstractNode& input) {"
+      },
+      {
+        "line": 47,
+        "declaration": "void SynthesisResult::setOutput(const triton::ast::SharedAbstractNode& output) {"
+      },
+      {
+        "line": 52,
+        "declaration": "void SynthesisResult::setTime(triton::usize ms) {"
+      },
+      {
+        "line": 57,
+        "declaration": "const triton::ast::SharedAbstractNode SynthesisResult::getInput(void) {"
+      },
+      {
+        "line": 62,
+        "declaration": "const triton::ast::SharedAbstractNode SynthesisResult::getOutput(void) {"
+      },
+      {
+        "line": 67,
+        "declaration": "triton::usize SynthesisResult::getTime(void) {"
+      },
+      {
+        "line": 72,
+        "declaration": "bool SynthesisResult::successful(void) {"
+      },
+      {
+        "line": 77,
+        "declaration": "void SynthesisResult::setSuccess(bool flag) {"
+      }
+    ]
+  },
+  "default_oracle_entries": {
+    "Unary": 120,
+    "Binary": 640
+  },
+  "default_oracle_operators": {
+    "unary": 3,
+    "binary": 16
+  },
+  "default_oracle_widths": [
+    8,
+    16,
+    32,
+    64
+  ],
+  "rust_synthesis_implemented": false,
+  "rust_gate_claimed": false
+}

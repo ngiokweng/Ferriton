@@ -1,0 +1,14 @@
+{
+  "disabled": {
+    "passed": true
+  },
+  "z3": {
+    "passed": true
+  },
+  "bitwuzla": {
+    "passed": true
+  },
+  "both": {
+    "passed": true
+  }
+}

@@ -1,6 +1,45 @@
 # Handoff
 
-## Latest completed handoff: Complete Solver engine (ADR-140, 2026-11-27)
+## Latest completed handoff: Complete Synthesis (ADR-141, 2026-11-27)
+
+The complete approved Synthesis module is delivered. Claim
+`codex-synthesis-2026-11-27` is closed; no next module is claimed.
+See [checkpoint](synthesis-unit/CHECKPOINT.md),
+[contracts/build](research/synthesis-contracts.md),
+[plan](synthesis-plan.md) and [validation](synthesis-integration/validation.json).
+The binding-free core ports the direct engine/result/helpers, all 760 oracle
+samples, every synthesis pass and persistent substitution state. Owner/scoped
+Context callers reuse the shared AST/registry and existing Solver.
+
+1,068/1,068 exact new cases, 14/14 gate, four clean shadows, seven affected
+gates, four feature configurations, 1,357 workspace tests and Debug/Release
+builds pass. All 344,217 retained cases pass native/Rust; the final 86-adapter
+replay totals 345,285 with current source/recording/DLL seals. The 10,114-file
+baseline, original 1,009-case prefix and dependency versions/checksums are intact.
+Native-only result/table/state probes, three actual ARM producer/consumer
+programs, nine live timing samples per implementation and process-wide table
+sharing checks complete the contract evidence.
+
+The complete-case bridge benchmark is 3.355 ms native versus 3.422 ms Rust
+(0.980x): about 2% slower in this run. Warmed successful-path subsets measure
+1.035–2.476x and have different weighting. No application-speed claim or
+source-language activation is made.
+
+Production defaults to no SMT backend. Enable `z3` for constant and opaque
+passes; oracle/children synthesis works without it. Direct engines retain
+substitution maps; Context creates a fresh engine with its own default solver
+each call. Tables are shared process-wide through `Arc<RwLock<_>>`.
+Use `solver-fixtures/dev-env.ps1` and the checkpoint driver, preserving the
+historical disabled oracle and separate Python 3.12 enabled oracle. Historical
+verifiers remain unchanged; the current runner archives every successful version.
+
+Native direct reuse followed by a no-result call with persistent maps can
+dereference null and remains outside safe compatibility. Existing foreign-owner/
+lifecycle/reentry and ISA boundaries, LLVM, x86 execution, other platforms and
+whole-library migration remain open. Continue only with another authorized
+complete module.
+
+## Previous handoff: Complete Solver engine (ADR-140, 2026-11-27)
 
 The complete approved Solver module is delivered. Claim
 `codex-solver-2026-11-26` is closed; no next module is claimed.

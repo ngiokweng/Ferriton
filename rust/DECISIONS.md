@@ -6,7 +6,7 @@ Active migration cadence:
 Earlier per-API and smaller capability checkpoints are historical where
 superseded by ADR-137; behavior contracts still apply.
 
-Latest completed module: [Solver engine / ADR-140](solver-unit/CHECKPOINT.md).
+Latest completed module: [Synthesis / ADR-141](synthesis-unit/CHECKPOINT.md).
 
 ## ADR-001: Rust library and architecture scope
 
@@ -6847,3 +6847,56 @@ Windows-only validation are explicit. ADR-134's leaked-owner lifetime after
 Context destruction and existing alias/ISA boundaries remain; LLVM, x86 execution,
 new release targets and whole-library migration are not completed by this module.
 No next module is claimed; continue with complete modules under ADR-137.
+
+## ADR-141: Port the complete Synthesis module and ARM Context callers
+
+Status: complete (2026-11-27).
+
+Context: The user invoked rust-anything for Synthesis and approved the complete
+module plan. The original implementation depends on the existing shared AST,
+symbolic allocator and Solver. Its Python binding hides result ownership/time
+and direct engine/table behavior, requiring independent native probes.
+
+Decision: Deliver the direct engine, result and entry types, all 760 exact native
+oracle samples, every synthesis pass and owner/scoped ARM Context integration
+together. Use one binding-free `synthesis-core` crate to own the Solver dependency
+without introducing an AST cycle. Preserve native candidate/map/traversal order,
+temporary IDs, shared graph ownership, normal value restoration and partial-error
+state. Process-wide mutable tables use safe `Arc<RwLock<_>>` ownership. Direct
+engines retain substitution maps; Context creates a fresh engine each call.
+Constant/opaque synthesis uses an independent Z3 solver and remains disabled
+without the Z3 feature, including Bitwuzla-only builds. Existing dependencies
+and native libraries are reused; production has no Python/original fallback.
+
+The complete approved [inventory](synthesis-plan.md) is delivered.
+[Checkpoint](synthesis-unit/CHECKPOINT.md),
+[contracts/build](research/synthesis-contracts.md) and
+[validation](synthesis-integration/validation.json) retain source-bound evidence:
+1,068/1,068 exact new cases, 14/14 gate, four clean shadows, seven affected gates,
+all four backend configurations, workspace fmt/check/Clippy, 1,357 tests and
+Debug/Release builds. All 85 retained adapters match 344,217 cases against native
+and Rust; the final 86-adapter replay totals 345,285 with unchanged source,
+recording and DLL fingerprints. Fifteen native-only assertions, twelve original
+MBA assertions, three ARM32/Thumb/AArch64 producer-synthesis-consumer programs,
+nine live time samples per implementation and cross-thread table sharing support
+the contracts beyond the adapter. The 10,114-file baseline, original 1,009-case
+prefix, historical evidence and all old dependency versions/checksums are intact.
+
+The complete-case bridge benchmark measures 3.355 ms native versus 3.422 ms Rust
+(0.980x), approximately 2% slower in this run. Separate warmed successful-path
+subsets measure oracle 2.476x, constant 1.035x, opaque 1.059x and children 1.048x.
+Their different weighting/warmup does not replace the complete-corpus result.
+The overall slowdown is disclosed; no application-speed claim or source-language
+activation is made. No expectation, tolerance, known difference or semantic
+normalization is added. Retained gates keep their audited size_sources-aware
+runner; the new gate uses the existing strict rust-anything 5.0.0 tool. Every
+check remains active, and successful verifier versions are archived.
+
+Consequences: Close claim `codex-synthesis-2026-11-27`. Oracle matching remains
+the native finite-sample heuristic. Native direct reuse followed by a no-result
+call with persistent maps can dereference null; that undefined sequence is outside
+safe compatibility, while Rust preserves a safe null output. Defined direct
+reuse is tested. Windows x64 MSVC and existing native SMT dependencies are explicit.
+Existing foreign-owner/lifecycle/reentry and ISA boundaries, LLVM, x86 execution,
+new release targets and whole-library migration remain incomplete. No next
+module is claimed; continue with complete modules under ADR-137.
