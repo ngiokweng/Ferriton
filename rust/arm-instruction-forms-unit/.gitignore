@@ -1,0 +1,10 @@
+target/
+*.node
+pkg/
+.rust-anything/
+*.so
+*.pyd
+__pycache__/
+
+# Byte-exact recordings are retained in ../arm-instruction-forms-archive/.
+/cases.jsonl

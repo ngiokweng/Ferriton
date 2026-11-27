@@ -1,6 +1,18 @@
 # Module-based Rust migration
 
-Current checkpoint: The complete LLVM conversion and simplification module
+Current checkpoint: Complete ARM instruction-form compatibility is delivered
+under ADR-143. The [checkpoint](arm-instruction-forms-unit/CHECKPOINT.md),
+[reviewed manifest](arm-instruction-forms-integration/form-manifest.json) and
+[validation](arm-instruction-forms-integration/validation.json) contain 33,278
+exact new cases, 346,766 retained cases, 14/14 gate, four shadow modes,
+24 affected gates, eight backend combinations, 1,368 workspace tests and
+Debug/Release builds. Independent native/Rust replay totals 380,044 cases
+across 88 adapters. The full bridge corpus measures 1.566x. Coverage is for
+the pinned native 175 AArch64 and 92 ARM32/Thumb dispatch routes and their
+defined forms, with explicit unreachable/error dispositions; it adds no
+broader ARM ISA or platform promise. No next module is claimed.
+
+Previous checkpoint: The complete LLVM conversion and simplification module
 is delivered under ADR-142, including direct converters/state, native O3,
 stream/expression exports and ARM Context callers. [Checkpoint](llvm-unit/CHECKPOINT.md)
 and [validation](llvm-integration/validation.json) contain 1,481 exact new

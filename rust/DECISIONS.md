@@ -6925,3 +6925,51 @@ reuse is tested. Windows x64 MSVC and existing native SMT dependencies are expli
 Existing foreign-owner/lifecycle/reentry and ISA boundaries, LLVM, x86 execution,
 new release targets and whole-library migration remain incomplete. No next
 module is claimed; continue with complete modules under ADR-137.
+
+## ADR-143: Complete the pinned ARM instruction-form compatibility module
+
+Status: complete (2026-11-27).
+
+Context: The user invoked rust-anything for complete ARM instruction-form
+coverage and approved one complete module under ADR-137. All native dispatch
+IDs already had Rust routes; route counts did not prove operand-form, prepared
+alias, error or caller equivalence.
+
+Decision: Deliver source-defined forms of the pinned Triton
+`0ff0315021c416995e169334b25eb84f818caaeb` AArch64 and ARM32 semantics together,
+including common IR and all six owner/scoped processing/prepared instruction
+and block callers. Reuse the existing binding-free cores. Unsupported native
+dispatch returns its undefined-instruction fault after common IR. Defined
+prepared errors retain handler diagnostics, partial reads and mutation order;
+field arithmetic follows native unsigned wrapping and AST error staging.
+
+[Checkpoint](arm-instruction-forms-unit/CHECKPOINT.md),
+[manifest](arm-instruction-forms-integration/form-manifest.json) and
+[validation](arm-instruction-forms-integration/validation.json) retain
+33,278 exact new cases, 14/14 gate, four clean shadow modes, 24 affected gates,
+eight LLVM/Z3/Bitwuzla combinations, workspace fmt/check/Clippy, 1,368 tests
+and Debug/Release builds. All 346,766 retained cases match native and rebuilt
+Rust; final replay totals 380,044 across 88 adapters. Six unchanged original
+tests pass, with 19 actual concrete XTN calls replayed through six Rust callers.
+The 10,767-file baseline, every corpus prefix and old dependency versions are
+preserved. No expected result, tolerance or known-difference exception changes.
+
+All 267 native dispatch routes have witnesses. Native tracing matches every
+original output, hits 712/717 points and records both outcomes of 278
+instruction-dependent predicates. Six constructor null checks are ownership
+invariants; five defensive helper labels are unreachable or preempted through
+public execution APIs, with explicit source call-path reasons. These limits
+are dispositions rather than artificial coverage hits. Historical gates keep
+their audited size_sources-aware runner and unchanged size budget. Runner-only
+receipt repairs preserve exact production/recording/DLL pins and archived
+verification versions; every acceptance check remains active.
+
+The complete bridge workload measures 618.503 microseconds native versus
+394.970 microseconds Rust (1.566x). This scenario benchmark includes observation
+and bridge overhead, and does not establish application-wide speed.
+
+Consequences: Close claim `codex-arm-instruction-forms-2026-11-27`. No next
+module is claimed. Compatibility covers the pinned native forms, not the
+entire ARM ISA or arbitrary malformed C++ object graphs. Existing Windows-only,
+native dependency and ownership/alias limitations remain. Production has no
+Python/original fallback; no source activation or new platform is introduced.

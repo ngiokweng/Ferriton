@@ -1,5 +1,32 @@
 # Triton Rust port map
 
+## Latest checkpoint: Complete ARM instruction-form compatibility (ADR-143, 2026-11-27)
+
+The approved [module plan](arm-instruction-forms-plan.md) is complete. Claim
+`codex-arm-instruction-forms-2026-11-27` is closed; no next module is claimed.
+The [checkpoint](arm-instruction-forms-unit/CHECKPOINT.md),
+[reviewed form manifest](arm-instruction-forms-integration/form-manifest.json)
+and [validation](arm-instruction-forms-integration/validation.json) cover
+175 AArch64 and 92 ARM32/Thumb native dispatch routes, defined prepared
+aliases/errors and all owner/scoped instruction/block callers.
+
+33,278 exact new cases, 14/14 gate, four clean shadow modes, 24 affected
+retained gates and all eight LLVM/Z3/Bitwuzla configurations pass. Workspace
+fmt/check/Clippy, 1,368 tests and Debug/Release builds pass. Independent
+native/Rust replay totals 380,044 cases across 88 adapters, including all
+346,766 retained cases. The 10,767-file baseline and every recording prefix
+remain intact. Six unchanged original tests and 19 captured calls supplement
+the source-derived forms and multi-instruction programs.
+
+Native tracing proves both outcomes of all 278 instruction-dependent
+predicates and hits 712/717 points. Six constructor guards are ownership
+invariants; five defensive labels are unreachable or preempted, with explicit
+source call-path dispositions. Coverage targets the pinned native semantics,
+not the entire ARM ISA or arbitrary malformed C++ object graphs. Production
+keeps the existing binding-free engines and has no Python/original fallback.
+The complete bridge workload measures 618.503 microseconds native versus
+394.970 microseconds Rust per call (1.566x); validation remains Windows-only.
+
 ## Current checkpoint: Complete LLVM conversion and simplification (ADR-142, 2026-11-27)
 
 The approved [complete LLVM module](llvm-plan.md) is delivered: forward/reverse

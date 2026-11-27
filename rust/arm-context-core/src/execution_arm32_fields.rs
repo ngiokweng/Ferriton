@@ -41,6 +41,7 @@ impl ArmContext {
                     operands.len() == 4 && register(1) && immediate(2) && immediate(3)
                 }
                 219..=221 | 256..=258 => operands.len() == 3 && register(1) && register(2),
+                111 => operands.len() == 2 && operands[1].bit_size() != 0,
                 _ => operands.len() == 2 && register(1),
             }
         })?;
@@ -246,6 +247,9 @@ impl ArmContext {
         } else {
             self.input_at(live, 1)?
         };
+        if kind == 111 && Self::operand_live(live, 1)?.size() != 4 {
+            return Err("Arm32Semantic::rev16_s(): Invalid operand size.".into());
+        }
         let (node, comment) = match kind {
             109 => {
                 let bits = (0..source.bitvector_size())

@@ -1,0 +1,5021 @@
+[
+  {
+    "id": 0,
+    "arch": "aarch64",
+    "line": 258,
+    "kind": "condition",
+    "source": "architecture == nullptr"
+  },
+  {
+    "id": 1,
+    "arch": "aarch64",
+    "line": 261,
+    "kind": "condition",
+    "source": "this->symbolicEngine == nullptr"
+  },
+  {
+    "id": 2,
+    "arch": "aarch64",
+    "line": 264,
+    "kind": "condition",
+    "source": "this->taintEngine == nullptr"
+  },
+  {
+    "id": 3,
+    "arch": "aarch64",
+    "line": 1164,
+    "kind": "condition",
+    "source": "inst.isUpdateFlag() == true"
+  },
+  {
+    "id": 4,
+    "arch": "aarch64",
+    "line": 1195,
+    "kind": "condition",
+    "source": "inst.isUpdateFlag() == true"
+  },
+  {
+    "id": 5,
+    "arch": "aarch64",
+    "line": 1266,
+    "kind": "condition",
+    "source": "dst.getConstRegister().getVASSize() == triton::size::qword"
+  },
+  {
+    "id": 6,
+    "arch": "aarch64",
+    "line": 1277,
+    "kind": "condition",
+    "source": "inst.isUpdateFlag() == true"
+  },
+  {
+    "id": 7,
+    "arch": "aarch64",
+    "line": 1334,
+    "kind": "condition",
+    "source": "node->getType() == triton::ast::ITE_NODE"
+  },
+  {
+    "id": 8,
+    "arch": "aarch64",
+    "line": 1335,
+    "kind": "condition",
+    "source": "!(node->getChildren()[0]->evaluate().is_zero())"
+  },
+  {
+    "id": 9,
+    "arch": "aarch64",
+    "line": 1353,
+    "kind": "condition",
+    "source": "lsb + width > dst.getBitSize()"
+  },
+  {
+    "id": 10,
+    "arch": "aarch64",
+    "line": 1364,
+    "kind": "condition",
+    "source": "lsb + width < dst.getBitSize()"
+  },
+  {
+    "id": 11,
+    "arch": "aarch64",
+    "line": 1391,
+    "kind": "condition",
+    "source": "lsb + width > dst.getBitSize()"
+  },
+  {
+    "id": 12,
+    "arch": "aarch64",
+    "line": 1400,
+    "kind": "condition",
+    "source": "width < dst.getBitSize()"
+  },
+  {
+    "id": 13,
+    "arch": "aarch64",
+    "line": 1434,
+    "kind": "condition",
+    "source": "inst.isUpdateFlag() == true"
+  },
+  {
+    "id": 14,
+    "arch": "aarch64",
+    "line": 1734,
+    "kind": "condition",
+    "source": "op1->evaluate() != 0"
+  },
+  {
+    "id": 15,
+    "arch": "aarch64",
+    "line": 1765,
+    "kind": "condition",
+    "source": "op1->evaluate() == 0"
+  },
+  {
+    "id": 16,
+    "arch": "aarch64",
+    "line": 2316,
+    "kind": "condition",
+    "source": "dst.getConstRegister().getVASSize() == triton::size::qword"
+  },
+  {
+    "id": 17,
+    "arch": "aarch64",
+    "line": 2560,
+    "kind": "condition",
+    "source": "inst.operands.size() == 5 && inst.operands[4].getType() == triton::arch::OP_REG"
+  },
+  {
+    "id": 18,
+    "arch": "aarch64",
+    "line": 2582,
+    "kind": "condition",
+    "source": "inst.operands.size() == 4 && inst.isWriteBack()"
+  },
+  {
+    "id": 19,
+    "arch": "aarch64",
+    "line": 2804,
+    "kind": "condition",
+    "source": "inst.operands.size() == 5 && inst.operands[4].getType() == triton::arch::OP_REG"
+  },
+  {
+    "id": 20,
+    "arch": "aarch64",
+    "line": 2826,
+    "kind": "condition",
+    "source": "inst.operands.size() == 4 && inst.isWriteBack()"
+  },
+  {
+    "id": 21,
+    "arch": "aarch64",
+    "line": 3054,
+    "kind": "condition",
+    "source": "inst.operands.size() == 6 && inst.operands[5].getType() == triton::arch::OP_REG"
+  },
+  {
+    "id": 22,
+    "arch": "aarch64",
+    "line": 3076,
+    "kind": "condition",
+    "source": "inst.operands.size() == 5 && inst.isWriteBack()"
+  },
+  {
+    "id": 23,
+    "arch": "aarch64",
+    "line": 3328,
+    "kind": "condition",
+    "source": "inst.operands.size() == 6 && inst.operands[5].getType() == triton::arch::OP_REG"
+  },
+  {
+    "id": 24,
+    "arch": "aarch64",
+    "line": 3350,
+    "kind": "condition",
+    "source": "inst.operands.size() == 5 && inst.isWriteBack()"
+  },
+  {
+    "id": 25,
+    "arch": "aarch64",
+    "line": 3594,
+    "kind": "condition",
+    "source": "inst.operands.size() == 4"
+  },
+  {
+    "id": 26,
+    "arch": "aarch64",
+    "line": 3613,
+    "kind": "condition",
+    "source": "inst.operands.size() == 3 && inst.isWriteBack() == true"
+  },
+  {
+    "id": 27,
+    "arch": "aarch64",
+    "line": 3653,
+    "kind": "condition",
+    "source": "inst.operands.size() == 4"
+  },
+  {
+    "id": 28,
+    "arch": "aarch64",
+    "line": 3672,
+    "kind": "condition",
+    "source": "inst.operands.size() == 3 && inst.isWriteBack() == true"
+  },
+  {
+    "id": 29,
+    "arch": "aarch64",
+    "line": 3695,
+    "kind": "condition",
+    "source": "inst.operands.size() == 2 && src.getType() == triton::arch::OP_IMM"
+  },
+  {
+    "id": 30,
+    "arch": "aarch64",
+    "line": 3710,
+    "kind": "condition",
+    "source": "inst.operands.size() == 3"
+  },
+  {
+    "id": 31,
+    "arch": "aarch64",
+    "line": 3728,
+    "kind": "condition",
+    "source": "inst.operands.size() == 2 && inst.isWriteBack() == true"
+  },
+  {
+    "id": 32,
+    "arch": "aarch64",
+    "line": 3761,
+    "kind": "condition",
+    "source": "inst.operands.size() == 3"
+  },
+  {
+    "id": 33,
+    "arch": "aarch64",
+    "line": 3780,
+    "kind": "condition",
+    "source": "inst.operands.size() == 2 && inst.isWriteBack() == true"
+  },
+  {
+    "id": 34,
+    "arch": "aarch64",
+    "line": 3813,
+    "kind": "condition",
+    "source": "inst.operands.size() == 3"
+  },
+  {
+    "id": 35,
+    "arch": "aarch64",
+    "line": 3832,
+    "kind": "condition",
+    "source": "inst.operands.size() == 2 && inst.isWriteBack() == true"
+  },
+  {
+    "id": 36,
+    "arch": "aarch64",
+    "line": 3868,
+    "kind": "condition",
+    "source": "inst.operands.size() == 3"
+  },
+  {
+    "id": 37,
+    "arch": "aarch64",
+    "line": 3887,
+    "kind": "condition",
+    "source": "inst.operands.size() == 2 && inst.isWriteBack() == true"
+  },
+  {
+    "id": 38,
+    "arch": "aarch64",
+    "line": 3923,
+    "kind": "condition",
+    "source": "inst.operands.size() == 3"
+  },
+  {
+    "id": 39,
+    "arch": "aarch64",
+    "line": 3942,
+    "kind": "condition",
+    "source": "inst.operands.size() == 2 && inst.isWriteBack() == true"
+  },
+  {
+    "id": 40,
+    "arch": "aarch64",
+    "line": 3965,
+    "kind": "condition",
+    "source": "inst.operands.size() == 2 && src.getType() == triton::arch::OP_IMM"
+  },
+  {
+    "id": 41,
+    "arch": "aarch64",
+    "line": 3983,
+    "kind": "condition",
+    "source": "inst.operands.size() == 3"
+  },
+  {
+    "id": 42,
+    "arch": "aarch64",
+    "line": 4002,
+    "kind": "condition",
+    "source": "inst.operands.size() == 2 && inst.isWriteBack() == true"
+  },
+  {
+    "id": 43,
+    "arch": "aarch64",
+    "line": 4604,
+    "kind": "condition",
+    "source": "node->getBitvectorSize() > dst.getBitSize()"
+  },
+  {
+    "id": 44,
+    "arch": "aarch64",
+    "line": 4726,
+    "kind": "condition",
+    "source": "dst.getBitSize() == 64"
+  },
+  {
+    "id": 45,
+    "arch": "aarch64",
+    "line": 4930,
+    "kind": "condition",
+    "source": "inst.isUpdateFlag() == true"
+  },
+  {
+    "id": 46,
+    "arch": "aarch64",
+    "line": 4962,
+    "kind": "condition",
+    "source": "inst.isUpdateFlag() == true"
+  },
+  {
+    "id": 47,
+    "arch": "aarch64",
+    "line": 5016,
+    "kind": "condition",
+    "source": "dst.getConstRegister().getVASSize() == triton::size::qword"
+  },
+  {
+    "id": 48,
+    "arch": "aarch64",
+    "line": 5274,
+    "kind": "condition",
+    "source": "inst.isUpdateFlag() == true"
+  },
+  {
+    "id": 49,
+    "arch": "aarch64",
+    "line": 5294,
+    "kind": "condition",
+    "source": "lsb + width > dst.getBitSize()"
+  },
+  {
+    "id": 50,
+    "arch": "aarch64",
+    "line": 5303,
+    "kind": "condition",
+    "source": "lsb + width < dst.getBitSize()"
+  },
+  {
+    "id": 51,
+    "arch": "aarch64",
+    "line": 5307,
+    "kind": "condition",
+    "source": "lsb"
+  },
+  {
+    "id": 52,
+    "arch": "aarch64",
+    "line": 5330,
+    "kind": "condition",
+    "source": "lsb + width > dst.getBitSize()"
+  },
+  {
+    "id": 53,
+    "arch": "aarch64",
+    "line": 5602,
+    "kind": "condition",
+    "source": "exclusive"
+  },
+  {
+    "id": 54,
+    "arch": "aarch64",
+    "line": 5637,
+    "kind": "condition",
+    "source": "exclusive"
+  },
+  {
+    "id": 55,
+    "arch": "aarch64",
+    "line": 5672,
+    "kind": "condition",
+    "source": "exclusive"
+  },
+  {
+    "id": 56,
+    "arch": "aarch64",
+    "line": 5734,
+    "kind": "condition",
+    "source": "inst.operands.size() == 4"
+  },
+  {
+    "id": 57,
+    "arch": "aarch64",
+    "line": 5753,
+    "kind": "condition",
+    "source": "inst.operands.size() == 3 && inst.isWriteBack() == true"
+  },
+  {
+    "id": 58,
+    "arch": "aarch64",
+    "line": 5786,
+    "kind": "condition",
+    "source": "inst.operands.size() == 3"
+  },
+  {
+    "id": 59,
+    "arch": "aarch64",
+    "line": 5805,
+    "kind": "condition",
+    "source": "inst.operands.size() == 2 && inst.isWriteBack() == true"
+  },
+  {
+    "id": 60,
+    "arch": "aarch64",
+    "line": 5841,
+    "kind": "condition",
+    "source": "inst.operands.size() == 3"
+  },
+  {
+    "id": 61,
+    "arch": "aarch64",
+    "line": 5860,
+    "kind": "condition",
+    "source": "inst.operands.size() == 2 && inst.isWriteBack() == true"
+  },
+  {
+    "id": 62,
+    "arch": "aarch64",
+    "line": 5896,
+    "kind": "condition",
+    "source": "inst.operands.size() == 3"
+  },
+  {
+    "id": 63,
+    "arch": "aarch64",
+    "line": 5915,
+    "kind": "condition",
+    "source": "inst.operands.size() == 2 && inst.isWriteBack() == true"
+  },
+  {
+    "id": 64,
+    "arch": "aarch64",
+    "line": 6140,
+    "kind": "condition",
+    "source": "exclusive"
+  },
+  {
+    "id": 65,
+    "arch": "aarch64",
+    "line": 6172,
+    "kind": "condition",
+    "source": "exclusive"
+  },
+  {
+    "id": 66,
+    "arch": "aarch64",
+    "line": 6207,
+    "kind": "condition",
+    "source": "exclusive"
+  },
+  {
+    "id": 67,
+    "arch": "aarch64",
+    "line": 6242,
+    "kind": "condition",
+    "source": "exclusive"
+  },
+  {
+    "id": 68,
+    "arch": "aarch64",
+    "line": 6274,
+    "kind": "condition",
+    "source": "inst.isUpdateFlag() == true"
+  },
+  {
+    "id": 69,
+    "arch": "aarch64",
+    "line": 6388,
+    "kind": "condition",
+    "source": "this->astCtxt->extract(0, 0, this->astCtxt->bvlshr(op1, op2))->evaluate() != 0"
+  },
+  {
+    "id": 70,
+    "arch": "aarch64",
+    "line": 6424,
+    "kind": "condition",
+    "source": "this->astCtxt->extract(0, 0, this->astCtxt->bvlshr(op1, op2))->evaluate() == 0"
+  },
+  {
+    "id": 71,
+    "arch": "aarch64",
+    "line": 6450,
+    "kind": "condition",
+    "source": "inst.isUpdateFlag() == true"
+  },
+  {
+    "id": 72,
+    "arch": "aarch64",
+    "line": 6470,
+    "kind": "condition",
+    "source": "lsb + width > dst.getBitSize()"
+  },
+  {
+    "id": 73,
+    "arch": "aarch64",
+    "line": 6480,
+    "kind": "condition",
+    "source": "lsb + width < dst.getBitSize()"
+  },
+  {
+    "id": 74,
+    "arch": "aarch64",
+    "line": 6486,
+    "kind": "condition",
+    "source": "lsb"
+  },
+  {
+    "id": 75,
+    "arch": "aarch64",
+    "line": 6511,
+    "kind": "condition",
+    "source": "lsb + width > dst.getBitSize()"
+  },
+  {
+    "id": 76,
+    "arch": "aarch64",
+    "line": 272,
+    "kind": "case",
+    "source": "case ID_INS_ADC:"
+  },
+  {
+    "id": 77,
+    "arch": "aarch64",
+    "line": 273,
+    "kind": "case",
+    "source": "case ID_INS_ADD:"
+  },
+  {
+    "id": 78,
+    "arch": "aarch64",
+    "line": 274,
+    "kind": "case",
+    "source": "case ID_INS_ADR:"
+  },
+  {
+    "id": 79,
+    "arch": "aarch64",
+    "line": 275,
+    "kind": "case",
+    "source": "case ID_INS_ADRP:"
+  },
+  {
+    "id": 80,
+    "arch": "aarch64",
+    "line": 276,
+    "kind": "case",
+    "source": "case ID_INS_AND:"
+  },
+  {
+    "id": 81,
+    "arch": "aarch64",
+    "line": 277,
+    "kind": "case",
+    "source": "case ID_INS_ASR:"
+  },
+  {
+    "id": 82,
+    "arch": "aarch64",
+    "line": 278,
+    "kind": "case",
+    "source": "case ID_INS_B:"
+  },
+  {
+    "id": 83,
+    "arch": "aarch64",
+    "line": 279,
+    "kind": "case",
+    "source": "case ID_INS_BFI:"
+  },
+  {
+    "id": 84,
+    "arch": "aarch64",
+    "line": 280,
+    "kind": "case",
+    "source": "case ID_INS_BFXIL:"
+  },
+  {
+    "id": 85,
+    "arch": "aarch64",
+    "line": 281,
+    "kind": "case",
+    "source": "case ID_INS_BIC:"
+  },
+  {
+    "id": 86,
+    "arch": "aarch64",
+    "line": 282,
+    "kind": "case",
+    "source": "case ID_INS_BL:"
+  },
+  {
+    "id": 87,
+    "arch": "aarch64",
+    "line": 283,
+    "kind": "case",
+    "source": "case ID_INS_BLR:"
+  },
+  {
+    "id": 88,
+    "arch": "aarch64",
+    "line": 284,
+    "kind": "case",
+    "source": "case ID_INS_BLRAA:"
+  },
+  {
+    "id": 89,
+    "arch": "aarch64",
+    "line": 285,
+    "kind": "case",
+    "source": "case ID_INS_BLRAAZ:"
+  },
+  {
+    "id": 90,
+    "arch": "aarch64",
+    "line": 286,
+    "kind": "case",
+    "source": "case ID_INS_BLRAB:"
+  },
+  {
+    "id": 91,
+    "arch": "aarch64",
+    "line": 287,
+    "kind": "case",
+    "source": "case ID_INS_BLRABZ:"
+  },
+  {
+    "id": 92,
+    "arch": "aarch64",
+    "line": 288,
+    "kind": "case",
+    "source": "case ID_INS_BR:"
+  },
+  {
+    "id": 93,
+    "arch": "aarch64",
+    "line": 289,
+    "kind": "case",
+    "source": "case ID_INS_BRAA:"
+  },
+  {
+    "id": 94,
+    "arch": "aarch64",
+    "line": 290,
+    "kind": "case",
+    "source": "case ID_INS_BRAAZ:"
+  },
+  {
+    "id": 95,
+    "arch": "aarch64",
+    "line": 291,
+    "kind": "case",
+    "source": "case ID_INS_BRAB:"
+  },
+  {
+    "id": 96,
+    "arch": "aarch64",
+    "line": 292,
+    "kind": "case",
+    "source": "case ID_INS_BRABZ:"
+  },
+  {
+    "id": 97,
+    "arch": "aarch64",
+    "line": 293,
+    "kind": "case",
+    "source": "case ID_INS_BRK:"
+  },
+  {
+    "id": 98,
+    "arch": "aarch64",
+    "line": 294,
+    "kind": "case",
+    "source": "case ID_INS_CBNZ:"
+  },
+  {
+    "id": 99,
+    "arch": "aarch64",
+    "line": 295,
+    "kind": "case",
+    "source": "case ID_INS_CBZ:"
+  },
+  {
+    "id": 100,
+    "arch": "aarch64",
+    "line": 296,
+    "kind": "case",
+    "source": "case ID_INS_CCMN:"
+  },
+  {
+    "id": 101,
+    "arch": "aarch64",
+    "line": 297,
+    "kind": "case",
+    "source": "case ID_INS_CCMP:"
+  },
+  {
+    "id": 102,
+    "arch": "aarch64",
+    "line": 298,
+    "kind": "case",
+    "source": "case ID_INS_CINC:"
+  },
+  {
+    "id": 103,
+    "arch": "aarch64",
+    "line": 299,
+    "kind": "case",
+    "source": "case ID_INS_CINV:"
+  },
+  {
+    "id": 104,
+    "arch": "aarch64",
+    "line": 300,
+    "kind": "case",
+    "source": "case ID_INS_CLS:"
+  },
+  {
+    "id": 105,
+    "arch": "aarch64",
+    "line": 301,
+    "kind": "case",
+    "source": "case ID_INS_CLZ:"
+  },
+  {
+    "id": 106,
+    "arch": "aarch64",
+    "line": 302,
+    "kind": "case",
+    "source": "case ID_INS_CMN:"
+  },
+  {
+    "id": 107,
+    "arch": "aarch64",
+    "line": 303,
+    "kind": "case",
+    "source": "case ID_INS_CMP:"
+  },
+  {
+    "id": 108,
+    "arch": "aarch64",
+    "line": 304,
+    "kind": "case",
+    "source": "case ID_INS_CNEG:"
+  },
+  {
+    "id": 109,
+    "arch": "aarch64",
+    "line": 305,
+    "kind": "case",
+    "source": "case ID_INS_CSEL:"
+  },
+  {
+    "id": 110,
+    "arch": "aarch64",
+    "line": 306,
+    "kind": "case",
+    "source": "case ID_INS_CSET:"
+  },
+  {
+    "id": 111,
+    "arch": "aarch64",
+    "line": 307,
+    "kind": "case",
+    "source": "case ID_INS_CSETM:"
+  },
+  {
+    "id": 112,
+    "arch": "aarch64",
+    "line": 308,
+    "kind": "case",
+    "source": "case ID_INS_CSINC:"
+  },
+  {
+    "id": 113,
+    "arch": "aarch64",
+    "line": 309,
+    "kind": "case",
+    "source": "case ID_INS_CSINV:"
+  },
+  {
+    "id": 114,
+    "arch": "aarch64",
+    "line": 310,
+    "kind": "case",
+    "source": "case ID_INS_CSNEG:"
+  },
+  {
+    "id": 115,
+    "arch": "aarch64",
+    "line": 311,
+    "kind": "case",
+    "source": "case ID_INS_DMB:"
+  },
+  {
+    "id": 116,
+    "arch": "aarch64",
+    "line": 312,
+    "kind": "case",
+    "source": "case ID_INS_DSB:"
+  },
+  {
+    "id": 117,
+    "arch": "aarch64",
+    "line": 313,
+    "kind": "case",
+    "source": "case ID_INS_EON:"
+  },
+  {
+    "id": 118,
+    "arch": "aarch64",
+    "line": 314,
+    "kind": "case",
+    "source": "case ID_INS_EOR:"
+  },
+  {
+    "id": 119,
+    "arch": "aarch64",
+    "line": 315,
+    "kind": "case",
+    "source": "case ID_INS_EXTR:"
+  },
+  {
+    "id": 120,
+    "arch": "aarch64",
+    "line": 316,
+    "kind": "case",
+    "source": "case ID_INS_FMOV:"
+  },
+  {
+    "id": 121,
+    "arch": "aarch64",
+    "line": 317,
+    "kind": "case",
+    "source": "case ID_INS_ISB:"
+  },
+  {
+    "id": 122,
+    "arch": "aarch64",
+    "line": 318,
+    "kind": "case",
+    "source": "case ID_INS_LD3:"
+  },
+  {
+    "id": 123,
+    "arch": "aarch64",
+    "line": 319,
+    "kind": "case",
+    "source": "case ID_INS_LD3R:"
+  },
+  {
+    "id": 124,
+    "arch": "aarch64",
+    "line": 320,
+    "kind": "case",
+    "source": "case ID_INS_LD4:"
+  },
+  {
+    "id": 125,
+    "arch": "aarch64",
+    "line": 321,
+    "kind": "case",
+    "source": "case ID_INS_LD4R:"
+  },
+  {
+    "id": 126,
+    "arch": "aarch64",
+    "line": 322,
+    "kind": "case",
+    "source": "case ID_INS_LDAR:"
+  },
+  {
+    "id": 127,
+    "arch": "aarch64",
+    "line": 323,
+    "kind": "case",
+    "source": "case ID_INS_LDARB:"
+  },
+  {
+    "id": 128,
+    "arch": "aarch64",
+    "line": 324,
+    "kind": "case",
+    "source": "case ID_INS_LDARH:"
+  },
+  {
+    "id": 129,
+    "arch": "aarch64",
+    "line": 325,
+    "kind": "case",
+    "source": "case ID_INS_LDAPR:"
+  },
+  {
+    "id": 130,
+    "arch": "aarch64",
+    "line": 326,
+    "kind": "case",
+    "source": "case ID_INS_LDAPRB:"
+  },
+  {
+    "id": 131,
+    "arch": "aarch64",
+    "line": 327,
+    "kind": "case",
+    "source": "case ID_INS_LDAPRH:"
+  },
+  {
+    "id": 132,
+    "arch": "aarch64",
+    "line": 328,
+    "kind": "case",
+    "source": "case ID_INS_LDAXR:"
+  },
+  {
+    "id": 133,
+    "arch": "aarch64",
+    "line": 329,
+    "kind": "case",
+    "source": "case ID_INS_LDAXRB:"
+  },
+  {
+    "id": 134,
+    "arch": "aarch64",
+    "line": 330,
+    "kind": "case",
+    "source": "case ID_INS_LDAXRH:"
+  },
+  {
+    "id": 135,
+    "arch": "aarch64",
+    "line": 331,
+    "kind": "case",
+    "source": "case ID_INS_LDNP:"
+  },
+  {
+    "id": 136,
+    "arch": "aarch64",
+    "line": 332,
+    "kind": "case",
+    "source": "case ID_INS_LDP:"
+  },
+  {
+    "id": 137,
+    "arch": "aarch64",
+    "line": 333,
+    "kind": "case",
+    "source": "case ID_INS_LDPSW:"
+  },
+  {
+    "id": 138,
+    "arch": "aarch64",
+    "line": 334,
+    "kind": "case",
+    "source": "case ID_INS_LDR:"
+  },
+  {
+    "id": 139,
+    "arch": "aarch64",
+    "line": 335,
+    "kind": "case",
+    "source": "case ID_INS_LDRB:"
+  },
+  {
+    "id": 140,
+    "arch": "aarch64",
+    "line": 336,
+    "kind": "case",
+    "source": "case ID_INS_LDRH:"
+  },
+  {
+    "id": 141,
+    "arch": "aarch64",
+    "line": 337,
+    "kind": "case",
+    "source": "case ID_INS_LDRSB:"
+  },
+  {
+    "id": 142,
+    "arch": "aarch64",
+    "line": 338,
+    "kind": "case",
+    "source": "case ID_INS_LDRSH:"
+  },
+  {
+    "id": 143,
+    "arch": "aarch64",
+    "line": 339,
+    "kind": "case",
+    "source": "case ID_INS_LDRSW:"
+  },
+  {
+    "id": 144,
+    "arch": "aarch64",
+    "line": 340,
+    "kind": "case",
+    "source": "case ID_INS_LDTR:"
+  },
+  {
+    "id": 145,
+    "arch": "aarch64",
+    "line": 341,
+    "kind": "case",
+    "source": "case ID_INS_LDTRB:"
+  },
+  {
+    "id": 146,
+    "arch": "aarch64",
+    "line": 342,
+    "kind": "case",
+    "source": "case ID_INS_LDTRH:"
+  },
+  {
+    "id": 147,
+    "arch": "aarch64",
+    "line": 343,
+    "kind": "case",
+    "source": "case ID_INS_LDTRSB:"
+  },
+  {
+    "id": 148,
+    "arch": "aarch64",
+    "line": 344,
+    "kind": "case",
+    "source": "case ID_INS_LDTRSH:"
+  },
+  {
+    "id": 149,
+    "arch": "aarch64",
+    "line": 345,
+    "kind": "case",
+    "source": "case ID_INS_LDTRSW:"
+  },
+  {
+    "id": 150,
+    "arch": "aarch64",
+    "line": 346,
+    "kind": "case",
+    "source": "case ID_INS_LDUR:"
+  },
+  {
+    "id": 151,
+    "arch": "aarch64",
+    "line": 347,
+    "kind": "case",
+    "source": "case ID_INS_LDURB:"
+  },
+  {
+    "id": 152,
+    "arch": "aarch64",
+    "line": 348,
+    "kind": "case",
+    "source": "case ID_INS_LDURH:"
+  },
+  {
+    "id": 153,
+    "arch": "aarch64",
+    "line": 349,
+    "kind": "case",
+    "source": "case ID_INS_LDURSB:"
+  },
+  {
+    "id": 154,
+    "arch": "aarch64",
+    "line": 350,
+    "kind": "case",
+    "source": "case ID_INS_LDURSH:"
+  },
+  {
+    "id": 155,
+    "arch": "aarch64",
+    "line": 351,
+    "kind": "case",
+    "source": "case ID_INS_LDURSW:"
+  },
+  {
+    "id": 156,
+    "arch": "aarch64",
+    "line": 352,
+    "kind": "case",
+    "source": "case ID_INS_LDAPUR:"
+  },
+  {
+    "id": 157,
+    "arch": "aarch64",
+    "line": 353,
+    "kind": "case",
+    "source": "case ID_INS_LDAPURB:"
+  },
+  {
+    "id": 158,
+    "arch": "aarch64",
+    "line": 354,
+    "kind": "case",
+    "source": "case ID_INS_LDAPURH:"
+  },
+  {
+    "id": 159,
+    "arch": "aarch64",
+    "line": 355,
+    "kind": "case",
+    "source": "case ID_INS_LDAPURSB:"
+  },
+  {
+    "id": 160,
+    "arch": "aarch64",
+    "line": 356,
+    "kind": "case",
+    "source": "case ID_INS_LDAPURSH:"
+  },
+  {
+    "id": 161,
+    "arch": "aarch64",
+    "line": 357,
+    "kind": "case",
+    "source": "case ID_INS_LDAPURSW:"
+  },
+  {
+    "id": 162,
+    "arch": "aarch64",
+    "line": 358,
+    "kind": "case",
+    "source": "case ID_INS_LDXP:"
+  },
+  {
+    "id": 163,
+    "arch": "aarch64",
+    "line": 359,
+    "kind": "case",
+    "source": "case ID_INS_LDXR:"
+  },
+  {
+    "id": 164,
+    "arch": "aarch64",
+    "line": 360,
+    "kind": "case",
+    "source": "case ID_INS_LDXRB:"
+  },
+  {
+    "id": 165,
+    "arch": "aarch64",
+    "line": 361,
+    "kind": "case",
+    "source": "case ID_INS_LDXRH:"
+  },
+  {
+    "id": 166,
+    "arch": "aarch64",
+    "line": 362,
+    "kind": "case",
+    "source": "case ID_INS_LSL:"
+  },
+  {
+    "id": 167,
+    "arch": "aarch64",
+    "line": 363,
+    "kind": "case",
+    "source": "case ID_INS_LSR:"
+  },
+  {
+    "id": 168,
+    "arch": "aarch64",
+    "line": 364,
+    "kind": "case",
+    "source": "case ID_INS_MADD:"
+  },
+  {
+    "id": 169,
+    "arch": "aarch64",
+    "line": 365,
+    "kind": "case",
+    "source": "case ID_INS_MNEG:"
+  },
+  {
+    "id": 170,
+    "arch": "aarch64",
+    "line": 366,
+    "kind": "case",
+    "source": "case ID_INS_MOV:"
+  },
+  {
+    "id": 171,
+    "arch": "aarch64",
+    "line": 367,
+    "kind": "case",
+    "source": "case ID_INS_MOVI:"
+  },
+  {
+    "id": 172,
+    "arch": "aarch64",
+    "line": 368,
+    "kind": "case",
+    "source": "case ID_INS_MOVK:"
+  },
+  {
+    "id": 173,
+    "arch": "aarch64",
+    "line": 369,
+    "kind": "case",
+    "source": "case ID_INS_MOVN:"
+  },
+  {
+    "id": 174,
+    "arch": "aarch64",
+    "line": 370,
+    "kind": "case",
+    "source": "case ID_INS_MOVZ:"
+  },
+  {
+    "id": 175,
+    "arch": "aarch64",
+    "line": 371,
+    "kind": "case",
+    "source": "case ID_INS_MRS:"
+  },
+  {
+    "id": 176,
+    "arch": "aarch64",
+    "line": 372,
+    "kind": "case",
+    "source": "case ID_INS_MSR:"
+  },
+  {
+    "id": 177,
+    "arch": "aarch64",
+    "line": 373,
+    "kind": "case",
+    "source": "case ID_INS_MSUB:"
+  },
+  {
+    "id": 178,
+    "arch": "aarch64",
+    "line": 374,
+    "kind": "case",
+    "source": "case ID_INS_MUL:"
+  },
+  {
+    "id": 179,
+    "arch": "aarch64",
+    "line": 375,
+    "kind": "case",
+    "source": "case ID_INS_MVN:"
+  },
+  {
+    "id": 180,
+    "arch": "aarch64",
+    "line": 376,
+    "kind": "case",
+    "source": "case ID_INS_NEG:"
+  },
+  {
+    "id": 181,
+    "arch": "aarch64",
+    "line": 377,
+    "kind": "case",
+    "source": "case ID_INS_NEGS:"
+  },
+  {
+    "id": 182,
+    "arch": "aarch64",
+    "line": 378,
+    "kind": "case",
+    "source": "case ID_INS_NGC:"
+  },
+  {
+    "id": 183,
+    "arch": "aarch64",
+    "line": 379,
+    "kind": "case",
+    "source": "case ID_INS_NGCS:"
+  },
+  {
+    "id": 184,
+    "arch": "aarch64",
+    "line": 380,
+    "kind": "case",
+    "source": "case ID_INS_NOP:"
+  },
+  {
+    "id": 185,
+    "arch": "aarch64",
+    "line": 381,
+    "kind": "case",
+    "source": "case ID_INS_ORN:"
+  },
+  {
+    "id": 186,
+    "arch": "aarch64",
+    "line": 382,
+    "kind": "case",
+    "source": "case ID_INS_ORR:"
+  },
+  {
+    "id": 187,
+    "arch": "aarch64",
+    "line": 383,
+    "kind": "case",
+    "source": "case ID_INS_PACIA:"
+  },
+  {
+    "id": 188,
+    "arch": "aarch64",
+    "line": 384,
+    "kind": "case",
+    "source": "case ID_INS_PACIB:"
+  },
+  {
+    "id": 189,
+    "arch": "aarch64",
+    "line": 385,
+    "kind": "case",
+    "source": "case ID_INS_PACIZA:"
+  },
+  {
+    "id": 190,
+    "arch": "aarch64",
+    "line": 386,
+    "kind": "case",
+    "source": "case ID_INS_PACIZB:"
+  },
+  {
+    "id": 191,
+    "arch": "aarch64",
+    "line": 387,
+    "kind": "case",
+    "source": "case ID_INS_RBIT:"
+  },
+  {
+    "id": 192,
+    "arch": "aarch64",
+    "line": 388,
+    "kind": "case",
+    "source": "case ID_INS_RET:"
+  },
+  {
+    "id": 193,
+    "arch": "aarch64",
+    "line": 389,
+    "kind": "case",
+    "source": "case ID_INS_REV16:"
+  },
+  {
+    "id": 194,
+    "arch": "aarch64",
+    "line": 390,
+    "kind": "case",
+    "source": "case ID_INS_REV32:"
+  },
+  {
+    "id": 195,
+    "arch": "aarch64",
+    "line": 391,
+    "kind": "case",
+    "source": "case ID_INS_REV64:"
+  },
+  {
+    "id": 196,
+    "arch": "aarch64",
+    "line": 392,
+    "kind": "case",
+    "source": "case ID_INS_REV:"
+  },
+  {
+    "id": 197,
+    "arch": "aarch64",
+    "line": 393,
+    "kind": "case",
+    "source": "case ID_INS_ROR:"
+  },
+  {
+    "id": 198,
+    "arch": "aarch64",
+    "line": 394,
+    "kind": "case",
+    "source": "case ID_INS_SBC:"
+  },
+  {
+    "id": 199,
+    "arch": "aarch64",
+    "line": 395,
+    "kind": "case",
+    "source": "case ID_INS_SBFIZ:"
+  },
+  {
+    "id": 200,
+    "arch": "aarch64",
+    "line": 396,
+    "kind": "case",
+    "source": "case ID_INS_SBFX:"
+  },
+  {
+    "id": 201,
+    "arch": "aarch64",
+    "line": 397,
+    "kind": "case",
+    "source": "case ID_INS_SDIV:"
+  },
+  {
+    "id": 202,
+    "arch": "aarch64",
+    "line": 398,
+    "kind": "case",
+    "source": "case ID_INS_SMADDL:"
+  },
+  {
+    "id": 203,
+    "arch": "aarch64",
+    "line": 399,
+    "kind": "case",
+    "source": "case ID_INS_SMNEGL:"
+  },
+  {
+    "id": 204,
+    "arch": "aarch64",
+    "line": 400,
+    "kind": "case",
+    "source": "case ID_INS_SMSUBL:"
+  },
+  {
+    "id": 205,
+    "arch": "aarch64",
+    "line": 401,
+    "kind": "case",
+    "source": "case ID_INS_SMULH:"
+  },
+  {
+    "id": 206,
+    "arch": "aarch64",
+    "line": 402,
+    "kind": "case",
+    "source": "case ID_INS_SMULL:"
+  },
+  {
+    "id": 207,
+    "arch": "aarch64",
+    "line": 403,
+    "kind": "case",
+    "source": "case ID_INS_STLR:"
+  },
+  {
+    "id": 208,
+    "arch": "aarch64",
+    "line": 404,
+    "kind": "case",
+    "source": "case ID_INS_STLRB:"
+  },
+  {
+    "id": 209,
+    "arch": "aarch64",
+    "line": 405,
+    "kind": "case",
+    "source": "case ID_INS_STLRH:"
+  },
+  {
+    "id": 210,
+    "arch": "aarch64",
+    "line": 406,
+    "kind": "case",
+    "source": "case ID_INS_STLUR:"
+  },
+  {
+    "id": 211,
+    "arch": "aarch64",
+    "line": 407,
+    "kind": "case",
+    "source": "case ID_INS_STLURB:"
+  },
+  {
+    "id": 212,
+    "arch": "aarch64",
+    "line": 408,
+    "kind": "case",
+    "source": "case ID_INS_STLURH:"
+  },
+  {
+    "id": 213,
+    "arch": "aarch64",
+    "line": 409,
+    "kind": "case",
+    "source": "case ID_INS_STLXR:"
+  },
+  {
+    "id": 214,
+    "arch": "aarch64",
+    "line": 410,
+    "kind": "case",
+    "source": "case ID_INS_STLXRB:"
+  },
+  {
+    "id": 215,
+    "arch": "aarch64",
+    "line": 411,
+    "kind": "case",
+    "source": "case ID_INS_STLXRH:"
+  },
+  {
+    "id": 216,
+    "arch": "aarch64",
+    "line": 412,
+    "kind": "case",
+    "source": "case ID_INS_STNP:"
+  },
+  {
+    "id": 217,
+    "arch": "aarch64",
+    "line": 413,
+    "kind": "case",
+    "source": "case ID_INS_STP:"
+  },
+  {
+    "id": 218,
+    "arch": "aarch64",
+    "line": 414,
+    "kind": "case",
+    "source": "case ID_INS_STR:"
+  },
+  {
+    "id": 219,
+    "arch": "aarch64",
+    "line": 415,
+    "kind": "case",
+    "source": "case ID_INS_STRB:"
+  },
+  {
+    "id": 220,
+    "arch": "aarch64",
+    "line": 416,
+    "kind": "case",
+    "source": "case ID_INS_STRH:"
+  },
+  {
+    "id": 221,
+    "arch": "aarch64",
+    "line": 417,
+    "kind": "case",
+    "source": "case ID_INS_STTR:"
+  },
+  {
+    "id": 222,
+    "arch": "aarch64",
+    "line": 418,
+    "kind": "case",
+    "source": "case ID_INS_STTRB:"
+  },
+  {
+    "id": 223,
+    "arch": "aarch64",
+    "line": 419,
+    "kind": "case",
+    "source": "case ID_INS_STTRH:"
+  },
+  {
+    "id": 224,
+    "arch": "aarch64",
+    "line": 420,
+    "kind": "case",
+    "source": "case ID_INS_STUR:"
+  },
+  {
+    "id": 225,
+    "arch": "aarch64",
+    "line": 421,
+    "kind": "case",
+    "source": "case ID_INS_STURB:"
+  },
+  {
+    "id": 226,
+    "arch": "aarch64",
+    "line": 422,
+    "kind": "case",
+    "source": "case ID_INS_STURH:"
+  },
+  {
+    "id": 227,
+    "arch": "aarch64",
+    "line": 423,
+    "kind": "case",
+    "source": "case ID_INS_STXP:"
+  },
+  {
+    "id": 228,
+    "arch": "aarch64",
+    "line": 424,
+    "kind": "case",
+    "source": "case ID_INS_STXR:"
+  },
+  {
+    "id": 229,
+    "arch": "aarch64",
+    "line": 425,
+    "kind": "case",
+    "source": "case ID_INS_STXRB:"
+  },
+  {
+    "id": 230,
+    "arch": "aarch64",
+    "line": 426,
+    "kind": "case",
+    "source": "case ID_INS_STXRH:"
+  },
+  {
+    "id": 231,
+    "arch": "aarch64",
+    "line": 427,
+    "kind": "case",
+    "source": "case ID_INS_SUB:"
+  },
+  {
+    "id": 232,
+    "arch": "aarch64",
+    "line": 428,
+    "kind": "case",
+    "source": "case ID_INS_SVC:"
+  },
+  {
+    "id": 233,
+    "arch": "aarch64",
+    "line": 429,
+    "kind": "case",
+    "source": "case ID_INS_SXTB:"
+  },
+  {
+    "id": 234,
+    "arch": "aarch64",
+    "line": 430,
+    "kind": "case",
+    "source": "case ID_INS_SXTH:"
+  },
+  {
+    "id": 235,
+    "arch": "aarch64",
+    "line": 431,
+    "kind": "case",
+    "source": "case ID_INS_SXTW:"
+  },
+  {
+    "id": 236,
+    "arch": "aarch64",
+    "line": 432,
+    "kind": "case",
+    "source": "case ID_INS_TBNZ:"
+  },
+  {
+    "id": 237,
+    "arch": "aarch64",
+    "line": 433,
+    "kind": "case",
+    "source": "case ID_INS_TBZ:"
+  },
+  {
+    "id": 238,
+    "arch": "aarch64",
+    "line": 434,
+    "kind": "case",
+    "source": "case ID_INS_TST:"
+  },
+  {
+    "id": 239,
+    "arch": "aarch64",
+    "line": 435,
+    "kind": "case",
+    "source": "case ID_INS_UBFIZ:"
+  },
+  {
+    "id": 240,
+    "arch": "aarch64",
+    "line": 436,
+    "kind": "case",
+    "source": "case ID_INS_UBFX:"
+  },
+  {
+    "id": 241,
+    "arch": "aarch64",
+    "line": 437,
+    "kind": "case",
+    "source": "case ID_INS_UDIV:"
+  },
+  {
+    "id": 242,
+    "arch": "aarch64",
+    "line": 438,
+    "kind": "case",
+    "source": "case ID_INS_UMADDL:"
+  },
+  {
+    "id": 243,
+    "arch": "aarch64",
+    "line": 439,
+    "kind": "case",
+    "source": "case ID_INS_UMOV:"
+  },
+  {
+    "id": 244,
+    "arch": "aarch64",
+    "line": 440,
+    "kind": "case",
+    "source": "case ID_INS_UMNEGL:"
+  },
+  {
+    "id": 245,
+    "arch": "aarch64",
+    "line": 441,
+    "kind": "case",
+    "source": "case ID_INS_UMSUBL:"
+  },
+  {
+    "id": 246,
+    "arch": "aarch64",
+    "line": 442,
+    "kind": "case",
+    "source": "case ID_INS_UMULH:"
+  },
+  {
+    "id": 247,
+    "arch": "aarch64",
+    "line": 443,
+    "kind": "case",
+    "source": "case ID_INS_UMULL:"
+  },
+  {
+    "id": 248,
+    "arch": "aarch64",
+    "line": 444,
+    "kind": "case",
+    "source": "case ID_INS_UXTB:"
+  },
+  {
+    "id": 249,
+    "arch": "aarch64",
+    "line": 445,
+    "kind": "case",
+    "source": "case ID_INS_UXTH:"
+  },
+  {
+    "id": 250,
+    "arch": "aarch64",
+    "line": 446,
+    "kind": "case",
+    "source": "case ID_INS_XTN:"
+  },
+  {
+    "id": 251,
+    "arch": "aarch64",
+    "line": 447,
+    "kind": "case",
+    "source": "default:"
+  },
+  {
+    "id": 252,
+    "arch": "aarch64",
+    "line": 475,
+    "kind": "case",
+    "source": "case triton::arch::arm::ID_CONDITION_AL:"
+  },
+  {
+    "id": 253,
+    "arch": "aarch64",
+    "line": 480,
+    "kind": "case",
+    "source": "case triton::arch::arm::ID_CONDITION_EQ:"
+  },
+  {
+    "id": 254,
+    "arch": "aarch64",
+    "line": 490,
+    "kind": "case",
+    "source": "case triton::arch::arm::ID_CONDITION_GE:"
+  },
+  {
+    "id": 255,
+    "arch": "aarch64",
+    "line": 501,
+    "kind": "case",
+    "source": "case triton::arch::arm::ID_CONDITION_GT:"
+  },
+  {
+    "id": 256,
+    "arch": "aarch64",
+    "line": 516,
+    "kind": "case",
+    "source": "case triton::arch::arm::ID_CONDITION_HI:"
+  },
+  {
+    "id": 257,
+    "arch": "aarch64",
+    "line": 530,
+    "kind": "case",
+    "source": "case triton::arch::arm::ID_CONDITION_HS:"
+  },
+  {
+    "id": 258,
+    "arch": "aarch64",
+    "line": 540,
+    "kind": "case",
+    "source": "case triton::arch::arm::ID_CONDITION_LE:"
+  },
+  {
+    "id": 259,
+    "arch": "aarch64",
+    "line": 555,
+    "kind": "case",
+    "source": "case triton::arch::arm::ID_CONDITION_LO:"
+  },
+  {
+    "id": 260,
+    "arch": "aarch64",
+    "line": 565,
+    "kind": "case",
+    "source": "case triton::arch::arm::ID_CONDITION_LS:"
+  },
+  {
+    "id": 261,
+    "arch": "aarch64",
+    "line": 579,
+    "kind": "case",
+    "source": "case triton::arch::arm::ID_CONDITION_LT:"
+  },
+  {
+    "id": 262,
+    "arch": "aarch64",
+    "line": 590,
+    "kind": "case",
+    "source": "case triton::arch::arm::ID_CONDITION_MI:"
+  },
+  {
+    "id": 263,
+    "arch": "aarch64",
+    "line": 600,
+    "kind": "case",
+    "source": "case triton::arch::arm::ID_CONDITION_NE:"
+  },
+  {
+    "id": 264,
+    "arch": "aarch64",
+    "line": 610,
+    "kind": "case",
+    "source": "case triton::arch::arm::ID_CONDITION_PL:"
+  },
+  {
+    "id": 265,
+    "arch": "aarch64",
+    "line": 620,
+    "kind": "case",
+    "source": "case triton::arch::arm::ID_CONDITION_VC:"
+  },
+  {
+    "id": 266,
+    "arch": "aarch64",
+    "line": 630,
+    "kind": "case",
+    "source": "case triton::arch::arm::ID_CONDITION_VS:"
+  },
+  {
+    "id": 267,
+    "arch": "aarch64",
+    "line": 639,
+    "kind": "case",
+    "source": "default:"
+  },
+  {
+    "id": 268,
+    "arch": "aarch64",
+    "line": 649,
+    "kind": "case",
+    "source": "case triton::arch::arm::ID_CONDITION_AL:"
+  },
+  {
+    "id": 269,
+    "arch": "aarch64",
+    "line": 655,
+    "kind": "case",
+    "source": "case triton::arch::arm::ID_CONDITION_EQ:"
+  },
+  {
+    "id": 270,
+    "arch": "aarch64",
+    "line": 656,
+    "kind": "case",
+    "source": "case triton::arch::arm::ID_CONDITION_NE:"
+  },
+  {
+    "id": 271,
+    "arch": "aarch64",
+    "line": 663,
+    "kind": "case",
+    "source": "case triton::arch::arm::ID_CONDITION_GE:"
+  },
+  {
+    "id": 272,
+    "arch": "aarch64",
+    "line": 664,
+    "kind": "case",
+    "source": "case triton::arch::arm::ID_CONDITION_LT:"
+  },
+  {
+    "id": 273,
+    "arch": "aarch64",
+    "line": 672,
+    "kind": "case",
+    "source": "case triton::arch::arm::ID_CONDITION_GT:"
+  },
+  {
+    "id": 274,
+    "arch": "aarch64",
+    "line": 673,
+    "kind": "case",
+    "source": "case triton::arch::arm::ID_CONDITION_LE:"
+  },
+  {
+    "id": 275,
+    "arch": "aarch64",
+    "line": 682,
+    "kind": "case",
+    "source": "case triton::arch::arm::ID_CONDITION_HI:"
+  },
+  {
+    "id": 276,
+    "arch": "aarch64",
+    "line": 683,
+    "kind": "case",
+    "source": "case triton::arch::arm::ID_CONDITION_LS:"
+  },
+  {
+    "id": 277,
+    "arch": "aarch64",
+    "line": 691,
+    "kind": "case",
+    "source": "case triton::arch::arm::ID_CONDITION_HS:"
+  },
+  {
+    "id": 278,
+    "arch": "aarch64",
+    "line": 692,
+    "kind": "case",
+    "source": "case triton::arch::arm::ID_CONDITION_LO:"
+  },
+  {
+    "id": 279,
+    "arch": "aarch64",
+    "line": 699,
+    "kind": "case",
+    "source": "case triton::arch::arm::ID_CONDITION_MI:"
+  },
+  {
+    "id": 280,
+    "arch": "aarch64",
+    "line": 700,
+    "kind": "case",
+    "source": "case triton::arch::arm::ID_CONDITION_PL:"
+  },
+  {
+    "id": 281,
+    "arch": "aarch64",
+    "line": 707,
+    "kind": "case",
+    "source": "case triton::arch::arm::ID_CONDITION_VC:"
+  },
+  {
+    "id": 282,
+    "arch": "aarch64",
+    "line": 708,
+    "kind": "case",
+    "source": "case triton::arch::arm::ID_CONDITION_VS:"
+  },
+  {
+    "id": 283,
+    "arch": "aarch64",
+    "line": 713,
+    "kind": "case",
+    "source": "default:"
+  },
+  {
+    "id": 284,
+    "arch": "aarch64",
+    "line": 1932,
+    "kind": "case",
+    "source": "case triton::size::dword:"
+  },
+  {
+    "id": 285,
+    "arch": "aarch64",
+    "line": 1969,
+    "kind": "case",
+    "source": "case triton::size::qword:"
+  },
+  {
+    "id": 286,
+    "arch": "aarch64",
+    "line": 2038,
+    "kind": "case",
+    "source": "default:"
+  },
+  {
+    "id": 287,
+    "arch": "aarch64",
+    "line": 2405,
+    "kind": "case",
+    "source": "case triton::arch::arm::ID_VAS_16B:"
+  },
+  {
+    "id": 288,
+    "arch": "aarch64",
+    "line": 2424,
+    "kind": "case",
+    "source": "case triton::arch::arm::ID_VAS_8B:"
+  },
+  {
+    "id": 289,
+    "arch": "aarch64",
+    "line": 2443,
+    "kind": "case",
+    "source": "case triton::arch::arm::ID_VAS_8H:"
+  },
+  {
+    "id": 290,
+    "arch": "aarch64",
+    "line": 2462,
+    "kind": "case",
+    "source": "case triton::arch::arm::ID_VAS_4H:"
+  },
+  {
+    "id": 291,
+    "arch": "aarch64",
+    "line": 2481,
+    "kind": "case",
+    "source": "case triton::arch::arm::ID_VAS_4S:"
+  },
+  {
+    "id": 292,
+    "arch": "aarch64",
+    "line": 2500,
+    "kind": "case",
+    "source": "case triton::arch::arm::ID_VAS_2S:"
+  },
+  {
+    "id": 293,
+    "arch": "aarch64",
+    "line": 2519,
+    "kind": "case",
+    "source": "case triton::arch::arm::ID_VAS_2D:"
+  },
+  {
+    "id": 294,
+    "arch": "aarch64",
+    "line": 2537,
+    "kind": "case",
+    "source": "default:"
+  },
+  {
+    "id": 295,
+    "arch": "aarch64",
+    "line": 2629,
+    "kind": "case",
+    "source": "case triton::arch::arm::ID_VAS_16B:"
+  },
+  {
+    "id": 296,
+    "arch": "aarch64",
+    "line": 2648,
+    "kind": "case",
+    "source": "case triton::arch::arm::ID_VAS_8B:"
+  },
+  {
+    "id": 297,
+    "arch": "aarch64",
+    "line": 2667,
+    "kind": "case",
+    "source": "case triton::arch::arm::ID_VAS_8H:"
+  },
+  {
+    "id": 298,
+    "arch": "aarch64",
+    "line": 2686,
+    "kind": "case",
+    "source": "case triton::arch::arm::ID_VAS_4H:"
+  },
+  {
+    "id": 299,
+    "arch": "aarch64",
+    "line": 2705,
+    "kind": "case",
+    "source": "case triton::arch::arm::ID_VAS_4S:"
+  },
+  {
+    "id": 300,
+    "arch": "aarch64",
+    "line": 2724,
+    "kind": "case",
+    "source": "case triton::arch::arm::ID_VAS_2S:"
+  },
+  {
+    "id": 301,
+    "arch": "aarch64",
+    "line": 2743,
+    "kind": "case",
+    "source": "case triton::arch::arm::ID_VAS_2D:"
+  },
+  {
+    "id": 302,
+    "arch": "aarch64",
+    "line": 2762,
+    "kind": "case",
+    "source": "case triton::arch::arm::ID_VAS_1D:"
+  },
+  {
+    "id": 303,
+    "arch": "aarch64",
+    "line": 2781,
+    "kind": "case",
+    "source": "default:"
+  },
+  {
+    "id": 304,
+    "arch": "aarch64",
+    "line": 2875,
+    "kind": "case",
+    "source": "case triton::arch::arm::ID_VAS_16B:"
+  },
+  {
+    "id": 305,
+    "arch": "aarch64",
+    "line": 2897,
+    "kind": "case",
+    "source": "case triton::arch::arm::ID_VAS_8B:"
+  },
+  {
+    "id": 306,
+    "arch": "aarch64",
+    "line": 2919,
+    "kind": "case",
+    "source": "case triton::arch::arm::ID_VAS_8H:"
+  },
+  {
+    "id": 307,
+    "arch": "aarch64",
+    "line": 2941,
+    "kind": "case",
+    "source": "case triton::arch::arm::ID_VAS_4H:"
+  },
+  {
+    "id": 308,
+    "arch": "aarch64",
+    "line": 2963,
+    "kind": "case",
+    "source": "case triton::arch::arm::ID_VAS_4S:"
+  },
+  {
+    "id": 309,
+    "arch": "aarch64",
+    "line": 2985,
+    "kind": "case",
+    "source": "case triton::arch::arm::ID_VAS_2S:"
+  },
+  {
+    "id": 310,
+    "arch": "aarch64",
+    "line": 3007,
+    "kind": "case",
+    "source": "case triton::arch::arm::ID_VAS_2D:"
+  },
+  {
+    "id": 311,
+    "arch": "aarch64",
+    "line": 3028,
+    "kind": "case",
+    "source": "default:"
+  },
+  {
+    "id": 312,
+    "arch": "aarch64",
+    "line": 3126,
+    "kind": "case",
+    "source": "case triton::arch::arm::ID_VAS_16B:"
+  },
+  {
+    "id": 313,
+    "arch": "aarch64",
+    "line": 3148,
+    "kind": "case",
+    "source": "case triton::arch::arm::ID_VAS_8B:"
+  },
+  {
+    "id": 314,
+    "arch": "aarch64",
+    "line": 3170,
+    "kind": "case",
+    "source": "case triton::arch::arm::ID_VAS_8H:"
+  },
+  {
+    "id": 315,
+    "arch": "aarch64",
+    "line": 3192,
+    "kind": "case",
+    "source": "case triton::arch::arm::ID_VAS_4H:"
+  },
+  {
+    "id": 316,
+    "arch": "aarch64",
+    "line": 3214,
+    "kind": "case",
+    "source": "case triton::arch::arm::ID_VAS_4S:"
+  },
+  {
+    "id": 317,
+    "arch": "aarch64",
+    "line": 3236,
+    "kind": "case",
+    "source": "case triton::arch::arm::ID_VAS_2S:"
+  },
+  {
+    "id": 318,
+    "arch": "aarch64",
+    "line": 3258,
+    "kind": "case",
+    "source": "case triton::arch::arm::ID_VAS_2D:"
+  },
+  {
+    "id": 319,
+    "arch": "aarch64",
+    "line": 3280,
+    "kind": "case",
+    "source": "case triton::arch::arm::ID_VAS_1D:"
+  },
+  {
+    "id": 320,
+    "arch": "aarch64",
+    "line": 3302,
+    "kind": "case",
+    "source": "default:"
+  },
+  {
+    "id": 321,
+    "arch": "aarch64",
+    "line": 4630,
+    "kind": "case",
+    "source": "case triton::arch::arm::ID_VAS_16B:"
+  },
+  {
+    "id": 322,
+    "arch": "aarch64",
+    "line": 4637,
+    "kind": "case",
+    "source": "case triton::arch::arm::ID_VAS_8B:"
+  },
+  {
+    "id": 323,
+    "arch": "aarch64",
+    "line": 4644,
+    "kind": "case",
+    "source": "case triton::arch::arm::ID_VAS_8H:"
+  },
+  {
+    "id": 324,
+    "arch": "aarch64",
+    "line": 4651,
+    "kind": "case",
+    "source": "case triton::arch::arm::ID_VAS_4H:"
+  },
+  {
+    "id": 325,
+    "arch": "aarch64",
+    "line": 4658,
+    "kind": "case",
+    "source": "case triton::arch::arm::ID_VAS_4S:"
+  },
+  {
+    "id": 326,
+    "arch": "aarch64",
+    "line": 4665,
+    "kind": "case",
+    "source": "case triton::arch::arm::ID_VAS_2S:"
+  },
+  {
+    "id": 327,
+    "arch": "aarch64",
+    "line": 4672,
+    "kind": "case",
+    "source": "case triton::arch::arm::ID_VAS_2D:"
+  },
+  {
+    "id": 328,
+    "arch": "aarch64",
+    "line": 4679,
+    "kind": "case",
+    "source": "case triton::arch::arm::ID_VAS_1D:"
+  },
+  {
+    "id": 329,
+    "arch": "aarch64",
+    "line": 4686,
+    "kind": "case",
+    "source": "default:"
+  },
+  {
+    "id": 330,
+    "arch": "aarch64",
+    "line": 4718,
+    "kind": "case",
+    "source": "case 0:"
+  },
+  {
+    "id": 331,
+    "arch": "aarch64",
+    "line": 4724,
+    "kind": "case",
+    "source": "case 16:"
+  },
+  {
+    "id": 332,
+    "arch": "aarch64",
+    "line": 4738,
+    "kind": "case",
+    "source": "case 32:"
+  },
+  {
+    "id": 333,
+    "arch": "aarch64",
+    "line": 4745,
+    "kind": "case",
+    "source": "case 48:"
+  },
+  {
+    "id": 334,
+    "arch": "aarch64",
+    "line": 4751,
+    "kind": "case",
+    "source": "default:"
+  },
+  {
+    "id": 335,
+    "arch": "aarch64",
+    "line": 5127,
+    "kind": "case",
+    "source": "case triton::size::qword:"
+  },
+  {
+    "id": 336,
+    "arch": "aarch64",
+    "line": 5132,
+    "kind": "case",
+    "source": "case triton::size::dword:"
+  },
+  {
+    "id": 337,
+    "arch": "aarch64",
+    "line": 5139,
+    "kind": "case",
+    "source": "default:"
+  },
+  {
+    "id": 338,
+    "arch": "aarch64",
+    "line": 5168,
+    "kind": "case",
+    "source": "case triton::size::qword:"
+  },
+  {
+    "id": 339,
+    "arch": "aarch64",
+    "line": 5173,
+    "kind": "case",
+    "source": "case triton::size::dword:"
+  },
+  {
+    "id": 340,
+    "arch": "aarch64",
+    "line": 5180,
+    "kind": "case",
+    "source": "default:"
+  },
+  {
+    "id": 341,
+    "arch": "aarch64",
+    "line": 6773,
+    "kind": "case",
+    "source": "case triton::arch::arm::ID_VAS_8H:"
+  },
+  {
+    "id": 342,
+    "arch": "aarch64",
+    "line": 6774,
+    "kind": "case",
+    "source": "case triton::arch::arm::ID_VAS_4S:"
+  },
+  {
+    "id": 343,
+    "arch": "aarch64",
+    "line": 6775,
+    "kind": "case",
+    "source": "case triton::arch::arm::ID_VAS_2D:"
+  },
+  {
+    "id": 344,
+    "arch": "aarch64",
+    "line": 6776,
+    "kind": "case",
+    "source": "default:"
+  },
+  {
+    "id": 345,
+    "arch": "arm32",
+    "line": 136,
+    "kind": "condition",
+    "source": "architecture == nullptr"
+  },
+  {
+    "id": 346,
+    "arch": "arm32",
+    "line": 139,
+    "kind": "condition",
+    "source": "this->symbolicEngine == nullptr"
+  },
+  {
+    "id": 347,
+    "arch": "arm32",
+    "line": 142,
+    "kind": "condition",
+    "source": "this->taintEngine == nullptr"
+  },
+  {
+    "id": 348,
+    "arch": "arm32",
+    "line": 262,
+    "kind": "condition",
+    "source": "dst.getRegister().getId() == ID_REG_ARM32_PC"
+  },
+  {
+    "id": 349,
+    "arch": "arm32",
+    "line": 274,
+    "kind": "condition",
+    "source": "dst.getRegister().getId() == ID_REG_ARM32_PC"
+  },
+  {
+    "id": 350,
+    "arch": "arm32",
+    "line": 338,
+    "kind": "condition",
+    "source": "op.getType() == triton::arch::OP_REG"
+  },
+  {
+    "id": 351,
+    "arch": "arm32",
+    "line": 358,
+    "kind": "condition",
+    "source": "op.getType() == triton::arch::OP_REG && op.getRegister().getId() == ID_REG_ARM32_PC"
+  },
+  {
+    "id": 352,
+    "arch": "arm32",
+    "line": 371,
+    "kind": "condition",
+    "source": "op.getRegister().getShiftType() != triton::arch::arm::ID_SHIFT_INVALID"
+  },
+  {
+    "id": 353,
+    "arch": "arm32",
+    "line": 457,
+    "kind": "condition",
+    "source": "cond->evaluate() == true && dst.getRegister().getId() == ID_REG_ARM32_PC"
+  },
+  {
+    "id": 354,
+    "arch": "arm32",
+    "line": 487,
+    "kind": "condition",
+    "source": "cond->evaluate() == true && (dst1.getRegister().getId() == ID_REG_ARM32_PC || dst2.getRegister().getId() == ID_REG_ARM32_PC)"
+  },
+  {
+    "id": 355,
+    "arch": "arm32",
+    "line": 699,
+    "kind": "condition",
+    "source": "this->getCodeConditionTaintState(inst) == true"
+  },
+  {
+    "id": 356,
+    "arch": "arm32",
+    "line": 702,
+    "kind": "condition",
+    "source": "cond->evaluate() == true"
+  },
+  {
+    "id": 357,
+    "arch": "arm32",
+    "line": 990,
+    "kind": "condition",
+    "source": "inst.operands.size() == 4"
+  },
+  {
+    "id": 358,
+    "arch": "arm32",
+    "line": 993,
+    "kind": "condition",
+    "source": "src2.getType() == OP_IMM && src3.getType() == OP_IMM"
+  },
+  {
+    "id": 359,
+    "arch": "arm32",
+    "line": 1027,
+    "kind": "condition",
+    "source": "inst.isUpdateFlag() == true"
+  },
+  {
+    "id": 360,
+    "arch": "arm32",
+    "line": 1035,
+    "kind": "condition",
+    "source": "cond->evaluate() == true"
+  },
+  {
+    "id": 361,
+    "arch": "arm32",
+    "line": 1057,
+    "kind": "condition",
+    "source": "inst.operands.size() == 4"
+  },
+  {
+    "id": 362,
+    "arch": "arm32",
+    "line": 1060,
+    "kind": "condition",
+    "source": "src2.getType() == OP_IMM && src3.getType() == OP_IMM"
+  },
+  {
+    "id": 363,
+    "arch": "arm32",
+    "line": 1090,
+    "kind": "condition",
+    "source": "inst.isUpdateFlag() == true"
+  },
+  {
+    "id": 364,
+    "arch": "arm32",
+    "line": 1098,
+    "kind": "condition",
+    "source": "cond->evaluate() == true"
+  },
+  {
+    "id": 365,
+    "arch": "arm32",
+    "line": 1153,
+    "kind": "condition",
+    "source": "inst.operands.size() == 4"
+  },
+  {
+    "id": 366,
+    "arch": "arm32",
+    "line": 1156,
+    "kind": "condition",
+    "source": "src2.getType() == OP_IMM && src3.getType() == OP_IMM"
+  },
+  {
+    "id": 367,
+    "arch": "arm32",
+    "line": 1186,
+    "kind": "condition",
+    "source": "inst.isUpdateFlag() == true"
+  },
+  {
+    "id": 368,
+    "arch": "arm32",
+    "line": 1193,
+    "kind": "condition",
+    "source": "cond->evaluate() == true"
+  },
+  {
+    "id": 369,
+    "arch": "arm32",
+    "line": 1219,
+    "kind": "condition",
+    "source": "inst.operands.size() == 2"
+  },
+  {
+    "id": 370,
+    "arch": "arm32",
+    "line": 1251,
+    "kind": "condition",
+    "source": "inst.operands.size() == 3"
+  },
+  {
+    "id": 371,
+    "arch": "arm32",
+    "line": 1260,
+    "kind": "condition",
+    "source": "inst.isUpdateFlag() == true"
+  },
+  {
+    "id": 372,
+    "arch": "arm32",
+    "line": 1269,
+    "kind": "condition",
+    "source": "cond->evaluate() == true"
+  },
+  {
+    "id": 373,
+    "arch": "arm32",
+    "line": 1300,
+    "kind": "condition",
+    "source": "cond->evaluate() == true"
+  },
+  {
+    "id": 374,
+    "arch": "arm32",
+    "line": 1316,
+    "kind": "condition",
+    "source": "lsb + width > dst.getBitSize()"
+  },
+  {
+    "id": 375,
+    "arch": "arm32",
+    "line": 1327,
+    "kind": "condition",
+    "source": "lsb + width < dst.getBitSize()"
+  },
+  {
+    "id": 376,
+    "arch": "arm32",
+    "line": 1335,
+    "kind": "condition",
+    "source": "lsb > 0"
+  },
+  {
+    "id": 377,
+    "arch": "arm32",
+    "line": 1364,
+    "kind": "condition",
+    "source": "lsb + width > dst.getBitSize()"
+  },
+  {
+    "id": 378,
+    "arch": "arm32",
+    "line": 1376,
+    "kind": "condition",
+    "source": "lsb + width < dst.getBitSize()"
+  },
+  {
+    "id": 379,
+    "arch": "arm32",
+    "line": 1384,
+    "kind": "condition",
+    "source": "lsb > 0"
+  },
+  {
+    "id": 380,
+    "arch": "arm32",
+    "line": 1415,
+    "kind": "condition",
+    "source": "inst.operands.size() == 4"
+  },
+  {
+    "id": 381,
+    "arch": "arm32",
+    "line": 1418,
+    "kind": "condition",
+    "source": "src2.getType() == OP_IMM && src3.getType() == OP_IMM"
+  },
+  {
+    "id": 382,
+    "arch": "arm32",
+    "line": 1448,
+    "kind": "condition",
+    "source": "inst.isUpdateFlag() == true"
+  },
+  {
+    "id": 383,
+    "arch": "arm32",
+    "line": 1455,
+    "kind": "condition",
+    "source": "cond->evaluate() == true"
+  },
+  {
+    "id": 384,
+    "arch": "arm32",
+    "line": 1508,
+    "kind": "condition",
+    "source": "cond->evaluate() == true"
+  },
+  {
+    "id": 385,
+    "arch": "arm32",
+    "line": 1511,
+    "kind": "condition",
+    "source": "exchange"
+  },
+  {
+    "id": 386,
+    "arch": "arm32",
+    "line": 1546,
+    "kind": "condition",
+    "source": "cond->evaluate() == true"
+  },
+  {
+    "id": 387,
+    "arch": "arm32",
+    "line": 1584,
+    "kind": "condition",
+    "source": "op1->evaluate() == 0"
+  },
+  {
+    "id": 388,
+    "arch": "arm32",
+    "line": 1620,
+    "kind": "condition",
+    "source": "op1->evaluate() == 0"
+  },
+  {
+    "id": 389,
+    "arch": "arm32",
+    "line": 1684,
+    "kind": "condition",
+    "source": "cond->evaluate() == true"
+  },
+  {
+    "id": 390,
+    "arch": "arm32",
+    "line": 1709,
+    "kind": "condition",
+    "source": "cond->evaluate() == true"
+  },
+  {
+    "id": 391,
+    "arch": "arm32",
+    "line": 1720,
+    "kind": "condition",
+    "source": "cond->evaluate() == true"
+  },
+  {
+    "id": 392,
+    "arch": "arm32",
+    "line": 1745,
+    "kind": "condition",
+    "source": "cond->evaluate() == true"
+  },
+  {
+    "id": 393,
+    "arch": "arm32",
+    "line": 1756,
+    "kind": "condition",
+    "source": "cond->evaluate() == true"
+  },
+  {
+    "id": 394,
+    "arch": "arm32",
+    "line": 1775,
+    "kind": "condition",
+    "source": "inst.operands.size() == 4"
+  },
+  {
+    "id": 395,
+    "arch": "arm32",
+    "line": 1778,
+    "kind": "condition",
+    "source": "src2.getType() == OP_IMM && src3.getType() == OP_IMM"
+  },
+  {
+    "id": 396,
+    "arch": "arm32",
+    "line": 1808,
+    "kind": "condition",
+    "source": "inst.isUpdateFlag() == true"
+  },
+  {
+    "id": 397,
+    "arch": "arm32",
+    "line": 1815,
+    "kind": "condition",
+    "source": "cond->evaluate() == true"
+  },
+  {
+    "id": 398,
+    "arch": "arm32",
+    "line": 1868,
+    "kind": "condition",
+    "source": "dst.getRegister().getId() == ID_REG_ARM32_PC"
+  },
+  {
+    "id": 399,
+    "arch": "arm32",
+    "line": 1883,
+    "kind": "condition",
+    "source": "cond->evaluate() == true && dst.getRegister().getId() == ID_REG_ARM32_PC"
+  },
+  {
+    "id": 400,
+    "arch": "arm32",
+    "line": 1891,
+    "kind": "condition",
+    "source": "inst.isWriteBack() == true"
+  },
+  {
+    "id": 401,
+    "arch": "arm32",
+    "line": 1910,
+    "kind": "condition",
+    "source": "cond->evaluate() == true"
+  },
+  {
+    "id": 402,
+    "arch": "arm32",
+    "line": 1915,
+    "kind": "condition",
+    "source": "updateControlFlow"
+  },
+  {
+    "id": 403,
+    "arch": "arm32",
+    "line": 1945,
+    "kind": "condition",
+    "source": "inst.operands.size() == 3"
+  },
+  {
+    "id": 404,
+    "arch": "arm32",
+    "line": 1946,
+    "kind": "condition",
+    "source": "inst.operands[2].getType() == OP_IMM"
+  },
+  {
+    "id": 405,
+    "arch": "arm32",
+    "line": 1957,
+    "kind": "condition",
+    "source": "imm.isSubtracted() == true"
+  },
+  {
+    "id": 406,
+    "arch": "arm32",
+    "line": 1979,
+    "kind": "condition",
+    "source": "reg.isSubtracted() == true"
+  },
+  {
+    "id": 407,
+    "arch": "arm32",
+    "line": 1995,
+    "kind": "condition",
+    "source": "inst.operands.size() == 2 && inst.isWriteBack() == true"
+  },
+  {
+    "id": 408,
+    "arch": "arm32",
+    "line": 2012,
+    "kind": "condition",
+    "source": "cond->evaluate() == true"
+  },
+  {
+    "id": 409,
+    "arch": "arm32",
+    "line": 2049,
+    "kind": "condition",
+    "source": "inst.operands.size() == 3"
+  },
+  {
+    "id": 410,
+    "arch": "arm32",
+    "line": 2050,
+    "kind": "condition",
+    "source": "inst.operands[2].getType() == OP_IMM"
+  },
+  {
+    "id": 411,
+    "arch": "arm32",
+    "line": 2061,
+    "kind": "condition",
+    "source": "imm.isSubtracted() == true"
+  },
+  {
+    "id": 412,
+    "arch": "arm32",
+    "line": 2083,
+    "kind": "condition",
+    "source": "reg.isSubtracted() == true"
+  },
+  {
+    "id": 413,
+    "arch": "arm32",
+    "line": 2099,
+    "kind": "condition",
+    "source": "inst.operands.size() == 2 && inst.isWriteBack() == true"
+  },
+  {
+    "id": 414,
+    "arch": "arm32",
+    "line": 2116,
+    "kind": "condition",
+    "source": "cond->evaluate() == true"
+  },
+  {
+    "id": 415,
+    "arch": "arm32",
+    "line": 2153,
+    "kind": "condition",
+    "source": "inst.operands.size() == 3"
+  },
+  {
+    "id": 416,
+    "arch": "arm32",
+    "line": 2154,
+    "kind": "condition",
+    "source": "inst.operands[2].getType() == OP_IMM"
+  },
+  {
+    "id": 417,
+    "arch": "arm32",
+    "line": 2165,
+    "kind": "condition",
+    "source": "imm.isSubtracted() == true"
+  },
+  {
+    "id": 418,
+    "arch": "arm32",
+    "line": 2187,
+    "kind": "condition",
+    "source": "reg.isSubtracted() == true"
+  },
+  {
+    "id": 419,
+    "arch": "arm32",
+    "line": 2203,
+    "kind": "condition",
+    "source": "inst.operands.size() == 2 && inst.isWriteBack() == true"
+  },
+  {
+    "id": 420,
+    "arch": "arm32",
+    "line": 2220,
+    "kind": "condition",
+    "source": "cond->evaluate() == true"
+  },
+  {
+    "id": 421,
+    "arch": "arm32",
+    "line": 2257,
+    "kind": "condition",
+    "source": "inst.operands.size() == 3"
+  },
+  {
+    "id": 422,
+    "arch": "arm32",
+    "line": 2258,
+    "kind": "condition",
+    "source": "inst.operands[2].getType() == OP_IMM"
+  },
+  {
+    "id": 423,
+    "arch": "arm32",
+    "line": 2269,
+    "kind": "condition",
+    "source": "imm.isSubtracted() == true"
+  },
+  {
+    "id": 424,
+    "arch": "arm32",
+    "line": 2291,
+    "kind": "condition",
+    "source": "reg.isSubtracted() == true"
+  },
+  {
+    "id": 425,
+    "arch": "arm32",
+    "line": 2307,
+    "kind": "condition",
+    "source": "inst.operands.size() == 2 && inst.isWriteBack() == true"
+  },
+  {
+    "id": 426,
+    "arch": "arm32",
+    "line": 2324,
+    "kind": "condition",
+    "source": "cond->evaluate() == true"
+  },
+  {
+    "id": 427,
+    "arch": "arm32",
+    "line": 2370,
+    "kind": "condition",
+    "source": "inst.operands.size() == 4"
+  },
+  {
+    "id": 428,
+    "arch": "arm32",
+    "line": 2381,
+    "kind": "condition",
+    "source": "imm.isSubtracted()"
+  },
+  {
+    "id": 429,
+    "arch": "arm32",
+    "line": 2404,
+    "kind": "condition",
+    "source": "inst.operands.size() == 3 && inst.isWriteBack() == true"
+  },
+  {
+    "id": 430,
+    "arch": "arm32",
+    "line": 2421,
+    "kind": "condition",
+    "source": "cond->evaluate() == true"
+  },
+  {
+    "id": 431,
+    "arch": "arm32",
+    "line": 2461,
+    "kind": "condition",
+    "source": "cond->evaluate() == true"
+  },
+  {
+    "id": 432,
+    "arch": "arm32",
+    "line": 2498,
+    "kind": "condition",
+    "source": "inst.operands.size() == 3"
+  },
+  {
+    "id": 433,
+    "arch": "arm32",
+    "line": 2499,
+    "kind": "condition",
+    "source": "inst.operands[2].getType() == OP_IMM"
+  },
+  {
+    "id": 434,
+    "arch": "arm32",
+    "line": 2510,
+    "kind": "condition",
+    "source": "imm.isSubtracted() == true"
+  },
+  {
+    "id": 435,
+    "arch": "arm32",
+    "line": 2532,
+    "kind": "condition",
+    "source": "reg.isSubtracted() == true"
+  },
+  {
+    "id": 436,
+    "arch": "arm32",
+    "line": 2548,
+    "kind": "condition",
+    "source": "inst.operands.size() == 2 && inst.isWriteBack() == true"
+  },
+  {
+    "id": 437,
+    "arch": "arm32",
+    "line": 2565,
+    "kind": "condition",
+    "source": "cond->evaluate() == true"
+  },
+  {
+    "id": 438,
+    "arch": "arm32",
+    "line": 2591,
+    "kind": "condition",
+    "source": "inst.operands.size() == 2"
+  },
+  {
+    "id": 439,
+    "arch": "arm32",
+    "line": 2623,
+    "kind": "condition",
+    "source": "inst.operands.size() == 3"
+  },
+  {
+    "id": 440,
+    "arch": "arm32",
+    "line": 2632,
+    "kind": "condition",
+    "source": "inst.isUpdateFlag() == true"
+  },
+  {
+    "id": 441,
+    "arch": "arm32",
+    "line": 2641,
+    "kind": "condition",
+    "source": "cond->evaluate() == true"
+  },
+  {
+    "id": 442,
+    "arch": "arm32",
+    "line": 2667,
+    "kind": "condition",
+    "source": "inst.operands.size() == 2"
+  },
+  {
+    "id": 443,
+    "arch": "arm32",
+    "line": 2699,
+    "kind": "condition",
+    "source": "inst.operands.size() == 3"
+  },
+  {
+    "id": 444,
+    "arch": "arm32",
+    "line": 2708,
+    "kind": "condition",
+    "source": "inst.isUpdateFlag() == true"
+  },
+  {
+    "id": 445,
+    "arch": "arm32",
+    "line": 2717,
+    "kind": "condition",
+    "source": "cond->evaluate() == true"
+  },
+  {
+    "id": 446,
+    "arch": "arm32",
+    "line": 2762,
+    "kind": "condition",
+    "source": "inst.isUpdateFlag() == true"
+  },
+  {
+    "id": 447,
+    "arch": "arm32",
+    "line": 2768,
+    "kind": "condition",
+    "source": "cond->evaluate() == true"
+  },
+  {
+    "id": 448,
+    "arch": "arm32",
+    "line": 2810,
+    "kind": "condition",
+    "source": "cond->evaluate() == true"
+  },
+  {
+    "id": 449,
+    "arch": "arm32",
+    "line": 2840,
+    "kind": "condition",
+    "source": "inst.isUpdateFlag() == true"
+  },
+  {
+    "id": 450,
+    "arch": "arm32",
+    "line": 2845,
+    "kind": "condition",
+    "source": "src.getType() == triton::arch::OP_IMM && dst.getRegister().getId() != ID_REG_ARM32_PC"
+  },
+  {
+    "id": 451,
+    "arch": "arm32",
+    "line": 2855,
+    "kind": "condition",
+    "source": "dst.getRegister().getId() == ID_REG_ARM32_PC"
+  },
+  {
+    "id": 452,
+    "arch": "arm32",
+    "line": 2862,
+    "kind": "condition",
+    "source": "cond->evaluate() == true"
+  },
+  {
+    "id": 453,
+    "arch": "arm32",
+    "line": 2899,
+    "kind": "condition",
+    "source": "inst.isUpdateFlag() == true"
+  },
+  {
+    "id": 454,
+    "arch": "arm32",
+    "line": 2905,
+    "kind": "condition",
+    "source": "cond->evaluate() == true"
+  },
+  {
+    "id": 455,
+    "arch": "arm32",
+    "line": 2942,
+    "kind": "condition",
+    "source": "inst.isUpdateFlag() == true"
+  },
+  {
+    "id": 456,
+    "arch": "arm32",
+    "line": 2948,
+    "kind": "condition",
+    "source": "cond->evaluate() == true"
+  },
+  {
+    "id": 457,
+    "arch": "arm32",
+    "line": 2978,
+    "kind": "condition",
+    "source": "inst.isUpdateFlag() == true"
+  },
+  {
+    "id": 458,
+    "arch": "arm32",
+    "line": 2985,
+    "kind": "condition",
+    "source": "cond->evaluate() == true"
+  },
+  {
+    "id": 459,
+    "arch": "arm32",
+    "line": 3040,
+    "kind": "condition",
+    "source": "inst.operands.size() == 4"
+  },
+  {
+    "id": 460,
+    "arch": "arm32",
+    "line": 3043,
+    "kind": "condition",
+    "source": "src2.getType() == OP_IMM && src3.getType() == OP_IMM"
+  },
+  {
+    "id": 461,
+    "arch": "arm32",
+    "line": 3073,
+    "kind": "condition",
+    "source": "inst.isUpdateFlag() == true"
+  },
+  {
+    "id": 462,
+    "arch": "arm32",
+    "line": 3080,
+    "kind": "condition",
+    "source": "cond->evaluate() == true"
+  },
+  {
+    "id": 463,
+    "arch": "arm32",
+    "line": 3115,
+    "kind": "condition",
+    "source": "cond->evaluate() == true"
+  },
+  {
+    "id": 464,
+    "arch": "arm32",
+    "line": 3147,
+    "kind": "condition",
+    "source": "cond->evaluate() == true"
+  },
+  {
+    "id": 465,
+    "arch": "arm32",
+    "line": 3182,
+    "kind": "condition",
+    "source": "dst.getRegister().getId() == ID_REG_ARM32_PC"
+  },
+  {
+    "id": 466,
+    "arch": "arm32",
+    "line": 3200,
+    "kind": "condition",
+    "source": "cond->evaluate() == true && dst.getRegister().getId() == ID_REG_ARM32_PC"
+  },
+  {
+    "id": 467,
+    "arch": "arm32",
+    "line": 3209,
+    "kind": "condition",
+    "source": "updateControlFlow"
+  },
+  {
+    "id": 468,
+    "arch": "arm32",
+    "line": 3348,
+    "kind": "condition",
+    "source": "cond->evaluate() == true"
+  },
+  {
+    "id": 469,
+    "arch": "arm32",
+    "line": 3381,
+    "kind": "condition",
+    "source": "cond->evaluate() == true"
+  },
+  {
+    "id": 470,
+    "arch": "arm32",
+    "line": 3404,
+    "kind": "condition",
+    "source": "inst.operands.size() == 2"
+  },
+  {
+    "id": 471,
+    "arch": "arm32",
+    "line": 3436,
+    "kind": "condition",
+    "source": "inst.operands.size() == 3"
+  },
+  {
+    "id": 472,
+    "arch": "arm32",
+    "line": 3445,
+    "kind": "condition",
+    "source": "inst.isUpdateFlag() == true"
+  },
+  {
+    "id": 473,
+    "arch": "arm32",
+    "line": 3454,
+    "kind": "condition",
+    "source": "cond->evaluate() == true"
+  },
+  {
+    "id": 474,
+    "arch": "arm32",
+    "line": 3497,
+    "kind": "condition",
+    "source": "inst.isUpdateFlag() == true"
+  },
+  {
+    "id": 475,
+    "arch": "arm32",
+    "line": 3504,
+    "kind": "condition",
+    "source": "cond->evaluate() == true"
+  },
+  {
+    "id": 476,
+    "arch": "arm32",
+    "line": 3526,
+    "kind": "condition",
+    "source": "inst.operands.size() == 4"
+  },
+  {
+    "id": 477,
+    "arch": "arm32",
+    "line": 3529,
+    "kind": "condition",
+    "source": "src2.getType() == OP_IMM && src3.getType() == OP_IMM"
+  },
+  {
+    "id": 478,
+    "arch": "arm32",
+    "line": 3559,
+    "kind": "condition",
+    "source": "inst.isUpdateFlag() == true"
+  },
+  {
+    "id": 479,
+    "arch": "arm32",
+    "line": 3567,
+    "kind": "condition",
+    "source": "cond->evaluate() == true"
+  },
+  {
+    "id": 480,
+    "arch": "arm32",
+    "line": 3590,
+    "kind": "condition",
+    "source": "inst.operands.size() == 4"
+  },
+  {
+    "id": 481,
+    "arch": "arm32",
+    "line": 3593,
+    "kind": "condition",
+    "source": "src2.getType() == OP_IMM && src3.getType() == OP_IMM"
+  },
+  {
+    "id": 482,
+    "arch": "arm32",
+    "line": 3627,
+    "kind": "condition",
+    "source": "inst.isUpdateFlag() == true"
+  },
+  {
+    "id": 483,
+    "arch": "arm32",
+    "line": 3635,
+    "kind": "condition",
+    "source": "cond->evaluate() == true"
+  },
+  {
+    "id": 484,
+    "arch": "arm32",
+    "line": 3658,
+    "kind": "condition",
+    "source": "inst.operands.size() == 4"
+  },
+  {
+    "id": 485,
+    "arch": "arm32",
+    "line": 3661,
+    "kind": "condition",
+    "source": "src2.getType() == OP_IMM && src3.getType() == OP_IMM"
+  },
+  {
+    "id": 486,
+    "arch": "arm32",
+    "line": 3695,
+    "kind": "condition",
+    "source": "inst.isUpdateFlag() == true"
+  },
+  {
+    "id": 487,
+    "arch": "arm32",
+    "line": 3702,
+    "kind": "condition",
+    "source": "dst.getRegister().getId() != ID_REG_ARM32_PC"
+  },
+  {
+    "id": 488,
+    "arch": "arm32",
+    "line": 3711,
+    "kind": "condition",
+    "source": "cond->evaluate() == true"
+  },
+  {
+    "id": 489,
+    "arch": "arm32",
+    "line": 3731,
+    "kind": "condition",
+    "source": "lsb + width > dst.getBitSize()"
+  },
+  {
+    "id": 490,
+    "arch": "arm32",
+    "line": 3819,
+    "kind": "condition",
+    "source": "cond->evaluate() == true"
+  },
+  {
+    "id": 491,
+    "arch": "arm32",
+    "line": 3861,
+    "kind": "condition",
+    "source": "cond->evaluate() == true"
+  },
+  {
+    "id": 492,
+    "arch": "arm32",
+    "line": 3903,
+    "kind": "condition",
+    "source": "cond->evaluate() == true"
+  },
+  {
+    "id": 493,
+    "arch": "arm32",
+    "line": 3945,
+    "kind": "condition",
+    "source": "cond->evaluate() == true"
+  },
+  {
+    "id": 494,
+    "arch": "arm32",
+    "line": 3989,
+    "kind": "condition",
+    "source": "inst.isUpdateFlag() == true"
+  },
+  {
+    "id": 495,
+    "arch": "arm32",
+    "line": 3995,
+    "kind": "condition",
+    "source": "cond->evaluate() == true"
+  },
+  {
+    "id": 496,
+    "arch": "arm32",
+    "line": 4038,
+    "kind": "condition",
+    "source": "inst.isUpdateFlag() == true"
+  },
+  {
+    "id": 497,
+    "arch": "arm32",
+    "line": 4044,
+    "kind": "condition",
+    "source": "cond->evaluate() == true"
+  },
+  {
+    "id": 498,
+    "arch": "arm32",
+    "line": 4094,
+    "kind": "condition",
+    "source": "inst.isWriteBack() == true"
+  },
+  {
+    "id": 499,
+    "arch": "arm32",
+    "line": 4113,
+    "kind": "condition",
+    "source": "cond->evaluate() == true"
+  },
+  {
+    "id": 500,
+    "arch": "arm32",
+    "line": 4153,
+    "kind": "condition",
+    "source": "inst.isWriteBack() == true"
+  },
+  {
+    "id": 501,
+    "arch": "arm32",
+    "line": 4172,
+    "kind": "condition",
+    "source": "cond->evaluate() == true"
+  },
+  {
+    "id": 502,
+    "arch": "arm32",
+    "line": 4202,
+    "kind": "condition",
+    "source": "inst.operands.size() == 3"
+  },
+  {
+    "id": 503,
+    "arch": "arm32",
+    "line": 4213,
+    "kind": "condition",
+    "source": "imm.isSubtracted() == true"
+  },
+  {
+    "id": 504,
+    "arch": "arm32",
+    "line": 4228,
+    "kind": "condition",
+    "source": "inst.operands.size() == 2 && inst.isWriteBack() == true"
+  },
+  {
+    "id": 505,
+    "arch": "arm32",
+    "line": 4245,
+    "kind": "condition",
+    "source": "cond->evaluate() == true"
+  },
+  {
+    "id": 506,
+    "arch": "arm32",
+    "line": 4276,
+    "kind": "condition",
+    "source": "inst.operands.size() == 3"
+  },
+  {
+    "id": 507,
+    "arch": "arm32",
+    "line": 4287,
+    "kind": "condition",
+    "source": "imm.isSubtracted() == true"
+  },
+  {
+    "id": 508,
+    "arch": "arm32",
+    "line": 4302,
+    "kind": "condition",
+    "source": "inst.operands.size() == 2 && inst.isWriteBack() == true"
+  },
+  {
+    "id": 509,
+    "arch": "arm32",
+    "line": 4319,
+    "kind": "condition",
+    "source": "cond->evaluate() == true"
+  },
+  {
+    "id": 510,
+    "arch": "arm32",
+    "line": 4361,
+    "kind": "condition",
+    "source": "inst.operands.size() == 4"
+  },
+  {
+    "id": 511,
+    "arch": "arm32",
+    "line": 4362,
+    "kind": "condition",
+    "source": "inst.operands[3].getType() == OP_IMM"
+  },
+  {
+    "id": 512,
+    "arch": "arm32",
+    "line": 4373,
+    "kind": "condition",
+    "source": "imm.isSubtracted() == true"
+  },
+  {
+    "id": 513,
+    "arch": "arm32",
+    "line": 4395,
+    "kind": "condition",
+    "source": "reg.isSubtracted() == true"
+  },
+  {
+    "id": 514,
+    "arch": "arm32",
+    "line": 4411,
+    "kind": "condition",
+    "source": "inst.operands.size() == 3 && inst.isWriteBack() == true"
+  },
+  {
+    "id": 515,
+    "arch": "arm32",
+    "line": 4428,
+    "kind": "condition",
+    "source": "cond->evaluate() == true"
+  },
+  {
+    "id": 516,
+    "arch": "arm32",
+    "line": 4471,
+    "kind": "condition",
+    "source": "cond->evaluate() == true"
+  },
+  {
+    "id": 517,
+    "arch": "arm32",
+    "line": 4502,
+    "kind": "condition",
+    "source": "inst.operands.size() == 3"
+  },
+  {
+    "id": 518,
+    "arch": "arm32",
+    "line": 4503,
+    "kind": "condition",
+    "source": "inst.operands[2].getType() == OP_IMM"
+  },
+  {
+    "id": 519,
+    "arch": "arm32",
+    "line": 4514,
+    "kind": "condition",
+    "source": "imm.isSubtracted() == true"
+  },
+  {
+    "id": 520,
+    "arch": "arm32",
+    "line": 4536,
+    "kind": "condition",
+    "source": "reg.isSubtracted() == true"
+  },
+  {
+    "id": 521,
+    "arch": "arm32",
+    "line": 4552,
+    "kind": "condition",
+    "source": "inst.operands.size() == 2 && inst.isWriteBack() == true"
+  },
+  {
+    "id": 522,
+    "arch": "arm32",
+    "line": 4569,
+    "kind": "condition",
+    "source": "cond->evaluate() == true"
+  },
+  {
+    "id": 523,
+    "arch": "arm32",
+    "line": 4588,
+    "kind": "condition",
+    "source": "inst.operands.size() == 4"
+  },
+  {
+    "id": 524,
+    "arch": "arm32",
+    "line": 4591,
+    "kind": "condition",
+    "source": "src2.getType() == OP_IMM && src3.getType() == OP_IMM"
+  },
+  {
+    "id": 525,
+    "arch": "arm32",
+    "line": 4621,
+    "kind": "condition",
+    "source": "inst.isUpdateFlag() == true"
+  },
+  {
+    "id": 526,
+    "arch": "arm32",
+    "line": 4628,
+    "kind": "condition",
+    "source": "dst.getRegister().getId() != ID_REG_ARM32_PC"
+  },
+  {
+    "id": 527,
+    "arch": "arm32",
+    "line": 4637,
+    "kind": "condition",
+    "source": "cond->evaluate() == true"
+  },
+  {
+    "id": 528,
+    "arch": "arm32",
+    "line": 4672,
+    "kind": "condition",
+    "source": "cond->evaluate() == true"
+  },
+  {
+    "id": 529,
+    "arch": "arm32",
+    "line": 4704,
+    "kind": "condition",
+    "source": "cond->evaluate() == true"
+  },
+  {
+    "id": 530,
+    "arch": "arm32",
+    "line": 4736,
+    "kind": "condition",
+    "source": "cond->evaluate() == true"
+  },
+  {
+    "id": 531,
+    "arch": "arm32",
+    "line": 4791,
+    "kind": "condition",
+    "source": "cond->evaluate() == true"
+  },
+  {
+    "id": 532,
+    "arch": "arm32",
+    "line": 4841,
+    "kind": "condition",
+    "source": "cond->evaluate() == true"
+  },
+  {
+    "id": 533,
+    "arch": "arm32",
+    "line": 4851,
+    "kind": "condition",
+    "source": "cond->evaluate() == true"
+  },
+  {
+    "id": 534,
+    "arch": "arm32",
+    "line": 4940,
+    "kind": "condition",
+    "source": "cond->evaluate() == true"
+  },
+  {
+    "id": 535,
+    "arch": "arm32",
+    "line": 4950,
+    "kind": "condition",
+    "source": "cond->evaluate() == true"
+  },
+  {
+    "id": 536,
+    "arch": "arm32",
+    "line": 4967,
+    "kind": "condition",
+    "source": "lsb + width > dst.getBitSize()"
+  },
+  {
+    "id": 537,
+    "arch": "arm32",
+    "line": 5061,
+    "kind": "condition",
+    "source": "cond->evaluate() == true"
+  },
+  {
+    "id": 538,
+    "arch": "arm32",
+    "line": 5109,
+    "kind": "condition",
+    "source": "inst.isUpdateFlag() == true"
+  },
+  {
+    "id": 539,
+    "arch": "arm32",
+    "line": 5115,
+    "kind": "condition",
+    "source": "cond->evaluate() == true"
+  },
+  {
+    "id": 540,
+    "arch": "arm32",
+    "line": 5158,
+    "kind": "condition",
+    "source": "inst.isUpdateFlag() == true"
+  },
+  {
+    "id": 541,
+    "arch": "arm32",
+    "line": 5164,
+    "kind": "condition",
+    "source": "cond->evaluate() == true"
+  },
+  {
+    "id": 542,
+    "arch": "arm32",
+    "line": 5206,
+    "kind": "condition",
+    "source": "cond->evaluate() == true"
+  },
+  {
+    "id": 543,
+    "arch": "arm32",
+    "line": 5238,
+    "kind": "condition",
+    "source": "cond->evaluate() == true"
+  },
+  {
+    "id": 544,
+    "arch": "arm32",
+    "line": 5270,
+    "kind": "condition",
+    "source": "cond->evaluate() == true"
+  },
+  {
+    "id": 545,
+    "arch": "arm32",
+    "line": 5325,
+    "kind": "condition",
+    "source": "cond->evaluate() == true"
+  },
+  {
+    "id": 546,
+    "arch": "arm32",
+    "line": 5395,
+    "kind": "condition",
+    "source": "this->architecture->isThumb()"
+  },
+  {
+    "id": 547,
+    "arch": "arm32",
+    "line": 5396,
+    "kind": "condition",
+    "source": "inst.getSize() == 4"
+  },
+  {
+    "id": 548,
+    "arch": "arm32",
+    "line": 5412,
+    "kind": "condition",
+    "source": "src.getRegister().getShiftType() != triton::arch::arm::ID_SHIFT_INVALID"
+  },
+  {
+    "id": 549,
+    "arch": "arm32",
+    "line": 5503,
+    "kind": "condition",
+    "source": "src.getRegister().getShiftType() != triton::arch::arm::ID_SHIFT_INVALID"
+  },
+  {
+    "id": 550,
+    "arch": "arm32",
+    "line": 5519,
+    "kind": "condition",
+    "source": "type == triton::arch::arm::ID_SHIFT_RRX"
+  },
+  {
+    "id": 551,
+    "arch": "arm32",
+    "line": 5613,
+    "kind": "condition",
+    "source": "shiftAmount->evaluate() == 0"
+  },
+  {
+    "id": 552,
+    "arch": "arm32",
+    "line": 5737,
+    "kind": "condition",
+    "source": "reg != triton::arch::ID_REG_INVALID"
+  },
+  {
+    "id": 553,
+    "arch": "arm32",
+    "line": 150,
+    "kind": "case",
+    "source": "case ID_INS_ADC:"
+  },
+  {
+    "id": 554,
+    "arch": "arm32",
+    "line": 151,
+    "kind": "case",
+    "source": "case ID_INS_ADD:"
+  },
+  {
+    "id": 555,
+    "arch": "arm32",
+    "line": 152,
+    "kind": "case",
+    "source": "case ID_INS_ADDW:"
+  },
+  {
+    "id": 556,
+    "arch": "arm32",
+    "line": 153,
+    "kind": "case",
+    "source": "case ID_INS_ADR:"
+  },
+  {
+    "id": 557,
+    "arch": "arm32",
+    "line": 154,
+    "kind": "case",
+    "source": "case ID_INS_AND:"
+  },
+  {
+    "id": 558,
+    "arch": "arm32",
+    "line": 155,
+    "kind": "case",
+    "source": "case ID_INS_ASR:"
+  },
+  {
+    "id": 559,
+    "arch": "arm32",
+    "line": 156,
+    "kind": "case",
+    "source": "case ID_INS_B:"
+  },
+  {
+    "id": 560,
+    "arch": "arm32",
+    "line": 157,
+    "kind": "case",
+    "source": "case ID_INS_BFC:"
+  },
+  {
+    "id": 561,
+    "arch": "arm32",
+    "line": 158,
+    "kind": "case",
+    "source": "case ID_INS_BFI:"
+  },
+  {
+    "id": 562,
+    "arch": "arm32",
+    "line": 159,
+    "kind": "case",
+    "source": "case ID_INS_BIC:"
+  },
+  {
+    "id": 563,
+    "arch": "arm32",
+    "line": 160,
+    "kind": "case",
+    "source": "case ID_INS_BL:"
+  },
+  {
+    "id": 564,
+    "arch": "arm32",
+    "line": 161,
+    "kind": "case",
+    "source": "case ID_INS_BLX:"
+  },
+  {
+    "id": 565,
+    "arch": "arm32",
+    "line": 162,
+    "kind": "case",
+    "source": "case ID_INS_BX:"
+  },
+  {
+    "id": 566,
+    "arch": "arm32",
+    "line": 163,
+    "kind": "case",
+    "source": "case ID_INS_CBNZ:"
+  },
+  {
+    "id": 567,
+    "arch": "arm32",
+    "line": 164,
+    "kind": "case",
+    "source": "case ID_INS_CBZ:"
+  },
+  {
+    "id": 568,
+    "arch": "arm32",
+    "line": 165,
+    "kind": "case",
+    "source": "case ID_INS_CLZ:"
+  },
+  {
+    "id": 569,
+    "arch": "arm32",
+    "line": 166,
+    "kind": "case",
+    "source": "case ID_INS_CMN:"
+  },
+  {
+    "id": 570,
+    "arch": "arm32",
+    "line": 167,
+    "kind": "case",
+    "source": "case ID_INS_CMP:"
+  },
+  {
+    "id": 571,
+    "arch": "arm32",
+    "line": 168,
+    "kind": "case",
+    "source": "case ID_INS_EOR:"
+  },
+  {
+    "id": 572,
+    "arch": "arm32",
+    "line": 169,
+    "kind": "case",
+    "source": "case ID_INS_HINT:"
+  },
+  {
+    "id": 573,
+    "arch": "arm32",
+    "line": 170,
+    "kind": "case",
+    "source": "case ID_INS_IT:"
+  },
+  {
+    "id": 574,
+    "arch": "arm32",
+    "line": 171,
+    "kind": "case",
+    "source": "case ID_INS_LDM:"
+  },
+  {
+    "id": 575,
+    "arch": "arm32",
+    "line": 172,
+    "kind": "case",
+    "source": "case ID_INS_LDR:"
+  },
+  {
+    "id": 576,
+    "arch": "arm32",
+    "line": 173,
+    "kind": "case",
+    "source": "case ID_INS_LDRB:"
+  },
+  {
+    "id": 577,
+    "arch": "arm32",
+    "line": 174,
+    "kind": "case",
+    "source": "case ID_INS_LDRD:"
+  },
+  {
+    "id": 578,
+    "arch": "arm32",
+    "line": 175,
+    "kind": "case",
+    "source": "case ID_INS_LDREX:"
+  },
+  {
+    "id": 579,
+    "arch": "arm32",
+    "line": 176,
+    "kind": "case",
+    "source": "case ID_INS_LDRH:"
+  },
+  {
+    "id": 580,
+    "arch": "arm32",
+    "line": 177,
+    "kind": "case",
+    "source": "case ID_INS_LDRSB:"
+  },
+  {
+    "id": 581,
+    "arch": "arm32",
+    "line": 178,
+    "kind": "case",
+    "source": "case ID_INS_LDRSH:"
+  },
+  {
+    "id": 582,
+    "arch": "arm32",
+    "line": 179,
+    "kind": "case",
+    "source": "case ID_INS_LSL:"
+  },
+  {
+    "id": 583,
+    "arch": "arm32",
+    "line": 180,
+    "kind": "case",
+    "source": "case ID_INS_LSR:"
+  },
+  {
+    "id": 584,
+    "arch": "arm32",
+    "line": 181,
+    "kind": "case",
+    "source": "case ID_INS_MLA:"
+  },
+  {
+    "id": 585,
+    "arch": "arm32",
+    "line": 182,
+    "kind": "case",
+    "source": "case ID_INS_MLS:"
+  },
+  {
+    "id": 586,
+    "arch": "arm32",
+    "line": 183,
+    "kind": "case",
+    "source": "case ID_INS_MOV:"
+  },
+  {
+    "id": 587,
+    "arch": "arm32",
+    "line": 184,
+    "kind": "case",
+    "source": "case ID_INS_MOVT:"
+  },
+  {
+    "id": 588,
+    "arch": "arm32",
+    "line": 185,
+    "kind": "case",
+    "source": "case ID_INS_MOVW:"
+  },
+  {
+    "id": 589,
+    "arch": "arm32",
+    "line": 186,
+    "kind": "case",
+    "source": "case ID_INS_MUL:"
+  },
+  {
+    "id": 590,
+    "arch": "arm32",
+    "line": 187,
+    "kind": "case",
+    "source": "case ID_INS_MVN:"
+  },
+  {
+    "id": 591,
+    "arch": "arm32",
+    "line": 188,
+    "kind": "case",
+    "source": "case ID_INS_NOP:"
+  },
+  {
+    "id": 592,
+    "arch": "arm32",
+    "line": 189,
+    "kind": "case",
+    "source": "case ID_INS_ORN:"
+  },
+  {
+    "id": 593,
+    "arch": "arm32",
+    "line": 190,
+    "kind": "case",
+    "source": "case ID_INS_ORR:"
+  },
+  {
+    "id": 594,
+    "arch": "arm32",
+    "line": 191,
+    "kind": "case",
+    "source": "case ID_INS_PKHBT:"
+  },
+  {
+    "id": 595,
+    "arch": "arm32",
+    "line": 192,
+    "kind": "case",
+    "source": "case ID_INS_PKHTB:"
+  },
+  {
+    "id": 596,
+    "arch": "arm32",
+    "line": 193,
+    "kind": "case",
+    "source": "case ID_INS_POP:"
+  },
+  {
+    "id": 597,
+    "arch": "arm32",
+    "line": 194,
+    "kind": "case",
+    "source": "case ID_INS_PUSH:"
+  },
+  {
+    "id": 598,
+    "arch": "arm32",
+    "line": 195,
+    "kind": "case",
+    "source": "case ID_INS_RBIT:"
+  },
+  {
+    "id": 599,
+    "arch": "arm32",
+    "line": 196,
+    "kind": "case",
+    "source": "case ID_INS_REV16:"
+  },
+  {
+    "id": 600,
+    "arch": "arm32",
+    "line": 197,
+    "kind": "case",
+    "source": "case ID_INS_REVSH:"
+  },
+  {
+    "id": 601,
+    "arch": "arm32",
+    "line": 198,
+    "kind": "case",
+    "source": "case ID_INS_REV:"
+  },
+  {
+    "id": 602,
+    "arch": "arm32",
+    "line": 199,
+    "kind": "case",
+    "source": "case ID_INS_ROR:"
+  },
+  {
+    "id": 603,
+    "arch": "arm32",
+    "line": 200,
+    "kind": "case",
+    "source": "case ID_INS_RRX:"
+  },
+  {
+    "id": 604,
+    "arch": "arm32",
+    "line": 201,
+    "kind": "case",
+    "source": "case ID_INS_RSB:"
+  },
+  {
+    "id": 605,
+    "arch": "arm32",
+    "line": 202,
+    "kind": "case",
+    "source": "case ID_INS_RSC:"
+  },
+  {
+    "id": 606,
+    "arch": "arm32",
+    "line": 203,
+    "kind": "case",
+    "source": "case ID_INS_SBC:"
+  },
+  {
+    "id": 607,
+    "arch": "arm32",
+    "line": 204,
+    "kind": "case",
+    "source": "case ID_INS_SBFX:"
+  },
+  {
+    "id": 608,
+    "arch": "arm32",
+    "line": 205,
+    "kind": "case",
+    "source": "case ID_INS_SDIV:"
+  },
+  {
+    "id": 609,
+    "arch": "arm32",
+    "line": 206,
+    "kind": "case",
+    "source": "case ID_INS_SMLABB:"
+  },
+  {
+    "id": 610,
+    "arch": "arm32",
+    "line": 207,
+    "kind": "case",
+    "source": "case ID_INS_SMLABT:"
+  },
+  {
+    "id": 611,
+    "arch": "arm32",
+    "line": 208,
+    "kind": "case",
+    "source": "case ID_INS_SMLATB:"
+  },
+  {
+    "id": 612,
+    "arch": "arm32",
+    "line": 209,
+    "kind": "case",
+    "source": "case ID_INS_SMLATT:"
+  },
+  {
+    "id": 613,
+    "arch": "arm32",
+    "line": 210,
+    "kind": "case",
+    "source": "case ID_INS_SMLAL:"
+  },
+  {
+    "id": 614,
+    "arch": "arm32",
+    "line": 211,
+    "kind": "case",
+    "source": "case ID_INS_SMULL:"
+  },
+  {
+    "id": 615,
+    "arch": "arm32",
+    "line": 212,
+    "kind": "case",
+    "source": "case ID_INS_STM:"
+  },
+  {
+    "id": 616,
+    "arch": "arm32",
+    "line": 213,
+    "kind": "case",
+    "source": "case ID_INS_STMIB:"
+  },
+  {
+    "id": 617,
+    "arch": "arm32",
+    "line": 214,
+    "kind": "case",
+    "source": "case ID_INS_STR:"
+  },
+  {
+    "id": 618,
+    "arch": "arm32",
+    "line": 215,
+    "kind": "case",
+    "source": "case ID_INS_STRB:"
+  },
+  {
+    "id": 619,
+    "arch": "arm32",
+    "line": 216,
+    "kind": "case",
+    "source": "case ID_INS_STRD:"
+  },
+  {
+    "id": 620,
+    "arch": "arm32",
+    "line": 217,
+    "kind": "case",
+    "source": "case ID_INS_STREX:"
+  },
+  {
+    "id": 621,
+    "arch": "arm32",
+    "line": 218,
+    "kind": "case",
+    "source": "case ID_INS_STRH:"
+  },
+  {
+    "id": 622,
+    "arch": "arm32",
+    "line": 219,
+    "kind": "case",
+    "source": "case ID_INS_SUB:"
+  },
+  {
+    "id": 623,
+    "arch": "arm32",
+    "line": 220,
+    "kind": "case",
+    "source": "case ID_INS_SUBW:"
+  },
+  {
+    "id": 624,
+    "arch": "arm32",
+    "line": 221,
+    "kind": "case",
+    "source": "case ID_INS_SXTAB:"
+  },
+  {
+    "id": 625,
+    "arch": "arm32",
+    "line": 222,
+    "kind": "case",
+    "source": "case ID_INS_SXTAB16:"
+  },
+  {
+    "id": 626,
+    "arch": "arm32",
+    "line": 223,
+    "kind": "case",
+    "source": "case ID_INS_SXTAH:"
+  },
+  {
+    "id": 627,
+    "arch": "arm32",
+    "line": 224,
+    "kind": "case",
+    "source": "case ID_INS_SXTB:"
+  },
+  {
+    "id": 628,
+    "arch": "arm32",
+    "line": 225,
+    "kind": "case",
+    "source": "case ID_INS_SXTB16:"
+  },
+  {
+    "id": 629,
+    "arch": "arm32",
+    "line": 226,
+    "kind": "case",
+    "source": "case ID_INS_SXTH:"
+  },
+  {
+    "id": 630,
+    "arch": "arm32",
+    "line": 227,
+    "kind": "case",
+    "source": "case ID_INS_TBB:"
+  },
+  {
+    "id": 631,
+    "arch": "arm32",
+    "line": 228,
+    "kind": "case",
+    "source": "case ID_INS_TBH:"
+  },
+  {
+    "id": 632,
+    "arch": "arm32",
+    "line": 229,
+    "kind": "case",
+    "source": "case ID_INS_TEQ:"
+  },
+  {
+    "id": 633,
+    "arch": "arm32",
+    "line": 230,
+    "kind": "case",
+    "source": "case ID_INS_TST:"
+  },
+  {
+    "id": 634,
+    "arch": "arm32",
+    "line": 231,
+    "kind": "case",
+    "source": "case ID_INS_UBFX:"
+  },
+  {
+    "id": 635,
+    "arch": "arm32",
+    "line": 232,
+    "kind": "case",
+    "source": "case ID_INS_UDIV:"
+  },
+  {
+    "id": 636,
+    "arch": "arm32",
+    "line": 233,
+    "kind": "case",
+    "source": "case ID_INS_UMAAL:"
+  },
+  {
+    "id": 637,
+    "arch": "arm32",
+    "line": 234,
+    "kind": "case",
+    "source": "case ID_INS_UMLAL:"
+  },
+  {
+    "id": 638,
+    "arch": "arm32",
+    "line": 235,
+    "kind": "case",
+    "source": "case ID_INS_UMULL:"
+  },
+  {
+    "id": 639,
+    "arch": "arm32",
+    "line": 236,
+    "kind": "case",
+    "source": "case ID_INS_UXTAB:"
+  },
+  {
+    "id": 640,
+    "arch": "arm32",
+    "line": 237,
+    "kind": "case",
+    "source": "case ID_INS_UXTAB16:"
+  },
+  {
+    "id": 641,
+    "arch": "arm32",
+    "line": 238,
+    "kind": "case",
+    "source": "case ID_INS_UXTAH:"
+  },
+  {
+    "id": 642,
+    "arch": "arm32",
+    "line": 239,
+    "kind": "case",
+    "source": "case ID_INS_UXTB:"
+  },
+  {
+    "id": 643,
+    "arch": "arm32",
+    "line": 240,
+    "kind": "case",
+    "source": "case ID_INS_UXTB16:"
+  },
+  {
+    "id": 644,
+    "arch": "arm32",
+    "line": 241,
+    "kind": "case",
+    "source": "case ID_INS_UXTH:"
+  },
+  {
+    "id": 645,
+    "arch": "arm32",
+    "line": 242,
+    "kind": "case",
+    "source": "default:"
+  },
+  {
+    "id": 646,
+    "arch": "arm32",
+    "line": 291,
+    "kind": "case",
+    "source": "case triton::arch::OP_IMM:"
+  },
+  {
+    "id": 647,
+    "arch": "arm32",
+    "line": 294,
+    "kind": "case",
+    "source": "case triton::arch::OP_REG:"
+  },
+  {
+    "id": 648,
+    "arch": "arm32",
+    "line": 297,
+    "kind": "case",
+    "source": "default:"
+  },
+  {
+    "id": 649,
+    "arch": "arm32",
+    "line": 505,
+    "kind": "case",
+    "source": "case triton::arch::arm::ID_CONDITION_AL:"
+  },
+  {
+    "id": 650,
+    "arch": "arm32",
+    "line": 510,
+    "kind": "case",
+    "source": "case triton::arch::arm::ID_CONDITION_EQ:"
+  },
+  {
+    "id": 651,
+    "arch": "arm32",
+    "line": 516,
+    "kind": "case",
+    "source": "case triton::arch::arm::ID_CONDITION_GE:"
+  },
+  {
+    "id": 652,
+    "arch": "arm32",
+    "line": 523,
+    "kind": "case",
+    "source": "case triton::arch::arm::ID_CONDITION_GT:"
+  },
+  {
+    "id": 653,
+    "arch": "arm32",
+    "line": 534,
+    "kind": "case",
+    "source": "case triton::arch::arm::ID_CONDITION_HI:"
+  },
+  {
+    "id": 654,
+    "arch": "arm32",
+    "line": 544,
+    "kind": "case",
+    "source": "case triton::arch::arm::ID_CONDITION_HS:"
+  },
+  {
+    "id": 655,
+    "arch": "arm32",
+    "line": 550,
+    "kind": "case",
+    "source": "case triton::arch::arm::ID_CONDITION_LE:"
+  },
+  {
+    "id": 656,
+    "arch": "arm32",
+    "line": 561,
+    "kind": "case",
+    "source": "case triton::arch::arm::ID_CONDITION_LO:"
+  },
+  {
+    "id": 657,
+    "arch": "arm32",
+    "line": 567,
+    "kind": "case",
+    "source": "case triton::arch::arm::ID_CONDITION_LS:"
+  },
+  {
+    "id": 658,
+    "arch": "arm32",
+    "line": 577,
+    "kind": "case",
+    "source": "case triton::arch::arm::ID_CONDITION_LT:"
+  },
+  {
+    "id": 659,
+    "arch": "arm32",
+    "line": 584,
+    "kind": "case",
+    "source": "case triton::arch::arm::ID_CONDITION_MI:"
+  },
+  {
+    "id": 660,
+    "arch": "arm32",
+    "line": 590,
+    "kind": "case",
+    "source": "case triton::arch::arm::ID_CONDITION_NE:"
+  },
+  {
+    "id": 661,
+    "arch": "arm32",
+    "line": 596,
+    "kind": "case",
+    "source": "case triton::arch::arm::ID_CONDITION_PL:"
+  },
+  {
+    "id": 662,
+    "arch": "arm32",
+    "line": 602,
+    "kind": "case",
+    "source": "case triton::arch::arm::ID_CONDITION_VC:"
+  },
+  {
+    "id": 663,
+    "arch": "arm32",
+    "line": 608,
+    "kind": "case",
+    "source": "case triton::arch::arm::ID_CONDITION_VS:"
+  },
+  {
+    "id": 664,
+    "arch": "arm32",
+    "line": 613,
+    "kind": "case",
+    "source": "default:"
+  },
+  {
+    "id": 665,
+    "arch": "arm32",
+    "line": 623,
+    "kind": "case",
+    "source": "case triton::arch::arm::ID_CONDITION_AL:"
+  },
+  {
+    "id": 666,
+    "arch": "arm32",
+    "line": 629,
+    "kind": "case",
+    "source": "case triton::arch::arm::ID_CONDITION_EQ:"
+  },
+  {
+    "id": 667,
+    "arch": "arm32",
+    "line": 630,
+    "kind": "case",
+    "source": "case triton::arch::arm::ID_CONDITION_NE:"
+  },
+  {
+    "id": 668,
+    "arch": "arm32",
+    "line": 637,
+    "kind": "case",
+    "source": "case triton::arch::arm::ID_CONDITION_GE:"
+  },
+  {
+    "id": 669,
+    "arch": "arm32",
+    "line": 638,
+    "kind": "case",
+    "source": "case triton::arch::arm::ID_CONDITION_LT:"
+  },
+  {
+    "id": 670,
+    "arch": "arm32",
+    "line": 646,
+    "kind": "case",
+    "source": "case triton::arch::arm::ID_CONDITION_GT:"
+  },
+  {
+    "id": 671,
+    "arch": "arm32",
+    "line": 647,
+    "kind": "case",
+    "source": "case triton::arch::arm::ID_CONDITION_LE:"
+  },
+  {
+    "id": 672,
+    "arch": "arm32",
+    "line": 656,
+    "kind": "case",
+    "source": "case triton::arch::arm::ID_CONDITION_HI:"
+  },
+  {
+    "id": 673,
+    "arch": "arm32",
+    "line": 657,
+    "kind": "case",
+    "source": "case triton::arch::arm::ID_CONDITION_LS:"
+  },
+  {
+    "id": 674,
+    "arch": "arm32",
+    "line": 665,
+    "kind": "case",
+    "source": "case triton::arch::arm::ID_CONDITION_HS:"
+  },
+  {
+    "id": 675,
+    "arch": "arm32",
+    "line": 666,
+    "kind": "case",
+    "source": "case triton::arch::arm::ID_CONDITION_LO:"
+  },
+  {
+    "id": 676,
+    "arch": "arm32",
+    "line": 673,
+    "kind": "case",
+    "source": "case triton::arch::arm::ID_CONDITION_MI:"
+  },
+  {
+    "id": 677,
+    "arch": "arm32",
+    "line": 674,
+    "kind": "case",
+    "source": "case triton::arch::arm::ID_CONDITION_PL:"
+  },
+  {
+    "id": 678,
+    "arch": "arm32",
+    "line": 681,
+    "kind": "case",
+    "source": "case triton::arch::arm::ID_CONDITION_VC:"
+  },
+  {
+    "id": 679,
+    "arch": "arm32",
+    "line": 682,
+    "kind": "case",
+    "source": "case triton::arch::arm::ID_CONDITION_VS:"
+  },
+  {
+    "id": 680,
+    "arch": "arm32",
+    "line": 687,
+    "kind": "case",
+    "source": "default:"
+  },
+  {
+    "id": 681,
+    "arch": "arm32",
+    "line": 3292,
+    "kind": "case",
+    "source": "case triton::size::dword:"
+  },
+  {
+    "id": 682,
+    "arch": "arm32",
+    "line": 3299,
+    "kind": "case",
+    "source": "default:"
+  },
+  {
+    "id": 683,
+    "arch": "arm32",
+    "line": 5384,
+    "kind": "case",
+    "source": "case triton::arch::OP_IMM:"
+  },
+  {
+    "id": 684,
+    "arch": "arm32",
+    "line": 5410,
+    "kind": "case",
+    "source": "case triton::arch::OP_REG:"
+  },
+  {
+    "id": 685,
+    "arch": "arm32",
+    "line": 5439,
+    "kind": "case",
+    "source": "default:"
+  },
+  {
+    "id": 686,
+    "arch": "arm32",
+    "line": 5481,
+    "kind": "case",
+    "source": "case triton::arch::OP_IMM:"
+  },
+  {
+    "id": 687,
+    "arch": "arm32",
+    "line": 5493,
+    "kind": "case",
+    "source": "case triton::arch::OP_REG:"
+  },
+  {
+    "id": 688,
+    "arch": "arm32",
+    "line": 5526,
+    "kind": "case",
+    "source": "default:"
+  },
+  {
+    "id": 689,
+    "arch": "arm32",
+    "line": 5617,
+    "kind": "case",
+    "source": "case triton::arch::arm::ID_SHIFT_ASR:"
+  },
+  {
+    "id": 690,
+    "arch": "arm32",
+    "line": 5632,
+    "kind": "case",
+    "source": "case triton::arch::arm::ID_SHIFT_LSL:"
+  },
+  {
+    "id": 691,
+    "arch": "arm32",
+    "line": 5644,
+    "kind": "case",
+    "source": "case triton::arch::arm::ID_SHIFT_LSR:"
+  },
+  {
+    "id": 692,
+    "arch": "arm32",
+    "line": 5659,
+    "kind": "case",
+    "source": "case triton::arch::arm::ID_SHIFT_ROR:"
+  },
+  {
+    "id": 693,
+    "arch": "arm32",
+    "line": 5674,
+    "kind": "case",
+    "source": "case triton::arch::arm::ID_SHIFT_RRX:"
+  },
+  {
+    "id": 694,
+    "arch": "arm32",
+    "line": 5679,
+    "kind": "case",
+    "source": "default:"
+  },
+  {
+    "id": 695,
+    "arch": "arm32",
+    "line": 5691,
+    "kind": "case",
+    "source": "case triton::arch::arm::ID_SHIFT_ASR:"
+  },
+  {
+    "id": 696,
+    "arch": "arm32",
+    "line": 5692,
+    "kind": "case",
+    "source": "case triton::arch::arm::ID_SHIFT_LSL:"
+  },
+  {
+    "id": 697,
+    "arch": "arm32",
+    "line": 5693,
+    "kind": "case",
+    "source": "case triton::arch::arm::ID_SHIFT_LSR:"
+  },
+  {
+    "id": 698,
+    "arch": "arm32",
+    "line": 5694,
+    "kind": "case",
+    "source": "case triton::arch::arm::ID_SHIFT_ROR:"
+  },
+  {
+    "id": 699,
+    "arch": "arm32",
+    "line": 5695,
+    "kind": "case",
+    "source": "case triton::arch::arm::ID_SHIFT_RRX:"
+  },
+  {
+    "id": 700,
+    "arch": "arm32",
+    "line": 5699,
+    "kind": "case",
+    "source": "case triton::arch::arm::ID_SHIFT_ASR_REG:"
+  },
+  {
+    "id": 701,
+    "arch": "arm32",
+    "line": 5703,
+    "kind": "case",
+    "source": "case triton::arch::arm::ID_SHIFT_LSL_REG:"
+  },
+  {
+    "id": 702,
+    "arch": "arm32",
+    "line": 5707,
+    "kind": "case",
+    "source": "case triton::arch::arm::ID_SHIFT_LSR_REG:"
+  },
+  {
+    "id": 703,
+    "arch": "arm32",
+    "line": 5711,
+    "kind": "case",
+    "source": "case triton::arch::arm::ID_SHIFT_ROR_REG:"
+  },
+  {
+    "id": 704,
+    "arch": "arm32",
+    "line": 5715,
+    "kind": "case",
+    "source": "case triton::arch::arm::ID_SHIFT_RRX_REG:"
+  },
+  {
+    "id": 705,
+    "arch": "arm32",
+    "line": 5721,
+    "kind": "case",
+    "source": "default:"
+  },
+  {
+    "id": 706,
+    "arch": "arm32",
+    "line": 5746,
+    "kind": "case",
+    "source": "case triton::arch::arm::ID_SHIFT_ASR:"
+  },
+  {
+    "id": 707,
+    "arch": "arm32",
+    "line": 5747,
+    "kind": "case",
+    "source": "case triton::arch::arm::ID_SHIFT_LSL:"
+  },
+  {
+    "id": 708,
+    "arch": "arm32",
+    "line": 5748,
+    "kind": "case",
+    "source": "case triton::arch::arm::ID_SHIFT_LSR:"
+  },
+  {
+    "id": 709,
+    "arch": "arm32",
+    "line": 5749,
+    "kind": "case",
+    "source": "case triton::arch::arm::ID_SHIFT_ROR:"
+  },
+  {
+    "id": 710,
+    "arch": "arm32",
+    "line": 5750,
+    "kind": "case",
+    "source": "case triton::arch::arm::ID_SHIFT_RRX:"
+  },
+  {
+    "id": 711,
+    "arch": "arm32",
+    "line": 5754,
+    "kind": "case",
+    "source": "case triton::arch::arm::ID_SHIFT_ASR_REG:"
+  },
+  {
+    "id": 712,
+    "arch": "arm32",
+    "line": 5755,
+    "kind": "case",
+    "source": "case triton::arch::arm::ID_SHIFT_LSL_REG:"
+  },
+  {
+    "id": 713,
+    "arch": "arm32",
+    "line": 5756,
+    "kind": "case",
+    "source": "case triton::arch::arm::ID_SHIFT_LSR_REG:"
+  },
+  {
+    "id": 714,
+    "arch": "arm32",
+    "line": 5757,
+    "kind": "case",
+    "source": "case triton::arch::arm::ID_SHIFT_ROR_REG:"
+  },
+  {
+    "id": 715,
+    "arch": "arm32",
+    "line": 5761,
+    "kind": "case",
+    "source": "case triton::arch::arm::ID_SHIFT_RRX_REG:"
+  },
+  {
+    "id": 716,
+    "arch": "arm32",
+    "line": 5767,
+    "kind": "case",
+    "source": "default:"
+  }
+]

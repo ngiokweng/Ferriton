@@ -256,21 +256,22 @@ fn empty_blocks_still_guard_context_and_configured_empty_blocks_succeed() {
 }
 
 #[test]
-fn unported_instructions_are_distinct_from_native_faults_and_do_not_clear_effects() {
+fn native_unsupported_instructions_fault_after_clearing_stale_effects() {
     let mut ctx = context();
     let mut program = block(&[0xd503201f]);
     ctx.processing_block(&mut program, 0x4000).unwrap();
     let mut inst = program.instructions_mut().remove(0);
     let effects = inst.expressions().len();
-    // UXTB is now supported; YIELD still exercises rejection before IR effects clear.
+    // YIELD has no native semantics handler; dispatch still runs common IR cleanup.
     inst.set_opcode(&0xd503203fu32.to_le_bytes()).unwrap();
     let inst: InstructionHandle = Rc::new(RefCell::new(inst));
-    assert!(
-        ctx.processing(&inst)
-            .unwrap_err()
-            .contains("outside the supported integer execution domain")
+    assert_eq!(
+        ctx.processing(&inst).unwrap(),
+        ExecutionFault::UndefinedInstruction
     );
-    assert_eq!(inst.borrow().expressions().len(), effects);
+    assert_eq!(effects, 1);
+    assert_eq!(inst.borrow().expressions().len(), 0);
+    assert_eq!(value(&mut ctx, "pc"), 0x4004);
 }
 
 #[test]

@@ -42,13 +42,8 @@ impl ArmContext {
                 {
                     return false;
                 }
-                let lsb = ops[2].immediate().get_value();
-                let field = ops[3].immediate().get_value();
-                // Invalid sums still reach the native semantic diagnostic before any reads.
-                lsb <= u64::from(width)
-                    && field > 0
-                    && field <= u64::from(width)
-                    && (kind != 469 || lsb != 0)
+                // Values, including zero widths, reach native semantic/AST diagnostics after IR.
+                true
             } else {
                 ops.len() == 2 && (kind != 481 || width == 64)
             }
@@ -75,7 +70,8 @@ impl ArmContext {
                 469 => "BFI operation",
                 _ => "BFXIL operation",
             };
-            if lsb + field > width {
+            let end = lsb.wrapping_add(field);
+            if end > width {
                 let handler = match kind {
                     465 => "sbfiz",
                     466 => "ubfiz",
@@ -94,7 +90,8 @@ impl ArmContext {
                 469 | 470 => {
                     let old = self.input_at(live, 0)?;
                     if kind == 470 {
-                        let field = AstContext::extract(&self.ast, lsb + field - 1, lsb, &source)?;
+                        let field =
+                            AstContext::extract(&self.ast, end.wrapping_sub(1), lsb, &source)?;
                         if field.bitvector_size() < width {
                             let high = AstContext::extract(
                                 &self.ast,
@@ -108,21 +105,28 @@ impl ArmContext {
                         }
                     } else {
                         let mut chunks = Vec::with_capacity(3);
-                        if lsb + field < width {
-                            chunks.push(AstContext::extract(
-                                &self.ast,
-                                width - 1,
-                                lsb + field,
-                                &old,
-                            )?);
+                        if end < width {
+                            chunks.push(AstContext::extract(&self.ast, width - 1, end, &old)?);
                         }
-                        chunks.push(AstContext::extract(&self.ast, field - 1, 0, &source)?);
-                        chunks.push(AstContext::extract(&self.ast, lsb - 1, 0, &old)?);
+                        chunks.push(AstContext::extract(
+                            &self.ast,
+                            field.wrapping_sub(1),
+                            0,
+                            &source,
+                        )?);
+                        // Native unsigned subtraction reaches the AST diagnostic for prepared lsb=0.
+                        chunks.push(AstContext::extract(
+                            &self.ast,
+                            lsb.wrapping_sub(1),
+                            0,
+                            &old,
+                        )?);
                         AstContext::concat_many(&self.ast, &chunks)?
                     }
                 }
                 467 | 468 => {
-                    let extracted = AstContext::extract(&self.ast, lsb + field - 1, lsb, &source)?;
+                    let extracted =
+                        AstContext::extract(&self.ast, end.wrapping_sub(1), lsb, &source)?;
                     if kind == 467 {
                         AstContext::sx(&self.ast, width - field, &extracted)?
                     } else {
@@ -130,9 +134,10 @@ impl ArmContext {
                     }
                 }
                 465 => {
-                    let mut node = AstContext::extract(&self.ast, field - 1, 0, &source)?;
-                    if lsb + field < width {
-                        node = AstContext::sx(&self.ast, width - (lsb + field), &node)?;
+                    let mut node =
+                        AstContext::extract(&self.ast, field.wrapping_sub(1), 0, &source)?;
+                    if end < width {
+                        node = AstContext::sx(&self.ast, width - end, &node)?;
                     }
                     if lsb != 0 {
                         node = AstContext::concat_many(
@@ -144,14 +149,15 @@ impl ArmContext {
                 }
                 _ => {
                     let mut chunks = Vec::with_capacity(3);
-                    if lsb + field < width {
-                        chunks.push(AstContext::bitvector(
-                            &self.ast,
-                            0u32.into(),
-                            width - (lsb + field),
-                        )?);
+                    if end < width {
+                        chunks.push(AstContext::bitvector(&self.ast, 0u32.into(), width - end)?);
                     }
-                    chunks.push(AstContext::extract(&self.ast, field - 1, 0, &source)?);
+                    chunks.push(AstContext::extract(
+                        &self.ast,
+                        field.wrapping_sub(1),
+                        0,
+                        &source,
+                    )?);
                     if lsb != 0 {
                         chunks.push(AstContext::bitvector(&self.ast, 0u32.into(), lsb)?);
                     }

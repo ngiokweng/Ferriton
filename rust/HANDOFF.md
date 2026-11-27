@@ -1,5 +1,37 @@
 # Handoff
 
+## Latest completed handoff: ARM instruction-form compatibility (ADR-143, 2026-11-27)
+
+The complete approved ARM instruction-form module is delivered. Claim
+`codex-arm-instruction-forms-2026-11-27` is closed; no next module is claimed.
+See [checkpoint](arm-instruction-forms-unit/CHECKPOINT.md),
+[plan](arm-instruction-forms-plan.md),
+[form manifest](arm-instruction-forms-integration/form-manifest.json) and
+[validation](arm-instruction-forms-integration/validation.json).
+
+The pinned 175 AArch64 and 92 ARM32/Thumb routes have source-derived form,
+boundary, prepared-alias/error and public caller witnesses. Production now
+returns native undefined-instruction faults after common IR, preserves
+modified-immediate and REV16 error staging, and reproduces field zero-width,
+overflow and unsigned-wrap diagnostics with partial read effects.
+
+33,278/33,278 new cases, 14/14 gate, four clean shadows, 24 affected retained
+gates, eight backend combinations, workspace fmt/check/Clippy, 1,368 tests
+and Debug/Release builds pass. Independent native/Rust replay totals
+380,044 across 88 adapters, including all 346,766 retained cases. Six
+unchanged original tests pass; 19 actual concrete XTN calls replay through
+all six Rust callers. The 10,767-file baseline, all corpus prefixes, original
+sources/runtime and existing dependency versions/checksums are preserved.
+
+Tracing matches all original outputs, hits 712/717 source points and records
+both outcomes of 278 instruction-dependent predicates. Six constructor
+null guards are ownership invariants; five defensive helper labels have
+explicit preemption/unreachability reasons. The scope is the pinned native
+implementation, not broader ARM ISA support or arbitrary malformed objects.
+The full bridge corpus measures 618.503 microseconds native versus 394.970
+microseconds Rust (1.566x). Existing Windows-only and lifetime/alias limits
+remain. Production has no Python/original fallback or source activation.
+
 ## Latest completed handoff: Complete LLVM conversion and simplification (ADR-142, 2026-11-27)
 
 The complete approved LLVM module is delivered. Claim

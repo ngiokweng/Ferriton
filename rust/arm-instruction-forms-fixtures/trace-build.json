@@ -1,0 +1,5 @@
+{
+  "points": 717,
+  "dll_sha256": "921383fbb98e766591227578729652a264cb539c43d9a02a7ed99f712d93cbd4",
+  "limits": "Test-only condition/case instrumentation; equivalence to original recordings must be independently checked."
+}

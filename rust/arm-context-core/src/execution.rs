@@ -36,8 +36,6 @@ mod simd;
 /// Native faults for the currently supported execution domain.
 pub type ExecutionFault = NopFault;
 
-const OUTSIDE: &str =
-    "Context::build_semantics(): Instruction is outside the supported integer execution domain.";
 const OPERANDS: &str = "Context::build_semantics(): Unsupported or malformed integer operands.";
 const BLOCK_BRANCH: &str =
     "IrBuilder::buildSemantics(): Do not add instructions in a block after a branch instruction.";
@@ -118,6 +116,9 @@ impl ArmContext {
         let vector = arch == Architecture::Aarch64 && simd::handles(live, kind)?;
         // Capstone decodes UDF, while native ARM dispatch reports FAULT_UD after common IR.
         let undefined_arm = arch == Architecture::Arm32 && kind == 232;
+        if arch == Architecture::Arm32 && !arm32::supports(kind) {
+            return self.undefined_execution_live(live);
+        }
         if arch == Architecture::Arm32 && kind != 0 && kind != nop && !undefined_arm {
             self.validate_arm32_operands(live, kind)?;
             self.pre_execution_ir(live)?;
@@ -160,7 +161,7 @@ impl ArmContext {
                             | 490
                     ))
             {
-                return Err(OUTSIDE.into());
+                return self.undefined_execution_live(live);
             }
             if vector {
                 self.validate_simd_operands(live, kind)?;
@@ -220,6 +221,18 @@ impl ArmContext {
         let fault = self.state()?.aarch64_fault;
         self.post_execution_ir(live)?;
         Ok(fault)
+    }
+
+    fn undefined_execution_live(
+        &mut self,
+        live: &mut LiveInstruction<'_>,
+    ) -> Result<ExecutionFault, String> {
+        // Native dispatch faults after LEA initialization and stale-effect cleanup.
+        // Unsupported decoded instructions must not look like a missing Rust handler.
+        self.pre_execution_ir(live)?;
+        self.state_mut()?.aarch64_fault = ExecutionFault::UndefinedInstruction;
+        self.post_execution_ir(live)?;
+        Ok(ExecutionFault::UndefinedInstruction)
     }
 
     fn validate_integer_operands(

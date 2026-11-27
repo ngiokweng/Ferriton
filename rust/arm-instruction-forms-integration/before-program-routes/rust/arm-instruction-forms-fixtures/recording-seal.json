@@ -1,0 +1,16 @@
+{
+  "cases": 33157,
+  "independent_preflight_cases": 32946,
+  "repeated_exact": 33157,
+  "sha256": {
+    "rust/arm-instruction-forms-fixtures/programs.json": "24f7b5defc00a82b566c1e0391df12543598da6bf3759d160deeb5271a3ed4e0",
+    "rust/arm-instruction-forms-fixtures/inputs.jsonl": "99d76a7b0c5717b495f6e5c79abadd8a98c25e66bee34cd516dfebc344f8ef8e",
+    "rust/arm-instruction-forms-fixtures/native-outputs.jsonl": "42e14785553a920cb2a3593e1ae79c9d1b05877de5f2f0ad6984815f3a35e628",
+    "rust/arm-instruction-forms-unit/cases.jsonl": "70a104f5f0ab572a9f9991ae0f9872620c60738f9e2c39be2ce50528a3b18fd3",
+    "rust/arm-instruction-forms-unit/recorded-from.json": "9cd0c3921313d769db72b6eed411aeeeaff67c55cb67c91a87b69757567d22b4",
+    "rust/arm-instruction-forms-unit/src/lib.rs": "580f4c6e5c2ed82bb0142ce1f8da3df984bf046264bbffa2fb893b08e719577b",
+    "rust/arm-instruction-forms-unit/build.rs": "619d6658e2e4e542a13fb43d8ccbc9403567002142b21f2bcc84c8d7a41eca50",
+    "rust/arm-instruction-forms-unit/python/ferriton_arm_instruction_forms/__init__.py": "5143415884cc252676903c7b0d6ce93d103380d5a23a845477768db4371b1831",
+    "rust/reference/arm_instruction_forms.py": "d43a0d70b19102fee0562f0a2610f62fdc80b7e2feb67d692c4c59064048e42e"
+  }
+}

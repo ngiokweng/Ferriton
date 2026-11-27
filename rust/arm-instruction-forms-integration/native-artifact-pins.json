@@ -1,0 +1,11 @@
+{
+  "passed": true,
+  "original_commit": "0ff0315021c416995e169334b25eb84f818caaeb",
+  "original_worktree_clean": true,
+  "sha256": {
+    "rust/oracle-native/triton.pyd": "1aab167d882f40eefcd1d958cc7252453d37d33caaeec07bb766d2a6dc24df62",
+    "target/arm-instruction-forms-trace/triton.pyd": "921383fbb98e766591227578729652a264cb539c43d9a02a7ed99f712d93cbd4",
+    "target/arm-instruction-forms-trace/triton.dll": "921383fbb98e766591227578729652a264cb539c43d9a02a7ed99f712d93cbd4",
+    "rust/arm-instruction-forms-fixtures/native-build/Release/_arm_instruction_forms_oracle.pyd": "1ec4e3f1cb7bf227d31c88a04d945ed1ec9f6eaa716be2b52a3afaae62d274b8"
+  }
+}

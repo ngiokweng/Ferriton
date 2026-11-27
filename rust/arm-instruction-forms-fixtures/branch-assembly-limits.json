@@ -1,0 +1,93 @@
+[
+  {
+    "arch": "thumb",
+    "assembly": [
+      "sxtab r0, r1, r2"
+    ],
+    "error": "Missing CPU feature (KS_ERR_ASM_MISSINGFEATURE)"
+  },
+  {
+    "arch": "thumb",
+    "assembly": [
+      "sxtah r0, r1, r2"
+    ],
+    "error": "Missing CPU feature (KS_ERR_ASM_MISSINGFEATURE)"
+  },
+  {
+    "arch": "thumb",
+    "assembly": [
+      "uxtab r0, r1, r2"
+    ],
+    "error": "Missing CPU feature (KS_ERR_ASM_MISSINGFEATURE)"
+  },
+  {
+    "arch": "thumb",
+    "assembly": [
+      "uxtah r0, r1, r2"
+    ],
+    "error": "Missing CPU feature (KS_ERR_ASM_MISSINGFEATURE)"
+  },
+  {
+    "arch": "thumb",
+    "assembly": [
+      "rsc r0, r1, #1"
+    ],
+    "error": "Invalid operand (KS_ERR_ASM_INVALIDOPERAND)"
+  },
+  {
+    "arch": "thumb",
+    "assembly": [
+      "sxtab r0, r1, r2"
+    ],
+    "error": "Missing CPU feature (KS_ERR_ASM_MISSINGFEATURE)"
+  },
+  {
+    "arch": "thumb",
+    "assembly": [
+      "sxtab16 r0, r1, r2"
+    ],
+    "error": "Missing CPU feature (KS_ERR_ASM_MISSINGFEATURE)"
+  },
+  {
+    "arch": "thumb",
+    "assembly": [
+      "sxtah r0, r1, r2"
+    ],
+    "error": "Missing CPU feature (KS_ERR_ASM_MISSINGFEATURE)"
+  },
+  {
+    "arch": "thumb",
+    "assembly": [
+      "uxtab r0, r1, r2"
+    ],
+    "error": "Missing CPU feature (KS_ERR_ASM_MISSINGFEATURE)"
+  },
+  {
+    "arch": "thumb",
+    "assembly": [
+      "uxtah r0, r1, r2"
+    ],
+    "error": "Missing CPU feature (KS_ERR_ASM_MISSINGFEATURE)"
+  },
+  {
+    "arch": "thumb",
+    "assembly": [
+      "sxtb16 r0, r1"
+    ],
+    "error": "Missing CPU feature (KS_ERR_ASM_MISSINGFEATURE)"
+  },
+  {
+    "arch": "thumb",
+    "assembly": [
+      "uxtab16 r0, r1, r2"
+    ],
+    "error": "Missing CPU feature (KS_ERR_ASM_MISSINGFEATURE)"
+  },
+  {
+    "arch": "thumb",
+    "assembly": [
+      "uxtb16 r0, r1"
+    ],
+    "error": "Missing CPU feature (KS_ERR_ASM_MISSINGFEATURE)"
+  }
+]

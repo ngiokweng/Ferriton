@@ -1,0 +1,5 @@
+# Keep the sealed ARM form implementation bytes on checkout.
+/execution.rs -text
+/execution_arm32.rs -text
+/execution_arm32_fields.rs -text
+/execution_fields.rs -text

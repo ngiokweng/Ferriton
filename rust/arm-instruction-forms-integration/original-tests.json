@@ -1,0 +1,8 @@
+{
+  "passed": true,
+  "original_tests": 6,
+  "skipped": 0,
+  "actual_captured_calls": 19,
+  "rust_caller_replays": 114,
+  "note": "Original tests run unchanged; all concrete call register postconditions replay on every Rust caller. Address-specific PC assertions remain in the original suite and independent exact form recordings."
+}

@@ -20,6 +20,14 @@ mod packet_memory;
 #[path = "execution_arm32_completion.rs"]
 mod completion;
 
+/// Return whether the pinned native ARM32 dispatcher has a semantics handler for `kind`.
+pub(super) fn supports(kind: u32) -> bool {
+    completion::supports(kind)
+        || packet_memory::supports(kind)
+        || fields::supports(kind)
+        || matches!(kind, 1 | 2 | 8 | 11 | 13..=15 | 17 | 21..=23 | 34 | 42 | 75 | 80..=84 | 91..=93 | 117 | 118 | 122 | 124 | 148 | 173 | 214 | 215 | 225 | 227 | 233 | 241 | 242 | 407 | 408 | 412..=418 | 421 | 422 | 425)
+}
+
 impl ArmContext {
     pub(super) fn validate_arm32_operands(
         &self,
@@ -37,7 +45,7 @@ impl ArmContext {
         }
         if !matches!(kind, 1 | 2 | 8 | 11 | 13..=15 | 17 | 21..=23 | 34 | 75 | 80..=84 | 91..=93 | 117 | 118 | 122 | 124 | 148 | 173 | 214 | 215 | 225 | 227 | 233 | 241 | 242 | 407 | 408 | 412..=418 | 421 | 422 | 425)
         {
-            return Err(OUTSIDE.into());
+            return Err(OPERANDS.into());
         }
         let valid = live.edit(|i| {
             let ops = i.operands();
@@ -63,13 +71,11 @@ impl ArmContext {
             };
             match kind {
                 1 | 2 | 8 | 11 | 34 | 93 | 117 | 118 | 122 | 215 | 407 | 418 => {
+                    // Four-operand type errors belong to the handler, after common IR.
                     matches!(ops.len(), 3 | 4)
                         && reg(0)
                         && value(1)
-                        && value(2)
-                        && (ops.len() == 3
-                            || (ops[2].kind() == OperandType::Immediate
-                                && ops[3].kind() == OperandType::Immediate))
+                        && (value(2) || ops[2].kind() == OperandType::Memory)
                 }
                 21..=23 | 82..=84 | 92 | 225 | 227 | 417 => {
                     ops.len() == 2
@@ -81,11 +87,9 @@ impl ArmContext {
                 80 | 81 | 148 | 173 | 241 | 242 => ops.len() == 4 && (0..4).all(reg),
                 91 | 124 | 233 => ops.len() == 3 && (0..3).all(reg),
                 415 => ops.len() == 3 && reg(0) && reg(1) && value(2),
-                13..=15 | 17 => ops.len() == 1 && value(0),
+                13..=15 | 17 => ops.len() == 1,
                 421 | 422 => ops.len() == 2 && reg(0) && ops[1].kind() == OperandType::Immediate,
-                408 | 413 | 414 | 416 => {
-                    matches!(ops.len(), 2 | 3) && reg(0) && reg(1) && (ops.len() == 2 || value(2))
-                }
+                408 | 413 | 414 | 416 => matches!(ops.len(), 2 | 3) && reg(0),
                 75 | 214 => {
                     matches!(ops.len(), 2 | 3)
                         && reg(0)
