@@ -102,6 +102,45 @@ fn z3_mutable_symbol_inventory_and_error_state_follow_native_local_results() {
 
 #[cfg(feature = "z3")]
 #[test]
+fn byte_symbol_inventory_keeps_invalid_utf8_distinct_without_decode_errors() {
+    use ferriton_solver_core::TritonToZ3;
+    let (context, _, _, node) = graph();
+    let text = AstContext::string_bytes(&context, vec![255, 0, 128]);
+    let mut converter = TritonToZ3::new(false);
+    assert_eq!(
+        converter.convert(&text).unwrap_err(),
+        "TritonToZ3::do_convert(): [STRING_NODE] Symbols not found."
+    );
+    converter.set_symbol_bytes(vec![255, 0, 128], node.clone());
+    assert_eq!(
+        converter.symbols_bytes()[&vec![255, 0, 128]].identity(),
+        node.identity()
+    );
+    assert_eq!(converter.convert(&text).unwrap_err(), "unordered_map::at");
+    assert!(!converter.symbols.contains_key("�\0�"));
+    assert!(converter.remove_symbol_bytes(&[255, 0, 128]).is_some());
+    assert_eq!(
+        converter.convert(&text).unwrap_err(),
+        "TritonToZ3::do_convert(): [STRING_NODE] Symbols not found."
+    );
+}
+
+#[cfg(feature = "bitwuzla")]
+#[test]
+fn bitwuzla_invalid_utf8_string_reports_native_unbound_symbol_error() {
+    use ferriton_solver_core::TritonToBitwuzla;
+    let (context, _, _, _) = graph();
+    let text = AstContext::string_bytes(&context, vec![255, 0, 128]);
+    let manager = ferriton_solver_core::bitwuzla::TermManager::new();
+    let mut converter = TritonToBitwuzla::new(&manager, false);
+    assert_eq!(
+        converter.convert(&text).unwrap_err(),
+        "TritonToBitwuzla::translate(): [STRING_NODE] Symbols not found."
+    );
+}
+
+#[cfg(feature = "z3")]
+#[test]
 fn reverse_z3_reuses_known_variable_owner_and_builds_external_operations() {
     use ferriton_solver_core::{
         Z3ToTriton,

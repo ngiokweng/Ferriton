@@ -1,0 +1,8 @@
+{
+  "passed": true,
+  "cases": 8184,
+  "unchanged_prefix_cases": 5719,
+  "new_cases": 2465,
+  "protected_archive": "rust/metadata-bytes-fixtures/before-staged-bytes",
+  "archived_source_files": 12
+}

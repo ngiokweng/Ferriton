@@ -1,0 +1,15 @@
+{
+  "cases": 4858,
+  "sha256": {
+    "rust/metadata-bytes-unit/cases.jsonl": "958cc1019fc12be9fccb77a50272451e274f1552ce8593341193a5d6d5fedfba",
+    "rust/metadata-bytes-unit/recorded-from.json": "249546755ac3919dc46cf34bcd266bf79cb0bc0c5170533b35f482014ab40b41",
+    "rust/reference/metadata_bytes.py": "27700c437a5cef8fde0a2f8e77f0045d72e2f3954e84d4018c6a4730b2c267b8",
+    "rust/metadata-bytes-fixtures/native/observe.cpp": "8898f2ac6ce735270f6dd23879d8b9b5602469664580d818836014c1a904248a",
+    "rust/metadata-bytes-fixtures/inputs.jsonl": "a27689b4148781c1a8b592ad02343a6d9b452156a576d7c83612049b91e6848b",
+    "rust/metadata-bytes-unit/src/observe.rs": "2a6a0f4f8cff94f754f50b1d16c0fc581c2ac3add169bb2157df63268169483e",
+    "rust/metadata-bytes-unit/src/port.rs": "898c36f6b30d8abbc1106de2ec749efb3bd44568af69e93ca02b3accee921b13",
+    "rust/metadata-bytes-unit/Cargo.toml": "52b1d6c8b140cdbb2eba2b042b7ff1f56c6b75ec46e8ca8a46a978892ca2b8ce",
+    "rust/metadata-bytes-fixtures/recording-seal.json": "163b011a30e90e5840265c0f6bd2b7fc8328557b78cbceaf644d66c1a5a29fd7",
+    "rust/metadata-bytes-fixtures/source-pin.json": "e3f0600d0381ebec97170d6cb1b4cd16856ac3081053ec9a467eff8c9ed8d716"
+  }
+}

@@ -1,6 +1,9 @@
 //! Stateful Graphviz export preserving AST identity, reference edges and SSA metadata.
 
-use super::{ExpressionHandle, NodeHandle, NodeType, SymbolicRegistry, extract_nodes, print_node};
+use super::{
+    ByteOutput, ExpressionHandle, NodeHandle, NodeType, SymbolicRegistry, extract_nodes,
+    metadata_utf8, print_node_bytes,
+};
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write;
 
@@ -10,7 +13,7 @@ use std::fmt::Write;
 #[derive(Default)]
 pub struct DotLifter {
     unique_id: usize,
-    nodes: BTreeSet<(usize, String)>,
+    nodes: BTreeSet<(usize, Vec<u8>)>,
     edges: BTreeSet<(usize, usize)>,
     information: BTreeMap<usize, ExpressionHandle>,
     expressions: BTreeMap<u64, ExpressionHandle>,
@@ -29,6 +32,14 @@ impl DotLifter {
         &mut self,
         expression: Option<&ExpressionHandle>,
     ) -> Result<String, String> {
+        metadata_utf8(self.lift_expression_bytes(expression)?)
+    }
+
+    /// Export the persistent SSA graph with exact native metadata bytes.
+    pub fn lift_expression_bytes(
+        &mut self,
+        expression: Option<&ExpressionHandle>,
+    ) -> Result<Vec<u8>, String> {
         self.expressions = SymbolicRegistry::slice_expressions(expression)?
             .into_iter()
             .collect();
@@ -56,34 +67,42 @@ impl DotLifter {
             self.information.insert(root.identity(), expression.clone());
             self.retained.insert(root.identity(), root);
         }
-        self.lift_ast(Some(&expression.root()?))
+        self.lift_ast_bytes(Some(&expression.root()?))
     }
 
     /// Export `root`, unrolling references and retaining prior expression legend and graph state.
     /// A null root reports the native traversal error; all text uses the nodes' current mode.
     pub fn lift_ast(&mut self, root: Option<&NodeHandle>) -> Result<String, String> {
+        metadata_utf8(self.lift_ast_bytes(root)?)
+    }
+
+    /// Export a persistent AST graph as bytes, preserving invalid UTF-8 labels.
+    pub fn lift_ast_bytes(&mut self, root: Option<&NodeHandle>) -> Result<Vec<u8>, String> {
         let root =
             root.ok_or_else(|| "triton::ast::nodesExtraction(): Node cannot be null.".to_owned())?;
-        let mut output = String::from("digraph triton {\nordering=\"out\";\nfontname=mono;\n");
+        let mut output = ByteOutput::from("digraph triton {\nordering=\"out\";\nfontname=mono;\n");
         if !self.expressions.is_empty() {
             output.push_str("legend [fontname=mono style=filled fillcolor=lightyellow color=black shape=box label=\"Instructions involved in the expression\n\n");
             for expression in self.expressions.values() {
-                output.push_str(&expression.disassembly());
+                output.push_bytes(&expression.disassembly_bytes());
                 output.push_str("\\l");
             }
             output.push_str("\n\"];\n");
         }
         for (identity, expression) in &self.information {
             // Graphviz escaping is intentionally unchanged: native prints metadata verbatim.
-            let _ = writeln!(
+            let _ = write!(
                 output,
-                "subgraph cluster_{identity} {{\n  rank=max;\n  bgcolor=lightgrey;\n  node [style=filled, color=black, fillcolor=white];\n  label=\"{}\";\n  {identity};\n}}",
-                expression.disassembly()
+                "subgraph cluster_{identity} {{\n  rank=max;\n  bgcolor=lightgrey;\n  node [style=filled, color=black, fillcolor=white];\n  label=\""
             );
+            output.push_bytes(&expression.disassembly_bytes());
+            let _ = writeln!(output, "\";\n  {identity};\n}}");
         }
         self.iterate(root)?;
         for (identity, label) in &self.nodes {
-            let _ = writeln!(output, "{identity} {label}");
+            let _ = write!(output, "{identity} ");
+            output.push_bytes(label);
+            output.push('\n');
         }
         for (parent, child) in &self.edges {
             let _ = writeln!(output, "{parent} -> {child}");
@@ -92,10 +111,14 @@ impl DotLifter {
             let _ = writeln!(output, "legend -> {} [style=dotted];", root.identity());
         }
         output.push_str("}\n");
-        Ok(output)
+        Ok(output.0)
     }
 
     fn label(&mut self, node: &NodeHandle, label: String) {
+        self.label_bytes(node, label.into_bytes());
+    }
+
+    fn label_bytes(&mut self, node: &NodeHandle, label: Vec<u8>) {
         self.nodes.insert((node.identity(), label));
     }
 
@@ -115,9 +138,7 @@ impl DotLifter {
                     continue;
                 }
                 NodeType::Integer | NodeType::Variable => (),
-                NodeType::String => {
-                    self.label(&node, format!("[label=\"{}\"];", print_node(&node)?))
-                }
+                NodeType::String => self.label_bytes(&node, byte_label(&node, false)?),
                 NodeType::Reference => {
                     let mut current = node.clone();
                     while current.node_type() == NodeType::Reference {
@@ -162,7 +183,8 @@ impl DotLifter {
             for child in children {
                 if child.node_type() == NodeType::Variable {
                     self.unique_id = self.unique_id.wrapping_add(1);
-                    self.nodes.insert((self.unique_id, format!("[label=\"{}\" rank=max style=filled, color=black, fillcolor=lightgreen];", print_node(&child)?)));
+                    self.nodes
+                        .insert((self.unique_id, byte_label(&child, true)?));
                     self.edges.insert((node.identity(), self.unique_id));
                 } else {
                     self.edges.insert((node.identity(), child.identity()));
@@ -276,4 +298,27 @@ pub fn lift_to_dot(root: Option<&NodeHandle>) -> Result<String, String> {
 /// Export `expression` and its dependencies with a fresh DOT lifter, or return its native error.
 pub fn lift_expression_to_dot(expression: Option<&ExpressionHandle>) -> Result<String, String> {
     DotLifter::new().lift_expression(expression)
+}
+
+fn byte_label(node: &NodeHandle, variable: bool) -> Result<Vec<u8>, String> {
+    let mut bytes = b"[label=\"".to_vec();
+    bytes.extend(print_node_bytes(node)?);
+    bytes.extend_from_slice(if variable {
+        b"\" rank=max style=filled, color=black, fillcolor=lightgreen];"
+    } else {
+        b"\"];"
+    });
+    Ok(bytes)
+}
+
+/// Export an AST through a fresh lifter without converting metadata bytes.
+pub fn lift_to_dot_bytes(root: Option<&NodeHandle>) -> Result<Vec<u8>, String> {
+    DotLifter::new().lift_ast_bytes(root)
+}
+
+/// Export an SSA expression through a fresh lifter without converting metadata bytes.
+pub fn lift_expression_to_dot_bytes(
+    expression: Option<&ExpressionHandle>,
+) -> Result<Vec<u8>, String> {
+    DotLifter::new().lift_expression_bytes(expression)
 }

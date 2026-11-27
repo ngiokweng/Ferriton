@@ -1,6 +1,14 @@
 # Triton → Ferriton 移植與收尾盤點
 
-核對日期：2026-11-27；原始盤點已同步 ARM instruction-form 的 ADR-143 完成紀錄。後續依使用者授權實作 R01～R03；原始測試、固定 oracle 與歷史錄製結果保留。
+核對日期：2026-11-27；原始盤點已同步 ARM instruction-form 的 ADR-143 完成紀錄。後續依使用者授權接續 R01～R03、R04～R10；原始測試、固定 oracle 與歷史錄製結果保留。
+
+## R04～R10 完成紀錄
+
+[完整模組計畫](migration-audit-r4-r10-plan.md) 接續 AST 公開圖操作、Capstone 5.0.7 來源對齊、callback／引擎生命週期驗證、明確的容器操作及任意 bytes metadata；R05 沿用已完成的 ADR-143。詳細實作、驗證入口與保留邊界見 [整合 checkpoint](migration-audit-r4-r10/CHECKPOINT.md)。
+
+最終來源的 96 個 adapters 共重播 395,820 筆案例：385,516 個既有目標結果與 10,304 個新增案例相符；舊 MOV 預期的 168 個差異仍保留，另以現行 native 重複核對。20 個受影響 adapters 共 244 項 gate 檢查／38,188 個案例通過；完整 workspace fmt／check／Clippy、1,423 項測試與 Debug／Release 建置通過。8 種 LLVM／Z3／Bitwuzla 組合及公開 Solver converter 測試全部通過，來源 pins 一致。新 gates 為 12/12、14/14、12/12、14/14、12/12，四種 shadow 均零差異；短 Python loader 對應 C++ 來源的 size accounting 與 strict v5 原收據均明載。[最終驗收](migration-audit-r4-r10/validation.json) 為 `passed=true`，ADR-145 與本輪 claim 已關閉，依指示於 R10 停下。
+
+R07／R08 已補上先前缺少的 clear／erase 後 throw／null、跨架構且目的已有 array 的原生證據。另實測確認 capture 釋放時間、退休引擎洩漏與 donor 借用的原生／Rust 差異；這些差異保留並加測試，不視為全面原生生命週期等價。R09 新增原生 slot 規則的型別化編輯與程序內位址排序入口，原始 Rust Vec 的任意操作仍保留明確邊界。
 
 ## R01～R03 後續實作
 
@@ -31,20 +39,20 @@ R01 另對照目前 sibling Triton 的封存來源與 runtime，不更換舊固�
 
 ## 15 類盤點項目的目前狀態
 
-R05 已由 ADR-143 完成；R01～R03 已完成實作與整合驗收；R04 與 R06～R15 共 11 類仍有具體缺口、相容性邊界或收尾工作。保留原編號，避免與先前清單的引用混淆。
+R05 已由 ADR-143 完成；R01～R03 已完成實作與整合驗收；R04／R06／R09／R10 已補上對應接口與原生證據。R07／R08 的特定缺少驗證已補齊，仍保留實測的 Rust ownership 差異。R11～R15 未由本輪處理。保留原編號，避免與先前清單的引用混淆。
 
 | ID | 部分 | 判定 | 尚需處理的具體內容 |
 | --- | --- | --- | --- |
 | R01 | 目前 Triton 的 AArch64 MOV lane 修正 | **完成；整合驗收通過** | [Checkpoint](aarch64-mov-lanes-unit/CHECKPOINT.md)：未修改 lane、舊目的符號依賴、taint 聯集與原版新增 regression；3,375 個 exact cases。 |
 | R02 | DOT lifting | **完成；整合驗收通過** | [Checkpoint](dot-unit/CHECKPOINT.md)：AST／expression 入口、slice、legend／metadata、持續 lifter／Context 狀態、MSVC 共用 root metadata 次序與 allocation-ID 比較規則；1,139 個 exact cases。 |
 | R03 | SMT converter 對外接口 | **完成；整合驗收通過** | [Checkpoint](smt-converter-unit/CHECKPOINT.md)：Triton→Z3、Z3→Triton、Triton→Bitwuzla 與 variables／symbols／sorts 存取；958 個 exact cases、公開 backend consumers。 |
-| R04 | AST 低階公開 API | **圖核心已移植，外部可用範圍不完整** | 父節點列舉／管理、祖先 traversal、直接修改 cached bitvector size、顯式 collect，以及原版可變 children 容器的對應接口／邊界。 |
+| R04 | AST 低階公開 API | **接口與原生驗證完成** | [Checkpoint](ast-lowlevel-unit/CHECKPOINT.md)：父節點列舉／管理、祖先 traversal、cached width setter、collect、實際 children 容器的可變借用；426 個 exact cases。原始編輯需顯式維護圖關係／init，弱父節點與安全釋放另有測試。 |
 | R05 | ARM operand／指令形式的等價驗證 | **固定基準內已完成；不再列為欠項** | ADR-143 已交付 267 個 native dispatch routes 的來源定義 forms／aliases／errors 及 owner／scoped instruction／block callers；33,278 個新 cases、14/14 gate。相容目標與有限驗證邊界見完成 checkpoint，不擴張為整個 ARM ISA 或所有輸入的窮盡證明。 |
-| R06 | 解碼器版本與任意 opcode 相容 | **核心已交付；依賴／驗證邊界未收尾** | Rust 使用 Capstone 5.0.6，oracle 使用 5.0.7；既有 corpus 不能取代版本對齊或對差異的完整盤點。 |
-| R07 | 執行中 callback list 修改 | **已批准的 Rust 擴充＋未完成的原生驗證** | active erase／clear 採安全的停止 traversal 規則；原生 ordinary-return iterator invalidation 與 clear-then-throw／null 的生命週期情境須分開處理。 |
-| R08 | 引擎 copy／assignment、Context lifecycle、donor／alias ownership | **常用核心已完成；特殊整合／生命週期未收尾** | 跨架構且目的已有 array root 的 engine assignment 尚在明確排除的驗證範圍；執行中引擎替換、donor callback 借用衝突、retained／destructor aliases 尚非完整原生等價。 |
-| R09 | Instruction／BasicBlock／effect 容器語意 | **核心完成；保留明確相容性差異** | equivalent-key effect 成員的 native pointer order 不承諾保留；外部 `instructions_mut()` Vec 操作採 Rust move／allocation 語意，並非任意 C++ vector 操作等價。 |
-| R10 | metadata 字串與有效輸入範圍 | **一般 UTF-8／NUL 已完成；完整 bytes 相容未完成** | 原生 `std::string` 可容納任意 bytes，Rust metadata API 使用 `String`；invalid UTF-8 的對外表示與行為仍待決策／實作／驗證。原生 pointer order、normal-allocation 與部分 malformed-state 範圍仍有明確限制。 |
+| R06 | 解碼器版本與任意 opcode 相容 | **來源版本對齊與驗證完成** | [Checkpoint](decoder-alignment/CHECKPOINT.md)：實際 Capstone 5.0.7 來源、保留 0.14.0／0.18.0 bindings；1,062 個 scenarios 含 121,603 組 buffers、完整 Thumb16。修正 AArch64 長 buffer 的已解碼 bytes 回傳；不宣稱窮盡 32-bit opcodes。 |
+| R07 | 執行中 callback list 修改 | **例外／null 已驗證；保留安全擴充及釋放差異** | [Checkpoint](lifetime-audit-unit/CHECKPOINT.md)：clear／erase 後 throw、null 與重試的 defined 行為相符；ordinary return 的安全停止規則及執行中 capture 延後至返回才釋放，仍是明示 Rust 差異。 |
+| R08 | 引擎 copy／assignment、Context lifecycle、donor／alias ownership | **缺少的跨架構驗證已補齊；ownership 差異保留** | [Checkpoint](lifetime-audit-unit/CHECKPOINT.md)：已有目的 array 的跨架構 assignment、width error 與後續寫入、明確 callback dispatch 中引擎替換已有原生證據；donor 借用錯誤／強引用、Context drop 釋放退休引擎及 destructor timing 不承諾原生 raw-pointer 等價。 |
+| R09 | Instruction／BasicBlock／effect 容器語意 | **型別化容器操作與驗證完成；原始 Vec 邊界保留** | [Checkpoint](value-container-unit/CHECKPOINT.md)：replace／insert／erase-range／resize 保留目的 slot 的初始化 Thumb；effect 提供實際程序內位址排序，531 個 exact cases。不同程序的指標順序與任意原始 Vec 編輯不承諾 C++ 等價。 |
+| R10 | metadata 字串與有效輸入範圍 | **安全物件範圍的任意 bytes metadata 已完成** | [Checkpoint](metadata-bytes-unit/CHECKPOINT.md)：新增無損 bytes 建構／讀寫／lookup／hash／copy／輸出，涵蓋 AST、variable、expression、path、instruction／block、owner／scoped lifter 與 callback 配置；既有 UTF-8 API 保留，無效 UTF-8 的 text view／錯誤規則明載。原生 malformed／dangling／allocation-failure 範圍仍有限制。 |
 | R11 | AArch64 libc stub 的完整執行驗證 | **完整資料已移植；consumer 驗證未涵蓋全部符號** | 79,935 bytes／79 symbols 均已交付；目前執行驗證的 routine 為 8 個。其餘符號不是被證明「未實作」，但也沒有完整執行相容證據。 |
 | R12 | 效能收尾 | **功能交付完成；有已知較慢 workload** | Solver Z3 simplify、完整 Synthesis／libc fixtures 及部分 AST adapter workloads 有慢於原版的結果；應接受為已知限制或另行優化，不能統稱已加速。 |
 | R13 | 對外套件／原版 Python 或 C++ 呼叫端交付 | **Rust 核心可用；完整替代套件未交付** | 根目錄是 virtual workspace，沒有單一對外 package；production core 均 `publish=false`，存在無 version 的 path dependencies，8 個 core 的 library source 位於相鄰驗證 unit；原版 Python object／namespace／operator API、C++ ABI／安裝整合未交付。 |
@@ -87,11 +95,13 @@ MOV lane opcode 為 `01 64 1c 6e`，來源 Q0 為 `112233445566778899aabbccddeef
 
 - **DOT（修正前）**：原版 [liftingToDot.cpp](../../Triton/src/libtriton/engines/lifters/liftingToDot.cpp) 與 `Context::liftToDot` 均有公開入口；歷史 [symbolic export checkpoint](symbolic-export-unit/CHECKPOINT.md) 的 DOT open 狀態現由 [R02 checkpoint](dot-unit/CHECKPOINT.md) 接續。已新增公開 DOT implementation 與持續狀態／allocation identity 契約。
 - **SMT interoperability（修正前）**：原版 [tritonToZ3.hpp](../../Triton/src/libtriton/includes/triton/tritonToZ3.hpp) 公開 `convert`、`symbols`、`variables`；[z3ToTriton.hpp](../../Triton/src/libtriton/includes/triton/z3ToTriton.hpp) 公開 reverse `convert`；[tritonToBitwuzla.hpp](../../Triton/src/libtriton/includes/triton/tritonToBitwuzla.hpp) 公開 `convert`、`getVariables`、`getBitvectorSorts`。盤點時 Rust 只有 solver 對外入口；後續 [R03 checkpoint](smt-converter-unit/CHECKPOINT.md) 已交付三個公開 converter、inventories 與直接 backend AST consumers，參見 [solver lib](solver-core/src/lib.rs)。
-- **AST**：原版 [ast.hpp](../../Triton/src/libtriton/includes/triton/ast.hpp) 公開 `getParents`、兩個 `setParent` overload、`removeParent`、`setBitvectorSize`，並有 free `parentsExtraction`。Rust [shared AST implementation](ast-foundation-unit/src/port.rs) 的 `set_parent`、`remove_parent`、`live_parents` 都是 private；外部只有 `parent_count`／`has_parent`，沒有祖先列舉入口與直接 width setter。`children()` 回傳複製的 Vec，`resize_children()` 只允許縮短；不是原版 mutable vector reference 的完整替代。`AstContext::collect` 也僅是 private helper。55 個 node kinds 的一般建構、求值、printer 與內部父關係維護已存在，不應說整個 AST 沒移植。
+- **AST（修正前）**：原版 [ast.hpp](../../Triton/src/libtriton/includes/triton/ast.hpp) 公開 `getParents`、兩個 `setParent` overload、`removeParent`、`setBitvectorSize`，並有 free `parentsExtraction`。Rust [shared AST implementation](ast-foundation-unit/src/port.rs) 的 `set_parent`、`remove_parent`、`live_parents` 都是 private；外部只有 `parent_count`／`has_parent`，沒有祖先列舉入口與直接 width setter。`children()` 回傳複製的 Vec，`resize_children()` 只允許縮短；不是原版 mutable vector reference 的完整替代。`AstContext::collect` 也僅是 private helper。55 個 node kinds 的一般建構、求值、printer 與內部父關係維護已存在，不應說整個 AST 沒移植。
 
 以上不要求保留 C++ 原名稱或 raw pointer；缺的是相應能力的安全公開接口與驗證。`AstContext::getArraySize` 雖留在原版 header，來源找不到對應 definition，因此未把單純的未匹配名稱計成已證實缺功能。
 
-### R05–R10：已交付核心保留的邊界
+### R05–R10：修正前記錄與保留的邊界
+
+以下為修正前盤點保留的來源註記；R06～R10 最新狀態以上表與後續 checkpoint 為準。解碼器已對齊 5.0.7，例外 callback／跨架構 array 已補驗證，任意 bytes 以新介面提供，不再沿用舊版欠項敘述。
 
 - **ISA routing 與 decoded/prepared forms（R05 已完成）**：先前 [ARM32 completion checkpoint](arm32-completion-unit/CHECKPOINT.md)、[SIMD checkpoint](aarch64-simd-unit/CHECKPOINT.md)、[memory checkpoint](aarch64-memory-unit/CHECKPOINT.md)、[comparison checkpoint](aarch64-comparison-unit/CHECKPOINT.md) 的有限形式證據，已由後續 [ADR-143 checkpoint](arm-instruction-forms-unit/CHECKPOINT.md) 與 [reviewed form manifest](arm-instruction-forms-integration/form-manifest.json) 補上整個固定來源模組的驗收。所有 267 routes 有 witnesses，278 個 instruction-dependent predicates 均有兩側觀測；不可再以舊 checkpoint 的局部範圍斷言此模組仍未交付。任意 graph／callback／lifetime 交互仍須按 R07／R08 各自判定。
 - **歷史 LEA 未量測註記**：[LEA validity checkpoint](lea-register-validity-unit/CHECKPOINT.md) 曾記載 zero-width displacement 的 GPR-width fallback 未量測；它不是缺程式碼的證據，也不能不對照後續 ADR-143 manifest 就沿用為當前 R05 欠項。segment LEA arithmetic 已在後續單元完成，不能再列為未移植。

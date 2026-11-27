@@ -32,7 +32,7 @@ pub struct TritonToBitwuzla<'tm> {
     evaluate: bool,
     results: HashMap<usize, Option<Term>>,
     variables: Vec<(Term, VariableHandle)>,
-    symbols: HashMap<String, usize>,
+    symbols: HashMap<Vec<u8>, usize>,
     sorts: BTreeMap<u32, Sort>,
     owners: HashMap<usize, NodeHandle>,
 }
@@ -177,9 +177,9 @@ impl<'tm> TritonToBitwuzla<'tm> {
             NodeType::Sx | NodeType::Zx => Some(mk(if node.node_type() == NodeType::Sx { Kind::BvSignExtend } else { Kind::BvZeroExtend },&[term(1)?],&[i(0)?.into()])),
             NodeType::Forall => return Err("TritonToBitwuzla::translate(): FORALL node can't be converted due to a Bitwuzla issue (see #1062).".into()),
             NodeType::Reference => results.get(&referenced_root(&node)?.identity()).cloned().ok_or("missing referenced solver term")?,
-            NodeType::Let => { symbols.insert(nodes[0].string_value()?,nodes[1].identity()); c[2].clone() }
+            NodeType::Let => { symbols.insert(nodes[0].string_bytes()?,nodes[1].identity()); c[2].clone() }
             NodeType::String => {
-                let key = symbols.get(&node.string_value()?).ok_or("TritonToBitwuzla::translate(): [STRING_NODE] Symbols not found.")?;
+                let key = symbols.get(&node.string_bytes()?).ok_or("TritonToBitwuzla::translate(): [STRING_NODE] Symbols not found.")?;
                 results.get(key).cloned().ok_or("missing bound solver term")?
             }
             _ => return Err("TritonToBitwuzla::translate(): Invalid kind of node.".into()),

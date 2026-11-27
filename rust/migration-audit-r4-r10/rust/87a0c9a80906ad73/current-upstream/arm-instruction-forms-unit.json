@@ -1,0 +1,45 @@
+{
+  "passed": true,
+  "historical_conflicts": 6,
+  "current_native_matches": 6,
+  "native_repeats": 2,
+  "original_cases_unchanged": true,
+  "programs": [
+    {
+      "index": 1283,
+      "name": "mov-v2.d[1]-x1",
+      "opcode": [
+        "221c184e"
+      ]
+    },
+    {
+      "index": 1284,
+      "name": "mov-v2.s[2]-w1",
+      "opcode": [
+        "221c144e"
+      ]
+    },
+    {
+      "index": 1285,
+      "name": "mov-v2.b[3]-v1.b[7]",
+      "opcode": [
+        "223c076e"
+      ]
+    }
+  ],
+  "scope": "Only the six exact changed decoded MOV-lane inputs were re-recorded; unchanged ARM forms retain the preserved original source/corpus proof.",
+  "files": {
+    "C:\\Users\\Administrator\\Desktop\\A\\github\\Ferriton\\rust\\migration-audit-r1-r3\\current_arm_forms.py": "7eea9892ffcd14ddee3e2e17f7d771014ed10f2bcf56e2d217bf25cfb0874015",
+    "C:\\Users\\Administrator\\Desktop\\A\\github\\Ferriton\\rust\\reference\\arm_instruction_forms.py": "d43a0d70b19102fee0562f0a2610f62fdc80b7e2feb67d692c4c59064048e42e",
+    "C:\\Users\\Administrator\\Desktop\\A\\github\\Ferriton\\rust\\reference\\arm32_execution.py": "d106a6424a678890f393a21955c5eee72f09297824d9f0c33e41d87d6f39bd84",
+    "C:\\Users\\Administrator\\Desktop\\A\\github\\Ferriton\\rust\\reference\\aarch64_dataflow.py": "ce8273c04440e450be4a4fe1a91ab01d525dcd103becd0f70460a69296b45271",
+    "C:\\Users\\Administrator\\Desktop\\A\\github\\Ferriton\\rust\\arm-instruction-forms-unit\\cases.jsonl": "da89e1bd73f77562fcdec52165b0933451a4a02b310180435119d45587890916",
+    "C:\\Users\\Administrator\\Desktop\\A\\github\\Ferriton\\rust\\arm-instruction-forms-fixtures\\programs.json": "24f7b5defc00a82b566c1e0391df12543598da6bf3759d160deeb5271a3ed4e0",
+    "C:\\Users\\Administrator\\Desktop\\A\\github\\Ferriton\\rust\\migration-audit-r4-r10\\rust\\87a0c9a80906ad73\\conflicts\\arm-instruction-forms-unit.json": "75549a10969abe0b1e306a75f3d7322248485ea0ca4fa8c14552ca1ddaf6e300",
+    "C:\\Users\\Administrator\\Desktop\\A\\github\\Ferriton\\target\\debug\\ferriton_arm_instruction_forms.dll": "9b24ff728e078a2ba4b48934c23781a8dbcd64d624376f4aea87572e93825f30",
+    "C:\\Users\\Administrator\\Desktop\\A\\github\\Ferriton\\rust\\migration-audit-r4-r10\\rust\\87a0c9a80906ad73\\current-upstream\\arm-instruction-forms-unit.jsonl": "d64df1f5353be5ffeb156117ac975a5b6f329a76e63b473332f417b059c10aaa",
+    "C:\\Users\\Administrator\\Desktop\\A\\github\\Triton\\.venv\\Lib\\site-packages\\triton.cp312-win_amd64.pyd": "bc3f3363e0d82b2e4f89a22438494f3d2b231d01c0f2dece67b2e81c3154f79a",
+    "C:\\Users\\Administrator\\Desktop\\A\\github\\Triton\\.venv\\Scripts\\python.exe": "3638cd6a1236660910fe5e278994d309c073fb4bb49ee061f48bd4ccaaa0a191",
+    "C:\\Users\\Administrator\\Desktop\\A\\github\\Triton\\src\\libtriton\\arch\\arm\\aarch64\\aarch64Semantics.cpp": "e4f8f769f868c14e61728b077d5a49bf1b81271ecca4cfe13abf2c9453fbb799"
+  }
+}

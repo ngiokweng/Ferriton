@@ -16,6 +16,10 @@ __pycache__/
 /rust/*-integration/shadow-generated/
 /rust/*-integration/preflight-invalid-chains/
 
+# Recreated gate workspaces; source pins and acceptance receipts stay tracked.
+/rust/migration-audit-r4-r10/affected-gates/gated/
+/rust/migration-audit-r4-r10/affected-gates/vendor/
+
 # Oversized native recording; regenerate with rust/aarch64-comparison-fixtures/setup.py.
 /rust/aarch64-comparison-unit/cases.jsonl
 

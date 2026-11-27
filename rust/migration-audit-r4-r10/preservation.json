@@ -1,0 +1,12 @@
+{
+  "passed": true,
+  "historical_files": 9894,
+  "retained_adapters": 91,
+  "archived_authorized_source": {
+    "rust/aarch64-unit/src/port.rs": "2b0ebaafba935de543194f9eb07c8e9eca1b9565b190bc4e3966f3e951c30976",
+    "rust/symbolic-variable-unit/src/port.rs": "0d78b9217d9a4b0fcd68bb1f8ef9b74948d26721166a6ccd9266672f0df1af9f",
+    "rust/vendor/capstone/Cargo.toml": "d32a9e4ad6d3aba1ada055c3d536019b0962e4d6e46b208c46afbc466684212b"
+  },
+  "retained_cases": 385516,
+  "dependency_exception": "capstone-sys 0.18.0 registry source becomes verified local bindings plus Capstone 5.0.7; all versions unchanged"
+}

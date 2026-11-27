@@ -23,6 +23,19 @@ impl ArmContext {
             .new_variable(VariableKind::Undefined, 0, bits, alias)
     }
 
+    /// Create a free symbolic input whose alias is exact native bytes.
+    pub fn new_symbolic_variable_bytes(
+        &mut self,
+        bits: u32,
+        alias: Vec<u8>,
+    ) -> Result<VariableHandle, String> {
+        self.state
+            .as_mut()
+            .ok_or(NO_SYMBOLIC)?
+            .symbolic
+            .new_variable_bytes(VariableKind::Undefined, 0, bits, alias)
+    }
+
     /// Resolve a live symbolic variable by ID, returning the native missing/dead error.
     pub fn symbolic_variable(&self, id: usize) -> Result<VariableHandle, String> {
         self.state
@@ -39,6 +52,15 @@ impl ArmContext {
             .ok_or(NO_SYMBOLIC)?
             .symbolic
             .variable_by_name(name)
+    }
+
+    /// Resolve a live canonical name or alias by exact bytes, without UTF-8 conversion.
+    pub fn symbolic_variable_by_name_bytes(&self, name: &[u8]) -> Result<VariableHandle, String> {
+        self.state
+            .as_ref()
+            .ok_or(NO_SYMBOLIC)?
+            .symbolic
+            .variable_by_name_bytes(name)
     }
 
     /// Read `variable`'s current graph value, returning the native lookup error if absent.
@@ -182,11 +204,21 @@ impl ArmContext {
         bits: u32,
         alias: String,
     ) -> Result<VariableHandle, String> {
+        self.symbolize_expression_bytes(id, bits, alias.into_bytes())
+    }
+
+    /// Replace the expression with a free input carrying exact alias bytes.
+    pub fn symbolize_expression_bytes(
+        &mut self,
+        id: u64,
+        bits: u32,
+        alias: Vec<u8>,
+    ) -> Result<VariableHandle, String> {
         self.state
             .as_mut()
             .ok_or(NO_SYMBOLIC)?
             .symbolic
-            .symbolize_expression(id, bits, alias)
+            .symbolize_expression_bytes(id, bits, alias)
     }
 
     /// Borrow the current path history, returning an error without a symbolic engine.
@@ -256,12 +288,21 @@ impl ArmContext {
         node: &NodeHandle,
         comment: String,
     ) -> Result<(), String> {
+        self.push_path_constraint_bytes(node, comment.into_bytes())
+    }
+
+    /// Append the logical node with exact comment bytes under native path modes.
+    pub fn push_path_constraint_bytes(
+        &mut self,
+        node: &NodeHandle,
+        comment: Vec<u8>,
+    ) -> Result<(), String> {
         self.state
             .as_mut()
             .ok_or(NO_SYMBOLIC)?
             .symbolic
             .path_manager_mut()
-            .push_node(node, comment)
+            .push_node_bytes(node, comment)
     }
 
     /// Append a copy of `path`, preserving its thread and recorded branch metadata.
@@ -306,6 +347,20 @@ impl CallbackContext<'_> {
         alias: String,
     ) -> Result<VariableHandle, String> {
         self.owner.new_symbolic_variable(bits, alias)
+    }
+
+    /// Allocate an arbitrary-byte input alias through this callback's owner.
+    pub fn new_symbolic_variable_bytes(
+        &mut self,
+        bits: u32,
+        alias: Vec<u8>,
+    ) -> Result<VariableHandle, String> {
+        self.owner.new_symbolic_variable_bytes(bits, alias)
+    }
+
+    /// Resolve a live owner variable using a length-aware native byte name.
+    pub fn symbolic_variable_by_name_bytes(&self, name: &[u8]) -> Result<VariableHandle, String> {
+        self.owner.symbolic_variable_by_name_bytes(name)
     }
 
     /// Resolve a live symbolic variable by ID, returning the native missing/dead error.
@@ -397,7 +452,17 @@ impl CallbackContext<'_> {
         bits: u32,
         alias: String,
     ) -> Result<VariableHandle, String> {
-        self.owner.symbolize_expression(id, bits, alias)
+        self.symbolize_expression_bytes(id, bits, alias.into_bytes())
+    }
+
+    /// Replace the expression with a free input carrying exact alias bytes.
+    pub fn symbolize_expression_bytes(
+        &mut self,
+        id: u64,
+        bits: u32,
+        alias: Vec<u8>,
+    ) -> Result<VariableHandle, String> {
+        self.owner.symbolize_expression_bytes(id, bits, alias)
     }
 
     /// Borrow the current path history, returning an error without a symbolic engine.
@@ -440,7 +505,16 @@ impl CallbackContext<'_> {
         node: &NodeHandle,
         comment: String,
     ) -> Result<(), String> {
-        self.owner.push_path_constraint(node, comment)
+        self.push_path_constraint_bytes(node, comment.into_bytes())
+    }
+
+    /// Append the logical node with exact comment bytes under native path modes.
+    pub fn push_path_constraint_bytes(
+        &mut self,
+        node: &NodeHandle,
+        comment: Vec<u8>,
+    ) -> Result<(), String> {
+        self.owner.push_path_constraint_bytes(node, comment)
     }
 
     /// Append a copy of `path`, preserving its thread and recorded branch metadata.

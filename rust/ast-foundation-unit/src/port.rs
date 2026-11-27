@@ -6,17 +6,19 @@ use ferriton_architecture_values_core::{
 };
 use ferriton_modes_core::{Mode, Modes};
 use ferriton_numeric_core::{BinaryOp, BitVector, UnaryOp};
-use ferriton_symbolic_variable_core::{SymbolicVariable, VariableKind};
+use ferriton_symbolic_variable_core::{MetadataString, SymbolicVariable, VariableKind};
 use num_bigint::BigUint;
 use num_traits::{One, Zero};
-use std::cell::RefCell;
+use std::cell::{RefCell, RefMut};
 use std::collections::{BTreeMap, HashMap, HashSet, VecDeque};
 use std::fmt;
 use std::rc::{Rc, Weak};
 
 #[path = "dot.rs"]
 mod dot;
-pub use dot::{DotLifter, lift_expression_to_dot, lift_to_dot};
+pub use dot::{
+    DotLifter, lift_expression_to_dot, lift_expression_to_dot_bytes, lift_to_dot, lift_to_dot_bytes,
+};
 
 const AST_OPTIMIZATIONS: Mode = Mode::AstOptimizations;
 const CONSTANT_FOLDING: Mode = Mode::ConstantFolding;
@@ -133,7 +135,7 @@ enum NodeKind {
     Declare,
     Forall,
     Let,
-    String(String),
+    String(MetadataString),
     Integer(BigUint),
     BitVector,
     Variable(Rc<RefCell<SymbolicVariable>>),
@@ -379,6 +381,11 @@ impl NodeHandle {
         self.rc().borrow().width
     }
 
+    /// Replace only the cached width, without validating or reinitializing this node.
+    pub fn set_bitvector_size(&self, size: u32) {
+        self.rc().borrow_mut().width = size;
+    }
+
     pub fn evaluate(&self) -> BigUint {
         self.rc().borrow().evaluation.clone()
     }
@@ -460,13 +467,30 @@ impl NodeHandle {
     /// Return the length-aware native UTF-8 payload, including embedded NUL.
     pub fn string_value(&self) -> Result<String, String> {
         match &self.rc().borrow().kind {
-            NodeKind::String(value) => Ok(value.clone()),
+            NodeKind::String(value) => value
+                .as_utf8()
+                .map(str::to_owned)
+                .map_err(|error| error.to_string()),
             _ => Err("not a string node".into()),
+        }
+    }
+
+    /// Copy a STRING node's exact native bytes, or return its native type error.
+    pub fn string_bytes(&self) -> Result<Vec<u8>, String> {
+        match &self.rc().borrow().kind {
+            NodeKind::String(value) => Ok(value.as_bytes().to_vec()),
+            _ => Err("StringNode::getString(): Invalid node type.".into()),
         }
     }
 
     pub fn children(&self) -> Vec<Option<NodeHandle>> {
         self.rc().borrow().children.clone()
+    }
+
+    /// Borrow the actual child vector; edits deliberately leave parent links and caches unchanged.
+    /// Release the guard before invoking other methods on this node, then initialize explicitly.
+    pub fn children_mut(&self) -> RefMut<'_, Vec<Option<NodeHandle>>> {
+        RefMut::map(self.rc().borrow_mut(), |node| &mut node.children)
     }
 
     /// Return this reference's shared expression, or None for other kinds or a null target.
@@ -493,7 +517,8 @@ impl NodeHandle {
         self.ptr_eq(other)
     }
 
-    fn set_parent(&self, parent: &Self) {
+    /// Add one parent occurrence; repeated occurrences share one weak parent entry.
+    pub fn set_parent(&self, parent: &Self) {
         let mut node = self.rc().borrow_mut();
         let key = parent.identity();
         if let Some(entry) = node.parents.get_mut(&key)
@@ -511,7 +536,8 @@ impl NodeHandle {
         );
     }
 
-    fn remove_parent(&self, parent: &Self) {
+    /// Remove one parent occurrence, ignoring parents absent from the weak inventory.
+    pub fn remove_parent(&self, parent: &Self) {
         let mut node = self.rc().borrow_mut();
         if let Some(entry) = node.parents.get_mut(&parent.identity()) {
             entry.count = entry.count.wrapping_sub(1);
@@ -535,6 +561,21 @@ impl NodeHandle {
         live
     }
 
+    /// Return each live parent once and discard expired weak entries; order is unspecified.
+    pub fn parents(&self) -> Vec<NodeHandle> {
+        self.live_parents()
+    }
+
+    /// Add one occurrence for each distinct parent, matching the native set overload.
+    pub fn set_parents<'a>(&self, parents: impl IntoIterator<Item = &'a NodeHandle>) {
+        let mut seen = HashSet::new();
+        for parent in parents {
+            if seen.insert(parent.identity()) {
+                self.set_parent(parent);
+            }
+        }
+    }
+
     pub fn parent_count(&self) -> usize {
         self.live_parents().len()
     }
@@ -555,27 +596,7 @@ impl NodeHandle {
     }
 
     pub fn init_parents(&self) -> Result<(), String> {
-        let mut work = vec![(self.clone(), false)];
-        let mut visited = HashSet::new();
-        let mut ordered = Vec::new();
-        while let Some((node, post)) = work.pop() {
-            let key = node.identity();
-            if post {
-                ordered.push(node);
-                continue;
-            }
-            if !visited.insert(key) {
-                continue;
-            }
-            work.push((node.clone(), true));
-            for parent in node.live_parents() {
-                if !visited.contains(&parent.identity()) {
-                    work.push((parent, false));
-                }
-            }
-        }
-        ordered.reverse();
-        for node in ordered {
+        for node in extract_parents(self, false) {
             initialize_node(&node)?;
         }
         Ok(())
@@ -644,6 +665,33 @@ impl NodeHandle {
     }
 }
 
+/// Extract the node and its distinct live ancestors in dependency order.
+/// `revert` reverses that order; unrelated parents retain unspecified inventory order.
+pub fn extract_parents(root: &NodeHandle, revert: bool) -> Vec<NodeHandle> {
+    let mut work = vec![(root.clone(), false)];
+    let mut visited = HashSet::new();
+    let mut ordered = Vec::new();
+    while let Some((node, post)) = work.pop() {
+        if post {
+            ordered.push(node);
+            continue;
+        }
+        if !visited.insert(node.identity()) {
+            continue;
+        }
+        work.push((node.clone(), true));
+        for parent in node.parents() {
+            if !visited.contains(&parent.identity()) {
+                work.push((parent, false));
+            }
+        }
+    }
+    if !revert {
+        ordered.reverse();
+    }
+    ordered
+}
+
 /// Simplify `root` through `transform`, visiting nonzero-width children in FIFO order.
 /// With `callbacks_defined` false, return the same nonnull owner without walking.
 /// Callback and initializer errors retain earlier mutations and escape unchanged.
@@ -699,7 +747,11 @@ impl Drop for NodeHandle {
                 let children = std::mem::take(&mut node.children);
                 for mut handle in children.into_iter().flatten() {
                     if let Some(child_rc) = handle.0.take() {
-                        child_rc.borrow_mut().parents.remove(&identity);
+                        // A raw child-vector edit can break a cycle while its node is borrowed.
+                        // Expired weak parents are pruned on observation if cleanup must defer.
+                        if let Ok(mut child) = child_rc.try_borrow_mut() {
+                            child.parents.remove(&identity);
+                        }
                         pending.push(child_rc);
                     }
                 }
@@ -755,7 +807,7 @@ impl BranchConstraint {
 pub struct PathConstraint {
     branches: Vec<BranchConstraint>,
     thread_id: u32,
-    comment: String,
+    comment: MetadataString,
 }
 
 impl Default for PathConstraint {
@@ -763,12 +815,21 @@ impl Default for PathConstraint {
         Self {
             branches: Vec::new(),
             thread_id: u32::MAX,
-            comment: String::new(),
+            comment: MetadataString::default(),
         }
     }
 }
 
 impl PathConstraint {
+    /// Borrow the exact native comment bytes, including invalid UTF-8.
+    pub fn comment_bytes(&self) -> &[u8] {
+        self.comment.as_bytes()
+    }
+    /// Replace native comment with arbitrary length-aware bytes.
+    pub fn set_comment_bytes(&mut self, bytes: Vec<u8>) {
+        self.comment = MetadataString::from_bytes(bytes);
+    }
+
     pub fn new() -> Self {
         Self::default()
     }
@@ -847,13 +908,14 @@ impl PathConstraint {
         self.thread_id = thread_id;
     }
 
+    /// Borrow a text view, replacing invalid UTF-8; use comment_bytes for lossless access.
     pub fn comment(&self) -> &str {
-        &self.comment
+        self.comment.as_text()
     }
 
     /// Preserve the native length-aware UTF-8 string, including embedded NUL.
     pub fn set_comment(&mut self, comment: String) {
-        self.comment = comment;
+        self.comment = comment.into();
     }
 }
 
@@ -978,6 +1040,11 @@ impl PathManager {
     }
 
     pub fn push_node(&mut self, node: &NodeHandle, comment: String) -> Result<(), String> {
+        self.push_node_bytes(node, comment.into_bytes())
+    }
+
+    /// Append a logical node with exact comment bytes under the current path modes.
+    pub fn push_node_bytes(&mut self, node: &NodeHandle, comment: Vec<u8>) -> Result<(), String> {
         if !node.is_logical() {
             return Err(
                 "PathManager::pushPathConstraint(): The node must be a logical node.".into(),
@@ -993,7 +1060,7 @@ impl PathManager {
         }
         let mut path = PathConstraint::new();
         path.add_branch_constraint(true, 0, 0, Some(node))?;
-        path.set_comment(comment);
+        path.set_comment_bytes(comment);
         self.paths.push(path);
         Ok(())
     }
@@ -1129,7 +1196,7 @@ pub struct SymbolicRegistry {
 pub struct PendingExpression {
     id: u64,
     kind: u32,
-    comment: String,
+    comment: Vec<u8>,
 }
 
 /// Direct ARM taint state sharing the symbolic registry's mode settings.
@@ -2035,8 +2102,18 @@ impl SymbolicRegistry {
         memory: &MemoryAccess,
         alias: String,
     ) -> Result<VariableHandle, String> {
+        self.symbolize_memory_bytes(cpu, memory, alias.into_bytes())
+    }
+
+    /// Symbolize the operand using exact alias bytes and preserve its concrete value.
+    pub fn symbolize_memory_bytes(
+        &mut self,
+        cpu: &mut impl MemoryState,
+        memory: &MemoryAccess,
+        alias: Vec<u8>,
+    ) -> Result<VariableHandle, String> {
         let concrete = cpu.read_concrete_memory_value(memory.address(), memory.size() as usize)?;
-        let variable = self.new_variable(
+        let variable = self.new_variable_bytes(
             VariableKind::Memory,
             memory.address(),
             memory.size() * 8,
@@ -2060,7 +2137,17 @@ impl SymbolicRegistry {
         size: u32,
         alias: String,
     ) -> Result<(VariableHandle, NodeHandle), String> {
-        let variable = self.new_variable(VariableKind::Memory, address, size * 8, alias)?;
+        self.begin_memory_symbolization_bytes(address, size, alias.into_bytes())
+    }
+
+    /// Publish a variable with exact alias bytes and return its initial AST.
+    pub fn begin_memory_symbolization_bytes(
+        &mut self,
+        address: u64,
+        size: u32,
+        alias: Vec<u8>,
+    ) -> Result<(VariableHandle, NodeHandle), String> {
+        let variable = self.new_variable_bytes(VariableKind::Memory, address, size * 8, alias)?;
         let node = AstContext::variable(&self.paths.ast_context, variable.clone())?;
         Ok((variable, node))
     }
@@ -2369,6 +2456,11 @@ impl SymbolicRegistry {
     /// Context uses this boundary before invoking user callbacks so nested
     /// allocations observe the native monotonic ID order.
     pub fn reserve_expression(&mut self, kind: u32, comment: String) -> PendingExpression {
+        self.reserve_expression_bytes(kind, comment.into_bytes())
+    }
+
+    /// Reserve an expression ID with an arbitrary-byte native comment.
+    pub fn reserve_expression_bytes(&mut self, kind: u32, comment: Vec<u8>) -> PendingExpression {
         let id = self.next_expression_id;
         self.next_expression_id = id.wrapping_add(1);
         PendingExpression { id, kind, comment }
@@ -2381,7 +2473,7 @@ impl SymbolicRegistry {
         root: NodeHandle,
     ) -> ExpressionHandle {
         let expression =
-            SymbolicExpression::new(Some(root), pending.id, pending.kind, pending.comment);
+            SymbolicExpression::new_bytes(Some(root), pending.id, pending.kind, pending.comment);
         self.expressions
             .insert(pending.id, Rc::downgrade(expression.rc()));
         expression
@@ -2412,8 +2504,18 @@ impl SymbolicRegistry {
         root: Option<&NodeHandle>,
         comment: String,
     ) -> Result<ExpressionHandle, String> {
+        self.create_volatile_expression_bytes(instruction, root, comment.into_bytes())
+    }
+
+    /// Create and attach the expression using exact comment bytes.
+    pub fn create_volatile_expression_bytes(
+        &mut self,
+        instruction: &mut Instruction,
+        root: Option<&NodeHandle>,
+        comment: Vec<u8>,
+    ) -> Result<ExpressionHandle, String> {
         let first = self.next_expression_id;
-        let _expression = self.new_expression(root, VOLATILE_EXPRESSION, comment)?;
+        let _expression = self.new_expression_bytes(root, VOLATILE_EXPRESSION, comment)?;
         self.attach_instruction_expressions(instruction, first)
     }
 
@@ -2426,9 +2528,27 @@ impl SymbolicRegistry {
         register: &Register,
         comment: String,
     ) -> Result<ExpressionHandle, String> {
+        self.create_register_expression_bytes(
+            cpu,
+            instruction,
+            node,
+            register,
+            comment.into_bytes(),
+        )
+    }
+
+    /// Create and attach the expression using exact comment bytes.
+    pub fn create_register_expression_bytes(
+        &mut self,
+        cpu: &mut impl RegisterState,
+        instruction: &mut Instruction,
+        node: &NodeHandle,
+        register: &Register,
+        comment: Vec<u8>,
+    ) -> Result<ExpressionHandle, String> {
         let first = self.next_expression_id;
         let root = self.insert_register_node(cpu, register, node, true)?;
-        let expression = self.new_expression(Some(&root), 1, comment)?;
+        let expression = self.new_expression_bytes(Some(&root), 1, comment)?;
         let parent = Register::from_cpu(cpu, register.get_parent())?;
         if let Some(value) = self.assign_register_expression(cpu, &expression, &parent)? {
             cpu.write_concrete_register_value(parent.get_id(), &value)?;
@@ -2469,11 +2589,25 @@ impl SymbolicRegistry {
         memory: &MemoryAccess,
         comment: &str,
     ) -> Result<u64, String> {
+        self.prepare_memory_expression_bytes(cpu, node, memory, comment.as_bytes())
+    }
+
+    /// Publish descending memory owners with exact byte comment prefixes.
+    pub fn prepare_memory_expression_bytes(
+        &mut self,
+        cpu: &impl MemoryState,
+        node: &NodeHandle,
+        memory: &MemoryAccess,
+        comment: &[u8],
+    ) -> Result<u64, String> {
         let (address, size) = (memory.address(), memory.size());
         let mut first = self.next_expression_id;
         if self.aligned_mode() && !self.array_mode() {
-            let aligned =
-                self.new_expression(Some(node), 0, format!("Aligned optimization - {comment}"))?;
+            let aligned = self.new_expression_bytes(
+                Some(node),
+                0,
+                [b"Aligned optimization - ".as_slice(), comment].concat(),
+            )?;
             aligned.set_origin_memory(memory);
             self.add_aligned_memory(memory, &aligned);
             // The aligned owner and its optimization auxiliaries never attach to this store.
@@ -2507,8 +2641,11 @@ impl SymbolicRegistry {
             } else {
                 byte
             };
-            let expression =
-                self.new_expression(Some(&root), 0, format!("Byte reference - {comment}"))?;
+            let expression = self.new_expression_bytes(
+                Some(&root),
+                0,
+                [b"Byte reference - ".as_slice(), comment].concat(),
+            )?;
             expression.set_origin_memory(&MemoryAccess::new(cell_address, 1)?);
             if self.array_mode() {
                 self.memory_array = Some(expression.clone());
@@ -2528,8 +2665,23 @@ impl SymbolicRegistry {
         comment: String,
         first: u64,
     ) -> Result<ExpressionHandle, String> {
-        let expression =
-            self.new_expression(Some(node), 0, format!("Original memory access - {comment}"))?;
+        self.finish_memory_expression_bytes(instruction, node, memory, comment.into_bytes(), first)
+    }
+
+    /// Attach the synchronized original store with its exact byte comment prefix.
+    pub fn finish_memory_expression_bytes(
+        &mut self,
+        instruction: &mut Instruction,
+        node: &NodeHandle,
+        memory: &MemoryAccess,
+        comment: Vec<u8>,
+        first: u64,
+    ) -> Result<ExpressionHandle, String> {
+        let expression = self.new_expression_bytes(
+            Some(node),
+            0,
+            [b"Original memory access - ".as_slice(), comment.as_slice()].concat(),
+        )?;
         expression.set_origin_memory(memory);
         self.attach_instruction_expressions(instruction, first)
     }
@@ -2544,8 +2696,20 @@ impl SymbolicRegistry {
         memory: &MemoryAccess,
         comment: String,
     ) -> Result<ExpressionHandle, String> {
+        self.create_memory_expression_bytes(cpu, instruction, node, memory, comment.into_bytes())
+    }
+
+    /// Create and attach the expression using exact comment bytes.
+    pub fn create_memory_expression_bytes(
+        &mut self,
+        cpu: &mut (impl MemoryState + RegisterState),
+        instruction: &mut Instruction,
+        node: &NodeHandle,
+        memory: &MemoryAccess,
+        comment: Vec<u8>,
+    ) -> Result<ExpressionHandle, String> {
         let (address, size) = (memory.address(), memory.size());
-        let first = self.prepare_memory_expression(cpu, node, memory, &comment)?;
+        let first = self.prepare_memory_expression_bytes(cpu, node, memory, &comment)?;
         for register in [memory.segment(), memory.base(), memory.index()] {
             if cpu.get_register(register.get_id()).is_ok() {
                 self.register_ast_for_instruction(cpu, instruction, register)?;
@@ -2558,7 +2722,7 @@ impl SymbolicRegistry {
             memory.bit_size(),
             &node.evaluate(),
         )?;
-        self.finish_memory_expression(instruction, node, memory, comment, first)
+        self.finish_memory_expression_bytes(instruction, node, memory, comment, first)
     }
 
     /// Dispatch `destination` creation through the shared memory/register paths.
@@ -2571,11 +2735,27 @@ impl SymbolicRegistry {
         destination: &OperandWrapper,
         comment: String,
     ) -> Result<ExpressionHandle, String> {
+        self.create_expression_bytes(cpu, instruction, node, destination, comment.into_bytes())
+    }
+
+    /// Dispatch memory/register expression creation with exact comment bytes.
+    pub fn create_expression_bytes(
+        &mut self,
+        cpu: &mut (impl MemoryState + RegisterState),
+        instruction: &mut Instruction,
+        node: &NodeHandle,
+        destination: &OperandWrapper,
+        comment: Vec<u8>,
+    ) -> Result<ExpressionHandle, String> {
         match destination.kind() {
-            OperandType::Memory => {
-                self.create_memory_expression(cpu, instruction, node, destination.memory(), comment)
-            }
-            OperandType::Register => self.create_register_expression(
+            OperandType::Memory => self.create_memory_expression_bytes(
+                cpu,
+                instruction,
+                node,
+                destination.memory(),
+                comment,
+            ),
+            OperandType::Register => self.create_register_expression_bytes(
                 cpu,
                 instruction,
                 node,
@@ -2623,6 +2803,16 @@ impl SymbolicRegistry {
         register: &Register,
         alias: String,
     ) -> Result<VariableHandle, String> {
+        self.symbolize_register_bytes(cpu, register, alias.into_bytes())
+    }
+
+    /// Symbolize the operand using exact alias bytes and preserve its concrete value.
+    pub fn symbolize_register_bytes(
+        &mut self,
+        cpu: &mut impl RegisterState,
+        register: &Register,
+        alias: Vec<u8>,
+    ) -> Result<VariableHandle, String> {
         let parent = Register::from_cpu(cpu, register.get_parent())?;
         let concrete = cpu.read_concrete_register_value(register.get_id())?;
         if register.get_parent() == RegisterId::INVALID
@@ -2634,7 +2824,7 @@ impl SymbolicRegistry {
             return Err("SymbolicEngine::symbolizeRegister(): This register is immutable".into());
         }
 
-        let variable = self.new_variable(
+        let variable = self.new_variable_bytes(
             VariableKind::Register,
             u64::from(register.get_id().0),
             register.get_bit_size(),
@@ -2661,7 +2851,16 @@ impl SymbolicRegistry {
         register: &Register,
         alias: String,
     ) -> Result<(VariableHandle, NodeHandle), String> {
-        let variable = self.new_variable(
+        self.begin_register_symbolization_bytes(register, alias.into_bytes())
+    }
+
+    /// Publish a variable with exact alias bytes and return its initial AST.
+    pub fn begin_register_symbolization_bytes(
+        &mut self,
+        register: &Register,
+        alias: Vec<u8>,
+    ) -> Result<(VariableHandle, NodeHandle), String> {
+        let variable = self.new_variable_bytes(
             VariableKind::Register,
             u64::from(register.get_id().0),
             register.get_bit_size(),
@@ -2824,6 +3023,19 @@ impl SymbolicRegistry {
         Ok(variable)
     }
 
+    /// Allocate a native variable with a length-aware arbitrary-byte alias.
+    pub fn new_variable_bytes(
+        &mut self,
+        kind: VariableKind,
+        origin: u64,
+        size: u32,
+        alias: Vec<u8>,
+    ) -> Result<VariableHandle, String> {
+        let variable = self.new_variable(kind, origin, size, String::new())?;
+        variable.borrow_mut().set_alias_bytes(alias);
+        Ok(variable)
+    }
+
     pub fn variable(&self, id: usize) -> Result<VariableHandle, String> {
         let weak = self.variables.get(&id).ok_or_else(|| {
             "SymbolicEngine::getSymbolicVariable(): Unregistred symbolic variable.".to_owned()
@@ -2835,12 +3047,17 @@ impl SymbolicRegistry {
 
     /// If multiple live entries match a name or alias, returns one of them.
     pub fn variable_by_name(&self, name: &str) -> Result<VariableHandle, String> {
+        self.variable_by_name_bytes(name.as_bytes())
+    }
+
+    /// Resolve a native name or alias using exact bytes, retaining one matching live variable.
+    pub fn variable_by_name_bytes(&self, name: &[u8]) -> Result<VariableHandle, String> {
         self.variables
             .values()
             .filter_map(Weak::upgrade)
             .find(|variable| {
                 let variable = variable.borrow();
-                variable.get_name() == name || variable.get_alias() == name
+                variable.get_name().as_bytes() == name || variable.alias_bytes() == name
             })
             .ok_or_else(|| {
                 "SymbolicEngine::getSymbolicVariable(): Unregistred or dead symbolic variable."
@@ -2867,6 +3084,16 @@ impl SymbolicRegistry {
         kind: u32,
         comment: String,
     ) -> Result<ExpressionHandle, String> {
+        self.new_expression_bytes(root, kind, comment.into_bytes())
+    }
+
+    /// Allocate native expressions and optimization-prefix comments with exact byte metadata.
+    pub fn new_expression_bytes(
+        &mut self,
+        root: Option<&NodeHandle>,
+        kind: u32,
+        comment: Vec<u8>,
+    ) -> Result<ExpressionHandle, String> {
         let mut current = root.cloned();
         let mut extensions = Vec::new();
         if self.paths.modes.borrow().is_mode_enabled(AST_OPTIMIZATIONS) {
@@ -2886,8 +3113,8 @@ impl SymbolicRegistry {
         }
         // Allocate the deepest extension's expression first, as the native recursion does.
         while let Some(parent) = extensions.pop() {
-            let mut inner_comment = "Extended part - ".repeat(extensions.len() + 1);
-            inner_comment.push_str(&comment);
+            let mut inner_comment = "Extended part - ".repeat(extensions.len() + 1).into_bytes();
+            inner_comment.extend_from_slice(&comment);
             let inner = self.allocate_expression(current, VOLATILE_EXPRESSION, inner_comment)?;
             let reference = AstContext::reference(&self.paths.ast_context, inner)?;
             parent.set_child(1, Some(&reference))?;
@@ -2900,9 +3127,9 @@ impl SymbolicRegistry {
         &mut self,
         root: Option<NodeHandle>,
         kind: u32,
-        comment: String,
+        comment: Vec<u8>,
     ) -> Result<ExpressionHandle, String> {
-        let pending = self.reserve_expression(kind, comment);
+        let pending = self.reserve_expression_bytes(kind, comment);
         let root = root
             .ok_or_else(|| "SymbolicSimplification::simplify(): node cannot be null.".to_owned())?;
         Ok(self.publish_expression(pending, root))
@@ -3039,8 +3266,18 @@ impl SymbolicRegistry {
         size: u32,
         alias: String,
     ) -> Result<VariableHandle, String> {
+        self.symbolize_expression_bytes(id, size, alias.into_bytes())
+    }
+
+    /// Replace an expression with a free input carrying exact alias bytes.
+    pub fn symbolize_expression_bytes(
+        &mut self,
+        id: u64,
+        size: u32,
+        alias: Vec<u8>,
+    ) -> Result<VariableHandle, String> {
         let expression = self.expression(id)?;
-        let variable = self.new_variable(VariableKind::Undefined, 0, size, alias)?;
+        let variable = self.new_variable_bytes(VariableKind::Undefined, 0, size, alias)?;
         let replacement = AstContext::variable(&self.paths.ast_context, variable.clone())?;
         self.set_concrete_variable_value(&variable, expression.root()?.evaluate())?;
         expression.set_root(&replacement)?;
@@ -3059,6 +3296,31 @@ fn check_variable_value(width: u32, value: &BigUint) -> Result<(), String> {
 pub struct ExpressionHandle(Option<Rc<RefCell<SymbolicExpression>>>);
 
 impl ExpressionHandle {
+    /// Copy the exact native comment bytes from the shared expression.
+    pub fn comment_bytes(&self) -> Vec<u8> {
+        self.rc().borrow().comment_bytes().to_vec()
+    }
+    /// Replace shared expression comment with arbitrary bytes.
+    pub fn set_comment_bytes(&self, bytes: Vec<u8>) {
+        self.rc().borrow_mut().set_comment_bytes(bytes);
+    }
+    /// Copy the exact native disassembly bytes from the shared expression.
+    pub fn disassembly_bytes(&self) -> Vec<u8> {
+        self.rc().borrow().disassembly_bytes().to_vec()
+    }
+    /// Replace shared expression disassembly with arbitrary bytes.
+    pub fn set_disassembly_bytes(&self, bytes: Vec<u8>) {
+        self.rc().borrow_mut().set_disassembly_bytes(bytes);
+    }
+    /// Format this shared expression without converting metadata to UTF-8.
+    pub fn formatted_expression_bytes(&self) -> Result<Vec<u8>, String> {
+        self.rc().borrow().formatted_expression_bytes()
+    }
+    /// Format this shared expression's comment without converting metadata.
+    pub fn formatted_comment_bytes(&self) -> Result<Vec<u8>, String> {
+        self.rc().borrow().formatted_comment_bytes()
+    }
+
     fn rc(&self) -> &Rc<RefCell<SymbolicExpression>> {
         self.0.as_ref().expect("live expression handle")
     }
@@ -3551,6 +3813,23 @@ impl<T> Default for EffectSet<T> {
     }
 }
 impl<T: EffectValue> EffectSet<T> {
+    /// Return first-key order with equivalent-key members ordered by local AST address.
+    /// Addresses are process-local; this reproduces the native comparator, not another process's sequence.
+    pub fn entries_by_address(&self) -> Vec<&EffectEntry<T>> {
+        let mut entries = self
+            .groups
+            .values()
+            .flat_map(EffectGroup::members)
+            .collect::<Vec<_>>();
+        entries.sort_by_key(|entry| {
+            (
+                entry.value.effect_ordering_key(),
+                entry.node.as_ref().map(NodeHandle::identity),
+            )
+        });
+        entries
+    }
+
     pub fn groups(&self) -> impl Iterator<Item = &EffectGroup<T>> {
         self.groups.values()
     }
@@ -3616,7 +3895,7 @@ pub struct Instruction {
     condition: u32,
     size: u32,
     opcode: [u8; 16],
-    disassembly: String,
+    disassembly: MetadataString,
     branch: bool,
     control_flow: bool,
     condition_taken: bool,
@@ -3672,6 +3951,25 @@ impl Clone for Instruction {
 }
 
 impl Instruction {
+    /// Borrow the exact native disassembly bytes, including invalid UTF-8.
+    pub fn disassembly_bytes(&self) -> &[u8] {
+        self.disassembly.as_bytes()
+    }
+    /// Replace native disassembly with arbitrary length-aware bytes.
+    pub fn set_disassembly_bytes(&mut self, bytes: Vec<u8>) {
+        self.disassembly = MetadataString::from_bytes(bytes);
+    }
+    /// Render the native instruction stream with exact disassembly bytes.
+    pub fn render_bytes(&self) -> Vec<u8> {
+        let mut bytes = format!("0x{:x}: ", self.address).into_bytes();
+        bytes.extend_from_slice(if self.disassembly.is_empty() {
+            b"<not disassembled>"
+        } else {
+            self.disassembly.as_bytes()
+        });
+        bytes
+    }
+
     pub fn new(opcode: &[u8]) -> Result<Self, String> {
         Self::at(0, opcode)
     }
@@ -3743,11 +4041,12 @@ impl Instruction {
         self.size = value.len() as u32;
         Ok(())
     }
+    /// Borrow a text view, replacing invalid UTF-8; use disassembly_bytes for lossless access.
     pub fn disassembly(&self) -> &str {
-        &self.disassembly
+        self.disassembly.as_text()
     }
     pub fn set_disassembly(&mut self, value: String) {
-        self.disassembly = value;
+        self.disassembly = value.into();
     }
     pub fn is_branch(&self) -> bool {
         self.branch
@@ -3865,7 +4164,7 @@ impl Instruction {
         let expression = expression.ok_or_else(|| {
             "Instruction::addSymbolicExpression(): Cannot add a null expression.".to_owned()
         })?;
-        expression.set_disassembly(self.to_string());
+        expression.set_disassembly_bytes(self.render_bytes());
         expression.set_address(self.address);
         self.expressions.push(expression.clone());
         Ok(())
@@ -3925,7 +4224,7 @@ impl fmt::Display for Instruction {
             if self.disassembly.is_empty() {
                 "<not disassembled>"
             } else {
-                &self.disassembly
+                self.disassembly.as_text()
             }
         )
     }
@@ -3949,6 +4248,18 @@ impl Clone for BasicBlock {
 }
 
 impl BasicBlock {
+    /// Render all instructions as native bytes separated by LF, without a trailing LF.
+    pub fn render_bytes(&self) -> Vec<u8> {
+        let mut output = Vec::new();
+        for (index, instruction) in self.instructions.iter().enumerate() {
+            if index != 0 {
+                output.push(b'\n');
+            }
+            output.extend(instruction.render_bytes());
+        }
+        output
+    }
+
     /// Return an empty block.
     pub fn new() -> Self {
         Self::default()
@@ -3996,6 +4307,60 @@ impl BasicBlock {
         }
         self.instructions.pop();
         true
+    }
+
+    /// Assign `instruction` into an existing slot, retaining its initialized Thumb flag.
+    pub fn replace_instruction(&mut self, position: usize, instruction: &Instruction) -> bool {
+        let Some(destination) = self.instructions.get_mut(position) else {
+            return false;
+        };
+        destination.assign_from(instruction);
+        true
+    }
+
+    /// Insert a copied value without rebasing addresses; retain Thumb in existing destination slots.
+    /// New slots use the safe false-Thumb copy policy, including when storage grows.
+    pub fn insert_instruction(&mut self, position: usize, instruction: &Instruction) -> bool {
+        let length = self.instructions.len();
+        if position > length {
+            return false;
+        }
+        if position == length {
+            self.instructions.push(instruction.clone());
+            return true;
+        }
+        self.instructions
+            .push(self.instructions[length - 1].clone());
+        for index in (position + 1..length).rev() {
+            let (before, after) = self.instructions.split_at_mut(index);
+            after[0].assign_from(&before[index - 1]);
+        }
+        self.instructions[position].assign_from(instruction);
+        true
+    }
+
+    /// Erase a valid half-open range using native destination-slot assignment semantics.
+    /// Invalid ranges return false; an empty valid range leaves all values unchanged.
+    pub fn erase_instructions(&mut self, range: std::ops::Range<usize>) -> bool {
+        let length = self.instructions.len();
+        if range.start > range.end || range.end > length {
+            return false;
+        }
+        let count = range.end - range.start;
+        if count == 0 {
+            return true;
+        }
+        for index in range.start..length - count {
+            let (before, after) = self.instructions.split_at_mut(index + count);
+            before[index].assign_from(&after[0]);
+        }
+        self.instructions.truncate(length - count);
+        true
+    }
+
+    /// Resize without rebasing; new instructions use the native default constructor's initialized values.
+    pub fn resize_instructions(&mut self, length: usize) {
+        self.instructions.resize_with(length, Instruction::default);
     }
 
     /// Return the stored instructions in block order.
@@ -4065,27 +4430,54 @@ pub struct SymbolicExpression {
     root: Option<NodeHandle>,
     id: u64,
     kind: u32,
-    comment: String,
+    comment: MetadataString,
     address: u64,
-    disassembly: String,
+    disassembly: MetadataString,
     tainted: bool,
     origin_memory: MemoryAccess,
     origin_register: Register,
 }
 
 impl SymbolicExpression {
+    /// Borrow the exact native comment bytes, including invalid UTF-8.
+    pub fn comment_bytes(&self) -> &[u8] {
+        self.comment.as_bytes()
+    }
+    /// Replace native comment with arbitrary length-aware bytes.
+    pub fn set_comment_bytes(&mut self, bytes: Vec<u8>) {
+        self.comment = MetadataString::from_bytes(bytes);
+    }
+    /// Borrow the exact native disassembly bytes, including invalid UTF-8.
+    pub fn disassembly_bytes(&self) -> &[u8] {
+        self.disassembly.as_bytes()
+    }
+    /// Replace native disassembly with arbitrary length-aware bytes.
+    pub fn set_disassembly_bytes(&mut self, bytes: Vec<u8>) {
+        self.disassembly = MetadataString::from_bytes(bytes);
+    }
+
     #[expect(
         clippy::new_ret_no_self,
         reason = "the public constructor returns the Rc-backed shared handle used by reference nodes"
     )]
     pub fn new(root: Option<NodeHandle>, id: u64, kind: u32, comment: String) -> ExpressionHandle {
+        Self::new_bytes(root, id, kind, comment.into_bytes())
+    }
+
+    /// Construct a shared expression with an arbitrary-byte native comment.
+    pub fn new_bytes(
+        root: Option<NodeHandle>,
+        id: u64,
+        kind: u32,
+        comment: Vec<u8>,
+    ) -> ExpressionHandle {
         ExpressionHandle(Some(Rc::new(RefCell::new(Self {
             root,
             id,
             kind,
-            comment,
+            comment: MetadataString::from_bytes(comment),
             address: u64::MAX,
-            disassembly: String::new(),
+            disassembly: MetadataString::default(),
             tainted: false,
             origin_memory: MemoryAccess::default(),
             origin_register: Register::default(),
@@ -4100,7 +4492,7 @@ impl SymbolicExpression {
             kind: source.kind,
             comment: source.comment.clone(),
             address: source.address,
-            disassembly: String::new(),
+            disassembly: MetadataString::default(),
             tainted: source.tainted,
             origin_memory: source.origin_memory.clone(),
             origin_register: source.origin_register.clone(),
@@ -4133,16 +4525,18 @@ impl SymbolicExpression {
         self.kind
     }
 
+    /// Borrow a text view, replacing invalid UTF-8; use comment_bytes for lossless access.
     pub fn comment(&self) -> &str {
-        &self.comment
+        self.comment.as_text()
     }
 
     pub fn address(&self) -> u64 {
         self.address
     }
 
+    /// Borrow a text view, replacing invalid UTF-8; use disassembly_bytes for lossless access.
     pub fn disassembly(&self) -> &str {
-        &self.disassembly
+        self.disassembly.as_text()
     }
 
     pub fn is_tainted(&self) -> bool {
@@ -4194,7 +4588,7 @@ impl SymbolicExpression {
     }
 
     pub fn set_comment(&mut self, comment: String) {
-        self.comment = comment;
+        self.comment = comment.into();
     }
 
     pub fn set_address(&mut self, address: u64) {
@@ -4218,7 +4612,7 @@ impl SymbolicExpression {
     }
 
     pub fn set_disassembly(&mut self, disassembly: String) {
-        self.disassembly = disassembly;
+        self.disassembly = disassembly.into();
     }
 
     pub fn formatted_id(&self) -> Result<String, String> {
@@ -4245,15 +4639,27 @@ impl SymbolicExpression {
     }
 
     pub fn formatted_comment(&self) -> Result<String, String> {
+        metadata_utf8(self.formatted_comment_bytes()?)
+    }
+
+    /// Format native comment bytes using the root's representation, or its native error.
+    pub fn formatted_comment_bytes(&self) -> Result<Vec<u8>, String> {
         let root = self.root.clone().ok_or_else(|| {
             "SymbolicExpression::getFormattedComment(): No AST defined.".to_string()
         })?;
         if self.comment.is_empty() {
-            return Ok(String::new());
+            return Ok(Vec::new());
         }
         match root.context().borrow().representation() {
-            0 | 2 => Ok(format!("; {}", self.comment)),
-            1 => Ok(format!("# {}", self.comment)),
+            0..=2 => {
+                let mut bytes = if root.context().borrow().representation() == 1 {
+                    b"# ".to_vec()
+                } else {
+                    b"; ".to_vec()
+                };
+                bytes.extend_from_slice(self.comment.as_bytes());
+                Ok(bytes)
+            }
             _ => Err(
                 "SymbolicExpression::getFormattedComment(): Invalid AST representation mode."
                     .into(),
@@ -4262,41 +4668,51 @@ impl SymbolicExpression {
     }
 
     pub fn formatted_expression(&self) -> Result<String, String> {
+        metadata_utf8(self.formatted_expression_bytes()?)
+    }
+
+    /// Format the complete native expression stream as exact bytes, or its native error.
+    pub fn formatted_expression_bytes(&self) -> Result<Vec<u8>, String> {
         let root = self.root.clone().ok_or_else(|| {
             "SymbolicExpression::getFormattedExpression(): No AST defined.".to_string()
         })?;
         let representation = root.context().borrow().representation();
-        let text = match representation {
-            0 if root.is_array() => {
-                let id = self.formatted_id()?;
-                let size = root.index_size()?;
-                if root.node_type() == NodeType::Array {
-                    format!("(declare-fun {id} () (Array (_ BitVec {size}) (_ BitVec 8)))")
+        let mut output = ByteOutput::default();
+        match representation {
+            0 if root.is_array() && root.node_type() == NodeType::Array => {
+                output.push_str(&format!(
+                    "(declare-fun {} () (Array (_ BitVec {}) (_ BitVec 8)))",
+                    self.formatted_id()?,
+                    root.index_size()?
+                ));
+            }
+            0 => {
+                let sort = if root.is_array() {
+                    format!("(Array (_ BitVec {}) (_ BitVec 8))", root.index_size()?)
                 } else {
-                    format!(
-                        "(define-fun {id} () (Array (_ BitVec {size}) (_ BitVec 8)) {})",
-                        print_node(&root)?
-                    )
-                }
+                    format!("(_ BitVec {})", root.bitvector_size())
+                };
+                output.push_str(&format!("(define-fun {} () {sort} ", self.formatted_id()?));
+                output.push_bytes(&print_node_bytes(&root)?);
+                output.push(')');
             }
-            0 => format!(
-                "(define-fun {} () (_ BitVec {}) {})",
-                self.formatted_id()?,
-                root.bitvector_size(),
-                print_node(&root)?
+            1 | 2 => {
+                output.push_str(&format!("{} = ", self.formatted_id()?));
+                output.push_bytes(&print_node_bytes(&root)?);
+            }
+            _ => return Err(
+                "SymbolicExpression::getFormattedExpression(): Invalid AST representation mode."
+                    .into(),
             ),
-            1 | 2 => format!("{} = {}", self.formatted_id()?, print_node(&root)?),
-            _ => {
-                return Err(
-                    "SymbolicExpression::getFormattedExpression(): Invalid AST representation mode."
-                        .into(),
-                );
-            }
-        };
+        }
         if self.comment.is_empty() {
-            Ok(text)
+            Ok(output.0)
         } else {
-            Ok(format!("{text} {}", self.formatted_comment()?))
+            {
+                output.push(' ');
+                output.push_bytes(&self.formatted_comment_bytes()?);
+                Ok(output.0)
+            }
         }
     }
 }
@@ -4422,7 +4838,11 @@ pub fn lift_to_python(
     expression: Option<&ExpressionHandle>,
     instruction_comments: bool,
 ) -> Result<String, String> {
-    lift_symbolic_expression(context, expression, true, false, instruction_comments)
+    metadata_utf8(lift_to_python_bytes(
+        context,
+        expression,
+        instruction_comments,
+    )?)
 }
 
 /// Export `expression` and its SSA dependencies as native SMT-LIB text.
@@ -4434,6 +4854,30 @@ pub fn lift_to_smt(
     assertions: bool,
     instruction_comments: bool,
 ) -> Result<String, String> {
+    metadata_utf8(lift_to_smt_bytes(
+        context,
+        expression,
+        assertions,
+        instruction_comments,
+    )?)
+}
+
+/// Export Python source as exact native bytes; metadata is never decoded or escaped.
+pub fn lift_to_python_bytes(
+    context: &ContextHandle,
+    expression: Option<&ExpressionHandle>,
+    instruction_comments: bool,
+) -> Result<Vec<u8>, String> {
+    lift_symbolic_expression(context, expression, true, false, instruction_comments)
+}
+
+/// Export SMT-LIB as exact native bytes; errors retain the native representation state.
+pub fn lift_to_smt_bytes(
+    context: &ContextHandle,
+    expression: Option<&ExpressionHandle>,
+    assertions: bool,
+    instruction_comments: bool,
+) -> Result<Vec<u8>, String> {
     lift_symbolic_expression(context, expression, false, assertions, instruction_comments)
 }
 
@@ -4443,7 +4887,7 @@ fn lift_symbolic_expression(
     python: bool,
     assertions: bool,
     instruction_comments: bool,
-) -> Result<String, String> {
+) -> Result<Vec<u8>, String> {
     let saved = context.borrow().representation();
     context.borrow_mut().set_representation(u32::from(python))?;
     let slice = SymbolicRegistry::slice_expressions(expression)?;
@@ -4457,20 +4901,20 @@ fn lift_symbolic_expression(
             variables.insert(variable.borrow().get_id(), variable.clone());
         }
     }
-    let mut output = String::from(if python {
+    let mut output = ByteOutput::from(if python {
         PYTHON_EXPORT_HELPERS
     } else {
         SMT_EXPORT_HELPERS
     });
     if python {
         for array in search(&root, Some(NodeType::Array))? {
-            output.push_str(&print_node(&AstContext::declare(context, &array)?)?);
+            output.push_bytes(&print_node_bytes(&AstContext::declare(context, &array)?)?);
             output.push('\n');
         }
     }
     for variable in variables.into_values() {
         let node = AstContext::variable(context, variable)?;
-        output.push_str(&print_node(&AstContext::declare(context, &node)?)?);
+        output.push_bytes(&print_node_bytes(&AstContext::declare(context, &node)?)?);
         output.push('\n');
     }
     let mut expressions: Vec<_> = slice.into_iter().collect();
@@ -4480,8 +4924,8 @@ fn lift_symbolic_expression(
         expressions.pop();
     }
     for (_, expression) in expressions {
-        output.push_str(&expression.formatted_expression()?);
-        let disassembly = expression.disassembly();
+        output.push_bytes(&expression.formatted_expression_bytes()?);
+        let disassembly = expression.disassembly_bytes();
         if instruction_comments && !disassembly.is_empty() {
             output.push_str(if !expression.comment().is_empty() {
                 " - "
@@ -4490,7 +4934,7 @@ fn lift_symbolic_expression(
             } else {
                 " ; "
             });
-            output.push_str(&disassembly);
+            output.push_bytes(&disassembly);
         }
         output.push('\n');
     }
@@ -4506,14 +4950,14 @@ fn lift_symbolic_expression(
         }
         // Flatten direct LAND children only, retaining duplicates and the native leaf order.
         for node in conjuncts.into_iter().rev() {
-            output.push_str(&print_node(&AstContext::assert_(context, &node)?)?);
+            output.push_bytes(&print_node_bytes(&AstContext::assert_(context, &node)?)?);
             output.push('\n');
         }
         output.push_str("(check-sat)\n(get-model)\n");
     }
     // The native lifters restore only after successful output; error paths deliberately skip this.
     context.borrow_mut().set_representation(saved)?;
-    Ok(output)
+    Ok(output.0)
 }
 
 #[cfg(test)]
@@ -4576,19 +5020,59 @@ mod symbolic_export_tests {
     }
 }
 
+#[derive(Default)]
+struct ByteOutput(Vec<u8>);
+impl ByteOutput {
+    fn push_str(&mut self, text: &str) {
+        self.0.extend_from_slice(text.as_bytes());
+    }
+    fn push_bytes(&mut self, bytes: &[u8]) {
+        self.0.extend_from_slice(bytes);
+    }
+    fn push(&mut self, character: char) {
+        self.push_str(character.encode_utf8(&mut [0; 4]));
+    }
+}
+impl From<&str> for ByteOutput {
+    fn from(text: &str) -> Self {
+        Self(text.as_bytes().to_vec())
+    }
+}
+impl fmt::Write for ByteOutput {
+    fn write_str(&mut self, text: &str) -> fmt::Result {
+        self.push_str(text);
+        Ok(())
+    }
+}
+
+fn metadata_utf8(bytes: Vec<u8>) -> Result<String, String> {
+    String::from_utf8(bytes)
+        .map_err(|error| format!("Metadata is not valid UTF-8; use the bytes API: {error}"))
+}
+
 enum PrintPart {
     Text(String),
+    Bytes(Vec<u8>),
     Node(NodeHandle),
 }
 
 /// Render this finite grammar without using the host call stack.
 pub fn print_node(root: &NodeHandle) -> Result<String, String> {
+    metadata_utf8(print_node_bytes(root)?)
+}
+
+/// Render a finite AST as exact native bytes, including arbitrary metadata.
+pub fn print_node_bytes(root: &NodeHandle) -> Result<Vec<u8>, String> {
     let mut pending = vec![PrintPart::Node(root.clone())];
-    let mut output = String::new();
+    let mut output = ByteOutput::default();
     while let Some(part) = pending.pop() {
         let node = match part {
             PrintPart::Text(text) => {
                 output.push_str(&text);
+                continue;
+            }
+            PrintPart::Bytes(bytes) => {
+                output.push_bytes(&bytes);
                 continue;
             }
             PrintPart::Node(node) => node,
@@ -4600,7 +5084,7 @@ pub fn print_node(root: &NodeHandle) -> Result<String, String> {
             (node.kind.clone(), node.children.clone())
         };
         match kind {
-            NodeKind::String(value) => output.push_str(&value),
+            NodeKind::String(value) => output.push_bytes(value.as_bytes()),
             NodeKind::Array { .. } => output.push_str("Memory"),
             NodeKind::Select | NodeKind::Store { .. } => {
                 schedule_array(&mut pending, &kind, &children, representation)?;
@@ -4638,7 +5122,7 @@ pub fn print_node(root: &NodeHandle) -> Result<String, String> {
                 if variable.get_alias().is_empty() {
                     output.push_str(variable.get_name());
                 } else {
-                    output.push_str(variable.get_alias());
+                    output.push_bytes(variable.alias_bytes());
                 }
             }
             NodeKind::Reference(Some(expression)) => {
@@ -4760,21 +5244,21 @@ pub fn print_node(root: &NodeHandle) -> Result<String, String> {
             }
         }
     }
-    Ok(output)
+    Ok(output.0)
 }
 
-fn variable_label(child: &NodeHandle) -> Option<(String, u32)> {
+fn variable_label(child: &NodeHandle) -> Option<(Vec<u8>, u32)> {
     let node = child.rc().borrow();
     let NodeKind::Variable(variable) = &node.kind else {
         return None;
     };
     let variable = variable.borrow();
     let name = if variable.get_alias().is_empty() {
-        variable.get_name()
+        variable.get_name().as_bytes()
     } else {
-        variable.get_alias()
+        variable.alias_bytes()
     };
-    Some((name.to_owned(), variable.get_size()))
+    Some((name.to_vec(), variable.get_size()))
 }
 
 fn schedule_statement(
@@ -4850,36 +5334,52 @@ fn schedule_statement(
                         "Ast{printer}Representation::print(DeclareNode): Invalid sort."
                     ));
                 };
-                parts.push(text(&match representation {
-                    0 => format!("(declare-fun {name} () (_ BitVec {width}))"),
-                    1 => format!("{name} = int(input())"),
-                    _ => format!("{name} = input()"),
-                }));
+                let mut declaration = ByteOutput::default();
+                if representation == 0 {
+                    declaration.push_str("(declare-fun ");
+                }
+                declaration.push_bytes(&name);
+                declaration.push_str(&match representation {
+                    0 => format!(" () (_ BitVec {width}))"),
+                    1 => " = int(input())".into(),
+                    _ => " = input()".into(),
+                });
+                parts.push(PrintPart::Bytes(declaration.0));
             }
         }
         NodeKind::Forall => {
             if children.len() < 2 {
                 return Err("malformed statement printer outside domain".into());
             }
-            let mut binders = Vec::new();
+            let mut prefix = ByteOutput::from(if representation == 0 {
+                "(forall ("
+            } else {
+                "forall(["
+            });
             for index in 0..children.len() - 1 {
                 let (name, width) =
                     variable_label(required_child(children, index)?).ok_or_else(|| {
                         "nonvariable forall binder printing outside domain".to_string()
                     })?;
-                binders.push(if representation == 0 {
-                    format!("({name} (_ BitVec {width}))")
-                } else {
-                    name
-                });
+                if index != 0 {
+                    prefix.push_str(if representation == 0 { " " } else { ", " });
+                }
+                if representation == 0 {
+                    prefix.push('(');
+                }
+                prefix.push_bytes(&name);
+                if representation == 0 {
+                    prefix.push_str(&format!(" (_ BitVec {width}))"));
+                }
             }
-            let prefix = if representation == 0 {
-                format!("(forall ({}) ", binders.join(" "))
-            } else {
-                format!("forall([{}], ", binders.join(", "))
-            };
-            parts.extend([text(&prefix), child(children.len() - 1)?, text(")")]);
+            prefix.push_str(if representation == 0 { ") " } else { "], " });
+            parts.extend([
+                PrintPart::Bytes(prefix.0),
+                child(children.len() - 1)?,
+                text(")"),
+            ]);
         }
+
         NodeKind::Let if representation == 0 => parts.extend([
             text("(let (("),
             child(0)?,
@@ -5484,11 +5984,13 @@ impl AstContext {
         self.anchors.retain(|node| Rc::strong_count(node.rc()) != 1);
     }
 
-    fn collect(&mut self, node: &NodeHandle) {
+    /// Retain a depth anchor when required and return the same shared node identity.
+    pub fn collect(&mut self, node: &NodeHandle) -> NodeHandle {
         let level = node.level();
         if level != 0 && level.is_multiple_of(10_000) {
             self.anchors.push_front(node.clone());
         }
+        node.clone()
     }
 
     pub fn assign_from(&mut self, other: &AstContext) {
@@ -5582,7 +6084,16 @@ impl AstContext {
 
     /// Native metadata string: raw UTF-8 bytes, no quoting or normalization.
     pub fn string(context: &ContextHandle, value: String) -> NodeHandle {
-        Self::create(context, NodeKind::String(value), Vec::new())
+        Self::string_bytes(context, value.into_bytes())
+    }
+
+    /// Create a native STRING leaf from arbitrary length-aware bytes.
+    pub fn string_bytes(context: &ContextHandle, value: Vec<u8>) -> NodeHandle {
+        Self::create(
+            context,
+            NodeKind::String(MetadataString::from_bytes(value)),
+            Vec::new(),
+        )
     }
 
     /// Create a sparse byte array with full-width index-size metadata.
@@ -5710,8 +6221,18 @@ impl AstContext {
         bound: &NodeHandle,
         body: &NodeHandle,
     ) -> Result<NodeHandle, String> {
+        Self::let_bytes(context, alias.into_bytes(), bound, body)
+    }
+
+    /// Create LET with an arbitrary-byte alias; no name substitution or UTF-8 decoding occurs.
+    pub fn let_bytes(
+        context: &ContextHandle,
+        alias: Vec<u8>,
+        bound: &NodeHandle,
+        body: &NodeHandle,
+    ) -> Result<NodeHandle, String> {
         let actual_context = bound.context();
-        let alias = Self::string(&actual_context, alias);
+        let alias = Self::string_bytes(&actual_context, alias);
         Self::predicate_node(
             context,
             &actual_context,
@@ -6757,9 +7278,9 @@ fn initialize_statement(
     }
 }
 
-fn string_hash(value: &str) -> BigUint {
+fn string_hash(value: &[u8]) -> BigUint {
     let mut hash = BigUint::from(NodeType::String as u32);
-    for (index, byte) in value.bytes().enumerate() {
+    for (index, byte) in value.iter().copied().enumerate() {
         // The accepted Windows native target uses signed char. Converting a
         // negative char to u512 sign-extends; rotation uses its low nine bits.
         let signed = byte as i8;
@@ -7079,7 +7600,7 @@ fn initialize_node(handle: &NodeHandle) -> Result<(), String> {
     }
 
     if let NodeKind::String(value) = &kind {
-        handle.rc().borrow_mut().hash = string_hash(value);
+        handle.rc().borrow_mut().hash = string_hash(value.as_bytes());
         return Ok(());
     }
 
@@ -7576,7 +8097,7 @@ fn node_state(
         output["mask"] = json!(hex(&mask(width)));
     }
     if let NodeKind::String(value) = &kind {
-        output["string"] = json!(value);
+        output["string"] = json!(value.as_text());
     }
     if let NodeKind::Integer(integer) = kind {
         output["integer"] = json!(hex(&integer));
@@ -7673,9 +8194,9 @@ fn expression_state(expression: &ExpressionHandle, nodes: &BTreeMap<String, Node
     let mut output = json!({
         "id": expression.id,
         "type": expression.kind,
-        "comment": expression.comment,
+        "comment": expression.comment.as_text(),
         "address": hex(&BigUint::from(expression.address)),
-        "disassembly": expression.disassembly,
+        "disassembly": expression.disassembly.as_text(),
         "tainted": expression.tainted,
         "symbolized": expression.is_symbolized(),
         "is_memory": expression.is_memory(),

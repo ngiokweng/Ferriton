@@ -1228,7 +1228,7 @@ fn decode_resolved(
         emit(InstructionUpdate::ControlFlow)?;
     }
     Ok(
-        json!({"address":format!("0x{:x}",insn.address()),"next":format!("0x{:x}",insn.address().wrapping_add(insn.bytes().len() as u64)),"code":hex::encode(bytes),"size":insn.bytes().len(),"disassembly":text,"type":id,"condition":condition(arm.cc()),"writeback":arm.writeback(),"update_flags":arm.update_flags(),"branch":branch,"control_flow":control,"operands":operands}),
+        json!({"address":format!("0x{:x}",insn.address()),"next":format!("0x{:x}",insn.address().wrapping_add(insn.bytes().len() as u64)),"code":hex::encode(insn.bytes()),"size":insn.bytes().len(),"disassembly":text,"type":id,"condition":condition(arm.cc()),"writeback":arm.writeback(),"update_flags":arm.update_flags(),"branch":branch,"control_flow":control,"operands":operands}),
     )
 }
 

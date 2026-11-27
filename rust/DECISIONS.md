@@ -1,5 +1,59 @@
 # Decisions
 
+## ADR-145: Close migration audit R04–R10 with explicit ownership contracts
+
+Status: complete (2026-11-27).
+
+Context: The user invoked rust-anything to continue R4–R10, then accepted
+the additive byte API design and allowed interface changes. R05 was already
+complete under ADR-143. The complete-module rules authorize related APIs,
+shared state, callers and native evidence together.
+
+Decision: Expose low-level AST graph operations; align the actual Capstone
+source to 5.0.7 while keeping binding versions; characterize exceptional
+callback exits and populated mixed-architecture engine assignment; provide
+native-slot BasicBlock editing and local-address effect ordering; and retain
+arbitrary metadata bytes through storage, copying, hashing, lookup, converters,
+callback allocation and byte output APIs. Existing UTF-8 APIs remain available.
+Borrowed text views replace invalid UTF-8, while fallible String renderers
+report it explicitly and byte renderers preserve the original stream.
+
+Native callback capture destruction during an active invocation, raw donor
+lifetimes and leaked displaced engines differ from the established safe Rust
+ownership policies. Keep those differences visible and tested. Source-proven
+invalidated iterators, suspended deleted-engine methods and uninitialized
+copied Thumb fields are not targets for reproducing undefined behavior.
+Raw Rust Vec operations and cross-process allocator pointer sequences retain
+their documented boundaries; new typed operations cover defined slot rules.
+
+The source-aware gates account for the fingerprinted C++ implementation behind
+short Python observation loaders, using the unchanged 3x+50 budget. Preserve
+strict v5 size-only failure receipts alongside their successful checks. No
+recording, tolerance, known difference or test floor is weakened. Capstone-sys
+0.18.0 intentionally becomes a local dependency containing verified 5.0.7
+sources; the original registry checksum remains in historical lock evidence.
+
+Evidence: All 96 adapters pass final target acceptance across 395,820 case
+replays: 385,516 retained inputs and 10,304 new cases. The retained native pin
+still matches every old recording; 168 previously authorized MOV corrections
+are separately resolved against repeated current-native observations. The five
+new modules pass 426/1,062/101/531/8,184 exact cases, gates of
+12/14/12/14/12 checks and four zero-mismatch shadow modes each. The 20 affected
+historical adapters pass 244 gate checks over 38,188 cases.
+
+Complete workspace fmt/check/Clippy, 1,423 tests and Debug/Release builds pass.
+All eight LLVM/Z3/Bitwuzla configurations and the enabled public Solver
+converter tests pass with matching source pins. The AST low-level fixture is
+approximately 32% slower; the other fixture speedups range from 2.938x to
+22.385x. These construction/JSON/bridge measurements do not establish
+application performance. Historical evidence and dependency preservation pass.
+
+Consequences: Record the completed modules and measured ownership differences
+in [audit](MIGRATION_AUDIT.md), [plan](migration-audit-r4-r10-plan.md) and the
+source-bound [integration acceptance](migration-audit-r4-r10/validation.json).
+R11–R15, other release platforms and whole-library cutover remain separate.
+No source activation or original-language fallback is introduced.
+
 ## ADR-144: Close migration audit modules R01–R03
 
 Status: complete (2026-11-27).

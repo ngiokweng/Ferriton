@@ -30,7 +30,7 @@ struct Snapshot {
     width: u32,
     concrete: BigUint,
     integer: Option<BigUint>,
-    text: Option<String>,
+    text: Option<Vec<u8>>,
     variable: Option<String>,
     children: Vec<usize>,
     reference: Option<usize>,
@@ -57,7 +57,7 @@ impl Snapshot {
             .clone()
             .ok_or_else(|| "triton::ast::getInteger(): You must provide an INTEGER_NODE.".into())
     }
-    fn string_value(&self) -> Result<String, String> {
+    fn string_value(&self) -> Result<Vec<u8>, String> {
         self.text.clone().ok_or_else(|| "not a string node".into())
     }
 }
@@ -76,7 +76,7 @@ fn snapshot(root: &NodeHandle) -> Result<(Graph, HashMap<String, VariableHandle>
             width: node.bitvector_size(),
             concrete: node.evaluate(),
             integer: node.integer_value().ok(),
-            text: node.string_value().ok(),
+            text: node.string_bytes().ok(),
             variable,
             children: children(&node)?.iter().map(NodeHandle::identity).collect(),
             reference: if node.node_type() == NodeType::Reference {
@@ -106,7 +106,7 @@ fn convert_graph(graph: &Graph, evaluate: bool) -> Result<Dynamic, String> {
 fn convert_graph_with_state(
     graph: &Graph,
     evaluate: bool,
-    symbols: &mut HashMap<String, usize>,
+    symbols: &mut HashMap<Vec<u8>, usize>,
     variables: &mut Vec<String>,
 ) -> Result<Dynamic, String> {
     let mut results: HashMap<usize, Dynamic> = HashMap::new();
@@ -281,6 +281,7 @@ pub struct TritonToZ3 {
     context: z3::Context,
     /// Native let bindings; callers may inspect or replace shared graph nodes.
     pub symbols: HashMap<String, NodeHandle>,
+    invalid_symbols: HashMap<Vec<u8>, NodeHandle>,
     /// Encountered variables keyed by their original symbolic name, including eval mode.
     pub variables: HashMap<String, VariableHandle>,
 }
@@ -300,7 +301,41 @@ impl TritonToZ3 {
             evaluate,
             context,
             symbols: HashMap::new(),
+            invalid_symbols: HashMap::new(),
             variables: HashMap::new(),
+        }
+    }
+
+    /// Snapshot all native let names as exact bytes, including invalid UTF-8.
+    pub fn symbols_bytes(&self) -> HashMap<Vec<u8>, NodeHandle> {
+        self.symbols
+            .iter()
+            .map(|(name, node)| (name.as_bytes().to_vec(), node.clone()))
+            .chain(
+                self.invalid_symbols
+                    .iter()
+                    .map(|(name, node)| (name.clone(), node.clone())),
+            )
+            .collect()
+    }
+
+    /// Insert a native byte name; valid UTF-8 names also use the existing public inventory.
+    pub fn set_symbol_bytes(&mut self, name: Vec<u8>, node: NodeHandle) {
+        match String::from_utf8(name) {
+            Ok(name) => {
+                self.symbols.insert(name, node);
+            }
+            Err(error) => {
+                self.invalid_symbols.insert(error.into_bytes(), node);
+            }
+        }
+    }
+
+    /// Remove an exact native byte name from its matching inventory.
+    pub fn remove_symbol_bytes(&mut self, name: &[u8]) -> Option<NodeHandle> {
+        match std::str::from_utf8(name) {
+            Ok(name) => self.symbols.remove(name),
+            Err(_) => self.invalid_symbols.remove(name),
         }
     }
 
@@ -319,10 +354,15 @@ impl TritonToZ3 {
             .into_iter()
             .map(|n| (n.identity(), n))
             .collect();
-        let mut symbols = self
+        let mut symbols: HashMap<_, _> = self
             .symbols
             .iter()
-            .map(|(name, n)| (name.clone(), n.identity()))
+            .map(|(name, node)| (name.as_bytes().to_vec(), node.identity()))
+            .chain(
+                self.invalid_symbols
+                    .iter()
+                    .map(|(name, node)| (name.clone(), node.identity())),
+            )
             .collect();
         let mut encountered = Vec::new();
         let result =
@@ -334,7 +374,7 @@ impl TritonToZ3 {
         }
         for (name, identity) in symbols {
             if let Some(owner) = owners.get(&identity) {
-                self.symbols.insert(name, owner.clone());
+                self.set_symbol_bytes(name, owner.clone());
             }
         }
         result.map_err(|error| {

@@ -1,0 +1,18 @@
+{
+  "fmt": {
+    "passed": true
+  },
+  "check": {
+    "passed": true
+  },
+  "clippy": {
+    "passed": true
+  },
+  "tests": {
+    "passed": true,
+    "passed_tests": 1423
+  },
+  "debug": {
+    "passed": true
+  }
+}

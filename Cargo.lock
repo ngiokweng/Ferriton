@@ -70,8 +70,6 @@ dependencies = [
 [[package]]
 name = "capstone-sys"
 version = "0.18.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "a4e8087cab6731295f5a2a2bd82989ba4f41d3a428aab2e7c98d8f4db38aac05"
 dependencies = [
  "cc",
 ]
@@ -551,6 +549,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "ferriton-ast-lowlevel"
+version = "0.1.0"
+dependencies = [
+ "ferriton-ast-foundation-core",
+ "ferriton-numeric-core",
+ "num-bigint",
+ "pyo3",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "ferriton-ast-predicate"
 version = "0.1.0"
 dependencies = [
@@ -844,6 +854,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "ferriton-decoder-alignment"
+version = "0.1.0"
+dependencies = [
+ "ferriton-aarch64-core",
+ "ferriton-arm32-core",
+ "pyo3",
+ "serde_json",
+]
+
+[[package]]
 name = "ferriton-dot"
 version = "0.1.0"
 dependencies = [
@@ -1018,6 +1038,23 @@ dependencies = [
 ]
 
 [[package]]
+name = "ferriton-lifetime-audit"
+version = "0.1.0"
+dependencies = [
+ "ferriton-aarch64-core",
+ "ferriton-architecture-values-core",
+ "ferriton-arm-context-core",
+ "ferriton-arm32-core",
+ "ferriton-ast-foundation-core",
+ "ferriton-ast-foundation-observer",
+ "ferriton-modes-core",
+ "num-bigint",
+ "num-traits",
+ "pyo3",
+ "serde_json",
+]
+
+[[package]]
 name = "ferriton-llvm"
 version = "0.1.0"
 dependencies = [
@@ -1119,6 +1156,19 @@ dependencies = [
  "ferriton-modes-core",
  "ferriton-symbolic-variable-core",
  "num-bigint",
+ "pyo3",
+ "serde_json",
+]
+
+[[package]]
+name = "ferriton-metadata-bytes"
+version = "0.1.0"
+dependencies = [
+ "ferriton-arm-context-core",
+ "ferriton-ast-foundation-core",
+ "ferriton-modes-core",
+ "ferriton-numeric-core",
+ "ferriton-symbolic-variable-core",
  "pyo3",
  "serde_json",
 ]
@@ -1514,6 +1564,17 @@ dependencies = [
  "ferriton-arm32-core",
  "ferriton-ast-foundation-observer",
  "ferriton-modes-core",
+ "pyo3",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "ferriton-value-container"
+version = "0.1.0"
+dependencies = [
+ "ferriton-architecture-values-core",
+ "ferriton-ast-foundation-core",
  "pyo3",
  "serde",
  "serde_json",

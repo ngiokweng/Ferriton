@@ -1,0 +1,18 @@
+{
+  "disabled": {
+    "passed": true,
+    "passed_tests": 604
+  },
+  "llvm": {
+    "passed": true,
+    "passed_tests": 606
+  },
+  "z3": {
+    "passed": true,
+    "passed_tests": 608
+  },
+  "bitwuzla": {
+    "passed": true,
+    "passed_tests": 607
+  }
+}

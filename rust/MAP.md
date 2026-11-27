@@ -1,6 +1,31 @@
 # Triton Rust port map
 
-## Latest checkpoint: Complete ARM instruction-form compatibility (ADR-143, 2026-11-27)
+## Latest checkpoint: Migration audit R04–R10 (ADR-145, 2026-11-27)
+
+The authorized [audit wave](migration-audit-r4-r10-plan.md) is complete. Claim
+`codex-migration-audit-r4-r10-2026-11-27` is closed; no next module is claimed.
+See [checkpoint](migration-audit-r4-r10/CHECKPOINT.md),
+[contracts](migration-audit-r4-r10/CONTRACTS.md) and
+[validation](migration-audit-r4-r10/validation.json). R05 remains delivered under
+ADR-143; all earlier work and historical recordings are preserved.
+
+Public AST graph APIs, actual Capstone 5.0.7 source alignment, exceptional
+callback/mixed-architecture ownership evidence, typed native-slot container
+operations and arbitrary-byte metadata APIs are delivered. Final target
+acceptance covers 96 adapters and 395,820 case replays, including 10,304 new
+cases. The 168 previously authorized MOV corrections retain separate repeated
+current-native proof. Twenty affected adapters pass 244 gate checks across
+38,188 cases. Workspace fmt/check/Clippy, 1,423 tests, Debug/Release builds,
+eight backend configurations and public Solver converter tests pass.
+
+Safe callback/donor/retired-engine ownership policies, raw Vec operations and
+cross-process pointer order retain explicit boundaries. The low-level AST
+fixture is about 32% slower. New source-aware gates retain strict v5 size-only
+failures alongside their successful checks; no recording, tolerance or test
+floor is weakened. Validation remains Windows x64 MSVC; no source activation
+or original fallback is introduced. This wave stops at R10.
+
+## Previous checkpoint: Complete ARM instruction-form compatibility (ADR-143, 2026-11-27)
 
 The approved [module plan](arm-instruction-forms-plan.md) is complete. Claim
 `codex-arm-instruction-forms-2026-11-27` is closed; no next module is claimed.

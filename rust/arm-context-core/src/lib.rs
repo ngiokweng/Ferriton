@@ -732,11 +732,30 @@ impl ArmContext {
         self.new_expression_with_callbacks(root, 2, comment)
     }
 
+    /// Publish a volatile expression with arbitrary-byte metadata after symbolic callbacks.
+    /// Optimization auxiliaries retain native prefix bytes and allocation/failure order.
+    pub fn new_expression_bytes(
+        &mut self,
+        root: Option<&NodeHandle>,
+        comment: Vec<u8>,
+    ) -> Result<ExpressionHandle, String> {
+        self.new_expression_with_callbacks_bytes(root, 2, comment)
+    }
+
     fn new_expression_with_callbacks(
         &mut self,
         root: Option<&NodeHandle>,
         kind: u32,
         comment: String,
+    ) -> Result<ExpressionHandle, String> {
+        self.new_expression_with_callbacks_bytes(root, kind, comment.into_bytes())
+    }
+
+    fn new_expression_with_callbacks_bytes(
+        &mut self,
+        root: Option<&NodeHandle>,
+        kind: u32,
+        comment: Vec<u8>,
     ) -> Result<ExpressionHandle, String> {
         self.state.as_ref().ok_or(NO_SYMBOLIC)?;
         let mut current = root.cloned();
@@ -755,9 +774,10 @@ impl ArmContext {
                     .flatten()
                     .ok_or("Missing value child in AST extension")?;
                 if !matches!(child.node_type(), NodeType::Reference | NodeType::Variable) {
-                    let inner_comment = format!("Extended part - {comment}");
+                    let mut inner_comment = b"Extended part - ".to_vec();
+                    inner_comment.extend_from_slice(&comment);
                     let inner =
-                        self.new_expression_with_callbacks(Some(&child), 2, inner_comment)?;
+                        self.new_expression_with_callbacks_bytes(Some(&child), 2, inner_comment)?;
                     let reference = AstContext::reference(&self.ast, inner)?;
                     node.set_child(1, Some(&reference))?;
                     current = Some(node.clone());
@@ -765,7 +785,10 @@ impl ArmContext {
             }
         }
 
-        let pending = self.state_mut()?.symbolic.reserve_expression(kind, comment);
+        let pending = self
+            .state_mut()?
+            .symbolic
+            .reserve_expression_bytes(kind, comment);
         let simplified = self.simplify(current.as_ref())?;
         Ok(self
             .state_mut()?
@@ -1028,7 +1051,17 @@ impl ArmContext {
         root: Option<&NodeHandle>,
         comment: String,
     ) -> Result<ExpressionHandle, String> {
-        self.create_volatile_expression_live(
+        self.create_volatile_expression_bytes(instruction, root, comment.into_bytes())
+    }
+
+    /// Create the expression with exact comment bytes through the same staged operation.
+    pub fn create_volatile_expression_bytes(
+        &mut self,
+        instruction: &InstructionHandle,
+        root: Option<&NodeHandle>,
+        comment: Vec<u8>,
+    ) -> Result<ExpressionHandle, String> {
+        self.create_volatile_expression_live_bytes(
             &mut LiveInstruction::Shared(instruction),
             root,
             comment,
@@ -1041,10 +1074,20 @@ impl ArmContext {
         root: Option<&NodeHandle>,
         comment: String,
     ) -> Result<ExpressionHandle, String> {
+        self.create_volatile_expression_live_bytes(instruction, root, comment.into_bytes())
+    }
+
+    /// Run the live instruction operation with exact comment bytes.
+    fn create_volatile_expression_live_bytes(
+        &mut self,
+        instruction: &mut LiveInstruction<'_>,
+        root: Option<&NodeHandle>,
+        comment: Vec<u8>,
+    ) -> Result<ExpressionHandle, String> {
         self.state.as_ref().ok_or(NO_SYMBOLIC)?;
         instruction.edit_expression(|_| ())?;
         let first = self.state()?.symbolic.next_expression_id();
-        let _expression = self.new_expression(root, comment)?;
+        let _expression = self.new_expression_bytes(root, comment)?;
         instruction.edit_expression(|value| {
             self.state_mut()?
                 .symbolic
@@ -1061,7 +1104,18 @@ impl ArmContext {
         register: &Register,
         comment: String,
     ) -> Result<ExpressionHandle, String> {
-        self.create_register_expression_live(
+        self.create_register_expression_bytes(instruction, node, register, comment.into_bytes())
+    }
+
+    /// Create the expression with exact comment bytes through the same staged operation.
+    pub fn create_register_expression_bytes(
+        &mut self,
+        instruction: &InstructionHandle,
+        node: &NodeHandle,
+        register: &Register,
+        comment: Vec<u8>,
+    ) -> Result<ExpressionHandle, String> {
+        self.create_register_expression_live_bytes(
             &mut LiveInstruction::Shared(instruction),
             node,
             register,
@@ -1075,6 +1129,22 @@ impl ArmContext {
         node: &NodeHandle,
         register: &Register,
         comment: String,
+    ) -> Result<ExpressionHandle, String> {
+        self.create_register_expression_live_bytes(
+            instruction,
+            node,
+            register,
+            comment.into_bytes(),
+        )
+    }
+
+    /// Run the live instruction operation with exact comment bytes.
+    fn create_register_expression_live_bytes(
+        &mut self,
+        instruction: &mut LiveInstruction<'_>,
+        node: &NodeHandle,
+        register: &Register,
+        comment: Vec<u8>,
     ) -> Result<ExpressionHandle, String> {
         let state = self.state.as_ref().ok_or(NO_SYMBOLIC)?;
         let first = state.symbolic.next_expression_id();
@@ -1092,7 +1162,7 @@ impl ArmContext {
             true,
             |parent| self.register_ast(parent),
         )?;
-        let expression = self.new_expression_with_callbacks(Some(&root), 1, comment)?;
+        let expression = self.new_expression_with_callbacks_bytes(Some(&root), 1, comment)?;
         // Native insertion temporaries expire before assignment and cannot retain discarded auxiliaries.
         drop(root);
         let state = self.state_mut()?;
@@ -1121,7 +1191,18 @@ impl ArmContext {
         memory: &MemoryAccess,
         comment: String,
     ) -> Result<ExpressionHandle, String> {
-        self.create_memory_expression_live(
+        self.create_memory_expression_bytes(instruction, node, memory, comment.into_bytes())
+    }
+
+    /// Create the expression with exact comment bytes through the same staged operation.
+    pub fn create_memory_expression_bytes(
+        &mut self,
+        instruction: &InstructionHandle,
+        node: &NodeHandle,
+        memory: &MemoryAccess,
+        comment: Vec<u8>,
+    ) -> Result<ExpressionHandle, String> {
+        self.create_memory_expression_live_bytes(
             &mut LiveInstruction::Shared(instruction),
             node,
             memory,
@@ -1136,14 +1217,25 @@ impl ArmContext {
         memory: &MemoryAccess,
         comment: String,
     ) -> Result<ExpressionHandle, String> {
+        self.create_memory_expression_live_bytes(instruction, node, memory, comment.into_bytes())
+    }
+
+    /// Run the live instruction operation with exact comment bytes.
+    fn create_memory_expression_live_bytes(
+        &mut self,
+        instruction: &mut LiveInstruction<'_>,
+        node: &NodeHandle,
+        memory: &MemoryAccess,
+        comment: Vec<u8>,
+    ) -> Result<ExpressionHandle, String> {
         self.state.as_ref().ok_or(NO_SYMBOLIC)?;
         let (address, size) = (memory.address(), memory.size());
         let mut first = self.state()?.symbolic.next_expression_id();
         if self.is_mode_enabled(Mode::AlignedMemory) && !self.is_mode_enabled(Mode::MemoryArray) {
-            let aligned = self.new_expression_with_callbacks(
+            let aligned = self.new_expression_with_callbacks_bytes(
                 Some(node),
                 0,
-                format!("Aligned optimization - {comment}"),
+                [b"Aligned optimization - ".as_slice(), comment.as_slice()].concat(),
             )?;
             aligned.set_origin_memory(memory);
             self.state_mut()?
@@ -1174,8 +1266,11 @@ impl ArmContext {
                         Some(array) => array,
                         None => {
                             let root = AstContext::array(&self.ast, width);
-                            let array =
-                                self.new_expression_with_callbacks(Some(&root), 2, String::new())?;
+                            let array = self.new_expression_with_callbacks_bytes(
+                                Some(&root),
+                                2,
+                                Vec::new(),
+                            )?;
                             self.state_mut()?.symbolic.install_memory_array(&array);
                             array
                         }
@@ -1183,16 +1278,16 @@ impl ArmContext {
                     let reference = AstContext::reference(&self.ast, array)?;
                     AstContext::store_node(&self.ast, &reference, &index, &byte)?
                 };
-                self.new_expression_with_callbacks(
+                self.new_expression_with_callbacks_bytes(
                     Some(&cell),
                     0,
-                    format!("Byte reference - {comment}"),
+                    [b"Byte reference - ".as_slice(), comment.as_slice()].concat(),
                 )?
             } else {
-                let expression = self.new_expression_with_callbacks(
+                let expression = self.new_expression_with_callbacks_bytes(
                     Some(&byte),
                     0,
-                    format!("Byte reference - {comment}"),
+                    [b"Byte reference - ".as_slice(), comment.as_slice()].concat(),
                 )?;
                 // Replacing native's `se` releases the previous byte only after callbacks return.
                 drop(last_expression.replace(expression.clone()));
@@ -1212,10 +1307,10 @@ impl ArmContext {
         instruction.edit_expression(|value| value.stores_mut().insert(memory, Some(node)))?;
         // The raw setter captures this value; callbacks may mutate its live source or owners.
         self.write_physical(memory, &node.evaluate(), true)?;
-        let expression = self.new_expression_with_callbacks(
+        let expression = self.new_expression_with_callbacks_bytes(
             Some(node),
             0,
-            format!("Original memory access - {comment}"),
+            [b"Original memory access - ".as_slice(), comment.as_slice()].concat(),
         )?;
         drop(last_expression.replace(expression.clone()));
         expression.set_origin_memory(memory);
@@ -1237,14 +1332,31 @@ impl ArmContext {
         destination: &OperandWrapper,
         comment: String,
     ) -> Result<ExpressionHandle, String> {
+        self.create_expression_bytes(instruction, node, destination, comment.into_bytes())
+    }
+
+    /// Dispatch memory/register creation with exact comment bytes.
+    pub fn create_expression_bytes(
+        &mut self,
+        instruction: &InstructionHandle,
+        node: &NodeHandle,
+        destination: &OperandWrapper,
+        comment: Vec<u8>,
+    ) -> Result<ExpressionHandle, String> {
         self.state.as_ref().ok_or(NO_SYMBOLIC)?;
         match destination.kind() {
-            OperandType::Memory => {
-                self.create_memory_expression(instruction, node, destination.memory(), comment)
-            }
-            OperandType::Register => {
-                self.create_register_expression(instruction, node, destination.register(), comment)
-            }
+            OperandType::Memory => self.create_memory_expression_bytes(
+                instruction,
+                node,
+                destination.memory(),
+                comment,
+            ),
+            OperandType::Register => self.create_register_expression_bytes(
+                instruction,
+                node,
+                destination.register(),
+                comment,
+            ),
             OperandType::Immediate => {
                 Err("SymbolicEngine::createSymbolicExpression(): Invalid operand.".into())
             }
@@ -1558,6 +1670,17 @@ impl ArmContext {
             .new_expression(Some(root), 2, comment)
     }
 
+    /// Seed a callback-free volatile expression with exact native comment bytes.
+    pub fn new_expression_bytes_without_callbacks(
+        &mut self,
+        root: &NodeHandle,
+        comment: Vec<u8>,
+    ) -> Result<ExpressionHandle, String> {
+        self.state_mut()?
+            .symbolic
+            .new_expression_bytes(Some(root), 2, comment)
+    }
+
     /// Symbolize the pre-read range with `alias`, returning its outer variable.
     /// Expose callback/LEA operand changes and retain completed stages on failure.
     pub fn symbolize_memory(
@@ -1565,13 +1688,22 @@ impl ArmContext {
         memory: &mut MemoryAccess,
         alias: String,
     ) -> Result<VariableHandle, String> {
+        self.symbolize_memory_bytes(memory, alias.into_bytes())
+    }
+
+    /// Symbolize the operand with exact alias bytes before any staged callbacks.
+    pub fn symbolize_memory_bytes(
+        &mut self,
+        memory: &mut MemoryAccess,
+        alias: Vec<u8>,
+    ) -> Result<VariableHandle, String> {
         self.state.as_ref().ok_or(NO_SYMBOLIC)?;
         let (address, size) = (memory.address(), memory.size());
         let concrete = self.read_memory_with_lea(memory, true)?;
         let (variable, node) = self
             .state_mut()?
             .symbolic
-            .begin_memory_symbolization(address, size, alias)?;
+            .begin_memory_symbolization_bytes(address, size, alias)?;
         let destination = self
             .state()?
             .symbolic
@@ -1638,10 +1770,19 @@ impl ArmContext {
         memory: &MemoryAccess,
         alias: String,
     ) -> Result<VariableHandle, String> {
+        self.symbolize_memory_without_callbacks_bytes(memory, alias.into_bytes())
+    }
+
+    /// Seed callback-free symbolic ownership with exact alias bytes.
+    pub fn symbolize_memory_without_callbacks_bytes(
+        &mut self,
+        memory: &MemoryAccess,
+        alias: Vec<u8>,
+    ) -> Result<VariableHandle, String> {
         let state = self.state_mut()?;
         state
             .symbolic
-            .symbolize_memory(&mut state.cpu, memory, alias)
+            .symbolize_memory_bytes(&mut state.cpu, memory, alias)
     }
 
     /// Symbolize `register` with `alias`, returning its variable after both raw writes.
@@ -1650,6 +1791,15 @@ impl ArmContext {
         &mut self,
         register: &Register,
         alias: String,
+    ) -> Result<VariableHandle, String> {
+        self.symbolize_register_bytes(register, alias.into_bytes())
+    }
+
+    /// Symbolize the operand with exact alias bytes before any staged callbacks.
+    pub fn symbolize_register_bytes(
+        &mut self,
+        register: &Register,
+        alias: Vec<u8>,
     ) -> Result<VariableHandle, String> {
         let state = self.state.as_ref().ok_or(NO_SYMBOLIC)?;
         let parent = state.cpu.get_register(register.get_parent())?;
@@ -1660,7 +1810,7 @@ impl ArmContext {
         let (variable, node) = self
             .state_mut()?
             .symbolic
-            .begin_register_symbolization(register, alias)?;
+            .begin_register_symbolization_bytes(register, alias)?;
         let is_flag = self
             .cpu()?
             .get_register(register.get_id())
@@ -1720,10 +1870,19 @@ impl ArmContext {
         register: &Register,
         alias: String,
     ) -> Result<VariableHandle, String> {
+        self.symbolize_register_without_callbacks_bytes(register, alias.into_bytes())
+    }
+
+    /// Seed callback-free symbolic ownership with exact alias bytes.
+    pub fn symbolize_register_without_callbacks_bytes(
+        &mut self,
+        register: &Register,
+        alias: Vec<u8>,
+    ) -> Result<VariableHandle, String> {
         let state = self.state_mut()?;
         state
             .symbolic
-            .symbolize_register(&mut state.cpu, register, alias)
+            .symbolize_register_bytes(&mut state.cpu, register, alias)
     }
 
     pub fn symbolic_register(
@@ -1977,7 +2136,16 @@ impl CallbackContext<'_> {
         memory: &mut MemoryAccess,
         alias: String,
     ) -> Result<VariableHandle, String> {
-        self.owner.symbolize_memory(memory, alias)
+        self.symbolize_memory_bytes(memory, alias.into_bytes())
+    }
+
+    /// Symbolize the operand with exact alias bytes before any staged callbacks.
+    pub fn symbolize_memory_bytes(
+        &mut self,
+        memory: &mut MemoryAccess,
+        alias: Vec<u8>,
+    ) -> Result<VariableHandle, String> {
+        self.owner.symbolize_memory_bytes(memory, alias)
     }
 
     /// Clone the owner's AST context for constructing callback replacement nodes.
@@ -2023,6 +2191,15 @@ impl CallbackContext<'_> {
         self.owner.new_expression(root, comment)
     }
 
+    /// Allocate byte metadata through the owner's staged callback/auxiliary path.
+    pub fn new_expression_bytes(
+        &mut self,
+        root: Option<&NodeHandle>,
+        comment: Vec<u8>,
+    ) -> Result<ExpressionHandle, String> {
+        self.owner.new_expression_bytes(root, comment)
+    }
+
     /// Create a volatile expression while permitting nested appends to the same instruction.
     pub fn create_volatile_expression(
         &mut self,
@@ -2030,8 +2207,18 @@ impl CallbackContext<'_> {
         root: Option<&NodeHandle>,
         comment: String,
     ) -> Result<ExpressionHandle, String> {
+        self.create_volatile_expression_bytes(instruction, root, comment.into_bytes())
+    }
+
+    /// Create the expression with exact comment bytes through the same staged operation.
+    pub fn create_volatile_expression_bytes(
+        &mut self,
+        instruction: &InstructionHandle,
+        root: Option<&NodeHandle>,
+        comment: Vec<u8>,
+    ) -> Result<ExpressionHandle, String> {
         self.owner
-            .create_volatile_expression(instruction, root, comment)
+            .create_volatile_expression_bytes(instruction, root, comment)
     }
 
     /// Create a register expression through the owner's active callback suppression boundary.
@@ -2042,8 +2229,19 @@ impl CallbackContext<'_> {
         register: &Register,
         comment: String,
     ) -> Result<ExpressionHandle, String> {
+        self.create_register_expression_bytes(instruction, node, register, comment.into_bytes())
+    }
+
+    /// Create the expression with exact comment bytes through the same staged operation.
+    pub fn create_register_expression_bytes(
+        &mut self,
+        instruction: &InstructionHandle,
+        node: &NodeHandle,
+        register: &Register,
+        comment: Vec<u8>,
+    ) -> Result<ExpressionHandle, String> {
         self.owner
-            .create_register_expression(instruction, node, register, comment)
+            .create_register_expression_bytes(instruction, node, register, comment)
     }
 
     /// Create a memory expression through the owner's active callback suppression boundary.
@@ -2054,8 +2252,19 @@ impl CallbackContext<'_> {
         memory: &MemoryAccess,
         comment: String,
     ) -> Result<ExpressionHandle, String> {
+        self.create_memory_expression_bytes(instruction, node, memory, comment.into_bytes())
+    }
+
+    /// Create the expression with exact comment bytes through the same staged operation.
+    pub fn create_memory_expression_bytes(
+        &mut self,
+        instruction: &InstructionHandle,
+        node: &NodeHandle,
+        memory: &MemoryAccess,
+        comment: Vec<u8>,
+    ) -> Result<ExpressionHandle, String> {
         self.owner
-            .create_memory_expression(instruction, node, memory, comment)
+            .create_memory_expression_bytes(instruction, node, memory, comment)
     }
 
     /// Dispatch a memory/register destination while allowing nested instruction publication.
@@ -2066,8 +2275,19 @@ impl CallbackContext<'_> {
         destination: &OperandWrapper,
         comment: String,
     ) -> Result<ExpressionHandle, String> {
+        self.create_expression_bytes(instruction, node, destination, comment.into_bytes())
+    }
+
+    /// Dispatch memory/register creation with exact comment bytes.
+    pub fn create_expression_bytes(
+        &mut self,
+        instruction: &InstructionHandle,
+        node: &NodeHandle,
+        destination: &OperandWrapper,
+        comment: Vec<u8>,
+    ) -> Result<ExpressionHandle, String> {
         self.owner
-            .create_expression(instruction, node, destination, comment)
+            .create_expression_bytes(instruction, node, destination, comment)
     }
 
     /// Borrow existing callback-free registry state during this scoped callback.
@@ -2155,7 +2375,16 @@ impl CallbackContext<'_> {
         register: &Register,
         alias: String,
     ) -> Result<VariableHandle, String> {
-        self.owner.symbolize_register(register, alias)
+        self.symbolize_register_bytes(register, alias.into_bytes())
+    }
+
+    /// Symbolize the operand with exact alias bytes before any staged callbacks.
+    pub fn symbolize_register_bytes(
+        &mut self,
+        register: &Register,
+        alias: Vec<u8>,
+    ) -> Result<VariableHandle, String> {
+        self.owner.symbolize_register_bytes(register, alias)
     }
 
     /// Change symbolic ownership without recursively dispatching concrete callbacks.
@@ -2164,8 +2393,17 @@ impl CallbackContext<'_> {
         register: &Register,
         alias: String,
     ) -> Result<VariableHandle, String> {
+        self.symbolize_register_without_callbacks_bytes(register, alias.into_bytes())
+    }
+
+    /// Seed callback-free symbolic ownership with exact alias bytes.
+    pub fn symbolize_register_without_callbacks_bytes(
+        &mut self,
+        register: &Register,
+        alias: Vec<u8>,
+    ) -> Result<VariableHandle, String> {
         self.owner
-            .symbolize_register_without_callbacks(register, alias)
+            .symbolize_register_without_callbacks_bytes(register, alias)
     }
 
     /// Concretize memory through the owner without rewriting its physical bytes.

@@ -1,0 +1,34 @@
+{
+  "old": {
+    "cases": 101,
+    "stats": {
+      "calls": 0,
+      "mismatches": 0
+    },
+    "mode": "old"
+  },
+  "shadow": {
+    "cases": 101,
+    "stats": {
+      "calls": 101,
+      "mismatches": 0
+    },
+    "mode": "shadow"
+  },
+  "new": {
+    "cases": 101,
+    "stats": {
+      "calls": 0,
+      "mismatches": 0
+    },
+    "mode": "new"
+  },
+  "original": {
+    "cases": 101,
+    "stats": {
+      "calls": 0,
+      "mismatches": 0
+    },
+    "mode": "old"
+  }
+}

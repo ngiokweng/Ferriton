@@ -1,6 +1,47 @@
 # Handoff
 
-## Latest completed handoff: ARM instruction-form compatibility (ADR-143, 2026-11-27)
+## Latest completed handoff: Migration audit R04–R10 (ADR-145, 2026-11-27)
+
+The authorized audit wave is complete. Claim
+`codex-migration-audit-r4-r10-2026-11-27` is closed; no next module is claimed.
+See [checkpoint](migration-audit-r4-r10/CHECKPOINT.md),
+[plan](migration-audit-r4-r10-plan.md),
+[contracts](migration-audit-r4-r10/CONTRACTS.md) and
+[validation](migration-audit-r4-r10/validation.json).
+
+R04 exposes low-level AST graph operations and fixes raw-cycle cleanup. R06
+aligns the actual Capstone source to 5.0.7 while preserving binding versions,
+and fixes AArch64 long-buffer decoded-byte snapshots. R07/R08 add native
+exceptional callback and populated mixed-architecture assignment evidence,
+plus explicit ownership tests. R09 adds native-slot container editing and
+local-address effect ordering. R10 provides lossless metadata byte APIs through
+storage, lookup, hashing, copying, callbacks, converters and output; existing
+UTF-8 APIs remain available. R05 was already complete under ADR-143.
+
+Final target acceptance covers 96 adapters / 395,820 case replays, including
+385,516 retained inputs and 10,304 new cases. All old recordings still match
+their original native pin. The 168 previously authorized MOV corrections
+retain independent repeated current-native proof and unchanged historical
+conflict receipts. New module gates pass 12/14/12/14/12 checks with four clean
+shadow modes each; strict v5 size-only failures remain archived where the
+audited source-aware runner accounts for substantive C++ behind Python loaders.
+Twenty affected adapters pass 244 gate checks / 38,188 cases. Workspace
+fmt/check/Clippy, 1,423 tests, Debug/Release builds, eight LLVM/Z3/Bitwuzla
+configurations and public Solver converter tests pass with final source pins.
+
+Rust retains active captures through return, releases retired engines at
+Context drop and retains donor owners with checked borrowing. These differ
+from measured native lifetimes. Raw Vec edits, uninitialized native copied
+Thumb and cross-process allocation pointer order retain explicit boundaries.
+Borrowed text views replace invalid UTF-8; fallible String renderers reject it,
+while byte APIs preserve the stream. The AST low-level fixture is about 32%
+slower; other fixture timings are in the checkpoint and do not establish
+application speed. Validation remains Windows x64 MSVC. Production introduces
+no source activation or original-language fallback. Preserve the intentional
+local capstone-sys source exception and all historical evidence. Stop here;
+R11–R15 require later work outside this authorization.
+
+## Previous completed handoff: ARM instruction-form compatibility (ADR-143, 2026-11-27)
 
 The complete approved ARM instruction-form module is delivered. Claim
 `codex-arm-instruction-forms-2026-11-27` is closed; no next module is claimed.
