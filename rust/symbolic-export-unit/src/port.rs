@@ -100,7 +100,9 @@ fn comparison(op: &str) -> Option<ComparisonOp> {
     })
 }
 
-fn build(fixture: &Value) -> Result<(ArmContext, ExpressionHandle), String> {
+/// Build one immutable native graph/program fixture for sibling verification transports.
+/// Return its independent ARM context and retained target expression, or a fixture/native error.
+pub fn build_fixture(fixture: &Value) -> Result<(ArmContext, ExpressionHandle), String> {
     let mut ctx = ArmContext::new();
     let arm32 = fixture["arch"] == "arm32";
     ctx.set_architecture(if arm32 {
@@ -273,7 +275,7 @@ fn observe(request: String, legacy_binding: bool) -> Result<String, String> {
         return Ok(INVALID.into());
     }
     let (ctx, expression) = if arg.case < fixtures.len() {
-        let (ctx, expression) = build(&fixtures[arg.case])?;
+        let (ctx, expression) = build_fixture(&fixtures[arg.case])?;
         if !legacy_binding && fixtures[arg.case]["name"] == "comments" {
             let ops = fixtures[arg.case]["ops"]
                 .as_array()

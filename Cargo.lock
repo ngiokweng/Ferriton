@@ -231,6 +231,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "ferriton-aarch64-mov-lanes"
+version = "0.1.0"
+dependencies = [
+ "ferriton-arm-context-core",
+ "ferriton-ast-foundation-core",
+ "num-bigint",
+ "pyo3",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "ferriton-aarch64-select"
 version = "0.1.0"
 dependencies = [
@@ -832,6 +844,21 @@ dependencies = [
 ]
 
 [[package]]
+name = "ferriton-dot"
+version = "0.1.0"
+dependencies = [
+ "ferriton-arm-context-core",
+ "ferriton-ast-foundation-core",
+ "ferriton-modes-core",
+ "ferriton-numeric-core",
+ "ferriton-symbolic-variable-core",
+ "num-bigint",
+ "pyo3",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "ferriton-engine-lifecycle"
 version = "0.1.0"
 dependencies = [
@@ -1197,6 +1224,19 @@ dependencies = [
  "ferriton-arm-context-core",
  "ferriton-ast-foundation-core",
  "ferriton-modes-core",
+ "ferriton-symbolic-variable-core",
+ "num-bigint",
+ "pyo3",
+ "serde_json",
+]
+
+[[package]]
+name = "ferriton-smt-converter"
+version = "0.1.0"
+dependencies = [
+ "ferriton-ast-foundation-core",
+ "ferriton-numeric-core",
+ "ferriton-solver-core",
  "ferriton-symbolic-variable-core",
  "num-bigint",
  "pyo3",

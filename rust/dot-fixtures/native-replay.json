@@ -1,0 +1,8 @@
+{
+  "passed": true,
+  "cases": 1139,
+  "repeats": 2,
+  "legacy_cases": 941,
+  "legacy_exact_replay": true,
+  "raw_sha256": "7513f4a92d110ee340cafd88b9acd2f56cd272823720170d8675d9d697250cd7"
+}

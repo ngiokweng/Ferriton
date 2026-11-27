@@ -127,7 +127,12 @@ impl ArmContext {
             return Ok(node);
         }
         let one = AstContext::bitvector(&self.ast, 1u32.into(), 1)?;
-        AstContext::equal(&self.ast, &one, &one)
+        // Native bvtrue() is called twice; DOT exposes the two allocation identities.
+        AstContext::equal(
+            &self.ast,
+            &one,
+            &AstContext::bitvector(&self.ast, 1u32.into(), 1)?,
+        )
     }
 
     fn arm32_condition_taint(&self, live: &mut LiveInstruction<'_>) -> Result<bool, String> {

@@ -1,0 +1,37 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "C:\\Users\\Administrator\\Desktop\\A\\github\\Ferriton\\rust\\reference",
+  "unit": "smt_converters.py",
+  "language": "python",
+  "kind": "pyo3",
+  "crate_name": "ferriton-smt-converter",
+  "exports": [
+    {
+      "name": "scenario",
+      "file": "smt_converters.py",
+      "line": 22,
+      "params": [
+        {
+          "name": "request",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    }
+  ],
+  "classes": [],
+  "js_only": [],
+  "size_sources": [
+    "../reference/smt_converters.py",
+    "../smt-converter-fixtures/native/probe.cpp",
+    "../oracle-native/triton-pinned/src/libtriton/ast/z3/tritonToZ3.cpp",
+    "../oracle-native/triton-pinned/src/libtriton/ast/z3/z3ToTriton.cpp",
+    "../oracle-native/triton-pinned/src/libtriton/ast/bitwuzla/tritonToBitwuzla.cpp"
+  ]
+}

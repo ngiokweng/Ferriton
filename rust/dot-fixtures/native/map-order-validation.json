@@ -1,0 +1,328 @@
+{
+  "passed": true,
+  "host": "Windows x64 MSVC19.51, STL14.51.36231",
+  "cases": 39,
+  "rows": [
+    {
+      "count": 1,
+      "seed": "1",
+      "buckets": 8,
+      "unique_ids": 1,
+      "native_order_sha256": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
+      "passed": true
+    },
+    {
+      "count": 1,
+      "seed": "7640891576956012809",
+      "buckets": 8,
+      "unique_ids": 1,
+      "native_order_sha256": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
+      "passed": true
+    },
+    {
+      "count": 1,
+      "seed": "18446744073709551615",
+      "buckets": 8,
+      "unique_ids": 1,
+      "native_order_sha256": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
+      "passed": true
+    },
+    {
+      "count": 2,
+      "seed": "1",
+      "buckets": 8,
+      "unique_ids": 2,
+      "native_order_sha256": "e6361a150c74bcf2725677ae1a3a53841798ca15a838e006f84da2849cf9568b",
+      "passed": true
+    },
+    {
+      "count": 2,
+      "seed": "7640891576956012809",
+      "buckets": 8,
+      "unique_ids": 2,
+      "native_order_sha256": "28f46b801a9217a2a4af0465a5d8b3c8e87c7983ee1e25e569366f70c8144d3b",
+      "passed": true
+    },
+    {
+      "count": 2,
+      "seed": "18446744073709551615",
+      "buckets": 8,
+      "unique_ids": 2,
+      "native_order_sha256": "1f94d505f82232514d26a86f8bb7d8ec67e494a7a587a091ea6a9a70262e40b9",
+      "passed": true
+    },
+    {
+      "count": 8,
+      "seed": "1",
+      "buckets": 8,
+      "unique_ids": 8,
+      "native_order_sha256": "49f137207e2d7f4c692ee9f624554a353188560f18b1d52f35953783c7106334",
+      "passed": true
+    },
+    {
+      "count": 8,
+      "seed": "7640891576956012809",
+      "buckets": 8,
+      "unique_ids": 8,
+      "native_order_sha256": "ed2bf00ae2f09f4019a52822fa6c902da7a3c05f4b0ff884bd69d8e3d5c90857",
+      "passed": true
+    },
+    {
+      "count": 8,
+      "seed": "18446744073709551615",
+      "buckets": 8,
+      "unique_ids": 8,
+      "native_order_sha256": "a8994735e9843c99ad849a739668ce8283732ce39031d27a23229af1a0bcb816",
+      "passed": true
+    },
+    {
+      "count": 9,
+      "seed": "1",
+      "buckets": 64,
+      "unique_ids": 9,
+      "native_order_sha256": "bdb37fbe129205b5e5ea698f00a96097b80e46652f1c15df79247719b07c3e4f",
+      "passed": true
+    },
+    {
+      "count": 9,
+      "seed": "7640891576956012809",
+      "buckets": 64,
+      "unique_ids": 9,
+      "native_order_sha256": "ddfa16cdaab528239d2ed3d4f86b4e89397ee4112440c855e4fb46de4ff776cc",
+      "passed": true
+    },
+    {
+      "count": 9,
+      "seed": "18446744073709551615",
+      "buckets": 64,
+      "unique_ids": 9,
+      "native_order_sha256": "aa0db29b9bdb0b7bf586a597134e48f05370bbdcab0577572737f0d17d3b363d",
+      "passed": true
+    },
+    {
+      "count": 63,
+      "seed": "1",
+      "buckets": 64,
+      "unique_ids": 63,
+      "native_order_sha256": "b9759fb080ddb570b531dff03a0c58093e59c56b6b084a9c7bd16ff29e820624",
+      "passed": true
+    },
+    {
+      "count": 63,
+      "seed": "7640891576956012809",
+      "buckets": 64,
+      "unique_ids": 63,
+      "native_order_sha256": "1565cb460bcf5dd51427c8495593533ef1a81d4e61ab72d167a1a18afba633aa",
+      "passed": true
+    },
+    {
+      "count": 63,
+      "seed": "18446744073709551615",
+      "buckets": 64,
+      "unique_ids": 63,
+      "native_order_sha256": "368afecfebf7b46b170248b846fdf8ffba84e70d7c971f70878bc577bf16e733",
+      "passed": true
+    },
+    {
+      "count": 64,
+      "seed": "1",
+      "buckets": 64,
+      "unique_ids": 64,
+      "native_order_sha256": "cee4cec0ce9a798ceea48f18249219b48b0170e3c2cfd7e8b164aa8f81978904",
+      "passed": true
+    },
+    {
+      "count": 64,
+      "seed": "7640891576956012809",
+      "buckets": 64,
+      "unique_ids": 64,
+      "native_order_sha256": "13ec7acd060709f0e6458f8a42f1a41aec75bbfc0bbdc1becf2ac9664f1ca9ff",
+      "passed": true
+    },
+    {
+      "count": 64,
+      "seed": "18446744073709551615",
+      "buckets": 64,
+      "unique_ids": 64,
+      "native_order_sha256": "446acb647f2d34995806c3c80f9d964ba064d85d1772801cc1c183c0d1fe1aa0",
+      "passed": true
+    },
+    {
+      "count": 65,
+      "seed": "1",
+      "buckets": 512,
+      "unique_ids": 65,
+      "native_order_sha256": "ab99372005ea8d40429b2985a267394405cfde42302aecc88eaa2c3e993f9598",
+      "passed": true
+    },
+    {
+      "count": 65,
+      "seed": "7640891576956012809",
+      "buckets": 512,
+      "unique_ids": 65,
+      "native_order_sha256": "f1e01dc03b84d8a46ce11edf8e2a83796dbac96b578aba2c5ece7cac1eb54d17",
+      "passed": true
+    },
+    {
+      "count": 65,
+      "seed": "18446744073709551615",
+      "buckets": 512,
+      "unique_ids": 65,
+      "native_order_sha256": "3755a138db58b7ff0a9155af998918774b1596f69d19b443e0aeb70e43cecc68",
+      "passed": true
+    },
+    {
+      "count": 511,
+      "seed": "1",
+      "buckets": 512,
+      "unique_ids": 511,
+      "native_order_sha256": "177715dda71d719136a417b1fea97e556996fb78bf7fa072de83e579f10b42d6",
+      "passed": true
+    },
+    {
+      "count": 511,
+      "seed": "7640891576956012809",
+      "buckets": 512,
+      "unique_ids": 511,
+      "native_order_sha256": "a28df3845225f5c356eedf51d30e71c9c9c95e598a0af3e888f2c9a778994c91",
+      "passed": true
+    },
+    {
+      "count": 511,
+      "seed": "18446744073709551615",
+      "buckets": 512,
+      "unique_ids": 511,
+      "native_order_sha256": "0faa806026235f32cbc85cd52859ec78c250c12874ad4702540c6c539f93df18",
+      "passed": true
+    },
+    {
+      "count": 512,
+      "seed": "1",
+      "buckets": 512,
+      "unique_ids": 512,
+      "native_order_sha256": "47dd0c035900ce588483add40af9a546d0c79697e380874db0584595fee475af",
+      "passed": true
+    },
+    {
+      "count": 512,
+      "seed": "7640891576956012809",
+      "buckets": 512,
+      "unique_ids": 512,
+      "native_order_sha256": "458e2244c5cfe8c71d723a2103a532a590560f6295887b68fcaef67da4a5e0b5",
+      "passed": true
+    },
+    {
+      "count": 512,
+      "seed": "18446744073709551615",
+      "buckets": 512,
+      "unique_ids": 512,
+      "native_order_sha256": "8723c4db7b701c66cffbb1c27cab2a114d082ba2e64efd6a55e5ffd406cd8a51",
+      "passed": true
+    },
+    {
+      "count": 513,
+      "seed": "1",
+      "buckets": 1024,
+      "unique_ids": 513,
+      "native_order_sha256": "bf6fc48b2833d8d48adcf19416cfb082068735906c4ea9b4948986b813d1baa6",
+      "passed": true
+    },
+    {
+      "count": 513,
+      "seed": "7640891576956012809",
+      "buckets": 1024,
+      "unique_ids": 513,
+      "native_order_sha256": "171a589c2868ab8e978a6967d66013dad12ee331f45b46c9d1faa96eedac10e4",
+      "passed": true
+    },
+    {
+      "count": 513,
+      "seed": "18446744073709551615",
+      "buckets": 1024,
+      "unique_ids": 513,
+      "native_order_sha256": "1c873d46df6c79c70082bfa1d86e08dfd122911e37c6728249b196ac88f36f87",
+      "passed": true
+    },
+    {
+      "count": 1024,
+      "seed": "1",
+      "buckets": 1024,
+      "unique_ids": 1009,
+      "native_order_sha256": "14c81e106e3d0a39617be9f4fb3c8970337ba18e6d8c8e86cbf235dd5913ddec",
+      "passed": true
+    },
+    {
+      "count": 1024,
+      "seed": "7640891576956012809",
+      "buckets": 1024,
+      "unique_ids": 1009,
+      "native_order_sha256": "963b4db2921c986d14d19f5f96d60de0af8e114924ea5afcd660ec63298c5ccd",
+      "passed": true
+    },
+    {
+      "count": 1024,
+      "seed": "18446744073709551615",
+      "buckets": 1024,
+      "unique_ids": 1009,
+      "native_order_sha256": "981a245c402c9e25a9f9093612c46602243487c0236745a3491f3b1bc769e272",
+      "passed": true
+    },
+    {
+      "count": 1025,
+      "seed": "1",
+      "buckets": 1024,
+      "unique_ids": 1010,
+      "native_order_sha256": "fac62caacc1afe53334b20288d90bd3e46973efcdfb8e43425435758662a33f7",
+      "passed": true
+    },
+    {
+      "count": 1025,
+      "seed": "7640891576956012809",
+      "buckets": 1024,
+      "unique_ids": 1010,
+      "native_order_sha256": "b8ae01b303f66aca15205ff10bb81dcc87f84149fda6fef329f7a72fc3e63f65",
+      "passed": true
+    },
+    {
+      "count": 1025,
+      "seed": "18446744073709551615",
+      "buckets": 1024,
+      "unique_ids": 1010,
+      "native_order_sha256": "456766d07d62006475a3e4e5dafa2b5bb649652b6e5cb71574f108fd88039530",
+      "passed": true
+    },
+    {
+      "count": 2049,
+      "seed": "1",
+      "buckets": 2048,
+      "unique_ids": 1955,
+      "native_order_sha256": "ed26b6b2f937af423551754617e1751c9f90a4acb4cd9526c81206b8ed3b1304",
+      "passed": true
+    },
+    {
+      "count": 2049,
+      "seed": "7640891576956012809",
+      "buckets": 2048,
+      "unique_ids": 1955,
+      "native_order_sha256": "d7bf3b55a967e6c43b4cf17728a8ee3428d29846a77ca41d2ec59e201c7ff376",
+      "passed": true
+    },
+    {
+      "count": 2049,
+      "seed": "18446744073709551615",
+      "buckets": 2048,
+      "unique_ids": 1955,
+      "native_order_sha256": "d24aebd2af22e614e6fc229b271ce7decd5638e76b67fa93522c61c517a85c9e",
+      "passed": true
+    }
+  ],
+  "files": {
+    "rust/dot-fixtures/native/map-order.cpp": "048c0f599c7efe72a212a01a0b158c80a228ee353fd72e4df5205881ee594500",
+    "rust/dot-fixtures/map_order_check.py": "8f2ad47c6106ecd6b586bb58b3db54e6f2dbe3530f8bbfe5c879c78f47ac2348",
+    "target/dot-map-order-check/probe.exe": "e54ce92e725df89fb873e8f4716b284bec9b64cef2c9e58ef4e7b28926155e71",
+    "C:\\Program Files (x86)\\Microsoft Visual Studio\\18\\BuildTools\\VC\\Tools\\MSVC\\14.51.36231\\bin\\Hostx64\\x64\\cl.exe": "dc8426b8760d92cf757df3d10b9f0244a95b454ff43194a58161568a0ec70d53",
+    "C:\\Program Files (x86)\\Microsoft Visual Studio\\18\\BuildTools\\VC\\Tools\\MSVC\\14.51.36231\\include\\xhash": "ccb3f3efebeffb8af7a5acadb9b805c87c884b95b64b120fff22382d600fbc2d",
+    "C:\\Program Files (x86)\\Microsoft Visual Studio\\18\\BuildTools\\VC\\Tools\\MSVC\\14.51.36231\\include\\type_traits": "c04ca6a9f8e48aaa077714c8a34cb52f00216d5de9e0d05065642c19cf41c1d5"
+  },
+  "scope": "Full native iteration and bucket count for sparse u64 keys, duplicate assignments, collisions and growth through4096 buckets; operator/native DOT observations recorded separately"
+}

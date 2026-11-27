@@ -477,13 +477,40 @@ impl ArmContext {
 
     fn move_live(&mut self, live: &mut LiveInstruction<'_>, kind: u32) -> Result<(), String> {
         let dst = Self::operand_live(live, 0)?;
+        let properties = dst.register().properties();
+        let insert =
+            kind == 50 && properties.get_vector_index() != -1 && properties.get_vas_size() != 0;
         let old = if kind == 206 {
             Some(self.input_at(live, 0)?)
         } else {
             None
         };
-        let src_node = self.input_at(live, 1)?;
+        let mut src_node = self.input_at(live, 1)?;
         let src = Self::operand_live(live, 1)?;
+        if insert {
+            // Read the parent after the source so overlapping lanes and callback effects
+            // retain the native read order and dependencies on every untouched element.
+            let parent = self.parent_register(dst.register())?;
+            let previous = self.register_ast(&parent)?;
+            live.edit(|i| i.reads_mut().insert(&parent, Some(&previous)))?;
+            let size = properties.get_vas_size().wrapping_mul(8);
+            let low = (properties.get_vector_index() as u32).wrapping_mul(size);
+            let high = low.wrapping_add(size).wrapping_sub(1);
+            src_node = AstContext::extract(&self.ast, size.wrapping_sub(1), 0, &src_node)?;
+            if low != 0 {
+                let tail = AstContext::extract(&self.ast, low.wrapping_sub(1), 0, &previous)?;
+                src_node = AstContext::concat_many(&self.ast, &[src_node, tail])?;
+            }
+            if high.wrapping_add(1) < parent.get_bit_size() {
+                let head = AstContext::extract(
+                    &self.ast,
+                    parent.get_bit_size() - 1,
+                    high.wrapping_add(1),
+                    &previous,
+                )?;
+                src_node = AstContext::concat_many(&self.ast, &[head, src_node])?;
+            }
+        }
         let (node, comment) = match kind {
             206 => {
                 let old = old.as_ref().ok_or(OPERANDS)?;
@@ -537,7 +564,7 @@ impl ArmContext {
             }
         };
         let expression = self.expression_live(live, &node, &dst, comment)?;
-        expression.set_tainted(self.transfer_taint(&dst, &src, kind == 206)?);
+        expression.set_tainted(self.transfer_taint(&dst, &src, kind == 206 || insert)?);
         Ok(())
     }
 

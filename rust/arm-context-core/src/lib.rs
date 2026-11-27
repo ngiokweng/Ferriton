@@ -5,6 +5,7 @@ mod architecture_info;
 mod concolic;
 mod concrete_state;
 mod cpu;
+mod dot;
 mod execution;
 mod explicit_callbacks;
 mod ir_builder;
@@ -219,6 +220,7 @@ struct Configured {
     symbolic: SymbolicRegistry,
     taint: TaintEngine,
     solver: SolverEngine,
+    dot: RefCell<ferriton_ast_foundation_core::DotLifter>,
     aarch64_fault: NopFault,
 }
 
@@ -586,6 +588,7 @@ impl ArmContext {
             symbolic,
             taint,
             solver: SolverEngine::new(),
+            dot: RefCell::new(ferriton_ast_foundation_core::DotLifter::new()),
             aarch64_fault: NopFault::NoFault,
         });
     }

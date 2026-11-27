@@ -100,8 +100,16 @@ fn bv(value: &BigUint, size: u32) -> Result<BV, String> {
 }
 
 fn convert_graph(graph: &Graph, evaluate: bool) -> Result<Dynamic, String> {
+    convert_graph_with_state(graph, evaluate, &mut HashMap::new(), &mut Vec::new())
+}
+
+fn convert_graph_with_state(
+    graph: &Graph,
+    evaluate: bool,
+    symbols: &mut HashMap<String, usize>,
+    variables: &mut Vec<String>,
+) -> Result<Dynamic, String> {
     let mut results: HashMap<usize, Dynamic> = HashMap::new();
-    let mut symbols: HashMap<String, usize> = HashMap::new();
     let lookup: HashMap<usize, &Snapshot> = graph.nodes.iter().map(|n| (n.id, n)).collect();
     for node in &graph.nodes {
         let nodes: Vec<&Snapshot> = node
@@ -152,6 +160,7 @@ fn convert_graph(graph: &Graph, evaluate: bool) -> Result<Dynamic, String> {
             NodeType::BitVector => bv(&nodes[0].integer_value()?, i(1)?)?.into(),
             NodeType::Variable => {
                 let name = node.variable.clone().ok_or("missing symbolic variable")?;
+                variables.push(name.clone());
                 if evaluate {
                     bv(&node.evaluate(), node.bitvector_size())?.into()
                 } else {
@@ -183,12 +192,9 @@ fn convert_graph(graph: &Graph, evaluate: bool) -> Result<Dynamic, String> {
             NodeType::Nor => b(0)?.bvnor(b(1)?).into(),
             NodeType::Not => b(0)?.bvnot().into(),
             NodeType::Or => b(0)?.bvor(b(1)?).into(),
-            NodeType::Rol => b(0)?
-                .bvrotl(BV::from_u64(i(1)?.into(), node.bitvector_size()))
-                .into(),
-            NodeType::Ror => b(0)?
-                .bvrotr(BV::from_u64(i(1)?.into(), node.bitvector_size()))
-                .into(),
+            NodeType::Rol | NodeType::Ror => {
+                indexed_rotate(&b(0)?, i(1)?, node.node_type() == NodeType::Rol)?.into()
+            }
             NodeType::Sdiv => b(0)?.bvsdiv(b(1)?).into(),
             NodeType::Sge => b(0)?.bvsge(b(1)?).into(),
             NodeType::Sgt => b(0)?.bvsgt(b(1)?).into(),
@@ -250,10 +256,7 @@ fn convert_graph(graph: &Graph, evaluate: bool) -> Result<Dynamic, String> {
                 let key = symbols
                     .get(&node.string_value()?)
                     .ok_or("TritonToZ3::do_convert(): [STRING_NODE] Symbols not found.")?;
-                results
-                    .get(key)
-                    .cloned()
-                    .ok_or("missing bound solver term")?
+                results.get(key).cloned().ok_or("unordered_map::at")?
             }
             NodeType::Select => a(0)?.select(&c[1]),
             NodeType::Store => a(0)?.store(&c[1], &c[2]).into(),
@@ -266,6 +269,124 @@ fn convert_graph(graph: &Graph, evaluate: bool) -> Result<Dynamic, String> {
     results
         .remove(&graph.root)
         .ok_or_else(|| "missing root solver term".into())
+}
+
+/// Convert shared AST nodes into directly composable Z3 expressions.
+///
+/// Expressions retain the safe binding's active thread-local context. Construct and
+/// use this converter in that context; its maps survive conversions and failures.
+/// Construction selects native C++ SMT-LIB2 printing for that shared backend context.
+pub struct TritonToZ3 {
+    evaluate: bool,
+    context: z3::Context,
+    /// Native let bindings; callers may inspect or replace shared graph nodes.
+    pub symbols: HashMap<String, NodeHandle>,
+    /// Encountered variables keyed by their original symbolic name, including eval mode.
+    pub variables: HashMap<String, VariableHandle>,
+}
+
+impl Default for TritonToZ3 {
+    fn default() -> Self {
+        Self::new(true)
+    }
+}
+
+impl TritonToZ3 {
+    /// Create a converter; `evaluate` substitutes current concrete variable values.
+    pub fn new(evaluate: bool) -> Self {
+        let context = z3::Context::thread_local();
+        crate::z3_print::native_printing(&context);
+        Self {
+            evaluate,
+            context,
+            symbols: HashMap::new(),
+            variables: HashMap::new(),
+        }
+    }
+
+    /// Borrow the Z3 context retained by this converter and its returned terms.
+    pub fn context(&self) -> &z3::Context {
+        &self.context
+    }
+
+    /// Translate `node`, retaining inventories and the native error/partial-state behavior.
+    pub fn convert(&mut self, node: &NodeHandle) -> Result<Dynamic, String> {
+        if self.context.get_z3_context() != z3::Context::thread_local().get_z3_context() {
+            return Err("TritonToZ3::convert(): the converter's Z3 context is not active.".into());
+        }
+        let (graph, variables) = snapshot(node)?;
+        let owners: HashMap<_, _> = extract_nodes(node, true, true)?
+            .into_iter()
+            .map(|n| (n.identity(), n))
+            .collect();
+        let mut symbols = self
+            .symbols
+            .iter()
+            .map(|(name, n)| (name.clone(), n.identity()))
+            .collect();
+        let mut encountered = Vec::new();
+        let result =
+            convert_graph_with_state(&graph, self.evaluate, &mut symbols, &mut encountered);
+        for name in encountered {
+            if let Some(variable) = variables.get(&name) {
+                self.variables.insert(name, variable.clone());
+            }
+        }
+        for (name, identity) in symbols {
+            if let Some(owner) = owners.get(&identity) {
+                self.symbols.insert(name, owner.clone());
+            }
+        }
+        result.map_err(|error| {
+            if error == "Z3Solver::evaluate(): invalid argument" {
+                "invalid argument".into()
+            } else {
+                error
+            }
+        })
+    }
+}
+
+/// Rebuild directly supplied Z3 expressions in one retained Ferriton AST context.
+pub struct Z3ToTriton {
+    context: ContextHandle,
+}
+
+impl Z3ToTriton {
+    /// Retain `context`; known symbolic names resolve to its existing variable nodes.
+    pub fn new(context: ContextHandle) -> Self {
+        Self { context }
+    }
+
+    /// Borrow the shared context that owns reconstructed graph nodes.
+    pub fn context(&self) -> &ContextHandle {
+        &self.context
+    }
+
+    /// Convert a backend expression; unsupported applications return the native diagnostic.
+    pub fn convert(&self, expression: &Dynamic) -> Result<NodeHandle, String> {
+        reverse(expression, &self.context)
+    }
+}
+
+// TODO: use the binding's indexed rotate constructor when it exposes one. The
+// parser builds only an operator template; substitution preserves the operand
+// object without printing/parsing user symbols or a potentially large expression.
+fn indexed_rotate(node: &BV, amount: u32, left: bool) -> Result<BV, String> {
+    let solver = Solver::new();
+    let name = "__ferriton_indexed_rotate_operand";
+    let operation = if left { "rotate_left" } else { "rotate_right" };
+    solver.load_smtlib2(format!("(declare-const {name} (_ BitVec {})) (assert (= ((_ {operation} {amount}) {name}) {name}))", node.get_size())).map_err(|e| e.to_string())?;
+    let template = solver
+        .get_assertions()
+        .first()
+        .and_then(|n| n.nth_child(0))
+        .ok_or("missing indexed rotate template")?;
+    let placeholder: Dynamic = BV::new_const(name, node.get_size()).into();
+    template
+        .substitute(&[(&placeholder, &Dynamic::from_ast(node))])
+        .as_bv()
+        .ok_or_else(|| "missing indexed rotate result".into())
 }
 
 fn status(solver: &Solver, result: SatResult) -> SolverStatus {
@@ -481,6 +602,64 @@ fn reverse(expression: &Dynamic, context: &ContextHandle) -> Result<NodeHandle, 
     }
     let declaration = expression.decl();
     let kind = declaration.kind();
+    let arity = match kind {
+        DeclKind::Eq => Some(("EQ", 2, false)),
+        DeclKind::Distinct => Some(("DISTINCT", 2, true)),
+        DeclKind::Iff => Some(("IFF", 2, false)),
+        DeclKind::Ite => Some(("ITE", 3, false)),
+        DeclKind::And => Some(("AND", 2, true)),
+        DeclKind::Or => Some(("OR", 2, true)),
+        DeclKind::Xor => Some(("XOR", 2, false)),
+        DeclKind::Not => Some(("NOT", 1, false)),
+        DeclKind::Bneg => Some(("BNEG", 1, false)),
+        DeclKind::Badd => Some(("BADD", 2, true)),
+        DeclKind::Bsub => Some(("BSUB", 2, true)),
+        DeclKind::Bmul => Some(("BMUL", 2, true)),
+        DeclKind::Bsdiv | DeclKind::BsdivI => Some(("BSDIV", 2, true)),
+        DeclKind::Budiv | DeclKind::BudivI => Some(("BUDIV", 2, true)),
+        DeclKind::Bsrem | DeclKind::BsremI => Some(("BSREM", 2, true)),
+        DeclKind::Burem | DeclKind::BuremI => Some(("BUREM", 2, true)),
+        DeclKind::Bsmod | DeclKind::BsmodI => Some(("BSMOD", 2, true)),
+        DeclKind::Uleq => Some(("ULEQ", 2, true)),
+        DeclKind::Sleq => Some(("SLEQ", 2, true)),
+        DeclKind::Ugeq => Some(("UGEQ", 2, true)),
+        DeclKind::Sgeq => Some(("SGEQ", 2, true)),
+        DeclKind::Ult => Some(("ULT", 2, true)),
+        DeclKind::Slt => Some(("SLT", 2, true)),
+        DeclKind::Ugt => Some(("UGT", 2, true)),
+        DeclKind::Sgt => Some(("SGT", 2, true)),
+        DeclKind::Band => Some(("BAND", 2, true)),
+        DeclKind::Bor => Some(("BOR", 2, true)),
+        DeclKind::Bnot => Some(("BNOT", 1, false)),
+        DeclKind::Bxor => Some(("BXOR", 2, true)),
+        DeclKind::Bnand => Some(("BNAND", 2, true)),
+        DeclKind::Bnor => Some(("BNOR", 2, true)),
+        DeclKind::Bxnor => Some(("BXNOR", 2, true)),
+        DeclKind::Concat => Some(("CONCAT", 2, true)),
+        DeclKind::SignExt => Some(("SIGN_EXT", 1, false)),
+        DeclKind::ZeroExt => Some(("ZERO_EXT", 1, false)),
+        DeclKind::Extract => Some(("EXTRACT", 1, false)),
+        DeclKind::Bshl => Some(("BSHL", 2, true)),
+        DeclKind::Blshr => Some(("BLSHR", 2, true)),
+        DeclKind::Bashr => Some(("BASHR", 2, true)),
+        DeclKind::RotateLeft => Some(("ROTATE_LEFT", 1, false)),
+        DeclKind::RotateRight => Some(("ROTATE_RIGHT", 1, false)),
+        _ => None,
+    };
+    if let Some((name, count, minimum)) = arity {
+        let actual = expression.num_children();
+        if (minimum && actual < count) || (!minimum && actual != count) {
+            let amount = match count {
+                1 => "one argument",
+                2 => "two arguments",
+                _ => "three arguments",
+            };
+            return Err(format!(
+                "Z3ToTriton::visit(): Z3_OP_{name} must contain {}{amount}.",
+                if minimum { "at least " } else { "" }
+            ));
+        }
+    }
     let child = |i| {
         expression
             .nth_child(i)

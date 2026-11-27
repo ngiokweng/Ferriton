@@ -1,5 +1,66 @@
 # Decisions
 
+## ADR-144: Close migration audit modules R01–R03
+
+Status: complete (2026-11-27).
+
+Context: The user invoked rust-anything and authorized R1–R3 from
+[MIGRATION_AUDIT.md](MIGRATION_AUDIT.md). The existing module-level rules
+authorize related APIs, state and callers together; no per-function approval
+or source-language activation is needed.
+
+Decision: Implement the current-sibling AArch64 MOV lane/taint correction,
+complete persistent DOT lifting and all three public SMT converters in the
+existing binding-free cores. Add three isolated characterization adapters.
+Keep the original pinned native build, recorded expectations, generated old
+bindings and dependency versions intact. R01 uses a separately sealed current
+Triton oracle; R02/R03 use direct native C++ observers over retained libraries.
+
+DOT identity comparison maps allocation IDs independently and compares whole
+graph records while preserving sharing, synthetic variable counters, labels,
+styles and multiline metadata order. Metadata conflicts for expressions sharing
+one root reproduce the retained Windows MSVC map's FNV/bucket/growth order;
+39 independent compiled STL probes support that behavior. Safe ownership retains
+old graph handles. The vector order helper has quadratic cost for large slices.
+
+Public SMT converters return composable native backend objects, preserve
+evaluation defaults, inventories and failure state, and reuse existing Solver
+conversion code. The safe Z3 binding's thread-local context remains the backend
+owner. One isolated, documented FFI call selects native C++ printing because
+the maintained binding has no safe setter; all other solver code denies unsafe.
+
+Local proofs match 3,375 MOV, 1,139 DOT and 958 SMT cases. MOV/DOT strict gates
+pass 14/14 each; SMT's audited source-aware gate passes 12/12 against the actual
+C++ sources. Its strict initial gate's 13 successful checks and size-only
+Python-wrapper denominator failure are archived. Four shadow modes per module
+have zero mismatches. No expected result, tolerance or known-difference waiver
+is introduced. Scenario benchmarks are 5.531x/2.188x/9.675x respectively; bridge,
+construction and context/warmup costs preclude application-speed claims.
+
+The [joint acceptance](migration-audit-r1-r3/validation.json) validates 385,516
+unique inputs across 91 adapters: 379,876 unchanged historical expectations,
+168 independently re-recorded current-native MOV results and 5,472 new cases.
+All 380,044 old inputs still match their original native pin. Original recordings
+and false historical replay receipts remain intact. Every changed input is
+restricted to the three exact MOV opcodes and matches repeated current-native
+observations plus rebuilt Rust. Ten affected gates pass unchanged; the ARM-form
+gate retains its six old MOV expectation failures and 13 successful quality
+checks, with those six results resolved by the separate current-native proof.
+
+The complete 1,388-test workspace baseline passes. The final DOT-only delta
+passes 70 AST, six public DOT and two transport tests, plus final complete
+fmt/check/Clippy and Debug/Release builds. Eight backend feature combinations
+and seven public SMT consumers pass. Preservation checks cover 9,894 historical
+files and all old dependency versions/checksums.
+
+Consequences: Close R01–R03 within the stated Windows x64 MSVC contracts.
+See [plan](migration-audit-r1-r3-plan.md),
+[MOV checkpoint](aarch64-mov-lanes-unit/CHECKPOINT.md),
+[DOT checkpoint](dot-unit/CHECKPOINT.md),
+[SMT checkpoint](smt-converter-unit/CHECKPOINT.md) and
+[joint verifier](migration-audit-r1-r3/verify.py). R04 and R06–R15,
+other platforms and whole-library migration remain open.
+
 ## ADR-142: Port the complete LLVM conversion and simplification module
 
 Status: complete (2026-11-27); claim `codex-llvm-2026-11-27` closed.

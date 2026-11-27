@@ -1,5 +1,5 @@
 //! Source-compatible Solver ownership and queries over Ferriton's existing shared graph.
-#![forbid(unsafe_code)]
+#![deny(unsafe_code)]
 
 #[cfg(feature = "bitwuzla")]
 mod bitwuzla_backend;
@@ -7,11 +7,19 @@ mod bitwuzla_backend;
 mod conversion;
 #[cfg(feature = "z3")]
 mod z3_backend;
-
-#[cfg(feature = "bitwuzla")]
-pub use bitwuzla_backend::BitwuzlaSolver;
 #[cfg(feature = "z3")]
-pub use z3_backend::Z3Solver;
+mod z3_print;
+
+/// Version-matched safe Bitwuzla API for composing and solving converted terms.
+#[cfg(feature = "bitwuzla")]
+pub use bitwuzla;
+#[cfg(feature = "bitwuzla")]
+pub use bitwuzla_backend::{BitwuzlaSolver, TritonToBitwuzla};
+/// Version-matched safe Z3 API for composing and solving converted expressions.
+#[cfg(feature = "z3")]
+pub use z3;
+#[cfg(feature = "z3")]
+pub use z3_backend::{TritonToZ3, Z3Solver, Z3ToTriton};
 
 use ferriton_ast_foundation_core::{NodeHandle, VariableHandle};
 use num_bigint::BigUint;

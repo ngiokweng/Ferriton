@@ -1,0 +1,2 @@
+# Preserve the fixture builder source form used by the DOT validation seal.
+/port.rs text eol=lf

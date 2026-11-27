@@ -1,6 +1,18 @@
 # Triton → Ferriton 移植與收尾盤點
 
-核對日期：2026-11-27；提交前已同步 ARM instruction-form 的 ADR-143 完成紀錄。本報告只盤點，不修改 production 實作、原始測試或既有錄製結果。
+核對日期：2026-11-27；原始盤點已同步 ARM instruction-form 的 ADR-143 完成紀錄。後續依使用者授權實作 R01～R03；原始測試、固定 oracle 與歷史錄製結果保留。
+
+## R01～R03 後續實作
+
+[完整模組計畫](migration-audit-r1-r3-plan.md) 已完成：R01 補齊 MOV lane／taint，R02 交付持續狀態的 DOT lifter 與 Context 入口，R03 公開 Z3／Bitwuzla backend AST converter。[整合驗收](migration-audit-r1-r3/validation.json) 為 `passed=true`：三項新 diff 合計 5,472 個案例全部相符，各自 gate 為 14/14、14/14、12/12，四種 shadow 均零差異；完整驗證與相容邊界見 [整合 checkpoint](migration-audit-r1-r3/CHECKPOINT.md)。
+
+88 個舊 adapters 的 380,044 個案例全部與原固定 native 相符；Rust 保留其中 379,876 個原預期，另有 168 個 MOV lane 案例改採現行 Triton 的修正結果。這 168 個輸入各以現行 native 執行兩次並與重建 Rust 核對，完整 SIMD corpus 的 11,491 個案例也全部對照現行 native；舊錄製與 `passed=false` 的歷史重播收據保留。連同新案例，最終 91 個 adapters 共驗收 385,516 個不同案例；168 個重錄輸入未重複計數。11 個受影響舊 gates 中 10 個原始通過，指令形式 gate 保留 6 個舊 MOV 預期差異，其餘 13 項品質檢查通過，另以新版 native 證據完成驗收。
+
+完整 workspace 基準的 1,388 項測試通過；之後限定 DOT 的修改另通過 70 項 AST、6 項公開 DOT、2 項 adapter 測試，以及最終全 workspace fmt／check／Clippy／Debug／Release 檢查。8 種 LLVM／Z3／Bitwuzla 組合與 7 項公開 converter 測試通過；9,894 個歷史證據檔及舊依賴版本／checksums 皆保留。
+
+R01 另對照目前 sibling Triton 的封存來源與 runtime，不更換舊固定基準。DOT 比較映射不同程序的 allocation IDs，保留節點共享、synthetic variable IDs、邊、重複 records 及多行 metadata 的內部順序；頂層完整 records 的排列不列入跨程序等價。SMT converter 回傳可直接組合的 backend AST；Z3 建構時會為其共用 thread-local context 選用原生 C++ 列印模式，僅此缺少 safe-binding 的 setter 使用隔離且附 SAFETY 說明的 FFI。
+
+以下「直接證據」保留修正前盤點的重現結果，不能解讀為後續實作仍有相同缺口。最新完成狀態以此節、狀態表與連結 checkpoint 為準。
 
 「核心已移植」不等於原版所有公開接口、所有可觀察行為、驗證與套件交付均已完成。本報告把確定缺口、相容性邊界、尚缺驗證及交付／效能工作分別標明；後三者不能被誤讀為整個演算法尚未移植，也不能從已完成清單中消失。
 
@@ -8,9 +20,9 @@
 
 - 比較 Ferriton 的固定基準 `rust/oracle-native/triton-pinned` 與目前 `../Triton/src`：納入 C/C++ headers、implementations、Python、spec、assembly 等來源類型，排除編譯產物。固定基準有 345 個來源檔；344 個內容相同（忽略 CRLF/LF），1 個改動；目前 Triton 另新增 1 個測試檔。
 - 改動為 `libtriton/arch/arm/aarch64/aarch64Semantics.cpp` 的 `mov_s`。新增檔案為 `testers/unittests/test_aarch64_operands.py`。
-- 盤點根 workspace 的 103 個 members、13 個 production `*-core` packages、其實作來源、原版 header 宣告及各模組 checkpoint／plan。名稱不同的 API 不直接算缺失；例如 `Context::getSymbolicEngine` 已有 `symbolic_registry`／`symbolic_registry_mut`，不能列為未移植。
+- 初次盤點根 workspace 的 103 個 members、13 個 production `*-core` packages、其實作來源、原版 header 宣告及各模組 checkpoint／plan。名稱不同的 API 不直接算缺失；例如 `Context::getSymbolicEngine` 已有 `symbolic_registry`／`symbolic_registry_mut`，不能列為未移植。
 - 初次盤點時，[LLVM validation](llvm-integration/validation.json) 的 `passed` 為 true；重新計算其中 1,078 個來源／錄製檔 SHA256，當時全部符合。這是 ADR-143 修改 production 前的核對結果，不是最新來源的 hash 驗證，也不表示本次重新跑過全部歷史測試。
-- 最新 [ADR-143 checkpoint](arm-instruction-forms-unit/CHECKPOINT.md) 記錄 33,278 個新 cases、346,766 個 retained cases，合計 380,044 個 native/Rust cases、88 個 adapters、1,368 個 workspace tests，new gate 為 14/14。這些是既有驗證結果，本次提交前僅核對紀錄，沒有重新執行；固定來源仍未涵蓋目前 Triton 新增的 MOV 修正。
+- [ADR-143 checkpoint](arm-instruction-forms-unit/CHECKPOINT.md) 記錄 33,278 個新 cases、346,766 個 retained cases，合計 380,044 個 native/Rust cases、88 個 adapters、1,368 個 workspace tests，new gate 為 14/14。這些是修正前的既有驗證結果；本次 R01～R03 另外重建並重播這 380,044 個案例，結果另存，固定來源仍未涵蓋目前 Triton 新增的 MOV 修正。
 - 初次盤點實際執行目前 Triton 的 `test_aarch64_operands.py`，8 個 unittest 方法全部通過（其中包含多組 subtests）。另以獨立的 Rust consumer 編譯連結當時 Ferriton production cores：MOV lane 與 taint 各有一個明確失敗；extended ADD 控制案例通過。ADR-143 未修改該 MOV 寫回路徑，本次提交前未重跑這個 consumer。
 
 最新 [PORT_MAP.md](arm-instruction-forms-integration/PORT_MAP.md) 的 **88/88 是驗證 adapter 的完成數**，不是原版來源模組或公開 API 的完成率；先前 LLVM 的 87/87 也是相同口徑。本報告沒有把機械式函式名稱比對當成完整 API 等價證明。
@@ -19,13 +31,13 @@
 
 ## 15 類盤點項目的目前狀態
 
-R05 已由 ADR-143 完成；其餘 14 類仍有具體缺口、相容性邊界或收尾工作。保留原編號，避免與先前清單的引用混淆。
+R05 已由 ADR-143 完成；R01～R03 已完成實作與整合驗收；R04 與 R06～R15 共 11 類仍有具體缺口、相容性邊界或收尾工作。保留原編號，避免與先前清單的引用混淆。
 
 | ID | 部分 | 判定 | 尚需處理的具體內容 |
 | --- | --- | --- | --- |
-| R01 | 目前 Triton 的 AArch64 MOV lane 修正 | **確定行為缺口；已重現** | 合併未修改 lane、保留舊目的向量的符號依賴、使用來源與目的 taint 的聯集，並納入新增 regression。 |
-| R02 | DOT lifting | **功能／接口未交付** | `liftToDot` 的 AST／expression 兩個入口、expression slice、legend／disassembly metadata、重用 lifter 的持續狀態，以及 pointer-derived IDs 的比較規則。 |
-| R03 | SMT converter 對外接口 | **轉換核心已存在，公開接口未完成** | 公開可直接操作 backend AST 的 Triton→Z3、Z3→Triton、Triton→Bitwuzla converter，及相應 variables／symbols／sorts 存取；目前只有 solver 內部使用。 |
+| R01 | 目前 Triton 的 AArch64 MOV lane 修正 | **完成；整合驗收通過** | [Checkpoint](aarch64-mov-lanes-unit/CHECKPOINT.md)：未修改 lane、舊目的符號依賴、taint 聯集與原版新增 regression；3,375 個 exact cases。 |
+| R02 | DOT lifting | **完成；整合驗收通過** | [Checkpoint](dot-unit/CHECKPOINT.md)：AST／expression 入口、slice、legend／metadata、持續 lifter／Context 狀態、MSVC 共用 root metadata 次序與 allocation-ID 比較規則；1,139 個 exact cases。 |
+| R03 | SMT converter 對外接口 | **完成；整合驗收通過** | [Checkpoint](smt-converter-unit/CHECKPOINT.md)：Triton→Z3、Z3→Triton、Triton→Bitwuzla 與 variables／symbols／sorts 存取；958 個 exact cases、公開 backend consumers。 |
 | R04 | AST 低階公開 API | **圖核心已移植，外部可用範圍不完整** | 父節點列舉／管理、祖先 traversal、直接修改 cached bitvector size、顯式 collect，以及原版可變 children 容器的對應接口／邊界。 |
 | R05 | ARM operand／指令形式的等價驗證 | **固定基準內已完成；不再列為欠項** | ADR-143 已交付 267 個 native dispatch routes 的來源定義 forms／aliases／errors 及 owner／scoped instruction／block callers；33,278 個新 cases、14/14 gate。相容目標與有限驗證邊界見完成 checkpoint，不擴張為整個 ARM ISA 或所有輸入的窮盡證明。 |
 | R06 | 解碼器版本與任意 opcode 相容 | **核心已交付；依賴／驗證邊界未收尾** | Rust 使用 Capstone 5.0.6，oracle 使用 5.0.7；既有 corpus 不能取代版本對齊或對差異的完整盤點。 |
@@ -39,13 +51,13 @@ R05 已由 ADR-143 完成；其餘 14 類仍有具體缺口、相容性邊界或
 | R14 | 跨平台建置、native dependencies 與持續驗證 | **Windows 里程碑完成；其他交付目標未完成** | 最新 backend 驗證為 Windows x64 MSVC；Linux／macOS／其他 host 與安裝部署未完成相同驗證。沒有根 `.github/workflows` 的持續建置矩陣；本地 SDK／DLL 環境仍需交付整理。 |
 | R15 | 整庫驗收與移植台帳收尾 | **驗證／文件尚未統一** | adapter gate 沒有全庫 API denominator；部分 MAP／GLOSSARY／舊 plans 仍列出已完成項目為 open。需以目前來源整理同一份 module/API contract、未覆蓋情境與完整驗收入口，避免把歷史局部完成誤稱整庫完成。 |
 
-## 缺口的直接證據
+## 修正前缺口的直接證據與其餘邊界
 
 ### R01：目前來源同步與實際錯誤
 
 目前 [Triton MOV implementation](../../Triton/src/libtriton/arch/arm/aarch64/aarch64Semantics.cpp) 的 `mov_s`，在目的暫存器帶 vector-index／VAS 時，先讀取 parent vector，再以 extract／concat 保留其他 lane；taint 使用 union。
 
-目前 [Ferriton move_live](arm-context-core/src/execution.rs) 只在 `kind == 206`（MOVK）讀取原目的值並採 union。一般 MOV 路徑沒有 lane insertion，會將來源 element 延伸後寫回整個目的向量。新的 native 測試並未包含在舊 source pin／recordings 中。
+修正前的 [Ferriton move_live](arm-context-core/src/execution.rs) 只在 `kind == 206`（MOVK）讀取原目的值並採 union。一般 MOV 路徑沒有 lane insertion，會將來源 element 延伸後寫回整個目的向量。以下為該盤點時的重現；後續 R01 已補齊 lane insertion／union，並另錄目前 native 案例，舊 source pin／recordings 保留。
 
 本次獨立 Rust consumer 的輸出：
 
@@ -69,12 +81,12 @@ MOV lane opcode 為 `01 64 1c 6e`，來源 Q0 為 `112233445566778899aabbccddeef
 # Ran 8 tests ... OK
 ```
 
-Rust consumer 位於本機 `%TEMP%\Ferriton-migration-audit\repro`，連結目前的 production core、使用根目錄相同的 Capstone patch；沒有改寫 workspace、原版測試或 recordings。其測量不是重新跑過全部新測試，符號 lane 的完整新 regression 仍需移植後補上。
+初次盤點的 Rust consumer 位於本機 `%TEMP%\Ferriton-migration-audit\repro`，連結當時的 production core、使用根目錄相同的 Capstone patch；該重現未改寫 workspace、原版測試或 recordings。後續 [R01 checkpoint](aarch64-mov-lanes-unit/CHECKPOINT.md) 已補上符號 lane、重新賦值、taint、六種 caller 與原版 regression 驗證。
 
 ### R02–R04：核心存在但對外契約尚有缺項
 
-- **DOT**：原版 [liftingToDot.cpp](../../Triton/src/libtriton/engines/lifters/liftingToDot.cpp) 與 `Context::liftToDot` 均有公開入口；[symbolic export checkpoint](symbolic-export-unit/CHECKPOINT.md) 明確寫 DOT pointer IDs／persistent lifter state 的等價規則仍 open。Ferriton production source 中沒有對應的公開 DOT implementation。
-- **SMT interoperability**：原版 [tritonToZ3.hpp](../../Triton/src/libtriton/includes/triton/tritonToZ3.hpp) 公開 `convert`、`symbols`、`variables`；[z3ToTriton.hpp](../../Triton/src/libtriton/includes/triton/z3ToTriton.hpp) 公開 reverse `convert`；[tritonToBitwuzla.hpp](../../Triton/src/libtriton/includes/triton/tritonToBitwuzla.hpp) 公開 `convert`、`getVariables`、`getBitvectorSorts`。Rust 的 [solver lib](solver-core/src/lib.rs) backend modules 是 private，僅 re-export solver types；`z3_backend.rs::convert_graph`、`bitwuzla_backend.rs::convert` 均為 private function，reverse Z3 conversion 也沒有外部入口。可從 Solver 查模型／simplify，不代表應用程式能直接交換 backend AST。
+- **DOT（修正前）**：原版 [liftingToDot.cpp](../../Triton/src/libtriton/engines/lifters/liftingToDot.cpp) 與 `Context::liftToDot` 均有公開入口；歷史 [symbolic export checkpoint](symbolic-export-unit/CHECKPOINT.md) 的 DOT open 狀態現由 [R02 checkpoint](dot-unit/CHECKPOINT.md) 接續。已新增公開 DOT implementation 與持續狀態／allocation identity 契約。
+- **SMT interoperability（修正前）**：原版 [tritonToZ3.hpp](../../Triton/src/libtriton/includes/triton/tritonToZ3.hpp) 公開 `convert`、`symbols`、`variables`；[z3ToTriton.hpp](../../Triton/src/libtriton/includes/triton/z3ToTriton.hpp) 公開 reverse `convert`；[tritonToBitwuzla.hpp](../../Triton/src/libtriton/includes/triton/tritonToBitwuzla.hpp) 公開 `convert`、`getVariables`、`getBitvectorSorts`。盤點時 Rust 只有 solver 對外入口；後續 [R03 checkpoint](smt-converter-unit/CHECKPOINT.md) 已交付三個公開 converter、inventories 與直接 backend AST consumers，參見 [solver lib](solver-core/src/lib.rs)。
 - **AST**：原版 [ast.hpp](../../Triton/src/libtriton/includes/triton/ast.hpp) 公開 `getParents`、兩個 `setParent` overload、`removeParent`、`setBitvectorSize`，並有 free `parentsExtraction`。Rust [shared AST implementation](ast-foundation-unit/src/port.rs) 的 `set_parent`、`remove_parent`、`live_parents` 都是 private；外部只有 `parent_count`／`has_parent`，沒有祖先列舉入口與直接 width setter。`children()` 回傳複製的 Vec，`resize_children()` 只允許縮短；不是原版 mutable vector reference 的完整替代。`AstContext::collect` 也僅是 private helper。55 個 node kinds 的一般建構、求值、printer 與內部父關係維護已存在，不應說整個 AST 沒移植。
 
 以上不要求保留 C++ 原名稱或 raw pointer；缺的是相應能力的安全公開接口與驗證。`AstContext::getArraySize` 雖留在原版 header，來源找不到對應 definition，因此未把單純的未匹配名稱計成已證實缺功能。

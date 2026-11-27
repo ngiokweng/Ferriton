@@ -1,0 +1,21 @@
+{
+  "sha256": {
+    "rust/reference/dot.py": "dd3f9c5e0a5239f12ddad07582c5effe10ea12d17d4c8c2c3ec905ae858f0ad9",
+    "rust/reference/symbolic_export.py": "2518f902fe8bd9674b9227207b7322c5f604a3d1564c4457e9e3cf409c49fa37",
+    "rust/symbolic-export-fixtures/programs.json": "65586e8ac3dca5756f69aab570044036c4c3e6e6db354d7415aca90fe99989ef",
+    "rust/dot-fixtures/inputs.jsonl": "0a0260c8c9f76e644de8a7e86440cb6c4c4d96ae53f87aa4de5bddd9fa12a364",
+    "rust/dot-fixtures/native/observe.cpp": "3ef9d34a56262405a91b4dd5b5fe7d72b7576e7ee776f42679c571592588bb74",
+    "rust/dot-fixtures/native/CMakeLists.txt": "16ff3d10edda6259aa8249da3c6730211f3f99d7ad94e3ac1775fff4ef9f64d7",
+    "rust/dot-fixtures/native-build/Release/_dot_oracle.pyd": "7c7090256572b007ac89f50f1724beae0a50f21c58813370ca8f5cebe59216a1",
+    "rust/dot-fixtures/native-build/Release/triton.dll": "1aab167d882f40eefcd1d958cc7252453d37d33caaeec07bb766d2a6dc24df62",
+    "rust/oracle-native/triton.pyd": "1aab167d882f40eefcd1d958cc7252453d37d33caaeec07bb766d2a6dc24df62",
+    "rust/dot-unit/cases.jsonl": "6ecc41d00c6f54041d1712c49dd756be7c3b787c50f73c25cdf0b88e278933a7",
+    "rust/dot-unit/recorded-from.json": "c3435ad6b96d7dad70d90eb840808d6699764930753911dcb5f8d374aebb1f78",
+    "rust/dot-fixtures/before-canonical-block-repair/cases.jsonl": "2d6bc7d32f6ecba54fee86cadeafeda79d44dd18b81ee7a45d3a93a184dee8f9",
+    "rust/dot-fixtures/before-canonical-block-repair/observer.py": "7c60bb5970331bb58f4d607b44cb9f1a2c20da0b741978ee22c64927c0550cf8",
+    "rust/oracle-native/triton-pinned/src/libtriton/engines/lifters/liftingToDot.cpp": "63629d77b638e8fb52edca96dbd77eaf620dd563bdcf942f8bd86426bee86557",
+    "rust/oracle-native/triton-pinned/src/libtriton/includes/triton/liftingToDot.hpp": "aeaa8c14f82fe0e16e2178d3dab5f041a0f03c7068c4b02c0ac699607e074e7c",
+    "rust/oracle-native/triton-pinned/src/libtriton/includes/triton/liftingEngine.hpp": "c4aba65929832bb355f09ec0e118fbce53e23cd9e4e7f5d9170410339ba7e2e7",
+    "rust/oracle-native/triton-pinned/src/libtriton/ast/ast.cpp": "96bd69f506470ed66bf55009a71c2c8f5a60f22089fa5bbfb0bb6e0ea782f881"
+  }
+}

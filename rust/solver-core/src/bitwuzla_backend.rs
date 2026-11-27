@@ -1,10 +1,15 @@
 //! Bitwuzla queries over temporary terms backed by the shared Ferriton AST.
 
 use crate::{Model, SolverInterface, SolverModel, SolverStatus, conversion::*};
-use bitwuzla::{Bitwuzla, Kind, Opt, Options, SatResult, Term, TermManager};
+use bitwuzla::{Bitwuzla, Kind, Opt, Options, SatResult, Sort, Term, TermManager};
 use ferriton_ast_foundation_core::{NodeHandle, NodeType, VariableHandle, extract_nodes};
 use num_bigint::BigUint;
-use std::{cell::Cell, collections::HashMap, rc::Rc, time::Instant};
+use std::{
+    cell::Cell,
+    collections::{BTreeMap, HashMap},
+    rc::Rc,
+    time::Instant,
+};
 
 /// Optional Bitwuzla backend, retaining native timeout and platform-specific memory limits.
 #[derive(Default)]
@@ -18,87 +23,140 @@ struct Converted {
     variables: Vec<(Term, VariableHandle)>,
 }
 
-fn convert(root: &NodeHandle, tm: &TermManager, evaluate: bool) -> Result<Converted, String> {
-    let mut results: HashMap<usize, Option<Term>> = HashMap::new();
-    let mut variables: Vec<(Term, VariableHandle)> = Vec::new();
-    let mut symbols: HashMap<String, usize> = HashMap::new();
-    for node in extract_nodes(root, true, true)? {
-        let nodes = children(&node)?;
-        let c: Vec<Option<Term>> = nodes
-            .iter()
-            .map(|n| {
-                results
-                    .get(&n.identity())
-                    .cloned()
-                    .ok_or_else(|| "solver conversion: missing child".into())
-            })
-            .collect::<Result<_, String>>()?;
-        let term = |i: usize| {
-            c.get(i)
-                .and_then(Option::as_ref)
-                .ok_or_else(|| "Bitwuzla: expected term".to_string())
-        };
-        let i = |index: usize| integer(&nodes[index]);
-        let mk = |kind, args: &[&Term], indices: &[u64]| tm.mk_term(kind, args, indices);
-        let simple = match node.node_type() {
-            NodeType::Add => Some(Kind::BvAdd),
-            NodeType::And => Some(Kind::BvAnd),
-            NodeType::Ashr => Some(Kind::BvAshr),
-            NodeType::Lshr => Some(Kind::BvShr),
-            NodeType::Mul => Some(Kind::BvMul),
-            NodeType::Nand => Some(Kind::BvNand),
-            NodeType::Neg => Some(Kind::BvNeg),
-            NodeType::Nor => Some(Kind::BvNor),
-            NodeType::Not => Some(Kind::BvNot),
-            NodeType::Or => Some(Kind::BvOr),
-            NodeType::Sdiv => Some(Kind::BvSdiv),
-            NodeType::Sge => Some(Kind::BvSge),
-            NodeType::Sgt => Some(Kind::BvSgt),
-            NodeType::Shl => Some(Kind::BvShl),
-            NodeType::Sle => Some(Kind::BvSle),
-            NodeType::Slt => Some(Kind::BvSlt),
-            NodeType::Smod => Some(Kind::BvSmod),
-            NodeType::Srem => Some(Kind::BvSrem),
-            NodeType::Sub => Some(Kind::BvSub),
-            NodeType::Udiv => Some(Kind::BvUdiv),
-            NodeType::Uge => Some(Kind::BvUge),
-            NodeType::Ugt => Some(Kind::BvUgt),
-            NodeType::Ule => Some(Kind::BvUle),
-            NodeType::Ult => Some(Kind::BvUlt),
-            NodeType::Urem => Some(Kind::BvUrem),
-            NodeType::Xnor => Some(Kind::BvXnor),
-            NodeType::Xor => Some(Kind::BvXor),
-            NodeType::Concat => Some(Kind::BvConcat),
-            NodeType::Distinct => Some(Kind::Distinct),
-            NodeType::Equal => Some(Kind::Equal),
-            NodeType::Iff => Some(Kind::Iff),
-            NodeType::Ite => Some(Kind::Ite),
-            NodeType::Land => Some(Kind::And),
-            NodeType::Lnot => Some(Kind::Not),
-            NodeType::Lor => Some(Kind::Or),
-            NodeType::Lxor => Some(Kind::Xor),
-            NodeType::Select => Some(Kind::ArraySelect),
-            NodeType::Store => Some(Kind::ArrayStore),
-            _ => None,
-        };
-        let out = if let Some(kind) = simple {
-            let terms: Vec<&Term> = (0..c.len()).map(term).collect::<Result<_, _>>()?;
-            Some(mk(kind, &terms, &[]))
-        } else {
-            match node.node_type() {
+/// Stateful direct conversion using a single externally composable term manager.
+///
+/// The manager is borrowed so every returned term and sort belongs to the same
+/// backend universe. Cached graph owners prevent pointer identities being reused.
+pub struct TritonToBitwuzla<'tm> {
+    manager: &'tm TermManager,
+    evaluate: bool,
+    results: HashMap<usize, Option<Term>>,
+    variables: Vec<(Term, VariableHandle)>,
+    symbols: HashMap<String, usize>,
+    sorts: BTreeMap<u32, Sort>,
+    owners: HashMap<usize, NodeHandle>,
+}
+
+impl<'tm> TritonToBitwuzla<'tm> {
+    /// Bind to `manager`; `evaluate` substitutes current concrete variable values.
+    pub fn new(manager: &'tm TermManager, evaluate: bool) -> Self {
+        Self {
+            manager,
+            evaluate,
+            results: HashMap::new(),
+            variables: Vec::new(),
+            symbols: HashMap::new(),
+            sorts: BTreeMap::new(),
+            owners: HashMap::new(),
+        }
+    }
+
+    /// Borrow the manager for composing converted terms with application formulas.
+    pub fn term_manager(&self) -> &'tm TermManager {
+        self.manager
+    }
+
+    /// Borrow native term-to-variable entries accumulated across all conversions.
+    pub fn variables(&self) -> &[(Term, VariableHandle)] {
+        &self.variables
+    }
+
+    /// Borrow cached sorts for bitvector literals and variables, ordered by width.
+    pub fn bitvector_sorts(&self) -> &BTreeMap<u32, Sort> {
+        &self.sorts
+    }
+
+    /// Translate `root`; integer metadata yields `None`, matching a native null term.
+    pub fn convert(&mut self, root: &NodeHandle) -> Result<Option<Term>, String> {
+        let tm = self.manager;
+        let evaluate = self.evaluate;
+        let results = &mut self.results;
+        let variables = &mut self.variables;
+        let symbols = &mut self.symbols;
+        let sorts = &mut self.sorts;
+        for node in extract_nodes(root, true, true)? {
+            self.owners.insert(node.identity(), node.clone());
+            let nodes = children(&node)?;
+            let c: Vec<Option<Term>> = nodes
+                .iter()
+                .map(|n| {
+                    results
+                        .get(&n.identity())
+                        .cloned()
+                        .ok_or_else(|| "solver conversion: missing child".into())
+                })
+                .collect::<Result<_, String>>()?;
+            let term = |i: usize| {
+                c.get(i)
+                    .and_then(Option::as_ref)
+                    .ok_or_else(|| "Bitwuzla: expected term".to_string())
+            };
+            let i = |index: usize| integer(&nodes[index]);
+            let mk = |kind, args: &[&Term], indices: &[u64]| tm.mk_term(kind, args, indices);
+            let simple = match node.node_type() {
+                NodeType::Add => Some(Kind::BvAdd),
+                NodeType::And => Some(Kind::BvAnd),
+                NodeType::Ashr => Some(Kind::BvAshr),
+                NodeType::Lshr => Some(Kind::BvShr),
+                NodeType::Mul => Some(Kind::BvMul),
+                NodeType::Nand => Some(Kind::BvNand),
+                NodeType::Neg => Some(Kind::BvNeg),
+                NodeType::Nor => Some(Kind::BvNor),
+                NodeType::Not => Some(Kind::BvNot),
+                NodeType::Or => Some(Kind::BvOr),
+                NodeType::Sdiv => Some(Kind::BvSdiv),
+                NodeType::Sge => Some(Kind::BvSge),
+                NodeType::Sgt => Some(Kind::BvSgt),
+                NodeType::Shl => Some(Kind::BvShl),
+                NodeType::Sle => Some(Kind::BvSle),
+                NodeType::Slt => Some(Kind::BvSlt),
+                NodeType::Smod => Some(Kind::BvSmod),
+                NodeType::Srem => Some(Kind::BvSrem),
+                NodeType::Sub => Some(Kind::BvSub),
+                NodeType::Udiv => Some(Kind::BvUdiv),
+                NodeType::Uge => Some(Kind::BvUge),
+                NodeType::Ugt => Some(Kind::BvUgt),
+                NodeType::Ule => Some(Kind::BvUle),
+                NodeType::Ult => Some(Kind::BvUlt),
+                NodeType::Urem => Some(Kind::BvUrem),
+                NodeType::Xnor => Some(Kind::BvXnor),
+                NodeType::Xor => Some(Kind::BvXor),
+                NodeType::Concat => Some(Kind::BvConcat),
+                NodeType::Distinct => Some(Kind::Distinct),
+                NodeType::Equal => Some(Kind::Equal),
+                NodeType::Iff => Some(Kind::Iff),
+                NodeType::Ite => Some(Kind::Ite),
+                NodeType::Land => Some(Kind::And),
+                NodeType::Lnot => Some(Kind::Not),
+                NodeType::Lor => Some(Kind::Or),
+                NodeType::Lxor => Some(Kind::Xor),
+                NodeType::Select => Some(Kind::ArraySelect),
+                NodeType::Store => Some(Kind::ArrayStore),
+                _ => None,
+            };
+            let out = if let Some(kind) = simple {
+                let terms: Vec<&Term> = (0..c.len()).map(term).collect::<Result<_, _>>()?;
+                Some(mk(kind, &terms, &[]))
+            } else {
+                match node.node_type() {
             NodeType::Integer => None,
-            NodeType::BitVector => Some(tm.mk_bv_value(&tm.mk_bv_sort(i(1)?.into()),&nodes[0].integer_value()?.to_string(),10).map_err(|e| e.to_string())?),
+            NodeType::BitVector => {
+                let width = i(1)?;
+                let sort = sorts.entry(width).or_insert_with(|| tm.mk_bv_sort(width.into()));
+                Some(tm.mk_bv_value(sort,&nodes[0].integer_value()?.to_string(),10).map_err(|e| e.to_string())?)
+            },
             NodeType::Array => {
                 let sort = tm.mk_array_sort(&tm.mk_bv_sort(i(0)?.into()),&tm.mk_bv_sort(8));
                 Some(tm.mk_const_array(&sort,&tm.mk_bv_zero(&tm.mk_bv_sort(8))))
             }
             NodeType::Variable => {
                 let variable = node.symbolic_variable().ok_or("missing symbolic variable")?;
-                let sort = tm.mk_bv_sort(variable.borrow().get_size().into());
-                if evaluate { Some(tm.mk_bv_value(&sort,&node.evaluate().to_string(),10).map_err(|e| e.to_string())?) }
+                let width = variable.borrow().get_size();
+                let sort = sorts.entry(width).or_insert_with(|| tm.mk_bv_sort(width.into()));
+                if evaluate { Some(tm.mk_bv_value(sort,&node.evaluate().to_string(),10).map_err(|e| e.to_string())?) }
                 else if let Some((term,_)) = variables.iter().find(|(_,v)| Rc::ptr_eq(v,&variable)) { Some(term.clone()) }
                 else {
-                    let term = tm.mk_const(&sort,variable.borrow().get_name());
+                    let term = tm.mk_const(sort,variable.borrow().get_name());
                     variables.push((term.clone(),variable));
                     Some(term)
                 }
@@ -126,15 +184,22 @@ fn convert(root: &NodeHandle, tm: &TermManager, evaluate: bool) -> Result<Conver
             }
             _ => return Err("TritonToBitwuzla::translate(): Invalid kind of node.".into()),
         }
-        };
-        results.insert(node.identity(), out);
+            };
+            results.insert(node.identity(), out);
+        }
+        results
+            .get(&root.identity())
+            .cloned()
+            .ok_or_else(|| "unordered_map::at".into())
     }
+}
+
+fn convert(root: &NodeHandle, tm: &TermManager, evaluate: bool) -> Result<Converted, String> {
+    let mut converter = TritonToBitwuzla::new(tm, evaluate);
+    let root = converter.convert(root)?.ok_or("Bitwuzla: expected term")?;
     Ok(Converted {
-        root: results
-            .remove(&root.identity())
-            .flatten()
-            .ok_or("Bitwuzla: expected term")?,
-        variables,
+        root,
+        variables: converter.variables,
     })
 }
 

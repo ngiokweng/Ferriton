@@ -14,6 +14,10 @@ use std::collections::{BTreeMap, HashMap, HashSet, VecDeque};
 use std::fmt;
 use std::rc::{Rc, Weak};
 
+#[path = "dot.rs"]
+mod dot;
+pub use dot::{DotLifter, lift_expression_to_dot, lift_to_dot};
+
 const AST_OPTIMIZATIONS: Mode = Mode::AstOptimizations;
 const CONSTANT_FOLDING: Mode = Mode::ConstantFolding;
 
