@@ -358,7 +358,8 @@ impl NodeHandle {
         self.0.as_ref().expect("live node handle")
     }
 
-    fn identity(&self) -> usize {
+    /// Return this live graph node's process-local identity for transient DAG caches.
+    pub fn identity(&self) -> usize {
         Rc::as_ptr(self.rc()) as usize
     }
 
@@ -468,6 +469,14 @@ impl NodeHandle {
     pub fn referenced_expression(&self) -> Option<ExpressionHandle> {
         match &self.rc().borrow().kind {
             NodeKind::Reference(expression) => expression.clone(),
+            _ => None,
+        }
+    }
+
+    /// Retain the original symbolic variable when converting this VARIABLE to a solver term.
+    pub fn symbolic_variable(&self) -> Option<VariableHandle> {
+        match &self.rc().borrow().kind {
+            NodeKind::Variable(variable) => Some(variable.clone()),
             _ => None,
         }
     }

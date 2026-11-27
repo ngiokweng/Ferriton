@@ -1,0 +1,25 @@
+{
+  "cases": 5012,
+  "repeat_differences": [],
+  "errors": [
+    "{\"error\":\"'SolverModel' object has no attribute 'getSize'\"}",
+    "{\"error\":\"AstContext.lxor() takes exactly one argument (2 given)\"}",
+    "{\"error\":\"BitwuzlaSolver::getModels(): Must be a logical node.\"}",
+    "{\"error\":\"Context::checkSolver(): Solver engine is undefined, you should define an architecture first.\"}",
+    "{\"error\":\"Context::simplifyAstViaSolver(): Solver instance must be a SOLVER_Z3.\"}",
+    "{\"error\":\"TritonContext::evaluateAstViaSolver(): Expects a AstNode as argument.\"}",
+    "{\"error\":\"TritonContext::getModel(): Expects a AstNode as node argument.\"}",
+    "{\"error\":\"TritonContext::getModels(): Expects a AstNode as node argument.\"}",
+    "{\"error\":\"TritonContext::isSat(): Invalid keyword argument.\"}",
+    "{\"error\":\"TritonContext::simplify(): Expects a AstNode or a BasicBlock as obj argument.\"}",
+    "{\"error\":\"TritonToBitwuzla::translate(): FORALL node can't be converted due to a Bitwuzla issue (see #1062).\"}",
+    "{\"error\":\"TritonToBitwuzla::translate(): Invalid kind of node.\"}",
+    "{\"error\":\"TritonToBitwuzla::translate(): [STRING_NODE] Symbols not found.\"}",
+    "{\"error\":\"TritonToZ3::do_convert(): Invalid kind of node.\"}",
+    "{\"error\":\"TritonToZ3::do_convert(): [STRING_NODE] Symbols not found.\"}",
+    "{\"error\":\"Z3Solver::evaluate(): invalid argument\"}",
+    "{\"error\":\"Z3Solver::getModels(): Must be a logical node.\"}",
+    "{\"error\":\"bvrol(): expected a AstNode as second argument\"}",
+    "{\"error\":\"bvror(): expected a AstNode as second argument\"}"
+  ]
+}

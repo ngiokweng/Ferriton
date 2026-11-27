@@ -1,6 +1,38 @@
 # Handoff
 
-## Active handoff: Complete ARM libc stubs (ADR-139, 2026-11-26)
+## Latest completed handoff: Complete Solver engine (ADR-140, 2026-11-27)
+
+The complete approved Solver module is delivered. Claim
+`codex-solver-2026-11-26` is closed; no next module is claimed.
+See [checkpoint](solver-unit/CHECKPOINT.md),
+[contracts/build](research/solver-contracts.md),
+[plan](solver-plan.md) and [validation](solver-integration/validation.json).
+Both native backends are implemented through safe Rust bindings, including
+model/interface/engine ownership, complete conversions, queries/resources,
+evaluation/Z3 simplification and ARM Context/lifecycle/scoped callers.
+
+6,026/6,026 exact new cases, 14/14 Solver gate, four clean shadows, six
+affected gates, four feature configurations, 1,347 workspace tests and
+Debug/Release builds pass. All 338,191 retained cases pass native/Rust;
+the final 85-adapter replay totals 344,217. The 9,922-file baseline and old
+dependency versions are preserved. The bridge benchmark is effectively
+similar overall (1.016x), but warmed Z3 simplification is 1.84x slower.
+
+Production defaults to no backend; enable `z3` and/or `bitwuzla` on Context.
+Use the exact native Z3 4.13.3 header with z3-sys bindgen, and Bitwuzla 0.11.0.
+The separate both-enabled oracle uses Python 3.12.9; historical replay keeps
+the disabled Python 3.14.6 oracle unchanged. The independent Solver gate
+tool proves caught raises at their original lines; retained gates keep
+their fingerprinted size_sources-aware historical runner. No tolerance,
+known difference, historical receipt rewrite or source activation is added.
+
+Run the checkpoint commands after dot-sourcing `solver-fixtures/dev-env.ps1`.
+Retained leaked-owner lifetime after Context destruction, other existing
+alias/ISA boundaries, LLVM, x86 and additional platforms remain outside scope.
+Whole-library migration is incomplete; continue only with another authorized
+complete module.
+
+## Previous handoff: Complete ARM libc stubs (ADR-139, 2026-11-26)
 
 The complete ARM libc-stubs module is delivered under ADR-139 and
 `codex-libc-stubs-2026-11-26`. The binding-free ARM Context library exposes the

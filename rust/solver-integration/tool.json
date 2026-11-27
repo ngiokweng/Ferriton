@@ -1,0 +1,6 @@
+{
+  "version": "5.0.0",
+  "upstream_error_paths_sha256": "074232f5ba6c335df3c226000cf4b00cbb0022490116253413c68d5e6c090232",
+  "patch_sha256": "e69bab3b28249b887be4316dc68fdd3f1021acf2fb08a48214651daa0df39245",
+  "probe_sha256": "d9f2f31cd07de23583b5bb83823522501dd5b0fbc79928674d2bd36cca15a68f"
+}

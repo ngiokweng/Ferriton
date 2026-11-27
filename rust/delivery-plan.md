@@ -1,10 +1,12 @@
 # Module-based Rust migration
 
-Current checkpoint: The complete ARM libc-stubs module is delivered under
-ADR-139. [Checkpoint](libc-stubs-unit/CHECKPOINT.md) and
-[validation](libc-stubs-integration/validation.json) contain measured evidence,
-including the slower full-image execution benchmark. Whole-library migration
-remains open; continue with complete modules.
+Current checkpoint: The complete Solver module is delivered under ADR-140,
+including Z3, Bitwuzla and ARM Context integration.
+[Checkpoint](solver-unit/CHECKPOINT.md) and
+[validation](solver-integration/validation.json) contain 6,026 exact new cases,
+338,191 retained cases, all feature/gate/build checks and the measured Z3
+simplification slowdown. Whole-library migration remains open; no next module
+is claimed. Continue with complete modules.
 
 Active workflow: [ADR-137](DECISIONS.md#adr-137-port-complete-modules-as-large-migration-units),
 accepted 2026-11-26, extends

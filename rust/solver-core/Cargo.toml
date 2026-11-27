@@ -1,0 +1,27 @@
+[package]
+name = "ferriton-solver-core"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.97"
+publish = false
+description = "Binding-free Triton Solver engines over the shared Ferriton AST"
+
+[features]
+default = []
+z3 = ["dep:z3", "dep:z3-sys"]
+bitwuzla = ["dep:bitwuzla"]
+
+[dependencies]
+ferriton-ast-foundation-core = { path = "../ast-foundation-core" }
+ferriton-numeric-core = { path = "../numeric-core" }
+num-bigint = "0.4"
+num-traits = "0.2"
+z3 = { version = "=0.25.0", optional = true }
+z3-sys = { version = "=0.14.2", features = ["bindgen"], optional = true }
+bitwuzla = { version = "=0.11.0", optional = true }
+
+[dev-dependencies]
+ferriton-symbolic-variable-core = { path = "../symbolic-variable-core" }
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }

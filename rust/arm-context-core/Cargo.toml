@@ -6,7 +6,13 @@ rust-version = "1.97"
 publish = false
 description = "ARM32 and AArch64 Context for concrete access and callbacks"
 
+[features]
+default = []
+z3 = ["ferriton-solver-core/z3"]
+bitwuzla = ["ferriton-solver-core/bitwuzla"]
+
 [dependencies]
+ferriton-solver-core = { path = "../solver-core" }
 ferriton-aarch64-core = { path = "../aarch64-core" }
 ferriton-architecture-values-core = { path = "../architecture-values-core" }
 ferriton-arm32-core = { path = "../arm32-core" }

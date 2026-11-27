@@ -1,0 +1,21 @@
+{
+  "passed": true,
+  "revision": "0ff0315021c416995e169334b25eb84f818caaeb",
+  "python": "3.12.9 (tags/v3.12.9:fdb8142, Feb  4 2025, 15:27:58) [MSC v.1942 64 bit (AMD64)]",
+  "features": {
+    "z3": true,
+    "bitwuzla": true,
+    "llvm": false
+  },
+  "native_probe_reproduced": true,
+  "files": {
+    "target/solver-native/triton-z3/src/libtriton/Release/triton.pyd": "339d6f54686fb6810435b8b470d473df52b9daf6d2d0415cff9f83d741df5930",
+    "target/solver-native/triton-z3/src/libtriton/Release/triton.dll": "339d6f54686fb6810435b8b470d473df52b9daf6d2d0415cff9f83d741df5930",
+    "target/solver-native/z3-4.13.3-x64-win/bin/libz3.dll": "3f64a5c3a9a05cc5217826c1090b87edce42e9b7153ca81f3ed2fcf068639bd3",
+    "target/solver-native/z3-4.13.3-x64-win/include/z3.h": "f36cf06ae2259a444c938269a6d866922737c795d1886405006ce7c960228314",
+    "target/solver-native/bitwuzla-shared/bitwuzla.dll": "316cad7bec495e841495c1b63eb200a2a512f76e330d734d796ccf87399366da",
+    "target/solver-native/Bitwuzla-Win64-x86_64-static/include/bitwuzla/c/bitwuzla.h": "07219302d8dfaa26158b18bf14f6e5b9746195edd012fc807ac696c83e82a46f",
+    "target/solver-native/probe/Release/solver_probe.exe": "b313869696defa81d278dee0a03346e0317c3e84964b4b43f073eb6d23b4a58a",
+    "target/solver-native/probe/Release/resource_probe.exe": "7e0c37de5d73fe33198f71f9d342b4944fe126c93db39f1d3f3dd60220e353e3"
+  }
+}

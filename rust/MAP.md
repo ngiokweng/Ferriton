@@ -1,5 +1,28 @@
 # Triton Rust port map
 
+## Current checkpoint: Complete Solver engine (ADR-140, 2026-11-27)
+
+The approved [Solver module](solver-plan.md) is delivered under ADR-140 and
+`codex-solver-2026-11-26`: safe Rust model/interface/engine ownership, both
+Z3 and Bitwuzla conversions and queries, and ARM Context/lifecycle/scoped
+callers. [Checkpoint](solver-unit/CHECKPOINT.md),
+[contracts/build](research/solver-contracts.md) and
+[validation](solver-integration/validation.json) retain the complete evidence.
+
+All 6,026 new cases match; Solver gate is 14/14, four shadow modes are clean,
+six retained gates pass, all four backend feature configurations pass,
+and workspace fmt/check/Clippy, 1,347 tests and Debug/Release builds pass.
+All 84 retained adapters match 338,191 cases; the final native/Rust replay
+matches 344,217 cases across 85 adapters with current source/DLL seals.
+The overall bridge benchmark is effectively similar (1.016x); warmed Z3
+simplification samples are 1.84x slower. Native libraries remain pinned
+dependencies; production has no Python/original Triton fallback.
+
+The separate both-enabled Windows oracle preserves the historical disabled
+oracle, source pins, recordings and receipts. Existing lifecycle/alias,
+LLVM, x86 and release-target boundaries remain. Whole-library migration is
+incomplete. This module claim is closed; no next module is claimed.
+
 ## Active delivery policy: Complete modules (ADR-137)
 
 Future migration units are complete source modules, including related APIs,
@@ -16,7 +39,7 @@ capability checkpoints and their measurements remain historical evidence.
 The custom-semantics lifecycle suggestion was integrated into the complete
 IR-builder module contract.
 
-## Current checkpoint: Complete ARM libc stubs (ADR-139)
+## Previous checkpoint: Complete ARM libc stubs (ADR-139)
 
 The complete ARM libc-stubs module is delivered under ADR-139 and
 `codex-libc-stubs-2026-11-26`. The binding-free ARM Context library exposes the

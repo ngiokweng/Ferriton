@@ -19,7 +19,8 @@ impl ArmContext {
         let cpu = if let Some(state) = self.state.take() {
             // Native overwrites raw engine pointers without deleting their graph owners.
             // Retain displaced owners safely so same-AST variable collisions stay observable.
-            self.retired_engines.push((state.symbolic, state.taint));
+            self.retired_engines
+                .push((state.symbolic, state.taint, state.solver));
             state.cpu
         } else {
             self.detached_cpu.take().ok_or(UNCONFIGURED)?

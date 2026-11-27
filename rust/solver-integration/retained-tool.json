@@ -1,0 +1,7 @@
+{
+  "executable": "rust/context-lea-integration/tool-target/debug/rust-anything.exe",
+  "executable_sha256": "42ff3cdc69f18f2b5f03776dd089681d229a5d7ed7a0e009742c8f36de576d8e",
+  "patch_sha256": "91f5511682d684a153f15ee7830ee27c5eabf75719cdbb37361754d8b68f8ba4",
+  "rustc": "rustc 1.100.0 (0ef1bc386 2026-11-09)",
+  "windows_linker_stack_bytes": 16777216
+}

@@ -1,0 +1,32 @@
+[
+  {
+    "name": "z3-4.13.3-x64-win.zip",
+    "url": "https://github.com/Z3Prover/z3/releases/download/z3-4.13.3/z3-4.13.3-x64-win.zip",
+    "sha256": "014e313f5aa414c48f36620a32eced705002fdc8c840ed8a1b51f186f0da0348"
+  },
+  {
+    "name": "bitwuzla-0.11.0.tar.gz",
+    "url": "https://codeload.github.com/bitwuzla/bitwuzla/tar.gz/refs/tags/0.11.0",
+    "sha256": "97d916f5d5fbc79a39ad3d3f95b4871de0fb20d001045289a414826873821d41"
+  },
+  {
+    "name": "Bitwuzla-Win64-x86_64-static.zip",
+    "url": "https://github.com/bitwuzla/bitwuzla/releases/download/0.11.0/Bitwuzla-Win64-x86_64-static.zip",
+    "sha256": "3a51850b4e055107e9eead3912c9ed7094a11eb6fcf041b0b19701f99b5e49a0"
+  },
+  {
+    "name": "w64devkit-x64-2.11.0.7z.exe",
+    "url": "https://github.com/skeeto/w64devkit/releases/download/v2.11.0/w64devkit-x64-2.11.0.7z.exe",
+    "sha256": "54c2bb9962e8a30c8270e34c5efc3d5fee579f53087fa7d435b95fbba2af7b2b"
+  },
+  {
+    "name": "mingw-w64-x86_64-gmp-6.3.0-2-any.pkg.tar.zst",
+    "url": "https://repo.msys2.org/mingw/mingw64/mingw-w64-x86_64-gmp-6.3.0-2-any.pkg.tar.zst",
+    "sha256": "8924433974c4add46cb46ea4f6ef283b5c5139d3f552375115b5580f855015cc"
+  },
+  {
+    "name": "mingw-w64-x86_64-mpfr-4.2.1-2-any.pkg.tar.zst",
+    "url": "https://repo.msys2.org/mingw/mingw64/mingw-w64-x86_64-mpfr-4.2.1-2-any.pkg.tar.zst",
+    "sha256": "27bde37ad759ebc46f9c6fd6f0deabd4432a60063545289fe5ead7936f9c26c9"
+  }
+]

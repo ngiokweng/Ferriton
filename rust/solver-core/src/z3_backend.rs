@@ -1,0 +1,622 @@
+//! Z3 queries and bidirectional conversion of the existing Ferriton graph.
+
+use crate::{Model, SolverInterface, SolverModel, SolverStatus, conversion::*};
+use ferriton_ast_foundation_core::{
+    AstContext, ComparisonOp, ContextHandle, LogicalOp, NodeHandle, NodeType, VariableHandle,
+    extract_nodes,
+};
+use ferriton_numeric_core::{BinaryOp, UnaryOp};
+use num_bigint::BigUint;
+use std::{collections::HashMap, str::FromStr, time::Instant};
+use z3::{
+    DeclKind, Params, PrepareSynchronized, SatResult, Solver, Sort,
+    ast::{Array, Ast, BV, Bool, Dynamic, Int, forall_const},
+};
+
+/// Z3 backend with per-instance fallback timeout and memory limit.
+#[derive(Default)]
+pub struct Z3Solver {
+    timeout: u32,
+    memory_limit: u32,
+}
+
+type RawModels = Vec<Vec<(String, BigUint)>>;
+
+// Copy only conversion metadata so the safe binding can create a fresh native context.
+// No Z3 object or shared Rc graph owner crosses its Send + Sync scope boundary.
+struct Snapshot {
+    id: usize,
+    kind: NodeType,
+    width: u32,
+    concrete: BigUint,
+    integer: Option<BigUint>,
+    text: Option<String>,
+    variable: Option<String>,
+    children: Vec<usize>,
+    reference: Option<usize>,
+}
+struct Graph {
+    root: usize,
+    nodes: Vec<Snapshot>,
+}
+impl Snapshot {
+    fn identity(&self) -> usize {
+        self.id
+    }
+    fn node_type(&self) -> NodeType {
+        self.kind
+    }
+    fn bitvector_size(&self) -> u32 {
+        self.width
+    }
+    fn evaluate(&self) -> BigUint {
+        self.concrete.clone()
+    }
+    fn integer_value(&self) -> Result<BigUint, String> {
+        self.integer
+            .clone()
+            .ok_or_else(|| "triton::ast::getInteger(): You must provide an INTEGER_NODE.".into())
+    }
+    fn string_value(&self) -> Result<String, String> {
+        self.text.clone().ok_or_else(|| "not a string node".into())
+    }
+}
+fn snapshot(root: &NodeHandle) -> Result<(Graph, HashMap<String, VariableHandle>), String> {
+    let mut variables = HashMap::new();
+    let mut nodes = Vec::new();
+    for node in extract_nodes(root, true, true)? {
+        let variable = node.symbolic_variable().map(|v| {
+            let name = v.borrow().get_name().to_string();
+            variables.insert(name.clone(), v);
+            name
+        });
+        nodes.push(Snapshot {
+            id: node.identity(),
+            kind: node.node_type(),
+            width: node.bitvector_size(),
+            concrete: node.evaluate(),
+            integer: node.integer_value().ok(),
+            text: node.string_value().ok(),
+            variable,
+            children: children(&node)?.iter().map(NodeHandle::identity).collect(),
+            reference: if node.node_type() == NodeType::Reference {
+                Some(referenced_root(&node)?.identity())
+            } else {
+                None
+            },
+        });
+    }
+    Ok((
+        Graph {
+            root: root.identity(),
+            nodes,
+        },
+        variables,
+    ))
+}
+
+fn bv(value: &BigUint, size: u32) -> Result<BV, String> {
+    BV::from_str(size, &value.to_string()).ok_or_else(|| "invalid bitvector numeral".into())
+}
+
+fn convert_graph(graph: &Graph, evaluate: bool) -> Result<Dynamic, String> {
+    let mut results: HashMap<usize, Dynamic> = HashMap::new();
+    let mut symbols: HashMap<String, usize> = HashMap::new();
+    let lookup: HashMap<usize, &Snapshot> = graph.nodes.iter().map(|n| (n.id, n)).collect();
+    for node in &graph.nodes {
+        let nodes: Vec<&Snapshot> = node
+            .children
+            .iter()
+            .map(|id| {
+                lookup
+                    .get(id)
+                    .copied()
+                    .ok_or_else(|| "missing snapshot child".to_string())
+            })
+            .collect::<Result<_, _>>()?;
+        let c: Vec<Dynamic> = nodes
+            .iter()
+            .map(|n| {
+                results
+                    .get(&n.identity())
+                    .cloned()
+                    .ok_or_else(|| "solver conversion: missing child".into())
+            })
+            .collect::<Result<_, String>>()?;
+        let b = |i: usize| {
+            c.get(i)
+                .and_then(Dynamic::as_bv)
+                .ok_or_else(|| "Z3: expected bitvector".to_string())
+        };
+        let l = |i: usize| {
+            c.get(i)
+                .and_then(Dynamic::as_bool)
+                .ok_or_else(|| "Z3: expected logical node".to_string())
+        };
+        let a = |i: usize| {
+            c.get(i)
+                .and_then(Dynamic::as_array)
+                .ok_or_else(|| "Z3: expected array".to_string())
+        };
+        let i = |index: usize| -> Result<u32, String> {
+            Ok(nodes[index]
+                .integer_value()?
+                .iter_u32_digits()
+                .next()
+                .unwrap_or(0))
+        };
+        let term: Dynamic = match node.node_type() {
+            NodeType::Integer => Int::from_str(&node.integer_value()?.to_string())
+                .map_err(|_| "invalid integer numeral")?
+                .into(),
+            NodeType::BitVector => bv(&nodes[0].integer_value()?, i(1)?)?.into(),
+            NodeType::Variable => {
+                let name = node.variable.clone().ok_or("missing symbolic variable")?;
+                if evaluate {
+                    bv(&node.evaluate(), node.bitvector_size())?.into()
+                } else {
+                    BV::new_const(name, node.bitvector_size()).into()
+                }
+            }
+            NodeType::Array => {
+                Array::const_array(&Sort::bitvector(i(0)?), &BV::from_u64(0, 8)).into()
+            }
+            NodeType::Bswap => {
+                let width = node.bitvector_size();
+                let mask = BV::from_u64(255, width);
+                let shift = BV::from_u64(8, width);
+                let mut out = b(0)?.bvand(&mask);
+                for index in (8..width).step_by(8) {
+                    out = out
+                        .bvshl(&shift)
+                        .bvor(b(0)?.bvlshr(BV::from_u64(index.into(), width)).bvand(&mask));
+                }
+                out.into()
+            }
+            NodeType::Add => b(0)?.bvadd(b(1)?).into(),
+            NodeType::And => b(0)?.bvand(b(1)?).into(),
+            NodeType::Ashr => b(0)?.bvashr(b(1)?).into(),
+            NodeType::Lshr => b(0)?.bvlshr(b(1)?).into(),
+            NodeType::Mul => b(0)?.bvmul(b(1)?).into(),
+            NodeType::Nand => b(0)?.bvnand(b(1)?).into(),
+            NodeType::Neg => b(0)?.bvneg().into(),
+            NodeType::Nor => b(0)?.bvnor(b(1)?).into(),
+            NodeType::Not => b(0)?.bvnot().into(),
+            NodeType::Or => b(0)?.bvor(b(1)?).into(),
+            NodeType::Rol => b(0)?
+                .bvrotl(BV::from_u64(i(1)?.into(), node.bitvector_size()))
+                .into(),
+            NodeType::Ror => b(0)?
+                .bvrotr(BV::from_u64(i(1)?.into(), node.bitvector_size()))
+                .into(),
+            NodeType::Sdiv => b(0)?.bvsdiv(b(1)?).into(),
+            NodeType::Sge => b(0)?.bvsge(b(1)?).into(),
+            NodeType::Sgt => b(0)?.bvsgt(b(1)?).into(),
+            NodeType::Shl => b(0)?.bvshl(b(1)?).into(),
+            NodeType::Sle => b(0)?.bvsle(b(1)?).into(),
+            NodeType::Slt => b(0)?.bvslt(b(1)?).into(),
+            NodeType::Smod => b(0)?.bvsmod(b(1)?).into(),
+            NodeType::Srem => b(0)?.bvsrem(b(1)?).into(),
+            NodeType::Sub => b(0)?.bvsub(b(1)?).into(),
+            NodeType::Udiv => b(0)?.bvudiv(b(1)?).into(),
+            NodeType::Uge => b(0)?.bvuge(b(1)?).into(),
+            NodeType::Ugt => b(0)?.bvugt(b(1)?).into(),
+            NodeType::Ule => b(0)?.bvule(b(1)?).into(),
+            NodeType::Ult => b(0)?.bvult(b(1)?).into(),
+            NodeType::Urem => b(0)?.bvurem(b(1)?).into(),
+            NodeType::Xnor => b(0)?.bvxnor(b(1)?).into(),
+            NodeType::Xor => b(0)?.bvxor(b(1)?).into(),
+            NodeType::Concat => {
+                let mut out = b(0)?;
+                for idx in 1..c.len() {
+                    out = out.concat(b(idx)?);
+                }
+                out.into()
+            }
+            NodeType::Distinct => Dynamic::distinct(&[&c[0], &c[1]]).into(),
+            NodeType::Equal => c[0].eq(&c[1]).into(),
+            NodeType::Extract => b(2)?.extract(i(0)?, i(1)?).into(),
+            NodeType::Forall => {
+                if evaluate {
+                    return Err("Z3Solver::evaluate(): invalid argument".into());
+                }
+                let bounds: Vec<&dyn Ast> =
+                    c[..c.len() - 1].iter().map(|n| n as &dyn Ast).collect();
+                forall_const(&bounds, &[], &l(c.len() - 1)?).into()
+            }
+            NodeType::Iff => l(0)?.iff(l(1)?).into(),
+            NodeType::Ite => l(0)?.ite(&c[1], &c[2]),
+            NodeType::Land | NodeType::Lor | NodeType::Lxor => {
+                let mut out = l(0)?;
+                for idx in 1..c.len() {
+                    out = match node.node_type() {
+                        NodeType::Land => Bool::and(&[out, l(idx)?]),
+                        NodeType::Lor => Bool::or(&[out, l(idx)?]),
+                        _ => out.xor(l(idx)?),
+                    };
+                }
+                out.into()
+            }
+            NodeType::Lnot => l(0)?.not().into(),
+            NodeType::Let => {
+                symbols.insert(nodes[0].string_value()?, nodes[1].identity());
+                c[2].clone()
+            }
+            NodeType::Reference => results
+                .get(&node.reference.ok_or("missing referenced root")?)
+                .cloned()
+                .ok_or("missing referenced solver term")?,
+            NodeType::String => {
+                let key = symbols
+                    .get(&node.string_value()?)
+                    .ok_or("TritonToZ3::do_convert(): [STRING_NODE] Symbols not found.")?;
+                results
+                    .get(key)
+                    .cloned()
+                    .ok_or("missing bound solver term")?
+            }
+            NodeType::Select => a(0)?.select(&c[1]),
+            NodeType::Store => a(0)?.store(&c[1], &c[2]).into(),
+            NodeType::Sx => b(1)?.sign_ext(i(0)?).into(),
+            NodeType::Zx => b(1)?.zero_ext(i(0)?).into(),
+            _ => return Err("TritonToZ3::do_convert(): Invalid kind of node.".into()),
+        };
+        results.entry(node.identity()).or_insert(term);
+    }
+    results
+        .remove(&graph.root)
+        .ok_or_else(|| "missing root solver term".into())
+}
+
+fn status(solver: &Solver, result: SatResult) -> SolverStatus {
+    match result {
+        SatResult::Sat => SolverStatus::Sat,
+        SatResult::Unsat => SolverStatus::Unsat,
+        SatResult::Unknown => match solver.get_reason_unknown().as_deref() {
+            Some("timeout") => SolverStatus::Timeout,
+            Some("max. memory exceeded") => SolverStatus::OutOfMemory,
+            _ => SolverStatus::Unknown,
+        },
+    }
+}
+
+impl Z3Solver {
+    fn solver(&self, root: &Dynamic, timeout: u32) -> Result<Solver, String> {
+        let solver = Solver::new();
+        solver.assert(root.as_bool().ok_or("Z3: expected logical node")?);
+        let mut parameters = Params::new();
+        let timeout = if timeout != 0 { timeout } else { self.timeout };
+        if timeout != 0 {
+            parameters.set_u32(":timeout", timeout);
+        }
+        if self.memory_limit != 0 {
+            parameters.set_u32(":max_memory", self.memory_limit);
+        }
+        solver.set_params(&parameters).map_err(|e| e.to_string())?;
+        Ok(solver)
+    }
+
+    /// Concretize shared variables and evaluate with Z3, returning an unsigned 512-bit value.
+    pub fn evaluate(&self, node: Option<&NodeHandle>) -> Result<BigUint, String> {
+        let node = node.ok_or("Z3Solver::simplify(): node cannot be null.")?;
+        let (graph, _) = snapshot(node)?;
+        z3::with_z3_config(&z3::Config::new(), || {
+            let expression = convert_graph(&graph, true)?.simplify();
+            if let Some(logical) = expression.as_bool() {
+                return Ok(BigUint::from(logical.as_bool() == Some(true)));
+            }
+            // Native uint512 parsing of Z3's non-numeral array sentinel yields zero.
+            if expression.as_array().is_some() {
+                return Ok(0u8.into());
+            }
+            decimal(&expression.to_string())
+                .map_err(|_| "Z3Solver::evaluate(): invalid argument".into())
+        })
+    }
+
+    fn query(
+        &self,
+        graph: &Graph,
+        mut limit: u32,
+        timeout: u32,
+    ) -> Result<(RawModels, SolverStatus, u32), String> {
+        z3::with_z3_config(&z3::Config::new(), || {
+            let root = convert_graph(graph, false)?;
+            let solver = self.solver(&root, timeout)?;
+            let start = Instant::now();
+            let mut result = solver.check();
+            let first_status = status(&solver, result);
+            let mut models = Vec::new();
+            while result == SatResult::Sat && limit >= 1 {
+                let model = solver
+                    .get_model()
+                    .ok_or("Z3Solver::getModels(): model unavailable")?;
+                let mut entries = Vec::new();
+                let mut blocked = Vec::new();
+                for declaration in &model {
+                    let name = declaration.name();
+                    let term = declaration
+                        .apply(&[])
+                        .as_bv()
+                        .ok_or("Z3Solver::getModels(): invalid argument")?;
+                    let value = model
+                        .get_const_interp(&term)
+                        .ok_or("Z3Solver::getModels(): value unavailable")?;
+                    entries.push((name, decimal(&value.to_string())?));
+                    blocked.push(BV::distinct(&[&term, &value]));
+                }
+                if entries.is_empty() {
+                    break;
+                }
+                models.push(entries);
+                limit -= 1;
+                if limit != 0 {
+                    if !blocked.is_empty() {
+                        solver.assert(Bool::or(&blocked));
+                    }
+                    result = solver.check();
+                }
+            }
+            Ok((models, first_status, start.elapsed().as_millis() as u32))
+        })
+    }
+
+    /// Simplify symbolic terms and reconstruct the result within the original graph context.
+    pub fn simplify(&self, node: Option<&NodeHandle>) -> Result<NodeHandle, String> {
+        let node = node.ok_or("Z3Solver::simplify(): node cannot be null.")?;
+        let (graph, _) = snapshot(node)?;
+        let simplified = z3::with_z3_config(&z3::Config::new(), || {
+            Ok::<_, String>(convert_graph(&graph, false)?.simplify().synchronized())
+        })?;
+        reverse(&simplified.recover(), &node.context())
+    }
+}
+
+impl SolverInterface for Z3Solver {
+    fn name(&self) -> &str {
+        "z3"
+    }
+    fn set_timeout(&mut self, milliseconds: u32) {
+        self.timeout = milliseconds;
+    }
+    fn set_memory_limit(&mut self, megabytes: u32) {
+        self.memory_limit = megabytes;
+    }
+    fn get_model(
+        &self,
+        node: Option<&NodeHandle>,
+        st: Option<&mut SolverStatus>,
+        timeout: u32,
+        time: Option<&mut u32>,
+    ) -> Result<Model, String> {
+        Ok(self
+            .get_models(node, 1, st, timeout, time)?
+            .into_iter()
+            .next()
+            .unwrap_or_default())
+    }
+    fn get_models(
+        &self,
+        node: Option<&NodeHandle>,
+        limit: u32,
+        st: Option<&mut SolverStatus>,
+        timeout: u32,
+        time: Option<&mut u32>,
+    ) -> Result<Vec<Model>, String> {
+        let mut node = node
+            .ok_or("Z3Solver::getModels(): node cannot be null.")?
+            .clone();
+        if node.node_type() == NodeType::Assert {
+            node = children(&node)?[0].clone();
+        }
+        if !node.is_logical() {
+            return Err("Z3Solver::getModels(): Must be a logical node.".into());
+        }
+        let (graph, variables) = snapshot(&node)?;
+        let (raw, first_status, elapsed) = self.query(&graph, limit, timeout)?;
+        if let Some(st) = st {
+            *st = first_status;
+        }
+        if let Some(time) = time {
+            *time = elapsed;
+        }
+        raw.into_iter()
+            .map(|entries| {
+                entries
+                    .into_iter()
+                    .map(|(name, value)| {
+                        let variable = variables
+                            .get(&name)
+                            .ok_or("Z3Solver::getModels(): variable unavailable")?;
+                        let entry = SolverModel::new(variable.clone(), value);
+                        Ok((entry.id()?, entry))
+                    })
+                    .collect()
+            })
+            .collect()
+    }
+
+    fn is_sat(
+        &self,
+        node: Option<&NodeHandle>,
+        st: Option<&mut SolverStatus>,
+        timeout: u32,
+        time: Option<&mut u32>,
+    ) -> Result<bool, String> {
+        let node = node.ok_or("Z3Solver::isSat(): node cannot be null.")?;
+        if !node.is_logical() {
+            return Err("Z3Solver::isSat(): Must be a logical node.".into());
+        }
+        let (graph, _) = snapshot(node)?;
+        let (_, first_status, elapsed) = self.query(&graph, 0, timeout)?;
+        if let Some(time) = time {
+            *time = elapsed;
+        }
+        if let Some(st) = st {
+            *st = first_status;
+        }
+        Ok(first_status == SolverStatus::Sat)
+    }
+}
+
+// The safe binding omits indexed declaration parameters. Read their documented SMT-LIB
+// representation, limiting parsing to the numeric head; never parse or rebuild operands.
+fn indices(expression: &Dynamic) -> Vec<u32> {
+    expression
+        .to_string()
+        .split(')')
+        .next()
+        .unwrap_or("")
+        .split_whitespace()
+        .filter_map(|s| s.parse().ok())
+        .collect()
+}
+
+fn reverse(expression: &Dynamic, context: &ContextHandle) -> Result<NodeHandle, String> {
+    if expression.kind() == z3::AstKind::Quantifier {
+        return Err("Z3ToTriton::visit(): Quantifier not supported yet.".into());
+    }
+    if !expression.is_app() {
+        return Err("Z3ToTriton::visit(): At this moment only application are supported.".into());
+    }
+    let declaration = expression.decl();
+    let kind = declaration.kind();
+    let child = |i| {
+        expression
+            .nth_child(i)
+            .ok_or_else(|| "missing Z3 child".to_string())
+    };
+    let n = |i| reverse(&child(i)?, context);
+    let binary = match kind {
+        DeclKind::Badd => Some(BinaryOp::Add),
+        DeclKind::Bsub => Some(BinaryOp::Sub),
+        DeclKind::Bmul => Some(BinaryOp::Mul),
+        DeclKind::Bsdiv | DeclKind::BsdivI => Some(BinaryOp::Sdiv),
+        DeclKind::Budiv | DeclKind::BudivI => Some(BinaryOp::Udiv),
+        DeclKind::Bsrem | DeclKind::BsremI => Some(BinaryOp::Srem),
+        DeclKind::Burem | DeclKind::BuremI => Some(BinaryOp::Urem),
+        DeclKind::Bsmod | DeclKind::BsmodI => Some(BinaryOp::Smod),
+        DeclKind::Band => Some(BinaryOp::And),
+        DeclKind::Bor => Some(BinaryOp::Or),
+        DeclKind::Bxor => Some(BinaryOp::Xor),
+        DeclKind::Bnand => Some(BinaryOp::Nand),
+        DeclKind::Bnor => Some(BinaryOp::Nor),
+        DeclKind::Bxnor => Some(BinaryOp::Xnor),
+        DeclKind::Bshl => Some(BinaryOp::Shl),
+        DeclKind::Blshr => Some(BinaryOp::Lshr),
+        DeclKind::Bashr => Some(BinaryOp::Ashr),
+        _ => None,
+    };
+    if let Some(operation) = binary {
+        let mut node = AstContext::binary(context, operation, &n(0)?, &n(1)?)?;
+        for i in 2..expression.num_children() {
+            node = AstContext::binary(context, operation, &node, &n(i)?)?;
+        }
+        return Ok(node);
+    }
+    let comparison = match kind {
+        DeclKind::Eq => Some(ComparisonOp::Equal),
+        DeclKind::Distinct => Some(ComparisonOp::Distinct),
+        DeclKind::Uleq => Some(ComparisonOp::Ule),
+        DeclKind::Sleq => Some(ComparisonOp::Sle),
+        DeclKind::Ugeq => Some(ComparisonOp::Uge),
+        DeclKind::Sgeq => Some(ComparisonOp::Sge),
+        DeclKind::Ult => Some(ComparisonOp::Ult),
+        DeclKind::Slt => Some(ComparisonOp::Slt),
+        DeclKind::Ugt => Some(ComparisonOp::Ugt),
+        DeclKind::Sgt => Some(ComparisonOp::Sgt),
+        _ => None,
+    };
+    if let Some(operation) = comparison {
+        let mut node = AstContext::comparison(context, operation, &n(0)?, &n(1)?)?;
+        for i in 2..expression.num_children() {
+            node = AstContext::comparison(context, operation, &node, &n(i)?)?;
+        }
+        return Ok(node);
+    }
+    match kind {
+        DeclKind::Bnum => AstContext::bitvector(
+            context,
+            decimal(&expression.to_string())?,
+            expression
+                .as_bv()
+                .ok_or("missing bitvector sort")?
+                .get_size(),
+        ),
+        DeclKind::True | DeclKind::False => AstContext::equal(
+            context,
+            &AstContext::bitvector(context, 1u8.into(), 1)?,
+            &AstContext::bitvector(context, u8::from(kind == DeclKind::True).into(), 1)?,
+        ),
+        DeclKind::Uninterpreted => {
+            let existing = context.borrow().variable_node(&declaration.name())?;
+            Ok(existing.unwrap_or_else(|| AstContext::string(context, declaration.name())))
+        }
+        DeclKind::Bneg | DeclKind::Bnot => AstContext::unary(
+            context,
+            if kind == DeclKind::Bneg {
+                UnaryOp::Neg
+            } else {
+                UnaryOp::Not
+            },
+            &n(0)?,
+        ),
+        DeclKind::Iff => AstContext::iff(context, &n(0)?, &n(1)?),
+        DeclKind::Ite => AstContext::ite(context, &n(0)?, &n(1)?, &n(2)?),
+        DeclKind::Not => AstContext::lnot(context, &n(0)?),
+        DeclKind::And | DeclKind::Or | DeclKind::Xor | DeclKind::Concat => {
+            let nodes: Vec<_> = (0..expression.num_children())
+                .map(n)
+                .collect::<Result<_, _>>()?;
+            if kind == DeclKind::Concat {
+                AstContext::concat_many(context, &nodes)
+            } else {
+                AstContext::logical_many(
+                    context,
+                    match kind {
+                        DeclKind::And => LogicalOp::And,
+                        DeclKind::Or => LogicalOp::Or,
+                        _ => LogicalOp::Xor,
+                    },
+                    &nodes,
+                )
+            }
+        }
+        DeclKind::SignExt
+        | DeclKind::ZeroExt
+        | DeclKind::Extract
+        | DeclKind::RotateLeft
+        | DeclKind::RotateRight => {
+            let parameters = indices(expression);
+            let first = *parameters.first().ok_or("missing Z3 indexed parameter")?;
+            let node = n(0)?;
+            match kind {
+                DeclKind::SignExt => AstContext::sx(context, first, &node),
+                DeclKind::ZeroExt => AstContext::zx(context, first, &node),
+                DeclKind::Extract => AstContext::extract(
+                    context,
+                    first,
+                    *parameters.get(1).ok_or("missing extract low index")?,
+                    &node,
+                ),
+                DeclKind::RotateLeft => AstContext::bvrol(context, &node, first),
+                _ => AstContext::bvror(context, &node, first),
+            }
+        }
+        DeclKind::Select => AstContext::select_node(context, &n(0)?, &n(1)?),
+        DeclKind::Store => AstContext::store_node(context, &n(0)?, &n(1)?, &n(2)?),
+        DeclKind::ConstArray => {
+            let index = expression
+                .get_sort()
+                .to_string()
+                .split_whitespace()
+                .find_map(|s| s.trim_end_matches(')').parse::<u32>().ok())
+                .ok_or("missing array index size")?;
+            Ok(AstContext::array(context, index))
+        }
+        _ => Err(format!(
+            "Z3ToTriton::visit(): '{}' AST node not supported yet",
+            declaration.name()
+        )),
+    }
+}

@@ -9,6 +9,7 @@ mod execution;
 mod explicit_callbacks;
 mod ir_builder;
 mod simplification;
+mod solver;
 mod sparse_memory;
 mod symbolic_assignment;
 mod taint;
@@ -31,6 +32,9 @@ use ferriton_ast_foundation_core::{
     VariableHandle, simplify_ast_with,
 };
 use ferriton_modes_core::{Mode, Modes};
+pub use ferriton_solver_core::{
+    Model, SolverEngine, SolverInterface, SolverKind, SolverModel, SolverStatus,
+};
 use num_bigint::BigUint;
 
 const UNCONFIGURED: &str = "Context::checkArchitecture(): You must define an architecture.";
@@ -211,6 +215,7 @@ struct Configured {
     cpu: Cpu,
     symbolic: SymbolicRegistry,
     taint: TaintEngine,
+    solver: SolverEngine,
     aarch64_fault: NopFault,
 }
 
@@ -218,7 +223,7 @@ struct Configured {
 pub struct ArmContext {
     state: Option<Configured>,
     detached_cpu: Option<Cpu>,
-    retired_engines: Vec<(SymbolicRegistry, TaintEngine)>,
+    retired_engines: Vec<(SymbolicRegistry, TaintEngine, SolverEngine)>,
     modes: Rc<RefCell<Modes>>,
     ast: ContextHandle,
     callbacks: Callbacks,
@@ -577,6 +582,7 @@ impl ArmContext {
             cpu,
             symbolic,
             taint,
+            solver: SolverEngine::new(),
             aarch64_fault: NopFault::NoFault,
         });
     }

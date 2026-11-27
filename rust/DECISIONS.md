@@ -6,7 +6,7 @@ Active migration cadence:
 Earlier per-API and smaller capability checkpoints are historical where
 superseded by ADR-137; behavior contracts still apply.
 
-Latest completed module: [ARM libc stubs / ADR-139](libc-stubs-unit/CHECKPOINT.md).
+Latest completed module: [Solver engine / ADR-140](solver-unit/CHECKPOINT.md).
 
 ## ADR-001: Rust library and architecture scope
 
@@ -6798,3 +6798,52 @@ release-target boundaries remain; whole-library migration is incomplete.
 This complete-module claim is closed; no next module is claimed.
 
 Consequences: Continue with complete modules under ADR-137.
+
+## ADR-140: Port the complete Solver module with both native SMT backends
+
+Status: complete (2026-11-27).
+
+Context: The user invoked rust-anything to migrate Solver and approved the
+complete module plan on 2026-11-26. The retained oracle has all SMT backends
+disabled, requiring a separate both-enabled reference before implementation.
+
+Decision: Deliver safe Rust engine/model/interface ownership, custom backends,
+Z3 and Bitwuzla conversions and queries, resource/evaluation/simplification
+behavior and ARM Context/lifecycle/scoped callers together. Reuse the existing
+shared graph and symbolic variables. Keep native Z3 4.13.3 and Bitwuzla 0.11.0
+through maintained safe bindings; enable z3-sys bindgen with the matching header
+to avoid its newer default enum set. Production features default off and select
+Z3 first when both are enabled. No Python or original Triton fallback is present.
+
+The entire approved [inventory](solver-plan.md) is complete.
+[Checkpoint](solver-unit/CHECKPOINT.md),
+[contracts/build](research/solver-contracts.md) and
+[validation](solver-integration/validation.json) retain the source-bound evidence:
+6,026/6,026 new cases; Solver gate 14/14; four clean shadow modes; all four feature
+configurations; six affected retained gates; workspace fmt/check/Clippy,
+1,347 tests and Debug/Release builds. All 84 retained adapters match 338,191
+cases against native and Rust; the final 85-adapter replay totals 344,217.
+The 9,922-file baseline, initial 5,046-case prefix, original source/oracle,
+historical recordings/receipts and old lockfile dependency versions are preserved.
+
+The complete-fixture bridge benchmark is 3.398 ms native versus 3.345 ms Rust
+(1.016x), effectively similar. Warmed operation samples expose a Z3 simplify
+slowdown: 3.360 ms native versus 6.166 ms Rust, 0.545x or 1.84x slower.
+This limitation is disclosed; no application-speed or source-activation claim
+is made. Other sampled operations measure 1.03–1.45x. Native resource probes,
+custom ownership tests and real ARM32/Thumb/AArch64 model application support
+the source inventory beyond the Python observation seam.
+
+Solver's isolated rust-anything 5.0.0 gate requires executed original raise-line
+coverage plus an exact recorded return for caught errors. The source/recording
+is unchanged; negative probe tests reject false coverage. Retained gates use
+their existing audited 3.3 runner to honor fingerprinted native size_sources
+and the unchanged size budget. All gate checks remain active. Runner-only
+repeatability/tool-selection repairs preserve each successful verifier version.
+No expected output, tolerance, known difference or historical receipt is changed.
+
+Consequences: Close claim `codex-solver-2026-11-26`. Native dependencies and
+Windows-only validation are explicit. ADR-134's leaked-owner lifetime after
+Context destruction and existing alias/ISA boundaries remain; LLVM, x86 execution,
+new release targets and whole-library migration are not completed by this module.
+No next module is claimed; continue with complete modules under ADR-137.
