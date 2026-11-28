@@ -9,7 +9,7 @@ use ferriton_numeric_core::{BinaryOp, UnaryOp};
 use num_bigint::BigUint;
 use std::{collections::HashMap, str::FromStr, time::Instant};
 use z3::{
-    DeclKind, Params, PrepareSynchronized, SatResult, Solver, Sort,
+    DeclKind, Params, SatResult, Solver, Sort,
     ast::{Array, Ast, BV, Bool, Dynamic, Int, forall_const},
 };
 
@@ -526,10 +526,12 @@ impl Z3Solver {
     pub fn simplify(&self, node: Option<&NodeHandle>) -> Result<NodeHandle, String> {
         let node = node.ok_or("Z3Solver::simplify(): node cannot be null.")?;
         let (graph, _) = snapshot(node)?;
-        let simplified = z3::with_z3_config(&z3::Config::new(), || {
-            Ok::<_, String>(convert_graph(&graph, false)?.simplify().synchronized())
-        })?;
-        reverse(&simplified.recover(), &node.context())
+        // This operation retains no backend terms or conversion cache. Keep its
+        // conversion, simplification and reconstruction in the current context,
+        // as the public converters do, instead of translating the result into a
+        // second context. Query-only limits remain on the fresh solver context.
+        let simplified = convert_graph(&graph, false)?.simplify();
+        reverse(&simplified, &node.context())
     }
 }
 

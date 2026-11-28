@@ -1,0 +1,56 @@
+{
+  "passed": false,
+  "source_pin_sha256": "05601a950507f9ccbbdc756e2a08bd7c664ae21bb2367a9876228be8438d0167",
+  "gates": {
+    "aarch64": {
+      "passed": true,
+      "strict_gate_passed": false,
+      "accounting_reviewed": true,
+      "checks": 14,
+      "cases": 201,
+      "elapsed_seconds": 15.42233269999997,
+      "tool_sha256": "e9eda248b8ba479542a4212142f2f44e932b3674cbdb90e662bb5017727026b7",
+      "source_pin_sha256": "05601a950507f9ccbbdc756e2a08bd7c664ae21bb2367a9876228be8438d0167",
+      "unchanged_cases_sha256": "d9d5c1209fa791eaf4efc9732103022d47c0547a511612852fe5d09fd8f0b3a2",
+      "original_cases_sha256": "d9d5c1209fa791eaf4efc9732103022d47c0547a511612852fe5d09fd8f0b3a2"
+    },
+    "solver": {
+      "passed": true,
+      "strict_gate_passed": false,
+      "accounting_reviewed": true,
+      "checks": 14,
+      "cases": 6026,
+      "elapsed_seconds": 22.947677399999975,
+      "tool_sha256": "e9eda248b8ba479542a4212142f2f44e932b3674cbdb90e662bb5017727026b7",
+      "source_pin_sha256": "05601a950507f9ccbbdc756e2a08bd7c664ae21bb2367a9876228be8438d0167",
+      "unchanged_cases_sha256": "d5bce604a9d64f65677e824338d2d295747b4912d5529900a0935379ab079fcc",
+      "original_cases_sha256": "d5bce604a9d64f65677e824338d2d295747b4912d5529900a0935379ab079fcc"
+    },
+    "synthesis": {
+      "passed": true,
+      "strict_gate_passed": true,
+      "accounting_reviewed": false,
+      "checks": 14,
+      "cases": 1068,
+      "elapsed_seconds": 34.30768160000025,
+      "tool_sha256": "e9eda248b8ba479542a4212142f2f44e932b3674cbdb90e662bb5017727026b7",
+      "source_pin_sha256": "05601a950507f9ccbbdc756e2a08bd7c664ae21bb2367a9876228be8438d0167",
+      "unchanged_cases_sha256": "267826ec50870bb803d63b30e1f441e98617227c5f3788a088dfb0071431ea18",
+      "original_cases_sha256": "267826ec50870bb803d63b30e1f441e98617227c5f3788a088dfb0071431ea18"
+    },
+    "libc-stubs": {
+      "passed": true,
+      "strict_gate_passed": true,
+      "accounting_reviewed": false,
+      "checks": 14,
+      "cases": 958,
+      "elapsed_seconds": 24.677343300000302,
+      "tool_sha256": "e9eda248b8ba479542a4212142f2f44e932b3674cbdb90e662bb5017727026b7",
+      "source_pin_sha256": "05601a950507f9ccbbdc756e2a08bd7c664ae21bb2367a9876228be8438d0167",
+      "unchanged_cases_sha256": "09d2d40a28d0f7221f7f909d9771d1861130fa2dab2968b0a0093aba153e3bb8",
+      "original_cases_sha256": "09d2d40a28d0f7221f7f909d9771d1861130fa2dab2968b0a0093aba153e3bb8"
+    }
+  },
+  "native_source_root": "D:\\Github\\Triton",
+  "staging": "D:\\Github\\Ferriton\\target\\migration-audit-r11-r13\\affected-gates"
+}

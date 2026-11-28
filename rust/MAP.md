@@ -1,5 +1,14 @@
 # Triton Rust port map
 
+## Latest checkpoint: Migration audit R11–R13 (2026-11-28)
+
+Claim `codex-migration-audit-r11-r13-2026-11-28` is complete. R11 executed all
+79 libc symbols, R12's complete 11-row performance suite is at least native
+speed, and R13's unified Rust source SDK passed isolated installation and all
+backend feature checks. The source-bound result is [validation.json](migration-audit-r11-r13/validation.json); initial receipts remain historical under
+`migration-audit-r11-r13/rounds/initial`. Current reference checkout is
+`D:\Github\Triton`; R14/R15 remain outside this claim.
+
 ## Latest checkpoint: Migration audit R04–R10 (ADR-145, 2026-11-27)
 
 The authorized [audit wave](migration-audit-r4-r10-plan.md) is complete. Claim

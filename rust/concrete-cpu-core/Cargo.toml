@@ -14,10 +14,10 @@ default = []
 verification = []
 
 [dependencies]
-ferriton-aarch64-core = { path = "../aarch64-core" }
-ferriton-arm32-core = { path = "../arm32-core" }
-ferriton-architecture-values-core = { path = "../architecture-values-core" }
-ferriton-arm-operands-core = { path = "../arm-operands-core" }
+ferriton-aarch64-core = { version = "0.1.0", path = "../aarch64-core" }
+ferriton-arm32-core = { version = "0.1.0", path = "../arm32-core" }
+ferriton-architecture-values-core = { version = "0.1.0", path = "../architecture-values-core" }
+ferriton-arm-operands-core = { version = "0.1.0", path = "../arm-operands-core" }
 num-bigint = "0.4"
 serde_json = "1"
 serde = { version = "1", features = ["derive"] }

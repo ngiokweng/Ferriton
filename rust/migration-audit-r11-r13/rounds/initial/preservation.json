@@ -1,0 +1,18 @@
+{
+  "validation.json": "88775ac632d8d8333c44d01b16deaa6616176cea740d891eee39e2546ee06ad6",
+  "sdk-installation.json": "2da43d02dc95810d106d3bab727b0fbd6a215569645a658ced3dc9eecd3d353f",
+  "performance-validation.json": "232911e329ba91b6b7c6929ee355c5a7245bf69134b22b7c5d5b0efedb8719b7",
+  "PERFORMANCE.md": "43398f06b57007c2cd515881afabf2e38011f4f43e8c9c7d8d14bc401c403441",
+  "workspace/acceptance.json": "07a36d8a31a3da31b4a494b3239fa8ccc68434f557ddf54e1ad1ceb7f27fea90",
+  "environment/feature-matrix.json": "cfefa1f5a9f047b98bbd56592aee5acfbc57022a68598dca152c8afd75e68a94",
+  "verify.py": "89b2e2450046ee63717f7e8b178edbc317cecc33577fbb6c6cdea10237ff5cfa",
+  "check_workspace.py": "025cdb6d9bb1c38915bc541578634e4f92255fdcf5ae646945978e16cf267057",
+  "environment/feature_matrix.py": "7f638a5551479c5bc6dfe9f7cdcee650a0876d338b43e6f5f0648f58be2ac93a",
+  "performance.py": "c12cbfcd197838864a60a03d1066f848c0765858b4645f476fcda989112099d9",
+  "performance-summary.py": "ff1633bcb1ef541051016bff0e2f3787f6a32a282ba9fedfc8a79eb190965f14",
+  "performance-run-all.py": "4f3a6ccd83a8044d9e880f6f245c665a87710c012c5fa83dc57b35453a5c4a0c",
+  "sdk_archive": {
+    "path": "target/distribution/rounds/initial/ferriton-0.1.0-sdk.zip",
+    "sha256": "d8313ab29d2872b551afa9cca8a0967394e6e07b63f53c4d6b3032a2720cfe43"
+  }
+}

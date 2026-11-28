@@ -1,4 +1,5 @@
 use ferriton_aarch64_core::{Aarch64Cpu, Register as Aarch64Register};
+use ferriton_architecture_values_core::MemoryState;
 use ferriton_arm32_core::{Arm32Cpu, Register as Arm32Register};
 use num_bigint::BigUint;
 use serde_json::{json, Value};
@@ -113,6 +114,43 @@ fn both_cpus_keep_independent_wrapping_memory_and_exclusive_tags() {
     arm.set_memory_exclusive_tag(0, 1, false);
     assert!(!arm.is_memory_exclusive(0, 1));
     assert!(a64.is_memory_exclusive(0, 1));
+}
+
+#[test]
+fn callback_free_bulk_memory_keeps_sparse_membership_overwrites_and_wrapping() {
+    let mut cpu = Aarch64Cpu::new();
+    let image: Vec<u8> = (0..79_935).map(|i| (i % 251) as u8).collect();
+    cpu.write_concrete_memory_area(0x4000, &image);
+    assert_eq!(cpu.read_concrete_memory_area(0x4000, image.len()), image);
+    assert_eq!(cpu.concrete_memory().len(), image.len());
+    assert_eq!(cpu.read_concrete_memory_area(0x3ffe, 5), [0, 0, 0, 1, 2]);
+    assert!(!cpu.is_concrete_memory_defined(0x3ffe, 5));
+    cpu.write_concrete_memory_area(0x4001, &[0, 0xfe]);
+    assert_eq!(cpu.read_concrete_memory_area(0x4000, 4), [0, 0, 0xfe, 3]);
+    assert_eq!(cpu.concrete_memory().len(), image.len());
+    assert!(cpu.is_concrete_memory_defined(0x4001, 1));
+    assert!(cpu.read_concrete_memory_area(u64::MAX, 0).is_empty());
+
+    let mut wrapped = Aarch64Cpu::new();
+    wrapped.write_concrete_memory_area(u64::MAX - 1, &[1, 2, 0, 4]);
+    assert_eq!(
+        wrapped.read_concrete_memory_area(u64::MAX - 2, 6),
+        [0, 1, 2, 0, 4, 0]
+    );
+    assert_eq!(
+        wrapped
+            .concrete_memory()
+            .keys()
+            .copied()
+            .collect::<Vec<_>>(),
+        [0, 1, u64::MAX - 1, u64::MAX]
+    );
+    assert!(wrapped.is_concrete_memory_defined(u64::MAX - 1, 4));
+    wrapped.write_concrete_memory_area(u64::MAX, &[9, 8]);
+    assert_eq!(
+        wrapped.read_concrete_memory_area(u64::MAX - 1, 4),
+        [1, 9, 8, 4]
+    );
 }
 
 #[test]

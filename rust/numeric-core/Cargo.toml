@@ -16,10 +16,10 @@ num-bigint = "0.4"
 num-traits = "0.2"
 
 [dev-dependencies]
-ferriton-modes-core = { path = "../modes-core" }
-ferriton-symbolic-variable-core = { path = "../symbolic-variable-core" }
-ferriton-concrete-cpu-core = { path = "../concrete-cpu-core" }
-ferriton-architecture-values-core = { path = "../architecture-values-core" }
+ferriton-modes-core = { version = "0.1.0", path = "../modes-core" }
+ferriton-symbolic-variable-core = { version = "0.1.0", path = "../symbolic-variable-core" }
+ferriton-concrete-cpu-core = { version = "0.1.0", path = "../concrete-cpu-core" }
+ferriton-architecture-values-core = { version = "0.1.0", path = "../architecture-values-core" }
 serde_json = "1"
 
 [lints.clippy]

@@ -1,0 +1,30 @@
+[package]
+name = "ferriton"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.97"
+publish = false
+license = "Apache-2.0"
+description = "ARM32 and AArch64 symbolic execution in Rust"
+readme = "README.md"
+
+[features]
+default = []
+z3 = ["ferriton-arm-context-core/z3", "ferriton-solver-core/z3", "ferriton-synthesis-core/z3"]
+bitwuzla = ["ferriton-arm-context-core/bitwuzla", "ferriton-solver-core/bitwuzla", "ferriton-synthesis-core/bitwuzla"]
+llvm = ["ferriton-arm-context-core/llvm", "ferriton-llvm-core/llvm"]
+
+[dependencies]
+ferriton-aarch64-core = { version = "0.1.0", path = "../aarch64-core" }
+ferriton-architecture-values-core = { version = "0.1.0", path = "../architecture-values-core" }
+ferriton-arm-context-core = { version = "0.1.0", path = "../arm-context-core" }
+ferriton-arm-operands-core = { version = "0.1.0", path = "../arm-operands-core", default-features = false }
+ferriton-arm32-core = { version = "0.1.0", path = "../arm32-core" }
+ferriton-ast-foundation-core = { version = "0.1.0", path = "../ast-foundation-core" }
+ferriton-concrete-cpu-core = { version = "0.1.0", path = "../concrete-cpu-core", default-features = false }
+ferriton-llvm-core = { version = "0.1.0", path = "../llvm-core" }
+ferriton-modes-core = { version = "0.1.0", path = "../modes-core" }
+ferriton-numeric-core = { version = "0.1.0", path = "../numeric-core" }
+ferriton-solver-core = { version = "0.1.0", path = "../solver-core" }
+ferriton-symbolic-variable-core = { version = "0.1.0", path = "../symbolic-variable-core" }
+ferriton-synthesis-core = { version = "0.1.0", path = "../synthesis-core" }

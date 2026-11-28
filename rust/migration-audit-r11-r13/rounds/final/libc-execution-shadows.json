@@ -1,0 +1,37 @@
+{
+  "passed": true,
+  "modes": [
+    {
+      "mode": "default",
+      "total": 592,
+      "mismatches": [],
+      "native_loaded": true,
+      "compared": 592,
+      "comparison_mismatches": 0
+    },
+    {
+      "mode": "old",
+      "total": 592,
+      "mismatches": [],
+      "native_loaded": false,
+      "compared": 0,
+      "comparison_mismatches": 0
+    },
+    {
+      "mode": "shadow",
+      "total": 592,
+      "mismatches": [],
+      "native_loaded": true,
+      "compared": 592,
+      "comparison_mismatches": 0
+    },
+    {
+      "mode": "new",
+      "total": 592,
+      "mismatches": [],
+      "native_loaded": true,
+      "compared": 0,
+      "comparison_mismatches": 0
+    }
+  ]
+}

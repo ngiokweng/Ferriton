@@ -247,6 +247,16 @@ impl Cpu {
         self.write_area_unobserved(address, &bytes);
     }
     fn write_area_unobserved(&mut self, address: u64, bytes: &[u8]) {
+        if self.memory.is_empty() {
+            // BTreeMap's bulk constructor builds the ordered image in one pass
+            // after sorting; wrapping addresses retain the same final byte map.
+            self.memory = bytes
+                .iter()
+                .enumerate()
+                .map(|(i, &byte)| (address.wrapping_add(i as u64), byte))
+                .collect();
+            return;
+        }
         for (i, &byte) in bytes.iter().enumerate() {
             self.memory.insert(address.wrapping_add(i as u64), byte);
         }
@@ -400,12 +410,22 @@ impl ferriton_architecture_values_core::MemoryState for Aarch64Cpu {
     }
 
     fn read_concrete_memory_area(&self, address: u64, size: usize) -> Vec<u8> {
-        (0..size)
-            .map(|i| {
-                self.cpu
-                    .read_byte_unobserved(address.wrapping_add(i as u64))
-            })
-            .collect()
+        let mut bytes = vec![0; size];
+        if let Some(last) = size
+            .checked_sub(1)
+            .and_then(|n| address.checked_add(n as u64))
+        {
+            for (&at, &byte) in self.cpu.memory.range(address..=last) {
+                bytes[(at - address) as usize] = byte;
+            }
+        } else {
+            for (i, byte) in bytes.iter_mut().enumerate() {
+                *byte = self
+                    .cpu
+                    .read_byte_unobserved(address.wrapping_add(i as u64));
+            }
+        }
+        bytes
     }
 
     fn write_concrete_memory_area(&mut self, address: u64, bytes: &[u8]) {

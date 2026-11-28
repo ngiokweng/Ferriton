@@ -117,6 +117,25 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "0e9c71c2167ca323c882b99918929403426e2373ea17242ff5653e0d5e1058be"
 
 [[package]]
+name = "ferriton"
+version = "0.1.0"
+dependencies = [
+ "ferriton-aarch64-core",
+ "ferriton-architecture-values-core",
+ "ferriton-arm-context-core",
+ "ferriton-arm-operands-core",
+ "ferriton-arm32-core",
+ "ferriton-ast-foundation-core",
+ "ferriton-concrete-cpu-core",
+ "ferriton-llvm-core",
+ "ferriton-modes-core",
+ "ferriton-numeric-core",
+ "ferriton-solver-core",
+ "ferriton-symbolic-variable-core",
+ "ferriton-synthesis-core",
+]
+
+[[package]]
 name = "ferriton-aarch64"
 version = "0.1.0"
 dependencies = [
@@ -1029,6 +1048,16 @@ dependencies = [
 
 [[package]]
 name = "ferriton-libc-stubs"
+version = "0.1.0"
+dependencies = [
+ "ferriton-arm-context-core",
+ "ferriton-ast-foundation-core",
+ "pyo3",
+ "serde_json",
+]
+
+[[package]]
+name = "ferriton-libc-stubs-execution"
 version = "0.1.0"
 dependencies = [
  "ferriton-arm-context-core",

@@ -1,5 +1,31 @@
 # Handoff
 
+## Completed handoff: R11–R13 integration acceptance (2026-11-28)
+
+The user authorized R11–R13 and explicitly selected the Rust source SDK for R13.
+R11's 79-symbol execution and R13's unified crate/isolated installation passed.
+The final milestone passes 592 new cases, 14/14 new gate, four shadows,
+17,805 two-sided corpus cases, eleven affected gates over 20,145 unchanged
+cases, 1,448 workspace tests, both build profiles and eight facade-driven
+backend combinations plus public Solver consumers. Initial receipts remain
+preserved in [the milestone archive](migration-audit-r11-r13/rounds/initial/preservation.json).
+
+The user explicitly chose continued optimization rather than accepting the
+initial residuals. The final complete suite measures libc execution at 1.041x
+and AST-lowlevel at 1.361x native speed; all 11 workload rows pass. The new
+source-bound acceptance is [validation.json](migration-audit-r11-r13/validation.json),
+and the rebuilt SDK archive is verified outside the checkout with all optional
+backend features. Claim `codex-migration-audit-r11-r13-2026-11-28` is complete;
+R14/R15 remain separate.
+
+Use [plan](migration-audit-r11-r13-plan.md), [contracts](migration-audit-r11-r13/CONTRACTS.md),
+[checkpoint](migration-audit-r11-r13/CHECKPOINT.md), [performance](migration-audit-r11-r13/PERFORMANCE-r12-optimized-candidate.md)
+and the rust-anything skill. Current reference is clean `D:/Github/Triton` at the
+old 0ff0315 pin; retain the separately accepted R01 MOV corrections. No original
+recording, tolerance, test floor or known difference may be weakened. R14/R15
+and Python/C++ interface replacement remain outside this authorization.
+
+
 ## Latest completed handoff: Migration audit R04–R10 (ADR-145, 2026-11-27)
 
 The authorized audit wave is complete. Claim

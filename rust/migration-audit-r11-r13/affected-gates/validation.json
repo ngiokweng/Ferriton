@@ -1,0 +1,140 @@
+{
+  "passed": true,
+  "source_pin_sha256": "585a5182bbc7c745fb4747da48889f11ec311afd9b4de9aefd19629c990df24a",
+  "gates": {
+    "aarch64": {
+      "passed": true,
+      "strict_gate_passed": false,
+      "accounting_reviewed": true,
+      "checks": 14,
+      "cases": 201,
+      "elapsed_seconds": 11.358168199999454,
+      "tool_sha256": "e9eda248b8ba479542a4212142f2f44e932b3674cbdb90e662bb5017727026b7",
+      "source_pin_sha256": "585a5182bbc7c745fb4747da48889f11ec311afd9b4de9aefd19629c990df24a",
+      "unchanged_cases_sha256": "d9d5c1209fa791eaf4efc9732103022d47c0547a511612852fe5d09fd8f0b3a2",
+      "original_cases_sha256": "d9d5c1209fa791eaf4efc9732103022d47c0547a511612852fe5d09fd8f0b3a2"
+    },
+    "solver": {
+      "passed": true,
+      "strict_gate_passed": false,
+      "accounting_reviewed": true,
+      "checks": 14,
+      "cases": 6026,
+      "elapsed_seconds": 40.94152050000048,
+      "tool_sha256": "e9eda248b8ba479542a4212142f2f44e932b3674cbdb90e662bb5017727026b7",
+      "source_pin_sha256": "585a5182bbc7c745fb4747da48889f11ec311afd9b4de9aefd19629c990df24a",
+      "unchanged_cases_sha256": "d5bce604a9d64f65677e824338d2d295747b4912d5529900a0935379ab079fcc",
+      "original_cases_sha256": "d5bce604a9d64f65677e824338d2d295747b4912d5529900a0935379ab079fcc"
+    },
+    "synthesis": {
+      "passed": true,
+      "strict_gate_passed": true,
+      "accounting_reviewed": false,
+      "checks": 14,
+      "cases": 1068,
+      "elapsed_seconds": 22.018475599999874,
+      "tool_sha256": "e9eda248b8ba479542a4212142f2f44e932b3674cbdb90e662bb5017727026b7",
+      "source_pin_sha256": "585a5182bbc7c745fb4747da48889f11ec311afd9b4de9aefd19629c990df24a",
+      "unchanged_cases_sha256": "267826ec50870bb803d63b30e1f441e98617227c5f3788a088dfb0071431ea18",
+      "original_cases_sha256": "267826ec50870bb803d63b30e1f441e98617227c5f3788a088dfb0071431ea18"
+    },
+    "libc-stubs": {
+      "passed": true,
+      "strict_gate_passed": true,
+      "accounting_reviewed": false,
+      "checks": 14,
+      "cases": 958,
+      "elapsed_seconds": 19.46518119999928,
+      "tool_sha256": "e9eda248b8ba479542a4212142f2f44e932b3674cbdb90e662bb5017727026b7",
+      "source_pin_sha256": "585a5182bbc7c745fb4747da48889f11ec311afd9b4de9aefd19629c990df24a",
+      "unchanged_cases_sha256": "09d2d40a28d0f7221f7f909d9771d1861130fa2dab2968b0a0093aba153e3bb8",
+      "original_cases_sha256": "09d2d40a28d0f7221f7f909d9771d1861130fa2dab2968b0a0093aba153e3bb8"
+    },
+    "memory-image": {
+      "passed": true,
+      "strict_gate_passed": true,
+      "accounting_reviewed": false,
+      "checks": 14,
+      "cases": 2731,
+      "elapsed_seconds": 7.11657120000018,
+      "tool_sha256": "e9eda248b8ba479542a4212142f2f44e932b3674cbdb90e662bb5017727026b7",
+      "source_pin_sha256": "585a5182bbc7c745fb4747da48889f11ec311afd9b4de9aefd19629c990df24a",
+      "unchanged_cases_sha256": "5767024cd1572c9abf0842f01924c03c541753c645956b839a1cfcb5761ca4ea",
+      "original_cases_sha256": "5767024cd1572c9abf0842f01924c03c541753c645956b839a1cfcb5761ca4ea"
+    },
+    "ast-foundation": {
+      "passed": true,
+      "strict_gate_passed": false,
+      "accounting_reviewed": true,
+      "checks": 14,
+      "cases": 879,
+      "elapsed_seconds": 21.245829800000138,
+      "tool_sha256": "e9eda248b8ba479542a4212142f2f44e932b3674cbdb90e662bb5017727026b7",
+      "source_pin_sha256": "585a5182bbc7c745fb4747da48889f11ec311afd9b4de9aefd19629c990df24a",
+      "unchanged_cases_sha256": "af0a9b38ec45fd93a8ad56a726e0bca1e0727670e28a96409b295e1e3bb3e914",
+      "original_cases_sha256": "af0a9b38ec45fd93a8ad56a726e0bca1e0727670e28a96409b295e1e3bb3e914"
+    },
+    "ast-bitvector": {
+      "passed": true,
+      "strict_gate_passed": true,
+      "accounting_reviewed": false,
+      "checks": 14,
+      "cases": 3227,
+      "elapsed_seconds": 23.489056999999775,
+      "tool_sha256": "e9eda248b8ba479542a4212142f2f44e932b3674cbdb90e662bb5017727026b7",
+      "source_pin_sha256": "585a5182bbc7c745fb4747da48889f11ec311afd9b4de9aefd19629c990df24a",
+      "unchanged_cases_sha256": "bd1ff75fad64b83c53ea8b85e8d9b7fa5ecc5e9f168c7cbb988ca71d92225f18",
+      "original_cases_sha256": "bd1ff75fad64b83c53ea8b85e8d9b7fa5ecc5e9f168c7cbb988ca71d92225f18"
+    },
+    "ast-transform": {
+      "passed": true,
+      "strict_gate_passed": true,
+      "accounting_reviewed": false,
+      "checks": 14,
+      "cases": 2081,
+      "elapsed_seconds": 21.60063859999991,
+      "tool_sha256": "e9eda248b8ba479542a4212142f2f44e932b3674cbdb90e662bb5017727026b7",
+      "source_pin_sha256": "585a5182bbc7c745fb4747da48889f11ec311afd9b4de9aefd19629c990df24a",
+      "unchanged_cases_sha256": "a17f74776cba043b61af1d9092661248b9f5d1f26216dda7d6988e3c85862d86",
+      "original_cases_sha256": "a17f74776cba043b61af1d9092661248b9f5d1f26216dda7d6988e3c85862d86"
+    },
+    "ast-predicate": {
+      "passed": true,
+      "strict_gate_passed": true,
+      "accounting_reviewed": false,
+      "checks": 14,
+      "cases": 1554,
+      "elapsed_seconds": 25.290720200000578,
+      "tool_sha256": "e9eda248b8ba479542a4212142f2f44e932b3674cbdb90e662bb5017727026b7",
+      "source_pin_sha256": "585a5182bbc7c745fb4747da48889f11ec311afd9b4de9aefd19629c990df24a",
+      "unchanged_cases_sha256": "e5eefba7a1e1aa6b6519ac3f8ab91cee63cd6a24be7a3016a81ce64372679795",
+      "original_cases_sha256": "e5eefba7a1e1aa6b6519ac3f8ab91cee63cd6a24be7a3016a81ce64372679795"
+    },
+    "ast-statement": {
+      "passed": true,
+      "strict_gate_passed": true,
+      "accounting_reviewed": false,
+      "checks": 14,
+      "cases": 994,
+      "elapsed_seconds": 25.23388729999897,
+      "tool_sha256": "e9eda248b8ba479542a4212142f2f44e932b3674cbdb90e662bb5017727026b7",
+      "source_pin_sha256": "585a5182bbc7c745fb4747da48889f11ec311afd9b4de9aefd19629c990df24a",
+      "unchanged_cases_sha256": "a3854ec95e4fdaf8b44c60aef5818ce94d8b0508c3e26fabb83bec0f053ca4bf",
+      "original_cases_sha256": "a3854ec95e4fdaf8b44c60aef5818ce94d8b0508c3e26fabb83bec0f053ca4bf"
+    },
+    "ast-lowlevel": {
+      "passed": true,
+      "strict_gate_passed": false,
+      "accounting_reviewed": true,
+      "checks": 14,
+      "cases": 426,
+      "elapsed_seconds": 9.212225400000534,
+      "tool_sha256": "e9eda248b8ba479542a4212142f2f44e932b3674cbdb90e662bb5017727026b7",
+      "source_pin_sha256": "585a5182bbc7c745fb4747da48889f11ec311afd9b4de9aefd19629c990df24a",
+      "unchanged_cases_sha256": "e8b3efe4f170a1bf93870994523cc4dc52c92bd5dc2ee106533b227d7f7ed04d",
+      "original_cases_sha256": "e8b3efe4f170a1bf93870994523cc4dc52c92bd5dc2ee106533b227d7f7ed04d"
+    }
+  },
+  "native_source_root": "D:\\Github\\Triton",
+  "staging": "D:\\Github\\Ferriton\\target\\migration-audit-r11-r13\\affected-gates"
+}

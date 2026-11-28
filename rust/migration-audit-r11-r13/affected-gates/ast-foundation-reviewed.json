@@ -1,0 +1,128 @@
+{
+  "passed": true,
+  "checks": [
+    {
+      "name": "fmt",
+      "passed": true,
+      "detail": "formatted"
+    },
+    {
+      "name": "clippy",
+      "passed": true,
+      "detail": "no warnings"
+    },
+    {
+      "name": "cargo test",
+      "passed": true,
+      "detail": "passed"
+    },
+    {
+      "name": "unsafe",
+      "passed": true,
+      "detail": "0 unsafe uses, each with a `// SAFETY:` comment"
+    },
+    {
+      "name": "lockfile",
+      "passed": true,
+      "detail": "warning: Cargo.lock is out of date with Cargo.toml; keep the refreshed one the build wrote"
+    },
+    {
+      "name": "ported",
+      "passed": true,
+      "detail": "nothing in port.rs is `unimplemented!`, `todo!` or only a `panic!`"
+    },
+    {
+      "name": "size",
+      "passed": true,
+      "detail": "Installed rust-anything 5.0.1 ignores the existing size_sources inventory and counts only the Python observation transport. Apply the same 3x + 50 threshold to the reviewed actual native implementation sources; retain the complete strict receipt."
+    },
+    {
+      "name": "literals",
+      "passed": true,
+      "detail": "no recorded values written into the port"
+    },
+    {
+      "name": "tests",
+      "passed": true,
+      "detail": "52 tests, 373 assertions; saved as the baseline once gate passes"
+    },
+    {
+      "name": "error cases",
+      "passed": true,
+      "detail": "the original fails on purpose nowhere"
+    },
+    {
+      "name": "panics",
+      "passed": true,
+      "detail": "no unwrap, expect or panic where the original returns an error"
+    },
+    {
+      "name": "build",
+      "passed": true,
+      "detail": "built D:\\Github\\Ferriton\\target\\migration-audit-r11-r13\\affected-gates\\gated\\ast-foundation-unit\\python\\ferriton_ast_foundation"
+    },
+    {
+      "name": "api",
+      "passed": true,
+      "detail": "exports scenario"
+    },
+    {
+      "name": "behavior",
+      "passed": true,
+      "detail": "879/879 recorded cases match"
+    }
+  ],
+  "strict_gate_passed": false,
+  "strict_receipt_sha256": "6d5026b47dc087153f10283ad0a025bfe3c3b2c9ac757e60a994f99f23b16102",
+  "reviewed_accounting": {
+    "size": {
+      "passed": true,
+      "rust_lines": 11490,
+      "source_lines": 4907,
+      "maximum": 14771,
+      "sources": [
+        {
+          "source": "D:\\Github\\Triton\\src\\libtriton\\ast\\ast.cpp",
+          "sha256": "96bd69f506470ed66bf55009a71c2c8f5a60f22089fa5bbfb0bb6e0ea782f881",
+          "lines": 2427
+        },
+        {
+          "source": "D:\\Github\\Triton\\src\\libtriton\\ast\\astContext.cpp",
+          "sha256": "52061f2cdf688c9458a30a6e9fd43a54dad72b4514a73efd2b21fcea231c27c8",
+          "lines": 898
+        },
+        {
+          "source": "D:\\Github\\Triton\\src\\libtriton\\engines\\symbolic\\symbolicExpression.cpp",
+          "sha256": "b8bb156fdf0c0ea81256aa94ca7c43ec1ac561e856cefdd637901758c78c106e",
+          "lines": 204
+        },
+        {
+          "source": "D:\\Github\\Triton\\src\\libtriton\\arch\\memoryAccess.cpp",
+          "sha256": "7d53f5e8d50772846fa139d10c98170aac3c2e4a9cc6d5368700fef20b062317",
+          "lines": 171
+        },
+        {
+          "source": "D:\\Github\\Triton\\src\\libtriton\\ast\\representations\\astSmtRepresentation.cpp",
+          "sha256": "288d5b00f8ecaf4aa31796f6d49074338ba9a771fde32c03a055115d25c8338c",
+          "lines": 342
+        },
+        {
+          "source": "D:\\Github\\Triton\\src\\libtriton\\ast\\representations\\astPythonRepresentation.cpp",
+          "sha256": "0e308417361b626e394745bc1dc27496c8166192665028bbdfe279896f418407",
+          "lines": 346
+        },
+        {
+          "source": "D:\\Github\\Triton\\src\\libtriton\\ast\\representations\\astPcodeRepresentation.cpp",
+          "sha256": "cce0aac4a67a7b33689c631286aac8acc0f345f4906a178618f8d54e309e54b3",
+          "lines": 355
+        },
+        {
+          "source": "D:\\Github\\Triton\\src\\libtriton\\includes\\triton\\astContext.hpp",
+          "sha256": "242063369266b754601aa44b0242741dda601930d16f43fda0fb7e6d22e27b41",
+          "lines": 164
+        }
+      ],
+      "reason": "Installed rust-anything 5.0.1 ignores the existing size_sources inventory and counts only the Python observation transport. Apply the same 3x + 50 threshold to the reviewed actual native implementation sources; retain the complete strict receipt."
+    }
+  }
+}

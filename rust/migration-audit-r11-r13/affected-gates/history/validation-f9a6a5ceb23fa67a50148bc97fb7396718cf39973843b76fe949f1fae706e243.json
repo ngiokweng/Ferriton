@@ -1,0 +1,20 @@
+{
+  "passed": false,
+  "source_pin_sha256": "585a5182bbc7c745fb4747da48889f11ec311afd9b4de9aefd19629c990df24a",
+  "gates": {
+    "aarch64": {
+      "passed": true,
+      "strict_gate_passed": false,
+      "accounting_reviewed": true,
+      "checks": 14,
+      "cases": 201,
+      "elapsed_seconds": 11.358168199999454,
+      "tool_sha256": "e9eda248b8ba479542a4212142f2f44e932b3674cbdb90e662bb5017727026b7",
+      "source_pin_sha256": "585a5182bbc7c745fb4747da48889f11ec311afd9b4de9aefd19629c990df24a",
+      "unchanged_cases_sha256": "d9d5c1209fa791eaf4efc9732103022d47c0547a511612852fe5d09fd8f0b3a2",
+      "original_cases_sha256": "d9d5c1209fa791eaf4efc9732103022d47c0547a511612852fe5d09fd8f0b3a2"
+    }
+  },
+  "native_source_root": "D:\\Github\\Triton",
+  "staging": "D:\\Github\\Ferriton\\target\\migration-audit-r11-r13\\affected-gates"
+}

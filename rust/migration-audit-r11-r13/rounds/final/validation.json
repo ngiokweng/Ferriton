@@ -1,0 +1,65 @@
+{
+  "schema": "ferriton-migration-audit-r11-r13@1",
+  "passed": true,
+  "scope": "R11 all-symbol execution, R12 measured optimization, R13 Rust source SDK",
+  "libc_symbols_executed": 79,
+  "new_recorded_cases": 592,
+  "workspace_tests": 1448,
+  "backend_configurations": 8,
+  "sdk_archive_sha256": "2e1089f4afb4efab8ea608b2925b3b14f7f41e854713d5a154fcb075b01e52df",
+  "affected_gates": 11,
+  "affected_gate_cases": 20145,
+  "performance_residual_slowdowns": [],
+  "all_workloads_at_least_native_speed": true,
+  "historical_evidence_changed": [],
+  "registry_pins_preserved": 65,
+  "receipts": {
+    "workspace": {
+      "path": "rust/migration-audit-r11-r13/workspace/acceptance.json",
+      "sha256": "7d903a5deb9b99f354001bb599cd1e2531a3b30a2af7355292a6657e731609e8"
+    },
+    "features": {
+      "path": "rust/migration-audit-r11-r13/environment/feature-matrix.json",
+      "sha256": "91981c5aeffdb8c03801488338fbe4146bc2832dffa33322dd3feb864c793def"
+    },
+    "libc_execution": {
+      "path": "rust/libc-stubs-execution-integration/validation.json",
+      "sha256": "1e888031d7846b07adb26e2d427778c9e7ef615e1e91824331b6781b07dc60b4"
+    },
+    "performance": {
+      "path": "rust/migration-audit-r11-r13/performance-validation-r12-optimized-candidate.json",
+      "sha256": "2c4d1da217451f1f24030969dbf74c972107c8816505ba89ddb723b2d0f23774"
+    },
+    "sdk_installation": {
+      "path": "rust/migration-audit-r11-r13/sdk-installation.json",
+      "sha256": "de8e85850fb6091f4a35f7d2e3d02589ab99c609693949cd82f7cb96695630dc"
+    },
+    "affected_gates": {
+      "path": "rust/migration-audit-r11-r13/affected-gates/validation.json",
+      "sha256": "60bcc4be79e5c658b076c8dcdf165443fd4c78253a3dd4c1505c50b3f43d2b83"
+    },
+    "libc_gate": {
+      "path": "rust/libc-stubs-execution-integration/gate.json",
+      "sha256": "b91b019c2fc72cd0b7f3effc7769acbd976ecbe78b196bc1381171ba16e2cef6"
+    },
+    "libc_native_repeats": {
+      "path": "rust/libc-stubs-execution-integration/native-repeats.json",
+      "sha256": "26d0066643efe946a5036b8d8368d31d2d70b4d50b35beb9eedba62f020d02d3"
+    },
+    "libc_shadows": {
+      "path": "rust/libc-stubs-execution-integration/shadows.json",
+      "sha256": "e0a57e4484cb88488ce5504d75c3309b71cbb959ccb4a74060fa5944ba9c7f79"
+    },
+    "direct_sdk_performance": {
+      "path": "rust/migration-audit-r11-r13/performance-core-r12-optimized-candidate.json",
+      "sha256": "2e0f08aebe6d78df4e29b94a295d9e56e7060f4b1a7a32559c469be2f729005e"
+    },
+    "libc_diff": {
+      "path": "rust/libc-stubs-execution-integration/diff.json",
+      "sha256": "62fd079a8db84201653e94eef0e8d3f56ea0829a4df585769a8338167026ba0f"
+    }
+  },
+  "verifier_sha256": "96fb3f259cf0b69c038ef4c7d5f6420a6b648012be3584da0c8811d2e93b30bd",
+  "platform": "Windows x64 MSVC",
+  "python_or_cpp_replacement_package": false
+}

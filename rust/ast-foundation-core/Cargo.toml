@@ -12,16 +12,16 @@ test = false
 doctest = false
 
 [dependencies]
-ferriton-architecture-values-core = { path = "../architecture-values-core" }
-ferriton-modes-core = { path = "../modes-core" }
-ferriton-numeric-core = { path = "../numeric-core" }
-ferriton-symbolic-variable-core = { path = "../symbolic-variable-core" }
+ferriton-architecture-values-core = { version = "0.1.0", path = "../architecture-values-core" }
+ferriton-modes-core = { version = "0.1.0", path = "../modes-core" }
+ferriton-numeric-core = { version = "0.1.0", path = "../numeric-core" }
+ferriton-symbolic-variable-core = { version = "0.1.0", path = "../symbolic-variable-core" }
 num-bigint = "0.4"
 num-traits = "0.2"
 
 [dev-dependencies]
-ferriton-aarch64-core = { path = "../aarch64-core" }
-ferriton-arm32-core = { path = "../arm32-core" }
+ferriton-aarch64-core = { version = "0.1.0", path = "../aarch64-core" }
+ferriton-arm32-core = { version = "0.1.0", path = "../arm32-core" }
 serde_json = "1"
 
 [lints.clippy]

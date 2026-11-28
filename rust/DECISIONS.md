@@ -1,5 +1,32 @@
 # Decisions
 
+## ADR-146: Complete R11–R13 with a Rust SDK and measured performance acceptance
+
+Status: complete (2026-11-28).
+
+The user authorized audit R11–R13, selected a unified Rust package and relocatable
+source SDK for R13, and then explicitly chose continued optimization of both
+remaining slow workloads. The unchanged complete corpora now all meet native
+speed: libc execution is 1.041x and AST-lowlevel is 1.361x in the final bridge
+suite. The complete source-bound integration receipt passed with 1,448 workspace
+tests, eight facade backend configurations, eleven affected gates, and the
+rebuilt isolated SDK.
+
+Deliver the original image/catalog unchanged and prove real execution of all
+79 symbols with initialized callers. Preserve the core type identities through
+`ferriton`, version internal dependencies and export physically self-contained
+production packages/assets/Capstone. Validate an extracted installation outside
+the checkout, including optional backend source resolution. crates.io publication
+and original Python/C++ replacement APIs are not part of the selected Rust SDK.
+
+Optimize without changing corpus, expected results, tolerance, test floors or
+observation work. Use focused proof during internal steps and one complete
+integration milestone after both residual workloads meet the selected standard.
+Rebuild and revalidate the source SDK after production changes. All prior
+source pins, exact recordings, raw strict gate failures and source-aware review
+proofs remain historical evidence. R14/R15 remain separate.
+
+
 ## ADR-145: Close migration audit R04–R10 with explicit ownership contracts
 
 Status: complete (2026-11-27).

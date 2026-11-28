@@ -14,7 +14,7 @@ test = false
 doctest = false
 
 [dependencies]
-ferriton-arm-operands-core = { path = "../arm-operands-core", default-features = false }
+ferriton-arm-operands-core = { version = "0.1.0", path = "../arm-operands-core", default-features = false }
 num-bigint = "0.4"
 
 [lints.clippy]

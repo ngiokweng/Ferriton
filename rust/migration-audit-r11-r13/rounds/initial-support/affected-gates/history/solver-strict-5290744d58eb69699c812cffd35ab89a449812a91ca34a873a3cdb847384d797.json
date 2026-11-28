@@ -1,0 +1,72 @@
+{
+  "passed": false,
+  "checks": [
+    {
+      "name": "fmt",
+      "passed": true,
+      "detail": "formatted"
+    },
+    {
+      "name": "clippy",
+      "passed": true,
+      "detail": "no warnings"
+    },
+    {
+      "name": "cargo test",
+      "passed": true,
+      "detail": "passed"
+    },
+    {
+      "name": "unsafe",
+      "passed": true,
+      "detail": "0 unsafe uses, each with a `// SAFETY:` comment"
+    },
+    {
+      "name": "lockfile",
+      "passed": true,
+      "detail": "warning: Cargo.lock is out of date with Cargo.toml; keep the refreshed one the build wrote"
+    },
+    {
+      "name": "ported",
+      "passed": true,
+      "detail": "nothing in port.rs is `unimplemented!`, `todo!` or only a `panic!`"
+    },
+    {
+      "name": "size",
+      "passed": true,
+      "detail": "372 lines of Rust for 108 lines of Python (3.4x)"
+    },
+    {
+      "name": "literals",
+      "passed": true,
+      "detail": "no recorded values written into the port"
+    },
+    {
+      "name": "tests",
+      "passed": true,
+      "detail": "2 tests, 5 assertions, none removed since the last passing gate"
+    },
+    {
+      "name": "error cases",
+      "passed": false,
+      "detail": "no recorded case reaches these error paths: add inputs that fail (record --inputs)\nscenario fails at solver.py:49",
+      "fix": "rust-anything diff D:\\Github\\Ferriton\\target\\migration-audit-r11-r13\\affected-gates\\gated\\solver-unit to see the cases where the port's errors differ"
+    },
+    {
+      "name": "panics",
+      "passed": true,
+      "detail": "no unwrap, expect or panic where the original returns an error"
+    },
+    {
+      "name": "build",
+      "passed": true,
+      "detail": "built D:\\Github\\Ferriton\\target\\migration-audit-r11-r13\\affected-gates\\gated\\solver-unit\\python\\ferriton_solver"
+    },
+    {
+      "name": "behavior",
+      "passed": false,
+      "detail": "python failed (exit code: 1):\nTraceback (most recent call last):\n  File \"D:\\Github\\Ferriton\\target\\migration-audit-r11-r13\\affected-gates\\gated\\solver-unit\\.rust-anything\\driver.py\", line 392, in <module>\n    diff(*rest)\n  File \"D:\\Github\\Ferriton\\target\\migration-audit-r11-r13\\affected-gates\\gated\\solver-unit\\.rust-anything\\driver.py\", line 300, in diff\n    mod = native(package_dir, name)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\Github\\Ferriton\\target\\migration-audit-r11-r13\\affected-gates\\gated\\solver-unit\\.rust-anything\\driver.py\", line 282, in native\n    return importlib.import_module(name)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\Admin\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\importlib\\__init__.py\", line 90, in import_module\n    return _bootstrap._gcd_import(name[level:], package, level)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<frozen importlib._bootstrap>\", line 1387, in _gcd_import\n  File \"<frozen importlib._bootstrap>\", line 1360, in _find_and_load\n  File \"<frozen importlib._bootstrap>\", line 1331, in _find_and_load_unlocked\n  File \"<frozen importlib._bootstrap>\", line 935, in _load_unlocked\n  File \"<frozen importlib._bootstrap_external>\", line 999, in exec_module\n  File \"<frozen importlib._bootstrap>\", line 488, in _call_with_frames_removed\n  File \"D:\\Github\\Ferriton\\target\\migration-audit-r11-r13\\affected-gates\\gated\\solver-unit\\python\\ferriton_solver\\__init__.py\", line 4, in <module>\n    from . import _native\nImportError: DLL load failed while importing _native: \u627e\u4e0d\u5230\u6307\u5b9a\u7684\u6a21\u7d44\u3002",
+      "fix": "rust-anything diff D:\\Github\\Ferriton\\target\\migration-audit-r11-r13\\affected-gates\\gated\\solver-unit to see each mismatch; fix the port, or list an intended difference in known-diffs.jsonl"
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "schema": "ferriton-r12-libc-profile@1",
+  "passed": true,
+  "workload": "libc-stubs-execution",
+  "cases": 592,
+  "repeats": 3,
+  "correctness": "Each case was replayed before timing against the copied SDK adapter; a mismatch aborts the run.",
+  "snapshot_receipt": "libc-profile-snapshot.json",
+  "timing_receipt": "libc-profile-instrumented.json",
+  "sdk_archive_sha256": "d8313ab29d2872b551afa9cca8a0967394e6e07b63f53c4d6b3032a2720cfe43",
+  "artifact_sha256": "2c7cb648110e14341060bf5393ce5dc6c0b349d9fbb9ae1c46073c7368a7d345",
+  "bridge_included": false,
+  "tooling": {
+    "windows_performance_recorder": "C:\\Windows\\system32\\wpr.exe",
+    "windows_performance_analyzer": "D:\\Windows Kits\\10\\Windows Performance Toolkit\\wpa.exe",
+    "xperf": "D:\\Windows Kits\\10\\Windows Performance Toolkit\\xperf.exe",
+    "decision": "ETW tools were discovered but not used; the isolated stage instrumentation provides deterministic per-function measurements without changing production sources."
+  },
+  "samples_ms": [5693.108, 5598.289, 5622.564],
+  "stage_timing_note": "Elapsed stage totals are inclusive and nested (operand build contains register/typed conversion, scenario contains the entire call); never add them to estimate wall time or compare shares. Samples are the full harness wall time for 592 cases with no binding/JSON bridge.",
+  "hotspots": [
+    {"stage": "semantics", "total_ms": 5575.77, "calls": 151455},
+    {"stage": "decode", "total_ms": 5220.11, "calls": 151455},
+    {"stage": "ast_initialize", "total_ms": 2711.48, "calls": 3670170},
+    {"stage": "operand_build", "total_ms": 2621.28, "calls": 249846},
+    {"stage": "image_load", "total_ms": 1788.46, "calls": 1143},
+    {"stage": "capstone_disasm", "total_ms": 860.52, "calls": 151455},
+    {"stage": "register_name_lookup", "total_ms": 209.07, "calls": 1444752},
+    {"stage": "register_json", "total_ms": 562.90, "calls": 400428}
+  ],
+  "negative_findings": [
+    "Capstone handle construction was 30.09 ms over 151455 calls; it is not the dominant decoder cost in this workload.",
+    "The copied adapter's image load, rather than JSON output, is material: image_load 1788.46 ms versus output_json 16.21 ms.",
+    "register_name_lookup is repeated 1444752 times; dense ID lookup may be a low-risk follow-up, but this run does not claim a production speedup."
+  ],
+  "provenance": {
+    "source_is_archived_sdk_snapshot": true,
+    "live_production_sources_modified": false,
+    "adapter_copy_hashes": "libc-profile-snapshot.json",
+    "instrumentation_is_inactive_without_stage_profile": true
+  }
+}

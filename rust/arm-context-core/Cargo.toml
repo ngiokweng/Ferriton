@@ -13,17 +13,17 @@ z3 = ["ferriton-solver-core/z3", "ferriton-synthesis-core/z3"]
 bitwuzla = ["ferriton-solver-core/bitwuzla", "ferriton-synthesis-core/bitwuzla"]
 
 [dependencies]
-ferriton-llvm-core = { path = "../llvm-core" }
-ferriton-synthesis-core = { path = "../synthesis-core" }
-ferriton-solver-core = { path = "../solver-core" }
-ferriton-aarch64-core = { path = "../aarch64-core" }
-ferriton-architecture-values-core = { path = "../architecture-values-core" }
-ferriton-arm32-core = { path = "../arm32-core" }
-ferriton-ast-foundation-core = { path = "../ast-foundation-core" }
-ferriton-modes-core = { path = "../modes-core" }
-ferriton-numeric-core = { path = "../numeric-core" }
+ferriton-llvm-core = { version = "0.1.0", path = "../llvm-core" }
+ferriton-synthesis-core = { version = "0.1.0", path = "../synthesis-core" }
+ferriton-solver-core = { version = "0.1.0", path = "../solver-core" }
+ferriton-aarch64-core = { version = "0.1.0", path = "../aarch64-core" }
+ferriton-architecture-values-core = { version = "0.1.0", path = "../architecture-values-core" }
+ferriton-arm32-core = { version = "0.1.0", path = "../arm32-core" }
+ferriton-ast-foundation-core = { version = "0.1.0", path = "../ast-foundation-core" }
+ferriton-modes-core = { version = "0.1.0", path = "../modes-core" }
+ferriton-numeric-core = { version = "0.1.0", path = "../numeric-core" }
 num-bigint = "0.4"
-ferriton-symbolic-variable-core = { path = "../symbolic-variable-core" }
+ferriton-symbolic-variable-core = { version = "0.1.0", path = "../symbolic-variable-core" }
 
 [dev-dependencies]
 serde_json = "1"

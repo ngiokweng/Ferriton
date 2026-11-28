@@ -11,8 +11,8 @@ default = []
 llvm = ["dep:inkwell"]
 
 [dependencies]
-ferriton-ast-foundation-core = { path = "../ast-foundation-core" }
-ferriton-numeric-core = { path = "../numeric-core" }
+ferriton-ast-foundation-core = { version = "0.1.0", path = "../ast-foundation-core" }
+ferriton-numeric-core = { version = "0.1.0", path = "../numeric-core" }
 num-bigint = "0.4"
 inkwell = { version = "=0.11.0", optional = true, default-features = false, features = ["llvm20-1-no-llvm-linking"] }
 

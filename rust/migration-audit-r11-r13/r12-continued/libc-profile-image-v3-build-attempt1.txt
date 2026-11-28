@@ -1,0 +1,37 @@
+   Compiling autocfg v1.5.1
+   Compiling ferriton-arm-operands-core v0.1.0 (D:\Github\Ferriton\target\r12-libc-profile-image-v3\ferriton-0.1.0-sdk\rust\arm-operands-core)
+   Compiling shlex v2.0.1
+   Compiling find-msvc-tools v0.1.15
+   Compiling serde_core v1.0.229
+   Compiling proc-macro2 v1.0.107
+   Compiling zmij v1.0.23
+   Compiling ferriton-profile v0.0.0 (D:\Github\Ferriton\target\r12-libc-profile-image-v3\ferriton-0.1.0-sdk\ferriton-profile)
+   Compiling serde_json v1.0.154
+   Compiling ferriton-symbolic-variable-core v0.1.0 (D:\Github\Ferriton\target\r12-libc-profile-image-v3\ferriton-0.1.0-sdk\rust\symbolic-variable-core)
+   Compiling ferriton-modes-core v0.1.0 (D:\Github\Ferriton\target\r12-libc-profile-image-v3\ferriton-0.1.0-sdk\rust\modes-core)
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling itoa v1.0.19
+   Compiling memchr v2.8.3
+   Compiling static_assertions v1.1.0
+   Compiling ferriton-llvm-core v0.1.0 (D:\Github\Ferriton\target\r12-libc-profile-image-v3\ferriton-0.1.0-sdk\rust\llvm-core)
+   Compiling hex v0.4.3
+   Compiling serde v1.0.229
+   Compiling cc v1.11.3
+   Compiling num-traits v0.2.19
+   Compiling syn v3.0.10
+   Compiling num-integer v0.1.47
+   Compiling num-bigint v0.4.8
+   Compiling capstone-sys v0.18.0 (D:\Github\Ferriton\target\r12-libc-profile-image-v3\ferriton-0.1.0-sdk\rust\vendor\capstone-sys)
+   Compiling serde_derive v1.0.229
+   Compiling ferriton-architecture-values-core v0.1.0 (D:\Github\Ferriton\target\r12-libc-profile-image-v3\ferriton-0.1.0-sdk\rust\architecture-values-core)
+   Compiling ferriton-numeric-core v0.1.0 (D:\Github\Ferriton\target\r12-libc-profile-image-v3\ferriton-0.1.0-sdk\rust\numeric-core)
+   Compiling ferriton-ast-foundation-core v0.1.0 (D:\Github\Ferriton\target\r12-libc-profile-image-v3\ferriton-0.1.0-sdk\rust\ast-foundation-core)
+   Compiling ferriton-solver-core v0.1.0 (D:\Github\Ferriton\target\r12-libc-profile-image-v3\ferriton-0.1.0-sdk\rust\solver-core)
+   Compiling ferriton-synthesis-core v0.1.0 (D:\Github\Ferriton\target\r12-libc-profile-image-v3\ferriton-0.1.0-sdk\rust\synthesis-core)
+   Compiling capstone v0.14.0 (D:\Github\Ferriton\target\r12-libc-profile-image-v3\ferriton-0.1.0-sdk\rust\vendor\capstone)
+   Compiling ferriton-aarch64-core v0.1.0 (D:\Github\Ferriton\target\r12-libc-profile-image-v3\ferriton-0.1.0-sdk\rust\aarch64-core)
+   Compiling ferriton-arm32-core v0.1.0 (D:\Github\Ferriton\target\r12-libc-profile-image-v3\ferriton-0.1.0-sdk\rust\arm32-core)
+   Compiling ferriton-arm-context-core v0.1.0 (D:\Github\Ferriton\target\r12-libc-profile-image-v3\ferriton-0.1.0-sdk\rust\arm-context-core)
+   Compiling ferriton-libc-profile v0.0.0 (D:\Github\Ferriton\target\r12-libc-profile-image-v3\ferriton-0.1.0-sdk\libc-profile-consumer)
+    Finished `image-instrumented` profile [optimized + debuginfo] target(s) in 38.27s

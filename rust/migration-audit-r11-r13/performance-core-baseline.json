@@ -1,0 +1,43 @@
+{
+  "bridge_included": false,
+  "calls_per_sample": [
+    15,
+    9,
+    9,
+    6,
+    9
+  ],
+  "median_ns_per_call": 13263811.111111112,
+  "passed": true,
+  "samples_ns_per_call": [
+    8398560.0,
+    12576255.555555556,
+    13263811.111111112,
+    16949283.333333332,
+    16927700.0
+  ],
+  "widths": [
+    8,
+    65,
+    512
+  ],
+  "workload": "warmed-symbolic-simplify-direct-rust-sdk",
+  "label": "baseline",
+  "profile": "release",
+  "sources_sha256": {
+    "Cargo.lock": "38f6819c0e9e6b63c35664b18cb78b969691b928d21890ae16924bfbe42e84e7",
+    "rust/solver-core/Cargo.toml": "c3d5d70543845afa94998d5204b8c13f21c028c9c9b346e9e253237354709c3c",
+    "rust/migration-audit-r11-r13/performance-core/Cargo.toml": "b2c2aa68003aae2ece7ec9182e639851a47e668259950ac6fdb42a5da8815298",
+    "rust/migration-audit-r11-r13/performance-core/src/main.rs": "13532fdb9e45d5501780307577fce5dafaaddc571044cb0820471b131a75e42d",
+    "rust/migration-audit-r11-r13/performance-core.py": "5ad4dc37c9601de8578ccb64306dcbb94626f536e0e1799cb79d525f3523a896",
+    "rust/solver-core/src/bitwuzla_backend.rs": "0520674a31426c90d0dfbbd08068ec2552ee1d24e9b111a76300b47adb63cd0d",
+    "rust/solver-core/src/conversion.rs": "8b3129ca123af7e5b4ba1be071a3c432ed96f65dad5cf16e4032aed350e2f533",
+    "rust/solver-core/src/lib.rs": "3784bc53228fc05ebf6524eb5c052dd8ff6df384bdae76bd13478e3cd09b779c",
+    "rust/solver-core/src/z3_backend.rs": "a4ca64a30463173d6172394afcd49eff00f0ca1464ab02cc94e0befd946a70fb",
+    "rust/solver-core/src/z3_print.rs": "1c018d349d493f53b6dfb60177632476bacca9bbab8030510b3eb02f0e2bf3af"
+  },
+  "artifact_sha256": "0d5a87939c38866626d880d686d78edf295ac6f05806a94987609276ac0655d2",
+  "platform": "Windows-11-10.0.26100-SP0",
+  "python": "3.12.9 (tags/v3.12.9:fdb8142, Feb  4 2025, 15:27:58) [MSC v.1942 64 bit (AMD64)]",
+  "cargo": "cargo 1.100.1 (3acc79c0c 2026-11-05)"
+}

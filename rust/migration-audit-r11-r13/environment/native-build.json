@@ -1,0 +1,23 @@
+{
+  "passed": true,
+  "source": "D:\\Github\\Triton",
+  "revision": "0ff0315021c416995e169334b25eb84f818caaeb",
+  "source_clean": true,
+  "capstone_revision": "52c66920fc7bfa15fd9626dfd9f646c698aaa99b",
+  "python": "3.12.9 (tags/v3.12.9:fdb8142, Feb  4 2025, 15:27:58) [MSC v.1942 64 bit (AMD64)]",
+  "python_executable": "C:\\Users\\Admin\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+  "visual_studio": "D:\\Program\\Microsoft",
+  "cmake": "D:\\Program\\Microsoft\\Common7\\IDE\\CommonExtensions\\Microsoft\\CMake\\CMake\\bin\\cmake.exe",
+  "runtime": "D:\\Github\\Ferriton\\target\\migration-audit-r11-r13\\native\\triton-baseline\\src\\libtriton\\Release",
+  "features": {
+    "z3": false,
+    "bitwuzla": false,
+    "llvm": false
+  },
+  "downloads": [],
+  "files": {
+    "target\\migration-audit-r11-r13\\native\\triton-baseline\\src\\libtriton\\Release\\triton.pyd": "a2184a5f2c2c6084667949725826ff32b87367bcf620ff6d2ae42160e8f39fc0",
+    "target\\migration-audit-r11-r13\\native\\triton-baseline\\src\\libtriton\\Release\\triton.dll": "a2184a5f2c2c6084667949725826ff32b87367bcf620ff6d2ae42160e8f39fc0",
+    "target\\migration-audit-r11-r13\\native\\capstone-prefix\\lib\\capstone.lib": "2ee2e5ee7d93a13a8b559304c4f65dc337d3890b00f9ca1c16b5d985ed282e95"
+  }
+}

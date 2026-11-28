@@ -12,10 +12,10 @@ z3 = ["ferriton-solver-core/z3"]
 bitwuzla = ["ferriton-solver-core/bitwuzla"]
 
 [dependencies]
-ferriton-ast-foundation-core = { path = "../ast-foundation-core" }
-ferriton-solver-core = { path = "../solver-core" }
-ferriton-numeric-core = { path = "../numeric-core" }
-ferriton-symbolic-variable-core = { path = "../symbolic-variable-core" }
+ferriton-ast-foundation-core = { version = "0.1.0", path = "../ast-foundation-core" }
+ferriton-solver-core = { version = "0.1.0", path = "../solver-core" }
+ferriton-numeric-core = { version = "0.1.0", path = "../numeric-core" }
+ferriton-symbolic-variable-core = { version = "0.1.0", path = "../symbolic-variable-core" }
 num-bigint = "0.4"
 
 [lints.clippy]

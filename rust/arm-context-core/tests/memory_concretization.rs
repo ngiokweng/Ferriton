@@ -47,6 +47,48 @@ fn unconfigured_and_empty_operations_keep_native_precedence() -> Result<(), Stri
 }
 
 #[test]
+fn memory_sync_skips_empty_tables_and_invalidates_overlapping_symbolic_owners() -> Result<(), String>
+{
+    for arch in ARCHES {
+        let mut owner = context(arch);
+        owner.new_symbolic_variable(8, "register-only".into())?;
+        owner.write_memory_area(0x1000, &[0x11, 0x22, 0x33, 0x44], false)?;
+        assert!(!owner.symbolic_registry()?.has_symbolic_memory_entries());
+        owner.write_memory_area(0x1001, &[0xaa], false)?;
+        assert!(!owner.symbolic_registry()?.has_symbolic_memory_entries());
+        assert_eq!(
+            owner.read_memory_area(0x1000, 4, false)?,
+            [0x11, 0xaa, 0x33, 0x44]
+        );
+
+        owner.set_mode(Mode::AlignedMemory, true);
+        drop(owner.symbolize_memory(&mut MemoryAccess::new(0x1000, 4)?, "aligned".into())?);
+        assert!(owner.symbolic_registry()?.has_symbolic_memory_entries());
+        assert!(
+            owner
+                .symbolic_registry()?
+                .symbolic_memory_byte(0x1001)
+                .is_some()
+        );
+
+        owner.write_memory_area(0x1001, &[0xbb], false)?;
+        let registry = owner.symbolic_registry()?;
+        assert!(registry.has_symbolic_memory_entries());
+        assert!(registry.symbolic_memory_byte(0x1000).is_some());
+        assert!(registry.symbolic_memory_byte(0x1001).is_none());
+        assert!(registry.symbolic_memory_byte(0x1002).is_some());
+        assert!(registry.symbolic_memory_byte(0x1003).is_some());
+
+        let mut full = MemoryAccess::new(0x1000, 4)?;
+        assert_eq!(
+            owner.symbolic_memory_value(&mut full)?,
+            0x4433bb11u32.into()
+        );
+    }
+    Ok(())
+}
+
+#[test]
 fn scoped_paths_share_allocation_and_outer_callback_flag_does_not_disable_sync()
 -> Result<(), String> {
     for arch in ARCHES {

@@ -201,6 +201,49 @@ fn reverse_z3_rejects_native_unsupported_forms_and_zero_arity_logic() {
     );
 }
 
+#[cfg(feature = "z3")]
+#[test]
+fn z3_simplify_keeps_existing_backend_terms_and_reloads_graph_owners() {
+    use ferriton_numeric_core::BinaryOp;
+    use ferriton_solver_core::{SolverInterface, TritonToZ3, Z3Solver, z3};
+
+    let (context, registry, variable, node) = graph();
+    let mut converter = TritonToZ3::new(false);
+    let retained = converter.convert(&node).unwrap().as_bv().unwrap();
+    let backend_context = z3::Context::thread_local();
+    let zero = AstContext::bitvector(&context, 0u8.into(), 8).unwrap();
+    let sum = AstContext::binary(&context, BinaryOp::Add, &node, &zero).unwrap();
+    let mut solver = Z3Solver::default();
+    // Native simplify ignores query-only resource limits.
+    solver.set_timeout(1);
+    solver.set_memory_limit(1);
+    let simplified = solver.simplify(Some(&sum)).unwrap();
+    assert!(std::rc::Rc::ptr_eq(
+        &simplified.symbolic_variable().unwrap(),
+        &variable,
+    ));
+    assert_eq!(simplified.evaluate(), 42u8.into());
+    assert_eq!(z3::Context::thread_local(), backend_context);
+    assert_eq!(
+        converter.convert(&simplified).unwrap().as_bv().unwrap(),
+        retained
+    );
+    registry
+        .set_concrete_variable_value(&variable, 7u8.into())
+        .unwrap();
+    assert_eq!(solver.simplify(Some(&sum)).unwrap().evaluate(), 7u8.into());
+
+    // An unrelated Ferriton graph may reuse the same native variable name.
+    // Reconstruction must select that graph's owner on every call.
+    let (_, _, other_variable, other_node) = graph();
+    let other = solver.simplify(Some(&other_node)).unwrap();
+    assert!(std::rc::Rc::ptr_eq(
+        &other.symbolic_variable().unwrap(),
+        &other_variable,
+    ));
+    assert!(!std::rc::Rc::ptr_eq(&variable, &other_variable));
+}
+
 #[cfg(feature = "bitwuzla")]
 #[test]
 fn bitwuzla_terms_compose_and_metadata_sorts_survive_reuse() {

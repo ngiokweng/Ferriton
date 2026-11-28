@@ -1561,6 +1561,18 @@ impl ArmContext {
     fn sync_memory(&mut self, address: u64, size: usize) -> Result<(), String> {
         if size != 0 {
             self.state.as_ref().ok_or(NO_SYMBOLIC)?;
+            // No callbacks run while dropping ordinary symbolic byte owners.
+            // Borrow the registry once when no array stores need to be built.
+            if !self.is_mode_enabled(Mode::MemoryArray) {
+                let symbolic = &mut self.state_mut()?.symbolic;
+                if !symbolic.has_symbolic_memory_entries() {
+                    return Ok(());
+                }
+                for at in addresses(address, size) {
+                    symbolic.erase_memory_byte(at);
+                }
+                return Ok(());
+            }
         }
         for at in addresses(address, size) {
             if self.is_mode_enabled(Mode::MemoryArray) {

@@ -62,9 +62,56 @@ fn rotate_hash(value: BigUint, shift: u32) -> BigUint {
     if shift == 0 {
         return value;
     }
-    let mask = mask512();
-    (((&value << shift as usize) & &mask) | (&value >> (512 - shift as usize)) | BigUint::one())
-        & mask
+    if value.bits() > 512 {
+        let mask = mask512();
+        return (((&value << shift as usize) & &mask)
+            | (&value >> (512 - shift as usize))
+            | BigUint::one())
+            & mask;
+    }
+    let mut digits = [0u32; 16];
+    for (slot, digit) in digits.iter_mut().zip(value.iter_u32_digits()) {
+        *slot = digit;
+    }
+    rotate_hash_digits(&digits, shift)
+}
+
+// Hashes are uint512 values. Rotate their limbs on the stack instead of
+// allocating the intermediate shifts, masks and ORs for every AST node.
+fn rotate_hash_digits(digits: &[u32; 16], shift: u32) -> BigUint {
+    let shift = shift & 511;
+    if shift == 0 {
+        return BigUint::from_slice(digits);
+    }
+    let mut rotated = [0u32; 16];
+    let words = shift as usize / 32;
+    let bits = shift % 32;
+    for (index, digit) in digits.iter().enumerate() {
+        rotated[(index + words) & 15] |= digit << bits;
+        if bits != 0 {
+            rotated[(index + words + 1) & 15] |= digit >> (32 - bits);
+        }
+    }
+    rotated[0] |= 1;
+    BigUint::from_slice(&rotated)
+}
+
+fn scaled_child_hash(child: Option<&NodeHandle>, factor: u32, shift: u32) -> BigUint {
+    let mut digits = [0u32; 16];
+    if let Some(child) = child {
+        let child = child.rc().borrow();
+        if child.hash.bits() > 512 {
+            return rotate_hash((&child.hash * factor) & mask512(), shift);
+        }
+        let mut source = child.hash.iter_u32_digits();
+        let mut carry = 0u64;
+        for digit in &mut digits {
+            let product = u64::from(source.next().unwrap_or(0)) * u64::from(factor) + carry;
+            *digit = product as u32;
+            carry = product >> 32;
+        }
+    }
+    rotate_hash_digits(&digits, shift)
 }
 
 /// An explicit AST node family. The numeric discriminants match Triton's AST enum.
@@ -738,6 +785,11 @@ impl Drop for NodeHandle {
         let Some(initial) = self.0.take() else {
             return;
         };
+        // Shared handles cannot release children or remove their parent links.
+        // Avoid allocating the iterative teardown stack for temporary clones.
+        if Rc::strong_count(&initial) != 1 {
+            return;
+        }
         let mut pending = vec![initial];
         while let Some(node_rc) = pending.pop() {
             if Rc::strong_count(&node_rc) == 1
@@ -1521,6 +1573,11 @@ impl SymbolicRegistry {
     /// Return an owning handle to the expression at a single byte address.
     pub fn symbolic_memory_byte(&self, address: u64) -> Option<ExpressionHandle> {
         self.symbolic_bytes.get(&address).cloned()
+    }
+
+    /// Whether symbolic byte owners or aligned-range caches require memory synchronization.
+    pub fn has_symbolic_memory_entries(&self) -> bool {
+        !self.symbolic_bytes.is_empty() || !self.aligned_memory.is_empty()
     }
 
     /// Snapshot all byte expressions, including those whose ASTs are concrete.
@@ -6619,7 +6676,7 @@ impl AstContext {
             UnaryOp::Not => NodeKind::Not,
             UnaryOp::Identity => return Err("unsupported unary operation".into()),
         };
-        Self::operator(context, kind, vec![child.clone()])
+        Self::operator_with_children(context, kind, vec![Some(child.clone())])
     }
 
     /// Byte permutation deliberately bypasses constant folding.
@@ -6924,12 +6981,19 @@ impl AstContext {
         kind: NodeKind,
         children: Vec<NodeHandle>,
     ) -> Result<NodeHandle, String> {
-        let node_context = children[0].context();
-        let node = Self::new_node(
-            &node_context,
-            kind,
-            children.into_iter().map(Some).collect(),
-        )?;
+        Self::operator_with_children(context, kind, children.into_iter().map(Some).collect())
+    }
+
+    fn operator_with_children(
+        context: &ContextHandle,
+        kind: NodeKind,
+        children: Vec<Option<NodeHandle>>,
+    ) -> Result<NodeHandle, String> {
+        let node_context = children[0]
+            .as_ref()
+            .expect("non-null operator child")
+            .context();
+        let node = Self::new_node(&node_context, kind, children)?;
         node.init(false)?;
         if context.borrow().mode_enabled(CONSTANT_FOLDING) && !node.is_symbolized() {
             return Self::bitvector(context, node.evaluate(), node.bitvector_size());
@@ -7643,19 +7707,13 @@ fn initialize_node(handle: &NodeHandle) -> Result<(), String> {
         node.depth = depth;
     }
 
-    let (node_type, current_children, width, depth, variable) = {
+    let (node_type, depth, variable) = {
         let node = handle.rc().borrow();
         let variable = match &node.kind {
             NodeKind::Variable(variable) => Some(variable.clone()),
             _ => None,
         };
-        (
-            node.kind.node_type(),
-            node.children.clone(),
-            node.width,
-            node.depth,
-            variable,
-        )
+        (node.kind.node_type(), node.depth, variable)
     };
     let hash = if let Some(variable) = variable {
         let id = variable.borrow().get_id() as u64 & 511;
@@ -7680,9 +7738,11 @@ fn initialize_node(handle: &NodeHandle) -> Result<(), String> {
             index = index.wrapping_add(1);
         }
         rotate_hash(hash, depth)
+    } else if children.len() == 1 && !positional_hash(&kind) {
+        scaled_child_hash(children[0].as_ref(), node_type as u32, depth)
     } else {
-        let mut hash = BigUint::from(node_type as u32) * BigUint::from(current_children.len());
-        for (index, child) in current_children.iter().enumerate() {
+        let mut hash = BigUint::from(node_type as u32) * BigUint::from(children.len());
+        for (index, child) in children.iter().enumerate() {
             let child_hash = child
                 .as_ref()
                 .map(NodeHandle::get_hash)
@@ -7696,7 +7756,6 @@ fn initialize_node(handle: &NodeHandle) -> Result<(), String> {
         }
         rotate_hash(hash, depth)
     };
-    let _ = width;
     handle.rc().borrow_mut().hash = hash;
     Ok(())
 }
@@ -10673,6 +10732,63 @@ mod tests {
             )),
         )
         .unwrap()
+    }
+
+    #[test]
+    fn hash_rotation_and_scaling_match_uint512_arithmetic_at_every_shift() {
+        let context = context();
+        let child = bv(3, 8, &context);
+        let patterns = [
+            BigUint::zero(),
+            BigUint::one(),
+            mask512(),
+            (BigUint::one() << 511usize) | (BigUint::one() << 255usize) | BigUint::from(7u32),
+            BigUint::parse_bytes(b"123456789abcdef00112233445566778899aabbccddeeff", 16).unwrap(),
+            (BigUint::one() << 777usize) | BigUint::from(0x12345u32),
+        ];
+        for value in patterns {
+            for shift in 0..1024u32 {
+                let amount = shift & 511;
+                let expected = if amount == 0 {
+                    value.clone()
+                } else {
+                    (((&value << amount as usize) & mask512())
+                        | (&value >> (512 - amount as usize))
+                        | BigUint::one())
+                        & mask512()
+                };
+                assert_eq!(rotate_hash(value.clone(), shift), expected);
+            }
+            child.rc().borrow_mut().hash = value.clone();
+            for factor in [1, 3, 41, 269, u32::MAX] {
+                let product = (&value * factor) & mask512();
+                for shift in 0..512u32 {
+                    assert_eq!(
+                        scaled_child_hash(Some(&child), factor, shift),
+                        rotate_hash(product.clone(), shift)
+                    );
+                }
+            }
+        }
+        assert_eq!(scaled_child_hash(None, 41, 0), BigUint::zero());
+        assert_eq!(scaled_child_hash(None, 41, 511), BigUint::one());
+    }
+
+    #[test]
+    fn dropping_shared_handles_preserves_links_until_the_last_owner() {
+        let context = context();
+        let leaf = bv(3, 8, &context);
+        let parent = AstContext::unary(&context, UnaryOp::Not, &leaf).unwrap();
+        let weak_parent = Rc::downgrade(parent.rc());
+        let retained = parent.clone();
+        drop(parent);
+        assert!(leaf.has_parent(&retained));
+        drop(leaf.parents());
+        assert!(weak_parent.upgrade().is_some());
+        assert_eq!(leaf.parent_count(), 1);
+        drop(retained);
+        assert!(weak_parent.upgrade().is_none());
+        assert_eq!(leaf.parent_count(), 0);
     }
 
     #[test]
