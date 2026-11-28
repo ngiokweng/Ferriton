@@ -1,12 +1,13 @@
 # Ferriton
 
+[繁體中文](README.zh-MO.md)
+
 Ferriton is a Rust library for ARM32, Thumb and AArch64 program analysis. It
 combines concrete instruction execution, taint propagation, symbolic expressions,
 symbolic memory, path constraints and optional solver and LLVM backends.
 
-Ferriton originated as a rewrite of Triton's ARM analysis engines. It now develops
-as an independent product with its own Rust API and behavior. It does not provide
-Triton's Python namespace or C++ ABI.
+Ferriton has its own Rust API and does not provide Triton's Python namespace or
+C++ ABI.
 
 ## Getting started
 
@@ -88,6 +89,12 @@ See [testing](docs/testing.md) for backend checks and the test policy.
 Create a standalone source distribution with `python scripts/package.py`.
 Add `--verify` to build and run it from a temporary directory outside the checkout.
 Python 3.12+ is only needed for source packaging and the optional SDK manager.
+
+## Thanks
+
+Ferriton builds on [Triton](https://github.com/JonathanSalwan/Triton), whose dynamic
+binary analysis framework and design it ports to Rust. The migration used
+[rust-anything](https://github.com/erkamyaman/rust-anything).
 
 ## License
 
