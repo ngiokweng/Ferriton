@@ -1,6 +1,18 @@
 # Triton → Ferriton 移植與收尾盤點
 
-核對日期：2026-11-27；原始盤點已同步 ARM instruction-form 的 ADR-143 完成紀錄。後續依使用者授權接續 R01～R03、R04～R10；原始測試、固定 oracle 與歷史錄製結果保留。
+核對日期：2026-11-28；原始盤點已同步 ARM instruction-form 的 ADR-143 完成紀錄。後續依使用者授權接續 R01～R03、R04～R10、R11～R13 及剩餘交付／驗收工作；原始測試、固定 oracle 與歷史錄製結果保留。
+
+## R14～R15 交付與驗收收尾
+
+[完整計畫](migration-audit-r14-r15-plan.md)、[整合 checkpoint](migration-audit-r14-r15/CHECKPOINT.md) 與 [統一驗收入口](migration-audit-r14-r15/verify.py) 接續既有 Rust SDK。R14 已補 Windows／Linux／macOS × Rust 1.97／stable 的 [持續建置矩陣](../.github/workflows/rust-sdk.yml)，Linux 另有八種 backend 組合；LLVM 依平台選擇 shared library，安裝 consumer 實際執行三個後端。本機 Windows 檢查與其他平台的待執行狀態分別列在 [驗收收據](migration-audit-r14-r15/validation.json)。Linux／macOS 及乾淨 Windows／macOS 的 optional native SDK 部署尚未實測，R14 不標示為跨平台全部完成。
+
+R15 的 [契約清單](migration-audit-r14-r15/contracts.md) 包含 29 項契約、全部 90 個原始 include 檔、46 個原版 unittest caller 檔及 13 cores＋facade 的來源清單。25 個交付能力群組有 Rust 入口、證據及相容邊界，其餘明列架構／Python binding 排除及 native support 替代。宣告候選數是來源盤點，不是所有公開 API 的等價百分比；原版完整 Python 測試也沒有被聲稱已透過 Rust 執行。現行 MAP／GLOSSARY 的過期 open 狀態已修正，舊里程碑及其範圍仍保留。
+
+本機整合通過 1,448 項 workspace 測試、八種 backend 組合、16 項公開 Solver 測試、12 個 LLVM build-script 分支及五項契約 validator regression。LLVM 的 1,481 個未改案例全數相符；reviewed gate 為 14/14，strict gate 的 13/14 原收據及兩條 caught-error 的原生 trace 證據分別保留。預設／全後端 SDK 均完成 checkout 外的安裝與執行驗證；4,914 個歷史證據檔與 Cargo.lock 未改。這是本機交付驗收，不另宣稱已重跑完整歷史 native corpus 或效能量測。
+
+## R11～R13 完成紀錄
+
+[整合 checkpoint](migration-audit-r11-r13/CHECKPOINT.md) 已完成全部 79 個 libc symbols 的實際執行、11 項完整 workload 的效能優化及統一 Rust source SDK。原里程碑通過 1,448 項 workspace 測試、八種 backend 組合、11 個受影響 gates／20,145 個未改案例，並有 592 個新 execution cases。R12 的 libc execution 為 1.041x、AST lowlevel 為 1.361x native；本次交付改動不另宣稱新效能數字。原始來源及歷史收據的 hashes 保留，R14 的新版 SDK 安裝驗證另存。
 
 ## R04～R10 完成紀錄
 
@@ -39,7 +51,7 @@ R01 另對照目前 sibling Triton 的封存來源與 runtime，不更換舊固�
 
 ## 15 類盤點項目的目前狀態
 
-R05 已由 ADR-143 完成；R01～R03 已完成實作與整合驗收；R04／R06／R09／R10 已補上對應接口與原生證據。R07／R08 的特定缺少驗證已補齊，仍保留實測的 Rust ownership 差異。R11～R15 未由本輪處理。保留原編號，避免與先前清單的引用混淆。
+R01～R13 已有完成的模組里程碑；R07／R08 保留實測的 Rust ownership 差異。R14 已交付 CI／平台建置與本機驗證，其他 host 的實際驗收仍待執行；R15 已整理統一契約、來源盤點及驗收入口。保留原編號，避免與先前清單的引用混淆。
 
 | ID | 部分 | 判定 | 尚需處理的具體內容 |
 | --- | --- | --- | --- |
@@ -56,8 +68,8 @@ R05 已由 ADR-143 完成；R01～R03 已完成實作與整合驗收；R04／R06
 | R11 | AArch64 libc stub 全符號執行驗證 | **全部 79 個入口已執行並通過差分** | [Checkpoint](libc-stubs-execution-unit/CHECKPOINT.md)：保留 79,935 bytes 與 79 symbols；381 scenarios、393 calls、592 exact cases，兩次 native repeats、四種 shadow 及 14/14 gate。 |
 | R12 | 效能收尾 | **完整 11 項 workload 均快於 native** | [R12 release](migration-audit-r11-r13/PERFORMANCE-r12-optimized-candidate.md)：11 項 workload、17,805 cases、35,610 exact replays；libc execution 1.041x、AST lowlevel 1.361x；registry 與 memory sync fast path、AST hash/ownership 優化均保留 focused proof。 |
 | R13 | 統一 Rust 套件交付 | **已完成獨立 Rust SDK 安裝驗證；後續改動須重新封裝驗證** | [ferriton crate](ferriton/README.md) 匯出 13 cores；版本化依賴、內含 Capstone 的 source SDK，已通過獨立 consumer、全部 backend 編譯與 hashes 驗證。crates.io 發布及原版 Python／C++ 介面不屬本次範圍。 |
-| R14 | 跨平台建置、native dependencies 與持續驗證 | **Windows 里程碑完成；其他交付目標未完成** | 最新 backend 驗證為 Windows x64 MSVC；Linux／macOS／其他 host 與安裝部署未完成相同驗證。沒有根 `.github/workflows` 的持續建置矩陣；本地 SDK／DLL 環境仍需交付整理。 |
-| R15 | 整庫驗收與移植台帳收尾 | **驗證／文件尚未統一** | adapter gate 沒有全庫 API denominator；部分 MAP／GLOSSARY／舊 plans 仍列出已完成項目為 open。需以目前來源整理同一份 module/API contract、未覆蓋情境與完整驗收入口，避免把歷史局部完成誤稱整庫完成。 |
+| R14 | 跨平台建置、native dependencies 與持續驗證 | **CI／建置支援已交付；其他 host 的實測待完成** | [平台入口](migration-audit-r14-r15/platform/README.md) 涵蓋三個 OS 的最低 Rust／stable、Linux 八種 backend、versioned SDK 配置與獨立安裝；本機 Windows 有完整新驗收。Linux／macOS 的實際 runner，以及乾淨 Windows／macOS 的 optional native SDK 部署仍待驗證。 |
+| R15 | 整庫驗收與移植台帳收尾 | **契約／台帳與統一驗收入口已交付** | [契約](migration-audit-r14-r15/contracts.md) 對照 90 include／46 原版 caller 檔與 29 能力／排除契約，列出來源、入口、證據及未覆蓋邊界；[統一 verifier](migration-audit-r14-r15/verify.py) 檢查當前來源、安裝、gates 與歷史保留。不是所有原版 API／合法輸入的等價證明。 |
 
 ## 修正前缺口的直接證據與其餘邊界
 
@@ -111,11 +123,13 @@ MOV lane opcode 為 `01 64 1c 6e`，來源 Q0 為 `112233445566778899aabbccddeef
 - **容器／順序**：[instruction plan](instruction-plan.md) 明確不承諾 equivalent-key member 的 allocator pointer sequence；[BasicBlock plan](basic-block-plan.md) 明確區分自身 assign／remove 的 native slot rules，與外部任意 Vec 編輯的 Rust move 語意。native unordered inventories 的 observation 也採 membership／sorted snapshots，未建立原指標／hash iteration order 的完全相容契約。
 - **字串**：[statement AST plan](ast-statement-plan.md) 對 arbitrary invalid UTF-8 保留獨立 API/domain decision。目前 AST string、variable aliases/comments 等使用 Rust `String`，支援合法 UTF-8 與內嵌 NUL；不能因此宣稱任意 C++ byte string 完整相容。
 
-### R11–R12：資料與核心已完成，仍有驗證／效能工作
+### R11–R12：修正前的執行與效能證據
+
+本節保留初次盤點時的缺口與測量；目前已完成全部 symbols 的 execution 與完整 workload 優化，以上方完成紀錄、狀態表及 R11～R13 checkpoint 為準。
 
 [libc checkpoint](libc-stubs-unit/CHECKPOINT.md) 明載完整 image／79 symbols 均已交付。執行過的 routine 為 `abs`、`atoi`、`ffs`、`memcpy`、`memset`、`strcmp`、`strlen`、`toupper`；其餘符號沒有被這個 milestone 的實際執行證據涵蓋。不能把 71 個未執行符號算成 71 個未移植函式。
 
-目前仍需明確接受或優化的效能結果：
+初次盤點需要接受或優化的效能結果：
 
 | 項目 | 已記錄結果 | 限制 |
 | --- | --- | --- |
@@ -126,7 +140,9 @@ MOV lane opcode 為 `01 64 1c 6e`，來源 Q0 為 `112233445566778899aabbccddeef
 
 這些是功能移植完成後的效能限制，不是尚缺相同名稱演算法的證據，也不能直接推論整個實際應用程式的速度。
 
-### R13–R15：交付與驗收
+### R13–R15：修正前的交付與驗收證據
+
+以下為初次盤點的佈局／文件狀態。R13 已有統一 facade／獨立 SDK，R14 已新增 CI 與平台入口，R15 已統一契約及修正台帳；其他 host 的實測仍保留為未完成。
 
 - [根 Cargo.toml](../Cargo.toml) 只有 `[workspace]`；13 個 production cores 全部 `publish=false`。AArch64／ARM32／AST 等 8 個 core 使用 `../*-unit/src/port.rs`，不具備目前形狀即可各自發佈的獨立 package layout；另有未附 registry version 的 path dependencies。這不妨礙本機 path dependency 使用，但套件發布仍需處理。
 - `python/ferriton_*`、PyO3 scenario／shadow wrappers 是 characterization transport。它們沒有提供原版 `import triton` 的完整 objects、namespaces、Python operators／callbacks API。原版 C++ headers／ABI、CMake install 與 wheel／distribution 整合也未交付為 Ferriton 相容套件。若交付範圍只維持 Rust library，這些屬「原版呼叫端替換尚未交付」，不自動變成當前 ARM 核心的 blocker。

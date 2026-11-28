@@ -51,5 +51,37 @@ fn main() -> Result<(), String> {
     assert!(image.symbol_address(0x400000, "strlen").is_some());
     assert!(image.symbol_address(0x400000, "missing").is_none());
     println!("SDK consumer passed; 13 cores; libc image 79935 bytes / 79 symbols");
+    backend_runtime()?;
+    Ok(())
+}
+
+fn backend_runtime() -> Result<(), String> {
+    #[cfg(any(feature = "z3", feature = "bitwuzla", feature = "llvm"))]
+    let ast = ferriton::AstContext::shared(ferriton::AstContext::default_modes());
+    #[cfg(any(feature = "z3", feature = "bitwuzla", feature = "llvm"))]
+    let value = ferriton::AstContext::bitvector(&ast, 42u8.into(), 64)?;
+    #[cfg(any(feature = "z3", feature = "bitwuzla"))]
+    let predicate = ferriton::AstContext::equal(&ast, &value, &value)?;
+    #[cfg(any(feature = "z3", feature = "bitwuzla"))]
+    let mut solver = ferriton::solver::SolverEngine::new();
+    #[cfg(feature = "z3")]
+    {
+        solver.set_solver(ferriton::solver::SolverKind::Z3)?;
+        assert!(solver.is_sat(Some(&predicate), None, 0, None)?);
+        println!("SDK Z3 runtime OK");
+    }
+    #[cfg(feature = "bitwuzla")]
+    {
+        solver.set_solver(ferriton::solver::SolverKind::Bitwuzla)?;
+        assert!(solver.is_sat(Some(&predicate), None, 0, None)?);
+        println!("SDK Bitwuzla runtime OK");
+    }
+    #[cfg(feature = "llvm")]
+    {
+        let ir = ferriton::llvm::lift_to_llvm(&value, "sdk_probe", true)?;
+        assert!(ir.contains("@sdk_probe"));
+        assert!(ir.contains("ret i64 42"));
+        println!("SDK LLVM runtime OK");
+    }
     Ok(())
 }

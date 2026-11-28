@@ -1,0 +1,1281 @@
+{
+  "schema": "ferriton/module-contracts@1",
+  "native_revision": "0ff0315021c416995e169334b25eb84f818caaeb",
+  "accepted_architectures": [
+    "AArch64",
+    "ARM32",
+    "Thumb"
+  ],
+  "delivery": "Unified Rust crate and relocatable source SDK",
+  "contracts": [
+    {
+      "id": "C01",
+      "title": "Numeric values and native numeric representation",
+      "disposition": "delivered_with_boundaries",
+      "native_headers": [
+        "tritonTypes.hpp",
+        "uintwide_t.h",
+        "softfloat.hpp"
+      ],
+      "scope": "Fixed-width bitvector evaluation and wide integer behavior through Rust BitVector and BigUint; 1..512-bit scalar domain.",
+      "boundary": "Rust value/types replace C++ typedefs and uintwide/softfloat implementation classes. Native float instruction arithmetic is not added. Integer/error/width and high-cache-bit rules follow the recorded numeric contract.",
+      "rust_anchors": [
+        {
+          "path": "rust/numeric-unit/src/port.rs",
+          "text": "pub struct BitVector"
+        }
+      ],
+      "evidence": [
+        "rust/numeric-unit/README.md"
+      ]
+    },
+    {
+      "id": "C02",
+      "title": "Architecture, registers, immediates and memory operands",
+      "disposition": "delivered_with_boundaries",
+      "native_headers": [
+        "archEnums.hpp",
+        "architecture.hpp",
+        "cpuInterface.hpp",
+        "cpuSize.hpp",
+        "bitsVector.hpp",
+        "register.hpp",
+        "immediate.hpp",
+        "memoryAccess.hpp",
+        "operandWrapper.hpp",
+        "comparableFunctor.hpp",
+        "shortcutRegister.hpp"
+      ],
+      "scope": "ARM architecture selection, register metadata, value ranges, immediate/operand construction and concrete CPU access traits.",
+      "boundary": "Architecture supports AArch64 and Arm32 only. Rust traits/value constructors replace CpuInterface and shortcutRegister implementation helpers. Equivalent-key native pointer sequence is not a cross-process contract.",
+      "rust_anchors": [
+        {
+          "path": "rust/architecture-values-unit/src/port.rs",
+          "text": "pub struct BitsVector"
+        },
+        {
+          "path": "rust/concrete-cpu-core/src/lib.rs",
+          "text": "pub struct ConcreteCpu"
+        },
+        {
+          "path": "rust/ast-foundation-unit/src/port.rs",
+          "text": "pub struct MemoryAccess"
+        },
+        {
+          "path": "rust/ast-foundation-unit/src/port.rs",
+          "text": "pub struct OperandWrapper"
+        }
+      ],
+      "evidence": [
+        "rust/architecture-values-unit/README.md",
+        "rust/architecture-info-unit/CHECKPOINT.md",
+        "rust/instruction-integration/README.md"
+      ]
+    },
+    {
+      "id": "C03",
+      "title": "ARM operand decorations",
+      "disposition": "delivered_with_boundaries",
+      "native_headers": [
+        "armOperandProperties.hpp"
+      ],
+      "scope": "Shift, extension, VAS, vector-index and subtraction metadata shared with CPU decoding and operand AST materialization.",
+      "boundary": "Enums and invalid values preserve the accepted constructors/errors; native malformed object storage is outside the safe API.",
+      "rust_anchors": [
+        {
+          "path": "rust/arm-operands-unit/src/port.rs",
+          "text": "pub struct ArmOperandProperties"
+        }
+      ],
+      "evidence": [
+        "rust/arm-operands-unit/README.md",
+        "rust/operand-ast-unit/CHECKPOINT.md"
+      ]
+    },
+    {
+      "id": "C04",
+      "title": "AArch64 concrete CPU and decoding",
+      "disposition": "delivered_with_boundaries",
+      "native_headers": [
+        "aarch64.spec",
+        "aarch64Cpu.hpp",
+        "aarch64Specifications.hpp"
+      ],
+      "scope": "AArch64 register/memory/exclusive-state CPU and Capstone-aligned decoded instruction metadata.",
+      "boundary": "Capstone actual sources are aligned to 5.0.7. Buffer/metadata scenarios and finite decode corpora are evidence, not enumeration of every 32-bit opcode.",
+      "rust_anchors": [
+        {
+          "path": "rust/aarch64-unit/src/port.rs",
+          "text": "pub struct Aarch64Cpu"
+        }
+      ],
+      "evidence": [
+        "rust/aarch64-unit/README.md",
+        "rust/decoder-alignment/CHECKPOINT.md"
+      ]
+    },
+    {
+      "id": "C05",
+      "title": "ARM32 and Thumb concrete CPU and decoding",
+      "disposition": "delivered_with_boundaries",
+      "native_headers": [
+        "arm32.spec",
+        "arm32Cpu.hpp",
+        "arm32Specifications.hpp"
+      ],
+      "scope": "ARM32 register/memory CPU, Thumb mode, IT decoder state and decoded operands.",
+      "boundary": "All Thumb16 values were observed in the decoder-alignment work; unrestricted 32-bit ARM/Thumb encoding combinations remain a finite-test boundary.",
+      "rust_anchors": [
+        {
+          "path": "rust/arm32-unit/src/port.rs",
+          "text": "pub struct Arm32Cpu"
+        }
+      ],
+      "evidence": [
+        "rust/arm32-unit/README.md",
+        "rust/decoder-alignment/CHECKPOINT.md"
+      ]
+    },
+    {
+      "id": "C06",
+      "title": "ARM instruction semantics and IR lifecycle",
+      "disposition": "delivered_with_boundaries",
+      "native_headers": [
+        "aarch64Semantics.hpp",
+        "arm32Semantics.hpp",
+        "semanticsInterface.hpp",
+        "irBuilder.hpp"
+      ],
+      "scope": "All 175 AArch64 and 92 ARM32/Thumb native dispatch routes; decoded/prepared forms and owner/scoped instruction/block callers; public pre/post IR hooks.",
+      "boundary": "Reference-handler scope excludes unsupported instructions in the entire ARM ISA. Form witnesses and predicate coverage do not prove arbitrary graph/callback interactions. Separately accepted MOV lane/taint corrections remain in effect.",
+      "rust_anchors": [
+        {
+          "path": "rust/arm-context-core/src/execution.rs",
+          "text": "pub fn processing("
+        },
+        {
+          "path": "rust/arm-context-core/src/execution.rs",
+          "text": "pub fn build_semantics("
+        },
+        {
+          "path": "rust/arm-context-core/src/ir_builder.rs",
+          "text": "pub fn pre_ir_init("
+        }
+      ],
+      "evidence": [
+        "rust/arm-instruction-forms-unit/CHECKPOINT.md",
+        "rust/arm-instruction-forms-integration/form-manifest.json",
+        "rust/ir-builder-unit/CHECKPOINT.md",
+        "rust/aarch64-mov-lanes-unit/CHECKPOINT.md"
+      ]
+    },
+    {
+      "id": "C07",
+      "title": "Context, sessions, concrete access and concolic callers",
+      "disposition": "delivered_with_boundaries",
+      "native_headers": [
+        "context.hpp"
+      ],
+      "scope": "ArmContext and scoped CallbackContext integrate engine lifecycle, concrete state, disassembly, symbolization, allocation, taint, execution and optional backend services.",
+      "boundary": "Rust safe borrow failures and owner lifetimes are observable. No original Python object API/C++ ABI or universal raw-pointer lifetime equivalence is promised.",
+      "rust_anchors": [
+        {
+          "path": "rust/arm-context-core/src/lib.rs",
+          "text": "pub struct ArmContext"
+        },
+        {
+          "path": "rust/arm-context-core/src/lib.rs",
+          "text": "pub struct CallbackContext"
+        }
+      ],
+      "evidence": [
+        "rust/engine-lifecycle-unit/CHECKPOINT.md",
+        "rust/concrete-state-unit/CHECKPOINT.md",
+        "rust/concolic-unit/CHECKPOINT.md",
+        "rust/lifetime-audit-unit/CHECKPOINT.md"
+      ]
+    },
+    {
+      "id": "C08",
+      "title": "Modes",
+      "disposition": "delivered_with_boundaries",
+      "native_headers": [
+        "modes.hpp",
+        "modesEnums.hpp"
+      ],
+      "scope": "Twelve declared execution configuration IDs with shared mode state and engine consumers.",
+      "boundary": "Undeclared native enum casts are outside the API; flag storage and mode-specific engine effects have separate retained witnesses.",
+      "rust_anchors": [
+        {
+          "path": "rust/modes-unit/src/port.rs",
+          "text": "pub enum Mode"
+        }
+      ],
+      "evidence": [
+        "rust/modes-unit/README.md"
+      ]
+    },
+    {
+      "id": "C09",
+      "title": "Symbolic variables and metadata",
+      "disposition": "delivered_with_boundaries",
+      "native_headers": [
+        "symbolicVariable.hpp",
+        "symbolicEnums.hpp"
+      ],
+      "scope": "Variable kind/origin/ID/size/name/alias/comment and lossless metadata byte storage.",
+      "boundary": "Safe constructors retain explicit error domains. UTF-8 convenience views are distinct from lossless byte APIs.",
+      "rust_anchors": [
+        {
+          "path": "rust/symbolic-variable-unit/src/port.rs",
+          "text": "pub struct SymbolicVariable"
+        }
+      ],
+      "evidence": [
+        "rust/symbolic-variable-unit/README.md",
+        "rust/metadata-bytes-unit/CHECKPOINT.md"
+      ]
+    },
+    {
+      "id": "C10",
+      "title": "AST graph factories and public graph operations",
+      "disposition": "delivered_with_boundaries",
+      "native_headers": [
+        "ast.hpp",
+        "astContext.hpp",
+        "astEnums.hpp"
+      ],
+      "scope": "All 55 node kinds, graph ownership, identity, caches, evaluation, factories, arrays, parent/ancestor/child editing and collection.",
+      "boundary": "Raw child edits require explicit relationship maintenance/init. Weak parents and safe lifetime policies differ from dangling pointers. getArraySize has no matching native definition and is not asserted as a callable contract.",
+      "rust_anchors": [
+        {
+          "path": "rust/ast-foundation-unit/src/port.rs",
+          "text": "pub struct AstContext"
+        },
+        {
+          "path": "rust/ast-foundation-unit/src/port.rs",
+          "text": "pub fn extract_parents("
+        },
+        {
+          "path": "rust/ast-foundation-unit/src/port.rs",
+          "text": "pub fn children_mut("
+        },
+        {
+          "path": "rust/ast-foundation-unit/src/port.rs",
+          "text": "pub fn collect("
+        }
+      ],
+      "evidence": [
+        "rust/ast-foundation-unit/README.md",
+        "rust/ast-array-unit/README.md",
+        "rust/ast-lowlevel-unit/CHECKPOINT.md"
+      ]
+    },
+    {
+      "id": "C11",
+      "title": "AST text representations",
+      "disposition": "delivered_with_boundaries",
+      "native_headers": [
+        "astPcodeRepresentation.hpp",
+        "astPythonRepresentation.hpp",
+        "astRepresentation.hpp",
+        "astRepresentationInterface.hpp",
+        "astSmtRepresentation.hpp"
+      ],
+      "scope": "Native Python, SMT and Pcode AST printer behavior and representation selection, including byte output.",
+      "boundary": "Rust dispatch/functions replace separate C++ representation classes. Invalid UTF-8 text view and fallible renderer rules are explicit; byte output preserves underlying metadata.",
+      "rust_anchors": [
+        {
+          "path": "rust/ast-foundation-unit/src/port.rs",
+          "text": "pub fn print_node("
+        },
+        {
+          "path": "rust/ast-foundation-unit/src/port.rs",
+          "text": "pub fn print_node_bytes("
+        }
+      ],
+      "evidence": [
+        "rust/ast-statement-unit/README.md",
+        "rust/metadata-bytes-unit/CHECKPOINT.md"
+      ]
+    },
+    {
+      "id": "C12",
+      "title": "Instruction, BasicBlock and effect containers",
+      "disposition": "delivered_with_boundaries",
+      "native_headers": [
+        "instruction.hpp",
+        "basicBlock.hpp"
+      ],
+      "scope": "Instruction metadata, operands/effects and expression handles; BasicBlock value operations and typed native-slot replace/insert/erase-range/resize.",
+      "boundary": "Native-indeterminate copied Thumb is safely initialized. Arbitrary raw Vec edits follow Rust move behavior; pointer member ordering is meaningful only within one process.",
+      "rust_anchors": [
+        {
+          "path": "rust/ast-foundation-unit/src/port.rs",
+          "text": "pub struct Instruction"
+        },
+        {
+          "path": "rust/ast-foundation-unit/src/port.rs",
+          "text": "pub struct BasicBlock"
+        },
+        {
+          "path": "rust/ast-foundation-unit/src/port.rs",
+          "text": "pub struct EffectSet"
+        }
+      ],
+      "evidence": [
+        "rust/instruction-integration/README.md",
+        "rust/basic-block-unit/CHECKPOINT.md",
+        "rust/value-container-unit/CHECKPOINT.md"
+      ]
+    },
+    {
+      "id": "C13",
+      "title": "Path constraints and path management",
+      "disposition": "delivered_with_boundaries",
+      "native_headers": [
+        "pathConstraint.hpp",
+        "pathManager.hpp"
+      ],
+      "scope": "Shared branch predicates and metadata, path push/filter/slice/reachability and mode-sensitive predicate construction.",
+      "boundary": "Ordered paths/branch arrays retain native behavior; arbitrary invalid graph states are excluded.",
+      "rust_anchors": [
+        {
+          "path": "rust/ast-foundation-unit/src/port.rs",
+          "text": "pub struct PathConstraint"
+        },
+        {
+          "path": "rust/ast-foundation-unit/src/port.rs",
+          "text": "pub struct PathManager"
+        }
+      ],
+      "evidence": [
+        "rust/path-constraint-unit/README.md",
+        "rust/path-manager-integration/README.md"
+      ]
+    },
+    {
+      "id": "C14",
+      "title": "Symbolic engine, expressions, memory and allocation",
+      "disposition": "delivered_with_boundaries",
+      "native_headers": [
+        "symbolicEngine.hpp",
+        "symbolicExpression.hpp",
+        "symbolicSimplification.hpp"
+      ],
+      "scope": "SymbolicRegistry counters, weak registries, register/byte/array/aligned memory ownership, expression creation/assignment, symbolization, concretization and callback-aware simplification.",
+      "boundary": "Copy/assignment retain measured native memoryArray distinctions; donor borrow conflicts and retained owners use the documented safe Rust contract. Container snapshots do not promise unordered native pointer order.",
+      "rust_anchors": [
+        {
+          "path": "rust/ast-foundation-unit/src/port.rs",
+          "text": "pub struct SymbolicRegistry"
+        },
+        {
+          "path": "rust/ast-foundation-unit/src/port.rs",
+          "text": "pub struct SymbolicExpression"
+        }
+      ],
+      "evidence": [
+        "rust/symbolic-registry-integration/README.md",
+        "rust/symbolic-engine-copy-unit/README.md",
+        "rust/symbolic-array-memory-integration/README.md",
+        "rust/symbolic-allocation-unit/IMPLEMENTATION_STATUS.md",
+        "rust/symbolic-simplification-unit/CHECKPOINT.md",
+        "rust/lifetime-audit-unit/CHECKPOINT.md"
+      ]
+    },
+    {
+      "id": "C15",
+      "title": "Taint engine",
+      "disposition": "delivered_with_boundaries",
+      "native_headers": [
+        "taintEngine.hpp"
+      ],
+      "scope": "Parent-register/byte memory taint, pointer mode and shared expression taint; copy/assignment and Context/execution integration.",
+      "boundary": "CPU/registry dependencies remain explicit at direct engine boundaries; cross-owner lifetime limitations follow C14/C16.",
+      "rust_anchors": [
+        {
+          "path": "rust/ast-foundation-unit/src/port.rs",
+          "text": "pub struct TaintEngine"
+        }
+      ],
+      "evidence": [
+        "rust/taint-engine-unit/README.md",
+        "rust/taint-engine-copy-unit/README.md",
+        "rust/context-taint-unit/CHECKPOINT.md"
+      ]
+    },
+    {
+      "id": "C16",
+      "title": "Callbacks and active lifetime behavior",
+      "disposition": "delivered_with_boundaries",
+      "native_headers": [
+        "callbacks.hpp",
+        "callbacksEnums.hpp"
+      ],
+      "scope": "Concrete GET/SET and symbolic-simplification registrations, identity removal, nested dispatch, kind suppression, errors, clear/erase exception paths and explicit dispatch.",
+      "boundary": "Active captures remain alive until callback return. Defined exceptional behavior is measured; safe traversal after erased active anchors and retired-engine destruction differ from native invalidation/leaks.",
+      "rust_anchors": [
+        {
+          "path": "rust/arm-context-core/src/lib.rs",
+          "text": "pub enum CallbackKind"
+        },
+        {
+          "path": "rust/arm-context-core/src/lib.rs",
+          "text": "pub fn on_memory_read"
+        }
+      ],
+      "evidence": [
+        "rust/context-callback-unit/README.md",
+        "rust/callback-registration-unit/CHECKPOINT.md",
+        "rust/lifetime-audit-unit/CHECKPOINT.md",
+        "rust/explicit-callback-unit/CHECKPOINT.md"
+      ]
+    },
+    {
+      "id": "C17",
+      "title": "Python and SMT program lifting",
+      "disposition": "delivered_with_boundaries",
+      "native_headers": [
+        "liftingEngine.hpp",
+        "liftingToPython.hpp",
+        "liftingToSMT.hpp"
+      ],
+      "scope": "Expression dependency slices, declarations/metadata and complete native-style Python/SMT program exports through public graph and Context APIs.",
+      "boundary": "Export syntax and dependency behavior follow finite recorded programs. SMT export does not invoke a solver; original Python bindings are a separate excluded interface.",
+      "rust_anchors": [
+        {
+          "path": "rust/ast-foundation-unit/src/port.rs",
+          "text": "pub fn lift_to_python("
+        },
+        {
+          "path": "rust/ast-foundation-unit/src/port.rs",
+          "text": "pub fn lift_to_smt("
+        }
+      ],
+      "evidence": [
+        "rust/symbolic-export-unit/CHECKPOINT.md",
+        "rust/metadata-bytes-unit/CHECKPOINT.md"
+      ]
+    },
+    {
+      "id": "C18",
+      "title": "Persistent DOT lifting",
+      "disposition": "delivered_with_boundaries",
+      "native_headers": [
+        "liftingToDot.hpp"
+      ],
+      "scope": "AST/expression DOT APIs, slicing, legend/metadata and persistent lifter and Context state.",
+      "boundary": "Cross-process allocation IDs are mapped while preserving sharing/edges/internal record order. Top-level full-record order is not compared across different processes.",
+      "rust_anchors": [
+        {
+          "path": "rust/ast-foundation-unit/src/dot.rs",
+          "text": "pub struct DotLifter"
+        }
+      ],
+      "evidence": [
+        "rust/dot-unit/CHECKPOINT.md"
+      ]
+    },
+    {
+      "id": "C19",
+      "title": "Solver queries, custom backend and models",
+      "disposition": "delivered_with_boundaries",
+      "native_headers": [
+        "solverEngine.hpp",
+        "solverInterface.hpp",
+        "solverModel.hpp",
+        "solverEnums.hpp",
+        "z3Solver.hpp",
+        "bitwuzlaSolver.hpp"
+      ],
+      "scope": "Independent default-off Z3/Bitwuzla features, custom SolverInterface, query/model/simplify/status/resource behavior and Context integration.",
+      "boundary": "Version-matched native SDKs remain dependencies. Disabled features report explicit unavailable-backend behavior; floating timing fields use existing recorded observation rules.",
+      "rust_anchors": [
+        {
+          "path": "rust/solver-core/src/lib.rs",
+          "text": "pub trait SolverInterface"
+        },
+        {
+          "path": "rust/solver-core/src/lib.rs",
+          "text": "pub struct SolverModel"
+        }
+      ],
+      "evidence": [
+        "rust/solver-unit/CHECKPOINT.md",
+        "rust/solver-core/tests/contracts.rs",
+        "rust/solver-core/tests/resources.rs"
+      ]
+    },
+    {
+      "id": "C20",
+      "title": "Public SMT backend AST interoperability",
+      "disposition": "delivered_with_boundaries",
+      "native_headers": [
+        "tritonToZ3.hpp",
+        "z3ToTriton.hpp",
+        "tritonToBitwuzla.hpp"
+      ],
+      "scope": "Public Triton-to-Z3, Z3-to-Triton and Triton-to-Bitwuzla converters; retained inventories, symbols, variables and backend AST composition.",
+      "boundary": "Native backend ownership/context rules remain explicit. The isolated Z3 print-mode setter is documented unsafe FFI where safe bindings omit it.",
+      "rust_anchors": [
+        {
+          "path": "rust/solver-core/src/z3_backend.rs",
+          "text": "pub struct TritonToZ3"
+        },
+        {
+          "path": "rust/solver-core/src/bitwuzla_backend.rs",
+          "text": "pub struct TritonToBitwuzla"
+        }
+      ],
+      "evidence": [
+        "rust/smt-converter-unit/CHECKPOINT.md",
+        "rust/solver-core/tests/converters.rs"
+      ]
+    },
+    {
+      "id": "C21",
+      "title": "Synthesis and mutable oracle tables",
+      "disposition": "delivered_with_boundaries",
+      "native_headers": [
+        "synthesizer.hpp",
+        "synthesisResult.hpp",
+        "oracleEntry.hpp"
+      ],
+      "scope": "Native synthesis passes, mutable table/entry encodings, result metadata and Context producer/consumer integration.",
+      "boundary": "Synthesis succeeds/fails according to the retained oracle and backend domain, not every possible expression. Native address-order distinctions remain explicit.",
+      "rust_anchors": [
+        {
+          "path": "rust/synthesis-core/src/lib.rs",
+          "text": "pub struct Synthesizer"
+        },
+        {
+          "path": "rust/synthesis-core/src/lib.rs",
+          "text": "pub struct OracleTables"
+        }
+      ],
+      "evidence": [
+        "rust/synthesis-unit/CHECKPOINT.md",
+        "rust/synthesis-core/tests/contracts.rs"
+      ]
+    },
+    {
+      "id": "C22",
+      "title": "LLVM conversion, lifter and simplification",
+      "disposition": "delivered_with_boundaries",
+      "native_headers": [
+        "tritonToLLVM.hpp",
+        "llvmToTriton.hpp",
+        "liftingToLLVM.hpp"
+      ],
+      "scope": "Forward/reverse LLVM converters, persistent direct value/module APIs, O3 simplification, stream/expression lift and owner/scoped Context integration.",
+      "boundary": "LLVM 20.1.8 is a native dependency behind the default-off feature. General control-flow reconstruction/JIT absent in the native target is not added.",
+      "rust_anchors": [
+        {
+          "path": "rust/llvm-core/src/backend.rs",
+          "text": "pub struct TritonToLlvm"
+        },
+        {
+          "path": "rust/llvm-core/src/backend.rs",
+          "text": "pub struct LlvmToTriton"
+        }
+      ],
+      "evidence": [
+        "rust/llvm-unit/CHECKPOINT.md",
+        "rust/arm-context-core/tests/llvm.rs"
+      ]
+    },
+    {
+      "id": "C23",
+      "title": "AArch64 guest libc image and execution",
+      "disposition": "delivered_with_boundaries",
+      "native_headers": [
+        "stubs.hpp"
+      ],
+      "scope": "Original 79,935-byte AArch64 image, all 79 symbol offsets and initialized execution callers for every symbol.",
+      "boundary": "381 scenarios/393 calls are finite executed evidence. ARM32 has no native libc image; x86 libc conventions are excluded with the architecture.",
+      "rust_anchors": [
+        {
+          "path": "rust/arm-context-core/src/stubs.rs",
+          "text": "pub struct StubImage"
+        }
+      ],
+      "evidence": [
+        "rust/libc-stubs-execution-unit/CHECKPOINT.md",
+        "rust/libc-stubs-unit/CHECKPOINT.md"
+      ]
+    },
+    {
+      "id": "C24",
+      "title": "Cross-module arbitrary-byte metadata",
+      "disposition": "delivered_with_boundaries",
+      "native_headers": [],
+      "scope": "Lossless metadata construction/storage/read/write/lookup/hash/copy/export across graphs, variables, expressions, paths, instructions, lifters and callback allocation.",
+      "boundary": "UTF-8 convenience views/renderers have documented replacement/error behavior; malformed/dangling native objects and allocation-failure equivalence are excluded.",
+      "rust_anchors": [
+        {
+          "path": "rust/ast-foundation-unit/src/port.rs",
+          "text": "pub fn print_node_bytes("
+        },
+        {
+          "path": "rust/symbolic-variable-unit/src/metadata.rs",
+          "text": "pub struct MetadataString"
+        }
+      ],
+      "evidence": [
+        "rust/metadata-bytes-unit/CHECKPOINT.md"
+      ]
+    },
+    {
+      "id": "C25",
+      "title": "Unified Rust facade and relocatable SDK",
+      "disposition": "delivered_with_boundaries",
+      "native_headers": [],
+      "scope": "One ferriton dependency re-exports all thirteen binding-free cores with type identity; physically self-contained source SDK with independent default-off backends.",
+      "boundary": "Source distribution is a Rust path-dependency SDK. crates.io publication and original-language replacement interfaces are outside selection. Each source change requires a rebuilt installed SDK proof.",
+      "rust_anchors": [
+        {
+          "path": "rust/ferriton/src/lib.rs",
+          "text": "pub use ferriton_arm_context_core as context;"
+        }
+      ],
+      "evidence": [
+        "rust/ferriton/README.md",
+        "rust/distribution/COMPATIBILITY.md",
+        "rust/migration-audit-r11-r13/CONTRACTS.md"
+      ]
+    },
+    {
+      "id": "X01",
+      "title": "Excluded x86 architectures",
+      "disposition": "excluded_architecture",
+      "native_headers": [
+        "x86.spec",
+        "x86Cpu.hpp",
+        "x8664Cpu.hpp",
+        "x86Semantics.hpp",
+        "x86Specifications.hpp"
+      ],
+      "scope": "Inventory only: x86/x86-64 concrete CPU, specification, decoder, semantics and libc conventions.",
+      "boundary": "Explicitly outside ADR-001 ARM32/AArch64 migration scope; not counted as delivered ARM functionality.",
+      "rust_anchors": [],
+      "evidence": [
+        "rust/DECISIONS.md",
+        "rust/distribution/COMPATIBILITY.md"
+      ]
+    },
+    {
+      "id": "X02",
+      "title": "Excluded RISC-V architectures",
+      "disposition": "excluded_architecture",
+      "native_headers": [
+        "riscv32.spec",
+        "riscv64.spec",
+        "riscv32Cpu.hpp",
+        "riscv64Cpu.hpp",
+        "riscvSemantics.hpp",
+        "riscvSpecifications.hpp"
+      ],
+      "scope": "Inventory only: RISC-V 32/64 concrete CPU, specification, decoder and semantics.",
+      "boundary": "Explicitly outside ADR-001 ARM32/AArch64 migration scope.",
+      "rust_anchors": [],
+      "evidence": [
+        "rust/DECISIONS.md",
+        "rust/distribution/COMPATIBILITY.md"
+      ]
+    },
+    {
+      "id": "X03",
+      "title": "Excluded original Python binding interfaces",
+      "disposition": "excluded_original_binding",
+      "native_headers": [
+        "pythonBindings.hpp",
+        "pythonObjects.hpp",
+        "pythonUtils.hpp",
+        "pythonXFunctions.hpp",
+        "py3c_compat.h"
+      ],
+      "scope": "Inventory only: original Python object/operator/namespace APIs and binding infrastructure.",
+      "boundary": "PyO3 JSON characterization transport is not an implementation of these APIs; selected delivery is a Rust SDK.",
+      "rust_anchors": [],
+      "evidence": [
+        "rust/distribution/COMPATIBILITY.md",
+        "rust/migration-audit-r11-r13/CONTRACTS.md"
+      ]
+    },
+    {
+      "id": "S01",
+      "title": "Native build and implementation support",
+      "disposition": "native_support_replaced",
+      "native_headers": [
+        "config.hpp.in",
+        "dllexport.hpp",
+        "exceptions.hpp",
+        "externalLibs.hpp",
+        "coreUtils.hpp",
+        "version.hpp.in"
+      ],
+      "scope": "Native configure/export macros, exception declarations, dependency aliases, helpers and generated version header.",
+      "boundary": "Rust Cargo configuration, Result errors and dependency crates replace this C++ build/implementation surface. Individual helper class/name/ABI replacement is not claimed.",
+      "rust_anchors": [],
+      "evidence": [
+        "rust/distribution/BACKENDS.md",
+        "rust/distribution/COMPATIBILITY.md"
+      ]
+    }
+  ],
+  "exclusions": [
+    "Original Python object API and C++ ABI",
+    "crates.io publication",
+    "Universal equivalence for all legal inputs",
+    "Undefined native object states, dangling pointers and allocation-failure equivalence"
+  ],
+  "measurement_rule": "Contract/header/source inventory counts are explicit denominators only; no percentage or full public-API equivalence is inferred from adapter totals.",
+  "audit_status": [
+    {
+      "id": "R01",
+      "status": "completed",
+      "scope": "AArch64 MOV lanes and taint",
+      "evidence": [
+        "rust/aarch64-mov-lanes-unit/CHECKPOINT.md"
+      ]
+    },
+    {
+      "id": "R02",
+      "status": "completed",
+      "scope": "Persistent DOT lifting",
+      "evidence": [
+        "rust/dot-unit/CHECKPOINT.md"
+      ]
+    },
+    {
+      "id": "R03",
+      "status": "completed",
+      "scope": "Public SMT backend AST converters",
+      "evidence": [
+        "rust/smt-converter-unit/CHECKPOINT.md"
+      ]
+    },
+    {
+      "id": "R04",
+      "status": "completed_with_explicit_boundary",
+      "scope": "Public AST graph operations",
+      "evidence": [
+        "rust/ast-lowlevel-unit/CHECKPOINT.md"
+      ]
+    },
+    {
+      "id": "R05",
+      "status": "completed_with_finite_form_scope",
+      "scope": "Pinned ARM dispatch routes and forms",
+      "evidence": [
+        "rust/arm-instruction-forms-unit/CHECKPOINT.md"
+      ]
+    },
+    {
+      "id": "R06",
+      "status": "completed_with_finite_opcode_scope",
+      "scope": "Capstone source alignment and decoder validation",
+      "evidence": [
+        "rust/decoder-alignment/CHECKPOINT.md"
+      ]
+    },
+    {
+      "id": "R07",
+      "status": "completed_with_retained_ownership_difference",
+      "scope": "Defined exceptional callback paths and safe active-capture lifetime",
+      "evidence": [
+        "rust/lifetime-audit-unit/CHECKPOINT.md"
+      ]
+    },
+    {
+      "id": "R08",
+      "status": "completed_with_retained_ownership_difference",
+      "scope": "Mixed-architecture engine assignment and safe donor/retired-engine ownership",
+      "evidence": [
+        "rust/lifetime-audit-unit/CHECKPOINT.md"
+      ]
+    },
+    {
+      "id": "R09",
+      "status": "completed_with_explicit_boundary",
+      "scope": "Typed native-slot container operations",
+      "evidence": [
+        "rust/value-container-unit/CHECKPOINT.md"
+      ]
+    },
+    {
+      "id": "R10",
+      "status": "completed_with_explicit_boundary",
+      "scope": "Lossless arbitrary-byte metadata",
+      "evidence": [
+        "rust/metadata-bytes-unit/CHECKPOINT.md"
+      ]
+    },
+    {
+      "id": "R11",
+      "status": "completed_with_finite_caller_scope",
+      "scope": "All 79 libc entry points executed",
+      "evidence": [
+        "rust/libc-stubs-execution-unit/CHECKPOINT.md"
+      ]
+    },
+    {
+      "id": "R12",
+      "status": "completed_for_recorded_workloads",
+      "scope": "All eleven selected complete bridge workloads at least native speed",
+      "evidence": [
+        "rust/migration-audit-r11-r13/PERFORMANCE-r12-optimized-candidate.md"
+      ]
+    },
+    {
+      "id": "R13",
+      "status": "completed_revalidate_after_changes",
+      "scope": "Unified Rust facade and relocatable source SDK",
+      "evidence": [
+        "rust/ferriton/README.md",
+        "rust/distribution/COMPATIBILITY.md"
+      ]
+    },
+    {
+      "id": "R14",
+      "status": "ci_prepared_hosts_unverified",
+      "scope": "Cross-platform CI and dependency delivery tooling; only executed hosts can be accepted",
+      "evidence": [
+        "rust/migration-audit-r14-r15/contracts.md"
+      ]
+    },
+    {
+      "id": "R15",
+      "status": "completed_contract_inventory_finite_proof",
+      "scope": "Maintained source/module/caller-test dispositions and unified validation entry; no universal API equivalence claim",
+      "evidence": [
+        "rust/migration-audit-r14-r15/contracts.json",
+        "rust/migration-audit-r14-r15/contracts.py"
+      ]
+    }
+  ],
+  "original_caller_tests": [
+    {
+      "path": "src/testers/unittests/test_aarch64_xtn.py",
+      "contracts": [
+        "C06"
+      ],
+      "disposition": "source_inventory_only_not_rerun_as_original_python_suite",
+      "boundary": "Original Python caller source is classified for navigation. Selected captured methods remain module evidence; no claim that this complete file was executed through the Rust API or exhaustively ported."
+    },
+    {
+      "path": "src/testers/unittests/test_arch.py",
+      "contracts": [
+        "C02",
+        "C07",
+        "X01",
+        "X02"
+      ],
+      "disposition": "source_inventory_only_not_rerun_as_original_python_suite",
+      "boundary": "Original Python caller source is classified for navigation. Selected captured methods remain module evidence; no claim that this complete file was executed through the Rust API or exhaustively ported."
+    },
+    {
+      "path": "src/testers/unittests/test_ast_conversion.py",
+      "contracts": [
+        "C10",
+        "C20",
+        "C22"
+      ],
+      "disposition": "source_inventory_only_not_rerun_as_original_python_suite",
+      "boundary": "Original Python caller source is classified for navigation. Selected captured methods remain module evidence; no claim that this complete file was executed through the Rust API or exhaustively ported."
+    },
+    {
+      "path": "src/testers/unittests/test_ast_deep.py",
+      "contracts": [
+        "C10"
+      ],
+      "disposition": "source_inventory_only_not_rerun_as_original_python_suite",
+      "boundary": "Original Python caller source is classified for navigation. Selected captured methods remain module evidence; no claim that this complete file was executed through the Rust API or exhaustively ported."
+    },
+    {
+      "path": "src/testers/unittests/test_ast_duplication.py",
+      "contracts": [
+        "C10"
+      ],
+      "disposition": "source_inventory_only_not_rerun_as_original_python_suite",
+      "boundary": "Original Python caller source is classified for navigation. Selected captured methods remain module evidence; no claim that this complete file was executed through the Rust API or exhaustively ported."
+    },
+    {
+      "path": "src/testers/unittests/test_ast_eval.py",
+      "contracts": [
+        "C01",
+        "C10"
+      ],
+      "disposition": "source_inventory_only_not_rerun_as_original_python_suite",
+      "boundary": "Original Python caller source is classified for navigation. Selected captured methods remain module evidence; no claim that this complete file was executed through the Rust API or exhaustively ported."
+    },
+    {
+      "path": "src/testers/unittests/test_ast_reference.py",
+      "contracts": [
+        "C10",
+        "C14"
+      ],
+      "disposition": "source_inventory_only_not_rerun_as_original_python_suite",
+      "boundary": "Original Python caller source is classified for navigation. Selected captured methods remain module evidence; no claim that this complete file was executed through the Rust API or exhaustively ported."
+    },
+    {
+      "path": "src/testers/unittests/test_ast_representation.py",
+      "contracts": [
+        "C11"
+      ],
+      "disposition": "source_inventory_only_not_rerun_as_original_python_suite",
+      "boundary": "Original Python caller source is classified for navigation. Selected captured methods remain module evidence; no claim that this complete file was executed through the Rust API or exhaustively ported."
+    },
+    {
+      "path": "src/testers/unittests/test_ast_simplification.py",
+      "contracts": [
+        "C10",
+        "C14",
+        "C19",
+        "C22"
+      ],
+      "disposition": "source_inventory_only_not_rerun_as_original_python_suite",
+      "boundary": "Original Python caller source is classified for navigation. Selected captured methods remain module evidence; no claim that this complete file was executed through the Rust API or exhaustively ported."
+    },
+    {
+      "path": "src/testers/unittests/test_ast_utils.py",
+      "contracts": [
+        "C10"
+      ],
+      "disposition": "source_inventory_only_not_rerun_as_original_python_suite",
+      "boundary": "Original Python caller source is classified for navigation. Selected captured methods remain module evidence; no claim that this complete file was executed through the Rust API or exhaustively ported."
+    },
+    {
+      "path": "src/testers/unittests/test_bitvector.py",
+      "contracts": [
+        "C02"
+      ],
+      "disposition": "source_inventory_only_not_rerun_as_original_python_suite",
+      "boundary": "Original Python caller source is classified for navigation. Selected captured methods remain module evidence; no claim that this complete file was executed through the Rust API or exhaustively ported."
+    },
+    {
+      "path": "src/testers/unittests/test_callback.py",
+      "contracts": [
+        "C16"
+      ],
+      "disposition": "source_inventory_only_not_rerun_as_original_python_suite",
+      "boundary": "Original Python caller source is classified for navigation. Selected captured methods remain module evidence; no claim that this complete file was executed through the Rust API or exhaustively ported."
+    },
+    {
+      "path": "src/testers/unittests/test_concrete_value.py",
+      "contracts": [
+        "C04",
+        "C05",
+        "C07"
+      ],
+      "disposition": "source_inventory_only_not_rerun_as_original_python_suite",
+      "boundary": "Original Python caller source is classified for navigation. Selected captured methods remain module evidence; no claim that this complete file was executed through the Rust API or exhaustively ported."
+    },
+    {
+      "path": "src/testers/unittests/test_dead_store_elimination.py",
+      "contracts": [
+        "C06",
+        "C07"
+      ],
+      "disposition": "source_inventory_only_not_rerun_as_original_python_suite",
+      "boundary": "Original Python caller source is classified for navigation. Selected captured methods remain module evidence; no claim that this complete file was executed through the Rust API or exhaustively ported."
+    },
+    {
+      "path": "src/testers/unittests/test_disass.py",
+      "contracts": [
+        "C04",
+        "C05",
+        "C07",
+        "X01",
+        "X02"
+      ],
+      "disposition": "source_inventory_only_not_rerun_as_original_python_suite",
+      "boundary": "Original Python caller source is classified for navigation. Selected captured methods remain module evidence; no claim that this complete file was executed through the Rust API or exhaustively ported."
+    },
+    {
+      "path": "src/testers/unittests/test_doc.py",
+      "contracts": [
+        "C25",
+        "X03"
+      ],
+      "disposition": "source_inventory_only_not_rerun_as_original_python_suite",
+      "boundary": "Original Python caller source is classified for navigation. Selected captured methods remain module evidence; no claim that this complete file was executed through the Rust API or exhaustively ported."
+    },
+    {
+      "path": "src/testers/unittests/test_emulation.py",
+      "contracts": [
+        "C06",
+        "C07"
+      ],
+      "disposition": "source_inventory_only_not_rerun_as_original_python_suite",
+      "boundary": "Original Python caller source is classified for navigation. Selected captured methods remain module evidence; no claim that this complete file was executed through the Rust API or exhaustively ported."
+    },
+    {
+      "path": "src/testers/unittests/test_examples.py",
+      "contracts": [
+        "C25",
+        "X03"
+      ],
+      "disposition": "source_inventory_only_not_rerun_as_original_python_suite",
+      "boundary": "Original Python caller source is classified for navigation. Selected captured methods remain module evidence; no claim that this complete file was executed through the Rust API or exhaustively ported."
+    },
+    {
+      "path": "src/testers/unittests/test_exclusive_memory_access.py",
+      "contracts": [
+        "C04",
+        "C05",
+        "C06"
+      ],
+      "disposition": "source_inventory_only_not_rerun_as_original_python_suite",
+      "boundary": "Original Python caller source is classified for navigation. Selected captured methods remain module evidence; no claim that this complete file was executed through the Rust API or exhaustively ported."
+    },
+    {
+      "path": "src/testers/unittests/test_execCallbacks.py",
+      "contracts": [
+        "C06",
+        "C16"
+      ],
+      "disposition": "source_inventory_only_not_rerun_as_original_python_suite",
+      "boundary": "Original Python caller source is classified for navigation. Selected captured methods remain module evidence; no claim that this complete file was executed through the Rust API or exhaustively ported."
+    },
+    {
+      "path": "src/testers/unittests/test_flags.py",
+      "contracts": [
+        "C04",
+        "C05",
+        "C06"
+      ],
+      "disposition": "source_inventory_only_not_rerun_as_original_python_suite",
+      "boundary": "Original Python caller source is classified for navigation. Selected captured methods remain module evidence; no claim that this complete file was executed through the Rust API or exhaustively ported."
+    },
+    {
+      "path": "src/testers/unittests/test_github_issues.py",
+      "contracts": [
+        "C06",
+        "C07",
+        "C10",
+        "C14",
+        "C19",
+        "X01",
+        "X02"
+      ],
+      "disposition": "source_inventory_only_not_rerun_as_original_python_suite",
+      "boundary": "Original Python caller source is classified for navigation. Selected captured methods remain module evidence; no claim that this complete file was executed through the Rust API or exhaustively ported."
+    },
+    {
+      "path": "src/testers/unittests/test_im_callback.py",
+      "contracts": [
+        "C16"
+      ],
+      "disposition": "source_inventory_only_not_rerun_as_original_python_suite",
+      "boundary": "Original Python caller source is classified for navigation. Selected captured methods remain module evidence; no claim that this complete file was executed through the Rust API or exhaustively ported."
+    },
+    {
+      "path": "src/testers/unittests/test_immediate.py",
+      "contracts": [
+        "C02"
+      ],
+      "disposition": "source_inventory_only_not_rerun_as_original_python_suite",
+      "boundary": "Original Python caller source is classified for navigation. Selected captured methods remain module evidence; no claim that this complete file was executed through the Rust API or exhaustively ported."
+    },
+    {
+      "path": "src/testers/unittests/test_immutable_registers.py",
+      "contracts": [
+        "C02",
+        "C04",
+        "C05"
+      ],
+      "disposition": "source_inventory_only_not_rerun_as_original_python_suite",
+      "boundary": "Original Python caller source is classified for navigation. Selected captured methods remain module evidence; no claim that this complete file was executed through the Rust API or exhaustively ported."
+    },
+    {
+      "path": "src/testers/unittests/test_instruction.py",
+      "contracts": [
+        "C12"
+      ],
+      "disposition": "source_inventory_only_not_rerun_as_original_python_suite",
+      "boundary": "Original Python caller source is classified for navigation. Selected captured methods remain module evidence; no claim that this complete file was executed through the Rust API or exhaustively ported."
+    },
+    {
+      "path": "src/testers/unittests/test_memory.py",
+      "contracts": [
+        "C02",
+        "C14"
+      ],
+      "disposition": "source_inventory_only_not_rerun_as_original_python_suite",
+      "boundary": "Original Python caller source is classified for navigation. Selected captured methods remain module evidence; no claim that this complete file was executed through the Rust API or exhaustively ported."
+    },
+    {
+      "path": "src/testers/unittests/test_only_symbolized_mode.py",
+      "contracts": [
+        "C06",
+        "C08"
+      ],
+      "disposition": "source_inventory_only_not_rerun_as_original_python_suite",
+      "boundary": "Original Python caller source is classified for navigation. Selected captured methods remain module evidence; no claim that this complete file was executed through the Rust API or exhaustively ported."
+    },
+    {
+      "path": "src/testers/unittests/test_only_tainted_mode.py",
+      "contracts": [
+        "C06",
+        "C08"
+      ],
+      "disposition": "source_inventory_only_not_rerun_as_original_python_suite",
+      "boundary": "Original Python caller source is classified for navigation. Selected captured methods remain module evidence; no claim that this complete file was executed through the Rust API or exhaustively ported."
+    },
+    {
+      "path": "src/testers/unittests/test_path_constraint.py",
+      "contracts": [
+        "C13"
+      ],
+      "disposition": "source_inventory_only_not_rerun_as_original_python_suite",
+      "boundary": "Original Python caller source is classified for navigation. Selected captured methods remain module evidence; no claim that this complete file was executed through the Rust API or exhaustively ported."
+    },
+    {
+      "path": "src/testers/unittests/test_registers.py",
+      "contracts": [
+        "C02",
+        "C04",
+        "C05",
+        "X01",
+        "X02"
+      ],
+      "disposition": "source_inventory_only_not_rerun_as_original_python_suite",
+      "boundary": "Original Python caller source is classified for navigation. Selected captured methods remain module evidence; no claim that this complete file was executed through the Rust API or exhaustively ported."
+    },
+    {
+      "path": "src/testers/unittests/test_semantics.py",
+      "contracts": [
+        "C06",
+        "X01",
+        "X02"
+      ],
+      "disposition": "source_inventory_only_not_rerun_as_original_python_suite",
+      "boundary": "Original Python caller source is classified for navigation. Selected captured methods remain module evidence; no claim that this complete file was executed through the Rust API or exhaustively ported."
+    },
+    {
+      "path": "src/testers/unittests/test_simulation.py",
+      "contracts": [
+        "C06",
+        "C07"
+      ],
+      "disposition": "source_inventory_only_not_rerun_as_original_python_suite",
+      "boundary": "Original Python caller source is classified for navigation. Selected captured methods remain module evidence; no claim that this complete file was executed through the Rust API or exhaustively ported."
+    },
+    {
+      "path": "src/testers/unittests/test_smt_array.py",
+      "contracts": [
+        "C10",
+        "C20"
+      ],
+      "disposition": "source_inventory_only_not_rerun_as_original_python_suite",
+      "boundary": "Original Python caller source is classified for navigation. Selected captured methods remain module evidence; no claim that this complete file was executed through the Rust API or exhaustively ported."
+    },
+    {
+      "path": "src/testers/unittests/test_solver.py",
+      "contracts": [
+        "C19",
+        "C20"
+      ],
+      "disposition": "source_inventory_only_not_rerun_as_original_python_suite",
+      "boundary": "Original Python caller source is classified for navigation. Selected captured methods remain module evidence; no claim that this complete file was executed through the Rust API or exhaustively ported."
+    },
+    {
+      "path": "src/testers/unittests/test_stubs.py",
+      "contracts": [
+        "C23",
+        "X01"
+      ],
+      "disposition": "source_inventory_only_not_rerun_as_original_python_suite",
+      "boundary": "Original Python caller source is classified for navigation. Selected captured methods remain module evidence; no claim that this complete file was executed through the Rust API or exhaustively ported."
+    },
+    {
+      "path": "src/testers/unittests/test_symbolic.py",
+      "contracts": [
+        "C14"
+      ],
+      "disposition": "source_inventory_only_not_rerun_as_original_python_suite",
+      "boundary": "Original Python caller source is classified for navigation. Selected captured methods remain module evidence; no claim that this complete file was executed through the Rust API or exhaustively ported."
+    },
+    {
+      "path": "src/testers/unittests/test_symbolic_array.py",
+      "contracts": [
+        "C10",
+        "C14"
+      ],
+      "disposition": "source_inventory_only_not_rerun_as_original_python_suite",
+      "boundary": "Original Python caller source is classified for navigation. Selected captured methods remain module evidence; no claim that this complete file was executed through the Rust API or exhaustively ported."
+    },
+    {
+      "path": "src/testers/unittests/test_symbolic_expression.py",
+      "contracts": [
+        "C14"
+      ],
+      "disposition": "source_inventory_only_not_rerun_as_original_python_suite",
+      "boundary": "Original Python caller source is classified for navigation. Selected captured methods remain module evidence; no claim that this complete file was executed through the Rust API or exhaustively ported."
+    },
+    {
+      "path": "src/testers/unittests/test_symbolic_optimizations.py",
+      "contracts": [
+        "C08",
+        "C10",
+        "C14"
+      ],
+      "disposition": "source_inventory_only_not_rerun_as_original_python_suite",
+      "boundary": "Original Python caller source is classified for navigation. Selected captured methods remain module evidence; no claim that this complete file was executed through the Rust API or exhaustively ported."
+    },
+    {
+      "path": "src/testers/unittests/test_symbolic_variable.py",
+      "contracts": [
+        "C09"
+      ],
+      "disposition": "source_inventory_only_not_rerun_as_original_python_suite",
+      "boundary": "Original Python caller source is classified for navigation. Selected captured methods remain module evidence; no claim that this complete file was executed through the Rust API or exhaustively ported."
+    },
+    {
+      "path": "src/testers/unittests/test_synthesizer.py",
+      "contracts": [
+        "C21"
+      ],
+      "disposition": "source_inventory_only_not_rerun_as_original_python_suite",
+      "boundary": "Original Python caller source is classified for navigation. Selected captured methods remain module evidence; no claim that this complete file was executed through the Rust API or exhaustively ported."
+    },
+    {
+      "path": "src/testers/unittests/test_taint.py",
+      "contracts": [
+        "C15"
+      ],
+      "disposition": "source_inventory_only_not_rerun_as_original_python_suite",
+      "boundary": "Original Python caller source is classified for navigation. Selected captured methods remain module evidence; no claim that this complete file was executed through the Rust API or exhaustively ported."
+    },
+    {
+      "path": "src/testers/unittests/test_undefined_registers.py",
+      "contracts": [
+        "C02",
+        "C04",
+        "C05",
+        "X01"
+      ],
+      "disposition": "source_inventory_only_not_rerun_as_original_python_suite",
+      "boundary": "Original Python caller source is classified for navigation. Selected captured methods remain module evidence; no claim that this complete file was executed through the Rust API or exhaustively ported."
+    },
+    {
+      "path": "src/testers/unittests/test_x86_bmi2_adx.py",
+      "contracts": [
+        "X01"
+      ],
+      "disposition": "outside_architecture_scope",
+      "boundary": "Original Python caller source is classified for navigation. Selected captured methods remain module evidence; no claim that this complete file was executed through the Rust API or exhaustively ported."
+    },
+    {
+      "path": "src/testers/unittests/test_x86_push.py",
+      "contracts": [
+        "X01"
+      ],
+      "disposition": "outside_architecture_scope",
+      "boundary": "Original Python caller source is classified for navigation. Selected captured methods remain module evidence; no claim that this complete file was executed through the Rust API or exhaustively ported."
+    }
+  ],
+  "original_test_execution_rule": "Inventory classifies every test_*.py in the pinned original unittest directory. Original Python object APIs are excluded: these files are not represented as a fully executable Ferriton suite. Only explicitly captured module methods/calls in linked checkpoints carry execution claims; new Rust consumer/workspace tests are independent."
+}

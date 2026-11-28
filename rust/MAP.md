@@ -1,5 +1,24 @@
 # Triton Rust port map
 
+## Current scope and maintained contract inventory
+
+Claim `codex-migration-audit-r14-r15-2026-11-28` is locally complete under ADR-147.
+The user authorized the remaining audit work. The [plan](migration-audit-r14-r15-plan.md)
+and [checkpoint](migration-audit-r14-r15/CHECKPOINT.md) distinguish current local
+acceptance from Linux/macOS CI execution still pending.
+The [local acceptance](migration-audit-r14-r15/validation.json) passes 1,448
+workspace tests, eight backend combinations, reviewed LLVM gate/exact replay,
+and default/all-backend isolated SDK runtime checks. R14 remains open for
+actual external runner/deployment evidence; no next implementation is claimed.
+
+The current public capability and delivery scope is maintained in
+[R15 contracts](migration-audit-r14-r15/contracts.md), with
+[machine-readable classifications](migration-audit-r14-r15/contracts.json).
+Every original public include file has an explicit delivered, excluded or
+native-support disposition; source fingerprints detect production API/source
+drift. Inventory counts are separate from callable API and behavioral coverage.
+The earlier plans and continuation notes below retain their historical meaning.
+
 ## Latest checkpoint: Migration audit R11–R13 (2026-11-28)
 
 Claim `codex-migration-audit-r11-r13-2026-11-28` is complete. R11 executed all
@@ -3085,18 +3104,26 @@ the user's rust-anything continuation approves the [sixteen-kind plan](ast-predi
 | Callback-aware instruction memory allocation planning | Done (2026-11-24), ADR-076; claim `codex-memory-allocation-plan-2026-11-24` completed | [Plan](memory-allocation-plan.md), [validation](memory-allocation-planning/validation.json): 5,120 native scenarios, 5,232 frozen inputs and 129,168 explicit assertions per pass | Approved and implemented under ADR-077; frozen evidence unchanged |
 | Callback-aware instruction memory allocation implementation | Done (2026-11-24), ADR-077; claim `codex-memory-allocation-2026-11-24` completed | [Checkpoint](memory-allocation-unit/CHECKPOINT.md), [validation](memory-allocation-integration/validation.json): 5,443 exact cases, gate 12/12, four shadow modes, 54,210 retained cases, 722 tests and 16 focused lifetime scenarios | Stop at this checkpoint; automatic concretization remains separate |
 | Callback-aware memory concretization planning and implementation | Done (2026-11-24), ADR-078/079; claim `codex-memory-concretization-2026-11-24` completed | [Checkpoint](memory-concretization-unit/CHECKPOINT.md), [validation](memory-concretization-integration/validation.json): 7,461 exact cases, gate 12/12, four shadow modes, 59,653 retained cases, 732 tests and 48 focused lifetime scenarios | Historical evidence preserved |
-| Context register and all-state concretization controls planning | Done (2026-11-24), ADR-080; claim `codex-concretization-controls-plan-2026-11-24` completed | [Plan](concretization-controls-plan.md), [validation](concretization-controls-planning/validation.json): 2,163 scenarios, 2,237 frozen inputs, 25,203 complete model rows/pass; all 67,114 retained cases pass | Await approval before bridge generation or production implementation |
+| Context register and all-state concretization controls planning | Done (2026-11-24), ADR-080; claim `codex-concretization-controls-plan-2026-11-24` completed | [Plan](concretization-controls-plan.md), [validation](concretization-controls-planning/validation.json): 2,163 scenarios, 2,237 frozen inputs, 25,203 complete model rows/pass; all 67,114 retained cases pass | Implemented under ADR-081; frozen planning preserved |
 | Context register and all-state concretization controls implementation | Done (2026-11-24), ADR-081; claim `codex-concretization-controls-2026-11-24` completed | [Checkpoint](concretization-controls-unit/CHECKPOINT.md), [validation](concretization-controls-integration/validation.json): 2,448 exact cases, gate 12/12, four clean shadows, 67,114 retained cases and 740 tests; fixture bench 2.86x | Stop at this implementation checkpoint; frozen planning retained |
-| ARM instruction semantics / IR integration | Open; blocked on engines | AArch64 175 dispatch labels, ARM32 92; not coverage counts | Per-family characterization and gates |
-| Unified standalone Rust library | Open; blocked on required units | [Wave 6](semantics-plan.md) | Zero original fallback for accepted public API |
+| ARM instruction semantics / IR integration | Delivered under ADR-138/143, plus accepted R01 MOV correction | [IR checkpoint](ir-builder-unit/CHECKPOINT.md), [ARM form checkpoint](arm-instruction-forms-unit/CHECKPOINT.md), [MOV correction](aarch64-mov-lanes-unit/CHECKPOINT.md): 175 AArch64 and 92 ARM32 routes; finite forms/callers | Retain explicit ISA, callback, graph and safe-ownership boundaries |
+| Unified standalone Rust library | Delivered under ADR-146 | [Rust facade](ferriton/README.md), [SDK contract](migration-audit-r11-r13/CONTRACTS.md), [isolated installation](migration-audit-r11-r13/sdk-installation.json) | Rebuild and verify SDK after source changes; original Python/C++ interfaces and publishing remain excluded |
 
-Symbolic/taint/AST/path behavior needed by ARM execution is now in scope under ADR-005. Solver-enabled queries and LLVM services need separate capability decisions and oracle support before implementation. Overall equivalence remains a goal; finite corpus tests are regression evidence, not a proof for every possible input.
+Symbolic/taint/AST/path behavior needed by ARM execution is in scope under ADR-005.
+Solver queries, public backend AST converters, Synthesis and LLVM services are
+delivered under their later checkpoints and default-off backend features.
+The [maintained contract](migration-audit-r14-r15/contracts.md) records these
+capabilities and their evidence. Finite corpus tests do not prove every input.
 
-The current measured map contains 47 adapters and 83,945 recorded cases.
-[Current measured adapter map](callback-clear-integration/PORT_MAP.md);
+The historical ADR-089 measured map contains 47 adapters and 83,945 recorded cases.
+[Historical measured adapter map](callback-clear-integration/PORT_MAP.md);
 the root `PORT_MAP.md` retains historical absolute paths.
 
-## Next continuation
+## Historical next continuation (ADR-089; superseded)
+
+The following instructions describe the pause at ADR-089. They do not identify
+current blockers or require repeating approvals for work completed since then.
+Use the current audit and maintained module contracts for continuation.
 
 ADR-089 completes the approved scoped-clear unit. Preserve
 [the checkpoint](callback-clear-unit/CHECKPOINT.md), frozen ADR-088 planning,

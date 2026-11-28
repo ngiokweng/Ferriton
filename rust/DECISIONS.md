@@ -1,5 +1,35 @@
 # Decisions
 
+## ADR-147: Continue the remaining delivery and acceptance audit
+
+Status: local integration complete; external platform runs pending (2026-11-28).
+
+The user requested the remaining work in `MIGRATION_AUDIT.md`. R01–R13 have
+completed milestones; continue R14 platform/CI delivery and R15 contract and
+ledger consolidation as complete modules under the existing Rust SDK scope.
+The [plan](migration-audit-r14-r15-plan.md) defines current-source checks and
+preserves historical evidence without rewriting its meaning.
+
+Prepare Windows/Linux/macOS CI, fix platform-specific build assumptions, test
+actual optional-backend execution in an isolated installed SDK, and maintain a
+source-header/capability inventory with evidence, exclusions and honest counts.
+Only executed runners are validated platforms. A configured CI job does not
+establish Linux/macOS acceptance, and public declaration counts do not prove
+equivalence of every C++ API or every legal input. Original-language bindings,
+x86/RISC-V, crates.io publication and remote release remain outside this scope.
+
+The [source-bound local acceptance](migration-audit-r14-r15/validation.json)
+passes 1,448 workspace tests, eight backend combinations, 16 public Solver tests,
+1,481 unchanged LLVM cases, twelve build-script branch checks, five contract
+validator regressions and default/all-backend isolated SDK installations.
+All 4,914 retained evidence files/checksums are unchanged. The LLVM strict gate's
+caught-error false negative is retained separately; native execution traces of
+both explicit raise sites support the reviewed accounting result, with every
+other check intact. No full native LLVM corpus or new performance measurement
+is claimed. R14 Linux/macOS execution and clean Windows/macOS native SDK
+deployment remain explicit follow-up work; R15's maintained contract/ledger and
+acceptance entry point are delivered. The local claim is closed.
+
 ## ADR-146: Complete R11–R13 with a Rust SDK and measured performance acceptance
 
 Status: complete (2026-11-28).

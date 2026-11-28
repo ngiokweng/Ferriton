@@ -1,5 +1,37 @@
 # Handoff
 
+## Current handoff: remaining R14–R15 delivery audit (2026-11-28)
+
+The user's continuation authorizes the remaining audit items. See the
+[plan](migration-audit-r14-r15-plan.md), [checkpoint](migration-audit-r14-r15/CHECKPOINT.md),
+[maintained contracts](migration-audit-r14-r15/contracts.md) and
+[current acceptance](migration-audit-r14-r15/validation.json). These supersede
+earlier statements that R14/R15 were outside the then-active authorization.
+
+R14 provides cross-platform SDK CI, Unix LLVM library discovery, versioned
+backend setup and linked SDK runtime checks. Windows is checked locally;
+Linux/macOS workflow execution and clean Windows/macOS backend deployment
+remain pending. Do not call those targets validated from configuration alone.
+R15 supplies the reviewed native-header/caller-test/capability denominator,
+source drift checks and one acceptance entry point. Counts do not establish
+equivalence of every original API or every input.
+
+Local claim `codex-migration-audit-r14-r15-2026-11-28` is closed: 1,448 workspace
+tests, eight backend combinations, sixteen public Solver tests, 1,481 unchanged
+LLVM cases, twelve build-script checks, five validator regressions and both
+isolated SDK installations pass. Keep the strict LLVM error-coverage failure
+alongside its reviewed native trace proof; all 4,914 retained evidence files
+and Cargo.lock are unchanged. R14's external runner/deployment results remain
+pending; do not turn the local claim closure into all-platform completion.
+
+Use `platform/check.py` for portable production-only validation on new hosts.
+On this configured Windows host, dot-source the existing R11–R13 environment
+and run `python rust/migration-audit-r14-r15/verify.py --run --offline --native-root ../Triton`.
+It writes fresh evidence under R14–R15, preserving all prior recordings and
+historical JSON receipts. Do not rerun old milestone writers as if they were
+current output destinations. Original-language replacement, new architectures,
+publication and remote workflow dispatch are separate release actions.
+
 ## Completed handoff: R11–R13 integration acceptance (2026-11-28)
 
 The user authorized R11–R13 and explicitly selected the Rust source SDK for R13.

@@ -44,10 +44,17 @@ fn main() -> Result<(), String> {
 Run `cargo run --manifest-path rust/ferriton/Cargo.toml --example execute` inside
 the SDK to exercise AArch64, ARM32 and Thumb. Verify an extracted installation
 with `python rust/distribution/verify_sdk.py` in the source repository, after
-Cargo dependencies have been fetched. Add `--all-features` when the native
-backend SDKs are configured to also validate every enabled backend's source layout.
+Cargo dependencies have been fetched. It extracts outside the checkout, runs a
+real SDK consumer and the shipped example, and checks Clippy. Add
+`--all-features` when the native backend SDKs are configured to also build,
+link and execute Z3, Bitwuzla and LLVM through the installed facade.
+The receipt defaults to `target/distribution/sdk-installation.json`;
+`--receipt <path>` selects a separate acceptance record without overwriting
+historical migration receipts. `--target-dir <path>` selects the build cache.
 The builder uses Cargo's online index by default; `build_sdk.py --offline` uses
 an already populated Cargo index/cache while preserving the same dependency pins.
+The verifier also accepts `--offline`; its default permits Cargo downloads on
+a fresh machine. Both scripts require Python 3.11 or newer for build tooling.
 
 Modules: `context`, `aarch64`, `arm32`, `cpu`, `values`, `operands`, `ast`,
 `numeric`, `modes`, `variables`, `solver`, `synthesis`, `llvm` and `stubs`.
@@ -66,4 +73,5 @@ publication is a separate release action. It does not provide the original
 Python namespace or C++ ABI. The compatibility target remains ARM32/AArch64
 Triton behavior within the documented safe ownership and ISA boundaries;
 the SDK includes `COMPATIBILITY.md` with those limits. Current validation is
-Windows x64 MSVC; other hosts require separate validation.
+Windows x64 MSVC; other hosts require separate validation. See the repository's
+platform workflow receipts for the hosts and feature combinations actually run.

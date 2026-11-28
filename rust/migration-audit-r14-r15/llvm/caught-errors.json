@@ -1,0 +1,21 @@
+{
+  "passed": true,
+  "sites": [
+    {
+      "function": "scenario",
+      "line": 54,
+      "case_index": 1478,
+      "exact_recorded_output": true
+    },
+    {
+      "function": "scenario",
+      "line": 59,
+      "case_index": 1479,
+      "exact_recorded_output": true
+    }
+  ],
+  "source_sha256": "bbc319ca349402b4d7fb429d4f09c788c004c424a4940c30d090e765ea144e79",
+  "cases_sha256": "24fd5b2177496a69e3771c75d3126e466aa4d6a451645e9981a2006670c373ab",
+  "native_module_sha256": "7a0995e46d3920a805bc14b7661f6a1c373740619c26482c4c2bcf427d733dc6",
+  "reason": "Original Python exceptions are caught and returned as JSON observations. Trace each exported raise site with unchanged recorded inputs and require its complete output to equal the immutable recording; only the dependency loader is relocated."
+}

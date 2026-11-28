@@ -1,0 +1,85 @@
+{
+  "schema": "ferriton-migration-audit-r14-r15@1",
+  "passed": true,
+  "scope": "Current Windows build/installation; maintained ARM contract inventory; prepared platform CI",
+  "workspace_tests": 1448,
+  "backend_configurations": 8,
+  "affected_llvm_exact_cases": 1481,
+  "affected_llvm_gate_checks": 14,
+  "affected_llvm_strict_gate_passed": false,
+  "sdk_archive_sha256": "774abde55ab2cd40d568b33599352540bad8edbaeed737ccc96c9bbdbed20b06",
+  "sdk_backend_runtime_executed": [
+    "z3",
+    "bitwuzla",
+    "llvm"
+  ],
+  "historical_evidence_files_unchanged": 4914,
+  "historical_evidence_baseline_sha256": "d2d533a6d701208b7d6cc1a6c2db5726daa7686265f35b6ae8b30f9e5d527d4c",
+  "inventory_denominators": {
+    "reviewed_capability_contracts": 29,
+    "original_include_files": 90,
+    "original_caller_test_files": 46,
+    "production_cores": 13,
+    "rust_facades": 1,
+    "production_source_files": 59
+  },
+  "contract_validator_tests": 5,
+  "platforms": {
+    "Windows x64 MSVC": "passed on current configured host",
+    "Linux x64": "CI prepared; execution pending",
+    "macOS ARM64": "CI prepared; execution pending"
+  },
+  "all_delivery_targets_validated": false,
+  "all_original_apis_proven_equivalent": false,
+  "complete_historical_native_corpora_rerun": false,
+  "new_performance_claim": false,
+  "receipts": {
+    "checks": {
+      "path": "rust/migration-audit-r14-r15/checks/acceptance.json",
+      "sha256": "b38b98405dca476cacf0a00fd5cf6509c6b3cdee57208b2f08741bc87d916479"
+    },
+    "contracts": {
+      "path": "rust/migration-audit-r14-r15/contracts-validation.json",
+      "sha256": "8f66fefe60ff1ea401939ab47c3f1a3bdc57c579c8e2c6b4140cfb74026faedf"
+    },
+    "sdk": {
+      "path": "rust/migration-audit-r14-r15/sdk-installation.json",
+      "sha256": "2764f3510a5fc72653c8b0168359db5aae5d09a2c3fc89dfc55badd708fbc4c4"
+    },
+    "sdk_default": {
+      "path": "rust/migration-audit-r14-r15/sdk-default-installation.json",
+      "sha256": "1bdef9b3eb7f249bd1986b545bb3213f69583b6b7028baae9ee9d6368baa1778"
+    },
+    "llvm_gate": {
+      "path": "rust/migration-audit-r14-r15/llvm/acceptance.json",
+      "sha256": "1cbdc970bc813b49683d88632b63a3dfe399f6657e233372ff04519b24da6e05"
+    },
+    "llvm_build_branches": {
+      "path": "rust/migration-audit-r14-r15/platform/llvm-build-validation.json",
+      "sha256": "f89ce9d154c10ddef1589559fc071fe431edf49b587294ab09844ef5b7d73d52"
+    }
+  },
+  "maintained_files_sha256": {
+    ".github/workflows/rust-sdk.yml": "dbdd82ae16e7c4f2b8dce5d4603a686c302982e4b9d1a6256a5c4be549ee3767",
+    "README.md": "2f9b37116fefd33eaebbec50f0cb5eea1d32f9549da210d10197e0d60046abe5",
+    "rust/DECISIONS.md": "8bb9a2e5c2e646d45ce7f7362fdedf2e647d81643d00bc4f324678a65cc00e5a",
+    "rust/GLOSSARY.md": "5feae356968b4f42676641caa9e945386c665f05cdb7689d71b6fc63b0c9f3db",
+    "rust/HANDOFF.md": "9f0a19d82bf01d0a2b2fac35d4d087c9093bfdbf314d208346a48fc858c9c564",
+    "rust/MAP.md": "0ce28b08b40050754b326eab8f116e1db25e31c21c8d44c8c31af5c565d5337c",
+    "rust/migration-audit-r14-r15/check_llvm.py": "21cec8cb2a86d857a062808647d1ac50bcf63a1dc8958e1e03b1c99675a319eb",
+    "rust/migration-audit-r14-r15/CHECKPOINT.md": "bbe7b69b3a2f63b69e786917849c038f794efda60fe57a85d4712d4d66d1f728",
+    "rust/migration-audit-r14-r15/contracts-tests.py": "afdbb0d3aef2a9e26064bb6049d961ade26caedc529ca0ca5fd6d8aed060ed88",
+    "rust/migration-audit-r14-r15/contracts.md": "f0bb1049d64655f1c884b228c86ca51796e693987b6cc2317eed80b343e3b44c",
+    "rust/migration-audit-r14-r15/contracts.py": "db30833adaa26c95952281b160002f846b17da05447f8955da1b9b8ab987453c",
+    "rust/migration-audit-r14-r15/platform/bootstrap-linux.sh": "4b0d63274727a0710a53a68b2a82dc350fe585dc90fcf394f12f4474082b2e86",
+    "rust/migration-audit-r14-r15/platform/check.py": "bf6a4d8b84a1f99b3f803544d1b33e10b932657554b68e05075ea76aa14339c8",
+    "rust/migration-audit-r14-r15/platform/README.md": "45a5bb0dd94cd20102294b7c5a1b54bb52beaf8c1d30b24e9c664bca4b075d22",
+    "rust/migration-audit-r14-r15/platform/test_llvm_build.py": "22e157a99dc5e48bd92b6f50cfde16ee68b3d4fc8cb898284daa145d72619223",
+    "rust/migration-audit-r14-r15/preserve.py": "61547dbd5e5933b0d4b28247811d2bce7cc9af4a81b9fac8adf93494484c5d07",
+    "rust/migration-audit-r14-r15/run_checks.py": "96a913217f5172fa72fbcf98e967082a6cd4d3fe4207d3cc8f38e0b93e94cab0",
+    "rust/migration-audit-r14-r15/verify.py": "8aaf546077ad7f33481da60901202e99405ac1dc84e7ac2128a19f59475be488",
+    "rust/migration-audit-r14-r15-plan.md": "93a976d201a1e04648ba062cf43d083587296c83ef9b811b8202bf61588cf301",
+    "rust/MIGRATION_AUDIT.md": "2277bcbd16a0fe66c9c0bf535b3c4c21d918f6ebb41a6d9d898d9b3c0d4fa4db"
+  },
+  "verifier_sha256": "8aaf546077ad7f33481da60901202e99405ac1dc84e7ac2128a19f59475be488"
+}

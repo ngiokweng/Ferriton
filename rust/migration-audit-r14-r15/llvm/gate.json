@@ -1,0 +1,78 @@
+{
+  "passed": true,
+  "checks": [
+    {
+      "name": "fmt",
+      "passed": true,
+      "detail": "formatted"
+    },
+    {
+      "name": "clippy",
+      "passed": true,
+      "detail": "no warnings"
+    },
+    {
+      "name": "cargo test",
+      "passed": true,
+      "detail": "passed"
+    },
+    {
+      "name": "unsafe",
+      "passed": true,
+      "detail": "0 unsafe uses, each with a `// SAFETY:` comment"
+    },
+    {
+      "name": "lockfile",
+      "passed": true,
+      "detail": "warning: Cargo.lock is out of date with Cargo.toml; keep the refreshed one the build wrote"
+    },
+    {
+      "name": "ported",
+      "passed": true,
+      "detail": "nothing in port.rs is `unimplemented!`, `todo!` or only a `panic!`"
+    },
+    {
+      "name": "size",
+      "passed": true,
+      "detail": "373 lines of Rust for 109 lines of Python (3.4x)"
+    },
+    {
+      "name": "literals",
+      "passed": true,
+      "detail": "no recorded values written into the port"
+    },
+    {
+      "name": "tests",
+      "passed": true,
+      "detail": "2 tests, 3 assertions, none removed since the last passing gate"
+    },
+    {
+      "name": "error cases",
+      "passed": true,
+      "detail": "Original Python exceptions are caught and returned as JSON observations. Trace each exported raise site with unchanged recorded inputs and require its complete output to equal the immutable recording; only the dependency loader is relocated."
+    },
+    {
+      "name": "panics",
+      "passed": true,
+      "detail": "no unwrap, expect or panic where the original returns an error"
+    },
+    {
+      "name": "build",
+      "passed": true,
+      "detail": "built D:\\Github\\Ferriton\\target\\migration-audit-r14-r15\\llvm\\gated\\llvm-unit\\python\\ferriton_llvm"
+    },
+    {
+      "name": "api",
+      "passed": true,
+      "detail": "exports scenario"
+    },
+    {
+      "name": "behavior",
+      "passed": true,
+      "detail": "1481/1481 recorded cases match"
+    }
+  ],
+  "strict_gate_passed": false,
+  "strict_receipt_sha256": "5ac67a37156487450527c94cd39f1cf5454bdb84d984e13374a2699f4736b706",
+  "caught_error_proof_sha256": "cbdead84586556c07d2764123f40dfe2d0fd563e48150344906cbec8afebf73d"
+}

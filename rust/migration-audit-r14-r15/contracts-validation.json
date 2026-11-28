@@ -1,0 +1,234 @@
+{
+  "schema": "ferriton/contracts-validation@1",
+  "passed": true,
+  "errors": [],
+  "contracts": 29,
+  "contract_dispositions": {
+    "delivered_with_boundaries": 25,
+    "excluded_architecture": 2,
+    "excluded_original_binding": 1,
+    "native_support_replaced": 1
+  },
+  "native_headers_classified": 90,
+  "native_header_contents_checked": true,
+  "production_cores": 13,
+  "facades": 1,
+  "production_source_files": 59,
+  "public_declaration_candidates": 1257,
+  "denominators": {
+    "reviewed_capability_contracts": 29,
+    "original_include_files": 90,
+    "original_caller_test_files": 46,
+    "production_cores": 13,
+    "rust_facades": 1,
+    "production_source_files": 59
+  },
+  "status_count": 15,
+  "audit_status": [
+    {
+      "id": "R01",
+      "status": "completed",
+      "scope": "AArch64 MOV lanes and taint",
+      "evidence": [
+        "rust/aarch64-mov-lanes-unit/CHECKPOINT.md"
+      ]
+    },
+    {
+      "id": "R02",
+      "status": "completed",
+      "scope": "Persistent DOT lifting",
+      "evidence": [
+        "rust/dot-unit/CHECKPOINT.md"
+      ]
+    },
+    {
+      "id": "R03",
+      "status": "completed",
+      "scope": "Public SMT backend AST converters",
+      "evidence": [
+        "rust/smt-converter-unit/CHECKPOINT.md"
+      ]
+    },
+    {
+      "id": "R04",
+      "status": "completed_with_explicit_boundary",
+      "scope": "Public AST graph operations",
+      "evidence": [
+        "rust/ast-lowlevel-unit/CHECKPOINT.md"
+      ]
+    },
+    {
+      "id": "R05",
+      "status": "completed_with_finite_form_scope",
+      "scope": "Pinned ARM dispatch routes and forms",
+      "evidence": [
+        "rust/arm-instruction-forms-unit/CHECKPOINT.md"
+      ]
+    },
+    {
+      "id": "R06",
+      "status": "completed_with_finite_opcode_scope",
+      "scope": "Capstone source alignment and decoder validation",
+      "evidence": [
+        "rust/decoder-alignment/CHECKPOINT.md"
+      ]
+    },
+    {
+      "id": "R07",
+      "status": "completed_with_retained_ownership_difference",
+      "scope": "Defined exceptional callback paths and safe active-capture lifetime",
+      "evidence": [
+        "rust/lifetime-audit-unit/CHECKPOINT.md"
+      ]
+    },
+    {
+      "id": "R08",
+      "status": "completed_with_retained_ownership_difference",
+      "scope": "Mixed-architecture engine assignment and safe donor/retired-engine ownership",
+      "evidence": [
+        "rust/lifetime-audit-unit/CHECKPOINT.md"
+      ]
+    },
+    {
+      "id": "R09",
+      "status": "completed_with_explicit_boundary",
+      "scope": "Typed native-slot container operations",
+      "evidence": [
+        "rust/value-container-unit/CHECKPOINT.md"
+      ]
+    },
+    {
+      "id": "R10",
+      "status": "completed_with_explicit_boundary",
+      "scope": "Lossless arbitrary-byte metadata",
+      "evidence": [
+        "rust/metadata-bytes-unit/CHECKPOINT.md"
+      ]
+    },
+    {
+      "id": "R11",
+      "status": "completed_with_finite_caller_scope",
+      "scope": "All 79 libc entry points executed",
+      "evidence": [
+        "rust/libc-stubs-execution-unit/CHECKPOINT.md"
+      ]
+    },
+    {
+      "id": "R12",
+      "status": "completed_for_recorded_workloads",
+      "scope": "All eleven selected complete bridge workloads at least native speed",
+      "evidence": [
+        "rust/migration-audit-r11-r13/PERFORMANCE-r12-optimized-candidate.md"
+      ]
+    },
+    {
+      "id": "R13",
+      "status": "completed_revalidate_after_changes",
+      "scope": "Unified Rust facade and relocatable source SDK",
+      "evidence": [
+        "rust/ferriton/README.md",
+        "rust/distribution/COMPATIBILITY.md"
+      ]
+    },
+    {
+      "id": "R14",
+      "status": "ci_prepared_hosts_unverified",
+      "scope": "Cross-platform CI and dependency delivery tooling; only executed hosts can be accepted",
+      "evidence": [
+        "rust/migration-audit-r14-r15/contracts.md"
+      ]
+    },
+    {
+      "id": "R15",
+      "status": "completed_contract_inventory_finite_proof",
+      "scope": "Maintained source/module/caller-test dispositions and unified validation entry; no universal API equivalence claim",
+      "evidence": [
+        "rust/migration-audit-r14-r15/contracts.json",
+        "rust/migration-audit-r14-r15/contracts.py"
+      ]
+    }
+  ],
+  "metric_limit": "Header/source/contract counts are inventory denominators, not callable API coverage or behavioral equivalence.",
+  "contracts_sha256_lf": "9b1c7495c304d5231764c9987c12442e241eb2a26c1caa45438df364023b1fac",
+  "inventory_sha256_lf": "a66bef35e6e7eb152c09bfa6dbfb7fc0d5ca20cc11da3623aea5ce59855df40f",
+  "hash_normalization": "CRLF converted to LF; all other bytes retained",
+  "source_sha256": {
+    "rust/aarch64-core/Cargo.toml": "fc6908724811b7ef8d4a396e6bda318212a8fe660636aec795f0b49334722283",
+    "rust/aarch64-unit/src/port.rs": "618ece9aff20531c34f931916cb8ced42fa85a27d8fc964274ae8a3076a11c0b",
+    "rust/architecture-values-core/Cargo.toml": "5bb62e78fe9aa693eba290145014d5c74a108f6cf40d876682170210d51f52fa",
+    "rust/architecture-values-unit/src/port.rs": "78a37e6e707b827b2d8584c894ab7110fd0562b235f7c1ec728eaf2f5a5f9e53",
+    "rust/arm-context-core/Cargo.toml": "770429a9c2ac8453ad366cf705065275868234ef41dcf5500be7e86ad8bfb568",
+    "rust/arm-context-core/src/architecture_info.rs": "e76868140b5aef2f8ddd9f36f287641f23bbafb319d23da98e8271870b57711f",
+    "rust/arm-context-core/src/concolic.rs": "7a51c34b3bdbf3b2907544594e8d17a8840f9091c7cc37152b150c4d014c948a",
+    "rust/arm-context-core/src/concrete_state.rs": "4a2a4760b9e985bd383ef29ec632f9d5879754d81011323ea013202e81d27ebc",
+    "rust/arm-context-core/src/cpu.rs": "a289ed4e2d16398c5049429ea4301c52db377a15e59819e37caab47a2525d6c7",
+    "rust/arm-context-core/src/dot.rs": "2fa0b9a8ba1bdde7f89edc783ab4ac8bfb15bfaaa72a431af005d64654badec0",
+    "rust/arm-context-core/src/engine_lifecycle.rs": "bbc25dfa6e5545cda6d9197a23aeb06e918220c76637ccea3b529ea0d3add48c",
+    "rust/arm-context-core/src/execution.rs": "1e5d03d718172306e09248cf46176a5adbaf55b9cb09a8231b82165816222693",
+    "rust/arm-context-core/src/execution_arithmetic.rs": "b0a81522a3e315cb6634ced4244829d110d6093101e97e9ab63396a7a7e1d10f",
+    "rust/arm-context-core/src/execution_arm32.rs": "3714caec2b92ed9efc99c43e6f3920393b462cc3f9531d42fbd1b6da41a70628",
+    "rust/arm-context-core/src/execution_arm32_completion.rs": "843fc9b07e1fa2229cc0ff6f37359f8e92c6a46c3d1a2cf552c6654b2d7dc011",
+    "rust/arm-context-core/src/execution_arm32_dataflow.rs": "4ee8a93b3cd351c9e042d24ecca2c8379060dceacfd5df18d612d08551a28774",
+    "rust/arm-context-core/src/execution_arm32_fields.rs": "5295a42d972b2b2d8ff59aa2081b492afadebf5ddb0edfbe075a5aa2e1bd5073",
+    "rust/arm-context-core/src/execution_arm32_logical.rs": "d7c9ef8a8891f7765ddb8475b8efb23c281d48059cb8fc103b4cc7fa4c6d2126",
+    "rust/arm-context-core/src/execution_arm32_memory.rs": "cf21d10028646538788f5bd26edb07634a91f40ce55d829264253d111b40774b",
+    "rust/arm-context-core/src/execution_arm32_multiply.rs": "84eee37861292c9187209535205c0bd2f44965b419c61c1157481621348970d3",
+    "rust/arm-context-core/src/execution_bitops.rs": "919a89c3e8e399c4a5553d2dd93966446af2519fc871458c734e958dad38fa4d",
+    "rust/arm-context-core/src/execution_comparison.rs": "e0a793b6b1c3889a1f754bd35f1bac0b0df88460ddf1fd1a0967576c35bce938",
+    "rust/arm-context-core/src/execution_controlflow.rs": "4426c327150d8f3b0a04b052687f1513bcc57e773b6591f1863424c944b344df",
+    "rust/arm-context-core/src/execution_fields.rs": "33cc45d7a14a509bc44fafe720e2777f2a89021187928a5693a0830669b6291c",
+    "rust/arm-context-core/src/execution_memory.rs": "df09b1c05de213233733af7de349e7228a7ee2a1b4efeacc57071f7503d03fb2",
+    "rust/arm-context-core/src/execution_memory_load.rs": "407c719ae8115a42dd4849f24c62d22b81be718b6784489bac32185c3450d27a",
+    "rust/arm-context-core/src/execution_memory_store.rs": "629346db37a3a193dbc7c21c4cb124f012788189fb2499677be1642d98eff347",
+    "rust/arm-context-core/src/execution_select.rs": "e36ac68efd4542a219582dc298a2b64a80c564dcf5ec25a7602d788a0734101e",
+    "rust/arm-context-core/src/execution_simd.rs": "117881f0e7d3351d6ddef1b32460db4dd20a47820a7a21d9bde105f149577942",
+    "rust/arm-context-core/src/execution_system.rs": "1569c115e5e5fa6563581c04901762bb281572de83c10a443e424ea3a7c59ee3",
+    "rust/arm-context-core/src/explicit_callbacks.rs": "0e83737f751d03f3e818e88559d25b6bcde6986d772f857fe8776fc9e327beed",
+    "rust/arm-context-core/src/ir_builder.rs": "0b1ab05c9b2f818dbd34c86817294916c8d6bfce67271486a31577b303d87309",
+    "rust/arm-context-core/src/lib.rs": "307d4eb4e8cf6894ac890552e158d5d7053599bfe619e3028d2a31c7f6518e2d",
+    "rust/arm-context-core/src/llvm.rs": "9bf6412e844b043857b8cdf0778af53d0ddeb6d731577dcf0dd0cd653810b0f6",
+    "rust/arm-context-core/src/simplification.rs": "8065b155ecf0a49fa9c50c025fc9a63f31c347f902eb880d4737a3a4c7700d8c",
+    "rust/arm-context-core/src/solver.rs": "6bbb307eafd5c1bf3551d809bdf2ad550c7a8f6aad7ba922d2bf55a6acdfd8a8",
+    "rust/arm-context-core/src/sparse_memory.rs": "74eeb4307dffb5ac19d0e8bcf84d2f6c06fbda64207190460c9c88bf964e2428",
+    "rust/arm-context-core/src/stubs/symbols.rs": "2d81497bbc52d23378182cd3f6d79c9c124ce708d3fc23165864a87617128321",
+    "rust/arm-context-core/src/stubs.rs": "3bc56fda4d759f53cf60f428c14853359e59ec75148dcfe6342241ee2829baaf",
+    "rust/arm-context-core/src/symbolic_assignment.rs": "ed2e2b8e2fdac7239257d3bdf65139e0cbbd1d08df9c8f79eb98eaacce19e37d",
+    "rust/arm-context-core/src/synthesis.rs": "6db2d6f4faf54cc762d8d25e976a8ee62d21704a921c1292a1652149c7ef04f9",
+    "rust/arm-context-core/src/taint.rs": "65008a931e1c1bb62317b14185f99c7b62fd0bd4a418b869fc92c97730532ad6",
+    "rust/arm-operands-core/Cargo.toml": "fbc72fdd48661c7a4ec691b8e733dcab498ca10c538afa4b42efc2626d108913",
+    "rust/arm-operands-unit/src/port.rs": "2927b401969d174d752d3e47a82fb32d2137ef5997270a2071eb966904a71d1b",
+    "rust/arm32-core/Cargo.toml": "05a2496fe3f57a5fee0eb27c6a2f161079df204e0bc5b1201e02e0e71c1f8eda",
+    "rust/arm32-unit/src/port.rs": "83edf7e0cc22aac7e60886d5312488089c643035f445f4de3158ec041df926ff",
+    "rust/ast-foundation-core/Cargo.toml": "148f1ac53b0e0b0ee12640d01fd1a3d5778acbffbf0b7ff834fea5e501a1b9f6",
+    "rust/ast-foundation-unit/src/dot.rs": "adbf6df70bfaf16bae41bb727e154758ca1cbd0555dd882887e223d1bd055270",
+    "rust/ast-foundation-unit/src/port.rs": "b6a94bcd4f75f6bf448fc388da88998c62ecc0b54e35bf96eb96d0d1f1cf707e",
+    "rust/concrete-cpu-core/Cargo.toml": "5c151a616cbb4022cc2254c153966d57488ab14c86df16e10dd69a47aabe193d",
+    "rust/concrete-cpu-core/src/lib.rs": "74e944a3b75be47ba344b72a6138155885caa31aca529d4b4bbc906104c8992c",
+    "rust/ferriton/Cargo.toml": "f45c0f3f3aded7584a6b858476c71904315be39ddf2f9f66ec255008ab7e19cc",
+    "rust/ferriton/src/lib.rs": "6db7ec0a8763074532c47a6b6ace282a656f353da542f449a359831583a0d6d6",
+    "rust/llvm-core/build.rs": "05e45ddf05a4b1ca3a549a380765f3209394fc19a691b39178842327dd5838b0",
+    "rust/llvm-core/Cargo.toml": "9842537a3f390dea558443e7f7ff59bafed83c5aab35efe9a1f87e0c6c5d5143",
+    "rust/llvm-core/src/backend.rs": "c4fb742270e644809162bf055f081953f335b076f0cb189dff93f7d5d9b0b7a5",
+    "rust/llvm-core/src/lib.rs": "ad0ff4bffa17171bbae94b9d92b03eac94e12f3012b461af096655dcdf0e5e89",
+    "rust/migration-audit-r14-r15/contracts-inventory.json": "a66bef35e6e7eb152c09bfa6dbfb7fc0d5ca20cc11da3623aea5ce59855df40f",
+    "rust/migration-audit-r14-r15/contracts-tests.py": "afdbb0d3aef2a9e26064bb6049d961ade26caedc529ca0ca5fd6d8aed060ed88",
+    "rust/migration-audit-r14-r15/contracts.json": "9b1c7495c304d5231764c9987c12442e241eb2a26c1caa45438df364023b1fac",
+    "rust/migration-audit-r14-r15/contracts.py": "db30833adaa26c95952281b160002f846b17da05447f8955da1b9b8ab987453c",
+    "rust/modes-core/Cargo.toml": "3b782bdb163559c78fc460d784c0c8da828b177f3cbecf5c5917f24a3e59df32",
+    "rust/modes-unit/src/port.rs": "c79fb9c35beb3965d78935d7f5374030989b449beb25566b907c225d4d52b727",
+    "rust/numeric-core/Cargo.toml": "468ff3c937d797a2ebea7a307bcd7ab03bd77d0f77f41e36802f121ce4d6eed0",
+    "rust/numeric-unit/src/port.rs": "ab7b8aab69f7177374073e983f5ce724b3945dc32ce5e9e51dcbee1053c370fa",
+    "rust/solver-core/Cargo.toml": "c3d5d70543845afa94998d5204b8c13f21c028c9c9b346e9e253237354709c3c",
+    "rust/solver-core/src/bitwuzla_backend.rs": "0520674a31426c90d0dfbbd08068ec2552ee1d24e9b111a76300b47adb63cd0d",
+    "rust/solver-core/src/conversion.rs": "dd4ed300d992978e4bb564ae163ca12b766d8ee5e3f27b22ad824b03274bfac3",
+    "rust/solver-core/src/lib.rs": "3784bc53228fc05ebf6524eb5c052dd8ff6df384bdae76bd13478e3cd09b779c",
+    "rust/solver-core/src/z3_backend.rs": "7dd89f842596c87da4db7be0109162ad8f23a54a61b8bd41ac8ca81f2a05c06f",
+    "rust/solver-core/src/z3_print.rs": "1c018d349d493f53b6dfb60177632476bacca9bbab8030510b3eb02f0e2bf3af",
+    "rust/symbolic-variable-core/Cargo.toml": "472809938d6f2592d1f656cca84a00e0155fffb8e9039b18d49b980a3d13c420",
+    "rust/symbolic-variable-unit/src/metadata.rs": "f97999b522ca850a7503e6dc3876f113e7cf7f90a2d655d564bc46aa0f802e52",
+    "rust/symbolic-variable-unit/src/port.rs": "a94f3a9586319fe119e25b644089779419fa7207dee2ac748869c2fa457a5862",
+    "rust/synthesis-core/Cargo.toml": "81a947b171d87de914cc9c0d3a6e49afa33a1bb26207565aeb04b1426ccd0a73",
+    "rust/synthesis-core/src/lib.rs": "945af14b155c60cb1cf083949ff5c06e84341dae1ec0b73099a4809f7e0d58d3",
+    "rust/synthesis-core/src/oracle_data.rs": "400c6bfe41fc00231f5d72f4ca238cf25e5a8bf09e4d7f8f4bc154ee9ae68b51"
+  }
+}
