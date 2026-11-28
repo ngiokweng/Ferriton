@@ -147,12 +147,13 @@ def install_bitwuzla(root: Path, offline: bool, rebuild: bool) -> None:
     archive = fetch("w64devkit", cache, offline)
     if not gxx.is_file():
         command([seven_zip(), "x", "-y", f"-o{build}", archive])
-    for asset, library in (("gmp", "libgmp.a"), ("mpfr", "libmpfr.a")):
+    # Refresh these small inputs on every build so a changed archive pin cannot
+    # silently reuse an older extracted static library from a previous install.
+    for asset in ("gmp", "mpfr"):
         archive = fetch(asset, cache, offline)
-        if not (build / "math/mingw64/lib" / library).is_file():
-            with tempfile.TemporaryDirectory(prefix=".extract-", dir=root) as temporary:
-                command([seven_zip(), "x", "-y", f"-o{temporary}", archive])
-                unpack(Path(temporary) / archive.stem, build / "math")
+        with tempfile.TemporaryDirectory(prefix=".extract-", dir=root) as temporary:
+            command([seven_zip(), "x", "-y", f"-o{temporary}", archive])
+            unpack(Path(temporary) / archive.stem, build / "math")
     environment = msvc_environment(dict(os.environ))
     with tempfile.TemporaryDirectory(prefix=".bitwuzla-", dir=root) as temporary:
         stage = Path(temporary)

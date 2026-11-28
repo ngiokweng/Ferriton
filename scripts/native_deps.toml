@@ -40,9 +40,9 @@ url = "https://repo.msys2.org/mingw/mingw64/mingw-w64-x86_64-gmp-6.3.0-2-any.pkg
 sha256 = "8924433974c4add46cb46ea4f6ef283b5c5139d3f552375115b5580f855015cc"
 
 [assets.mpfr]
-file = "mingw-w64-x86_64-mpfr-4.2.1-2-any.pkg.tar.zst"
-url = "https://repo.msys2.org/mingw/mingw64/mingw-w64-x86_64-mpfr-4.2.1-2-any.pkg.tar.zst"
-sha256 = "27bde37ad759ebc46f9c6fd6f0deabd4432a60063545289fe5ead7936f9c26c9"
+file = "mingw-w64-x86_64-mpfr-4.2.2-3-any.pkg.tar.zst"
+url = "https://repo.msys2.org/mingw/mingw64/mingw-w64-x86_64-mpfr-4.2.2-3-any.pkg.tar.zst"
+sha256 = "9ecbc05f1f855bc656a8f111d367f61fbd90dbbfcf469ba74d6d5dd1ec07a542"
 
 [assets.llvm_windows]
 file = "clang+llvm-20.1.8-x86_64-pc-windows-msvc.tar.xz"
