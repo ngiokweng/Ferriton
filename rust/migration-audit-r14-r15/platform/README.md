@@ -54,6 +54,12 @@ dependency wraps. Jobs preserve logs, validation receipts and installed SDK
 evidence as workflow artifacts. Push, pull request, manual and weekly runs keep
 the matrix current; the workflow performs no package publication.
 
+The SDK job uses each runner's default shell, including PowerShell on Windows.
+Forcing Git Bash can put Git's `/usr/bin/link.exe` ahead of the MSVC linker and
+break the standalone Rust build-script fixtures even after MSVC setup succeeds.
+See the [CI follow-up](CI-FOLLOWUP.md) for the observed failures, fixes and
+verification boundaries.
+
 This Windows editing session has no installed Linux WSL distribution or macOS
 runner. The workflow definition is a reproducible validation entry point; its
 existence is not a successful Linux/macOS test result. Those hosts remain

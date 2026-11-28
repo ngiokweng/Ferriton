@@ -1096,6 +1096,25 @@ fn decode(cpu: &Cpu, op: &Value) -> Result<Value, String> {
     decode_resolved(&bytes, address, &mut |_| Ok(()))
 }
 
+fn disassembly_text(mnemonic: &str, operands: &str, immediate: Option<i64>) -> String {
+    // Capstone 5.0.7 compares its signed 64-bit printer input to C LONG_MIN.
+    // The recorded MSVC oracle uses a 32-bit long; Unix uses a 64-bit long.
+    // Keep the recorded MOV spelling on both hosts without changing its value.
+    if mnemonic == "mov" {
+        if let Some(value) = immediate.filter(|value| *value == i64::from(i32::MIN)) {
+            if let Some((destination, _)) = operands.split_once(',') {
+                return format!("{mnemonic} {destination}, #-0x{:x}", value as u64);
+            }
+        }
+    }
+    let mut text = mnemonic.to_owned();
+    if !operands.is_empty() {
+        text.push(' ');
+        text.push_str(operands);
+    }
+    text
+}
+
 fn decode_resolved(
     bytes: &[u8],
     address: u64,
@@ -1141,11 +1160,14 @@ fn decode_resolved(
         .iter()
         .any(|g| cs.group_name(*g).as_deref() == Some("jump"));
     let control = branch || insn.mnemonic() == Some("ret");
-    let mut text = insn.mnemonic().unwrap_or_default().to_string();
-    if !insn.op_str().unwrap_or_default().is_empty() {
-        text.push(' ');
-        text.push_str(insn.op_str().unwrap_or_default());
-    }
+    let text = disassembly_text(
+        insn.mnemonic().unwrap_or_default(),
+        insn.op_str().unwrap_or_default(),
+        arm.operands().find_map(|operand| match operand.op_type {
+            Arm64OperandType::Imm(value) => Some(value),
+            _ => None,
+        }),
+    );
     emit(InstructionUpdate::Header(Box::new(DecodedHeader {
         architecture: 1,
         instruction_type: id,
@@ -1443,6 +1465,23 @@ pub fn scenario(request: String) -> Result<String, String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn signed_mov_text_keeps_the_recorded_long_width_on_every_host() {
+        let value = i64::from(i32::MIN);
+        for text in ["w11, #-0x80000000", "w11, #-0xffffffff80000000"] {
+            assert_eq!(
+                disassembly_text("mov", text, Some(value)),
+                format!("mov w11, #-0x{:x}", value as u64)
+            );
+        }
+        assert_eq!(
+            disassembly_text("mov", "w0, #-0x7fff0000", Some(value + 0x10000)),
+            "mov w0, #-0x7fff0000"
+        );
+        assert_eq!(disassembly_text("mov", "x0, x1", None), "mov x0, x1");
+        assert_eq!(disassembly_text("nop", "", None), "nop");
+    }
 
     #[test]
     fn shared_properties_preserve_shift_storage_and_extension_errors() {

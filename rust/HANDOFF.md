@@ -1,5 +1,21 @@
 # Handoff
 
+## CI failure follow-up (2026-11-28)
+
+The continuation addresses workflow run `46120885713` at `aace29a`: Windows
+selected Git's linker under forced Bash, and Linux exposed Capstone's
+platform-dependent signed MOV spelling. The working-tree repair uses the
+runner's default shell and preserves the recorded MOV text in Rust, with
+regressions for both output paths. Read the [CI follow-up](migration-audit-r14-r15/platform/CI-FOLLOWUP.md)
+for current local checks and their boundaries; receipts are under
+`target/ci-repair`. Windows local acceptance passes 1,450 workspace tests,
+Rust 1.97, eight backend configurations and both isolated SDK installations.
+The affected adapter matches 201/201 cases and all four shadow modes after
+rebuilding the unchanged native reference for its recorded Python 3.14.6 runtime.
+The earlier R14/R15 JSON receipts remain historical and do
+not validate this source change. These local receipts record the pre-push
+checkpoint; consult GitHub Actions for runner acceptance of the repair revision.
+
 ## Current handoff: remaining R14–R15 delivery audit (2026-11-28)
 
 The user's continuation authorizes the remaining audit items. See the

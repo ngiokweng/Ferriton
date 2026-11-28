@@ -34,6 +34,57 @@ fn both_plain_targets_replay_the_retained_cpu_corpora() {
 }
 
 #[test]
+fn signed_mov_text_and_immediate_values_are_host_independent() {
+    let cpu = Aarch64Cpu::new();
+    for (word, register, text, value) in [
+        (
+            0x52b0_0000u32,
+            "w0",
+            "#-0xffffffff80000000",
+            0xffff_ffff_8000_0000u64,
+        ),
+        (
+            0x52b0_000b,
+            "w11",
+            "#-0xffffffff80000000",
+            0xffff_ffff_8000_0000,
+        ),
+        (
+            0x52b0_001e,
+            "w30",
+            "#-0xffffffff80000000",
+            0xffff_ffff_8000_0000,
+        ),
+        (
+            0xb261_83e0,
+            "x0",
+            "#-0xffffffff80000000",
+            0xffff_ffff_8000_0000,
+        ),
+        (0x52b0_0020, "w0", "#-0x7fff0000", 0xffff_ffff_8001_0000),
+        (0x52af_ffe0, "w0", "#0x7fff0000", 0x7fff_0000),
+    ] {
+        let code = word.to_le_bytes();
+        let decoded = cpu.disassemble(&code, Some(0x1000)).unwrap();
+        let expected = format!("mov {register}, {text}");
+        assert_eq!(decoded["disassembly"], expected);
+        assert_eq!(
+            decoded["operands"][1]["imm"]["value"],
+            format!("0x{value:x}")
+        );
+        let mut header = None;
+        cpu.disassemble_updates(&code, 0x1000, |update| {
+            if let ferriton_architecture_values_core::InstructionUpdate::Header(value) = update {
+                header = Some(value.disassembly);
+            }
+            Ok(())
+        })
+        .unwrap();
+        assert_eq!(header.as_deref(), Some(expected.as_str()));
+    }
+}
+
+#[test]
 fn public_register_types_preserve_architecture_specific_storage_and_errors() {
     let mut a64 = Aarch64Cpu::new();
     let mut arm = Arm32Cpu::new();
