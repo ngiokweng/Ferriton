@@ -1,6 +1,0 @@
-# Preserve the converter source form used by the backend validation seal.
-/src/bitwuzla_backend.rs text eol=lf
-/src/lib.rs text eol=lf
-/src/z3_backend.rs text eol=lf
-/src/z3_print.rs -text
-/tests/converters.rs -text

@@ -1,0 +1,83 @@
+name: Rust
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rust-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - name: Install Rust tools
+        run: rustup component add rustfmt clippy
+      - run: cargo fmt --all -- --check
+      - run: cargo clippy --workspace --all-targets --locked -- -D warnings
+      - run: cargo doc --workspace --no-deps --locked
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - name: Verify source distribution
+        run: python scripts/package.py --verify
+      - name: Check native SDK manager
+        run: python scripts/test_native.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ferriton-source
+          path: target/distribution/ferriton-*.zip
+
+  test:
+    name: Test / ${{ matrix.os }} / ${{ matrix.rust }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2022, ubuntu-24.04, macos-15]
+        rust: [stable]
+        include:
+          - os: ubuntu-24.04
+            rust: '1.97.0'
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: ilammy/msvc-dev-cmd@0b201ec74fa43914dc39ae48a89fd1d8cb592756
+        if: runner.os == 'Windows'
+        with:
+          arch: x64
+      - name: Install Rust
+        run: |
+          rustup toolchain install '${{ matrix.rust }}' --profile minimal
+          rustup default '${{ matrix.rust }}'
+      - run: cargo test --workspace --locked
+      - run: cargo run --locked --example execute
+
+  backends:
+    name: Native backends / ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - name: Install Rust tools
+        run: rustup component add clippy
+      - name: Prepare native libraries
+        run: python scripts/native.py install
+      - run: python scripts/native.py run -- cargo test --workspace --all-features --locked
+      - run: python scripts/native.py run -- cargo clippy --workspace --all-targets --all-features --locked -- -D warnings
+      - name: Check LLVM build configuration
+        run: python scripts/native.py run -- python scripts/test_llvm_build.py

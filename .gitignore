@@ -1,34 +1,8 @@
-# Cargo and native build output, including custom verification targets.
-target/
-gate-target/
-native-build/
-
-# Local Python and migration caches and compiled extensions.
+/target/
+/.native/
 __pycache__/
 *.py[cod]
+*.log
 *.dll
 *.so
-.rust-anything/
-
-# Integration workspaces and archives recreated by the verification scripts.
-/rust/*-integration/cache-before/
-/rust/*-integration/gated/
-/rust/*-integration/shadow-generated/
-/rust/*-integration/preflight-invalid-chains/
-
-# Recreated gate workspaces; source pins and acceptance receipts stay tracked.
-/rust/migration-audit-r4-r10/affected-gates/gated/
-/rust/migration-audit-r4-r10/affected-gates/vendor/
-
-# Oversized native recording; regenerate with rust/aarch64-comparison-fixtures/setup.py.
-/rust/aarch64-comparison-unit/cases.jsonl
-
-# Oversized native recordings; retain inputs and recording scripts for regeneration.
-/rust/aarch64-simd-unit/cases.jsonl
-/rust/block-simplification-unit/cases.jsonl
-
-# Local command output; keep structured verification receipts and fixtures.
-*.log
-/*.latest
-/rust/*.latest
-/check.err
+*.dylib

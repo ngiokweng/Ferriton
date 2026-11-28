@@ -1,0 +1,21 @@
+[package]
+name = "ferriton-llvm-core"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.97"
+publish = false
+license = "Apache-2.0"
+description = "LLVM expression conversion and optimization"
+
+[features]
+default = []
+llvm = ["dep:inkwell", "dep:ferriton-ast-foundation-core", "dep:ferriton-numeric-core", "dep:num-bigint"]
+
+[dependencies]
+ferriton-ast-foundation-core = { version = "0.1.0", path = "../ast", optional = true }
+ferriton-numeric-core = { version = "0.1.0", path = "../numeric", optional = true }
+num-bigint = { version = "0.4", optional = true }
+inkwell = { version = "=0.11.0", optional = true, default-features = false, features = ["llvm20-1-no-llvm-linking"] }
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }

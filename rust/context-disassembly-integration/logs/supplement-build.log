@@ -1,8 +1,0 @@
-.NET Framework 的 MSBuild 版本 18.7.8+1ac568fee
-
-  1>Checking Build System
-  Building Custom Rule C:/Users/Administrator/Desktop/A/github/Ferriton/rust/context-disassembly-integration/native/CMakeLists.txt
-  supplement.cpp
-     正在建立程式庫 C:/Users/Administrator/Desktop/A/github/Ferriton/rust/context-disassembly-integration/native-build/Release/decoder_errors.lib 和物件 C:/Users/Administrator/Desktop/A/github/Ferriton/rust/context-disassembly-integration/native-build/Release/decoder_errors.exp
-  decoder_errors.vcxproj -> C:\Users\Administrator\Desktop\A\github\Ferriton\rust\context-disassembly-integration\native-build\Release\decoder_errors.exe
-  Building Custom Rule C:/Users/Administrator/Desktop/A/github/Ferriton/rust/context-disassembly-integration/native/CMakeLists.txt

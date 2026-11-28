@@ -1,6 +1,0 @@
-{
-  "passed": true,
-  "original_instructions": 3,
-  "simplified_instructions": 1,
-  "output": "3 instructions -> 1\n0x8: mov x0, #3\n"
-}

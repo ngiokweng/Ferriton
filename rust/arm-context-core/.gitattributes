@@ -1,4 +1,0 @@
-# Preserve the new public DOT and MOV regression sources on checkout.
-/src/dot.rs -text
-/tests/dot.rs -text
-/tests/aarch64_mov_lanes.rs -text

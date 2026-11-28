@@ -1,3 +1,0 @@
-# Preserve the source form used by the shared AST validation seal.
-/dot.rs -text
-/port.rs text eol=lf

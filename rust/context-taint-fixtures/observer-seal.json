@@ -1,9 +1,0 @@
-{
-  "expected_bytes_unchanged": true,
-  "sha256": {
-    "rust/reference/context_taint_complete.py": "d9c0c86d5289afe205850a197d7d86ec2810711b519c7166ca1c539dd02307fd",
-    "rust/reference/context_taint_callbacks.py": "dce9c06a67207968e104e2c0cc0fa0b9463525628bb980311e324fa576363374",
-    "rust/context-taint-unit/recorded-from.json": "c4f6c6da56d3623cc315a1d7436926d9cc2b55cc3a20f4581a5cdb5bf4daf35d",
-    "rust/context-taint-unit/cases.jsonl": "c448ce0e0b08e15624ed0c4c43aabfd73a7d46fab31da1aa30413fe36f2de6eb"
-  }
-}

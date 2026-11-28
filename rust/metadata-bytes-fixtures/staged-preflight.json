@@ -1,7 +1,0 @@
-{
-  "passed": true,
-  "new_cases": 2465,
-  "matrix_cases": 2421,
-  "transport_edges": 44,
-  "prefix_inputs_preserved": true
-}

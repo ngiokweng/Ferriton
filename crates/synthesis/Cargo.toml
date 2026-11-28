@@ -1,0 +1,23 @@
+[package]
+name = "ferriton-synthesis-core"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.97"
+publish = false
+license = "Apache-2.0"
+description = "Symbolic expression synthesis"
+
+[features]
+default = []
+z3 = ["ferriton-solver-core/z3"]
+bitwuzla = ["ferriton-solver-core/bitwuzla"]
+
+[dependencies]
+ferriton-ast-foundation-core = { version = "0.1.0", path = "../ast" }
+ferriton-solver-core = { version = "0.1.0", path = "../solver", optional = true }
+ferriton-numeric-core = { version = "0.1.0", path = "../numeric" }
+ferriton-symbolic-variable-core = { version = "0.1.0", path = "../variables" }
+num-bigint = "0.4"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }

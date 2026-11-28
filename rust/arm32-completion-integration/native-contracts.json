@@ -1,5 +1,0 @@
-{
-  "passed": true,
-  "independent_checks": 2412,
-  "scope": "Native recorded signed halfword products, UMAAL independent addends, packed shifts, byte copies, stack restores, false PUSH, unaligned ADR and complete table branches; no Rust outputs."
-}

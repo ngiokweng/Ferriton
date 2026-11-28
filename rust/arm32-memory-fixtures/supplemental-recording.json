@@ -1,8 +1,0 @@
-{
-  "initial_cases": 8331,
-  "added_cases": 360,
-  "native_repeat_matches": 360,
-  "initial_sha256": "fc7929c52bed56c4b5457805b866be9fe7725d95abf6f4bb8dfed4fbb1c3d630",
-  "initial_programs": 143,
-  "reason": "Native STRH accepts register post-index and spreads offset-register taint into base writeback; record before enabling the form."
-}

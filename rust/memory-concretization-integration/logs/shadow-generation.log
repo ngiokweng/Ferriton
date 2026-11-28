@@ -1,2 +1,0 @@
-Wrote C:\Users\Administrator\Desktop\A\github\Ferriton\rust\memory-concretization-unit\shadow\ferriton_memory_concretization_shadow.py (scenario)
-Import it in place of the original. RUST_ANYTHING_MODE=old|shadow|new switches at runtime.

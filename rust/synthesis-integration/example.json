@@ -1,5 +1,0 @@
-{
-  "passed": true,
-  "architectures": 3,
-  "output": "Aarch64 thumb=false: ((_ extract 31 0) ref!3) -> (bvneg input) -> 4294967260\nArm32 thumb=false: ref!3 -> (bvneg input) -> 4294967260\nArm32 thumb=true: ref!6 -> (bvneg input) -> 4294967260\n"
-}

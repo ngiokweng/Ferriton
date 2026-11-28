@@ -1,7 +1,0 @@
-{
-  "scenarios": 192,
-  "independent_lifetime_assertions": 640,
-  "frozen_observations_sha256": "879ee727bec984a25b2cd54ae7912c27fb043a0619bb04a65aba0b107b4afa8f",
-  "validator_sha256": "7a6dfe5a64722c8f722059455a3330d1ad9a6ab372f9a49a347da63473327291",
-  "boundary": "Independent checks of selected variable lifetime in already-repeated non-array native rows; no additional inputs, Rust unit or gate."
-}

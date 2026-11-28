@@ -1,5 +1,0 @@
-{
-  "rust/explicit-callback-unit/src/lib.rs": "01a810ec7dd375465904a98e04bec5ee6d632442367637265532441bfb876176",
-  "rust/explicit-callback-unit/build.rs": "619d6658e2e4e542a13fb43d8ccbc9403567002142b21f2bcc84c8d7a41eca50",
-  "rust/explicit-callback-unit/python/ferriton_explicit_callback/__init__.py": "67639ab36328065517a6fead0c0751fc832384f6055e5a825b05cff00a148ada"
-}

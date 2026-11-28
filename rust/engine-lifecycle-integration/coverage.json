@@ -1,9 +1,0 @@
-{
-  "passed": true,
-  "native_combinations": 1728,
-  "independent_checks": 8208,
-  "public_example": true,
-  "public_tests": 11,
-  "independent_execution_workloads": 9,
-  "native_supplement": true
-}

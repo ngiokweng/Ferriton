@@ -1,2 +1,0 @@
-Wrote C:\Users\Administrator\Desktop\A\github\Ferriton\rust\ir-nop-unit\shadow\ferriton_ir_nop_shadow.py (scenario)
-Import it in place of the original. RUST_ANYTHING_MODE=old|shadow|new switches at runtime.

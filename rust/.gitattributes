@@ -1,8 +1,0 @@
-# LLVM recordings, source snapshots and receipts retain their verified bytes.
-/llvm-*/** -text
-/llvm-plan.md -text
-/reference/llvm.py -text
-/research/llvm-contracts.md -text
-/research/llvm-implementation.md -text
-/arm-context-core/src/llvm.rs -text
-/arm-context-core/tests/llvm.rs -text

@@ -1,9 +1,0 @@
-{
-  "initial_cases": 4771,
-  "total_cases": 5395,
-  "added_programs": 13,
-  "initial_cases_exact_byte_prefix": true,
-  "initial_sha256": "0d8cb1dc483c2ad4bf124e35e108ce99d0e5820619e642f1fefb6facdaabceae",
-  "native_repeat_matches": 5395,
-  "reason": "Keystone ADR operands resolve as displacements. Append exact architectural target encodings; preserve every old input and expected result."
-}

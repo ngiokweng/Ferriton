@@ -1,1 +1,0 @@
-define float @f(float %x) { entry: ret float %x }

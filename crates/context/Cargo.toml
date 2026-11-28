@@ -1,0 +1,30 @@
+[package]
+name = "ferriton-arm-context-core"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.97"
+publish = false
+license = "Apache-2.0"
+description = "ARM concrete, symbolic and taint execution context"
+
+[features]
+default = []
+llvm = ["ferriton-llvm-core/llvm"]
+z3 = ["ferriton-solver-core/z3", "ferriton-synthesis-core/z3"]
+bitwuzla = ["ferriton-solver-core/bitwuzla", "ferriton-synthesis-core/bitwuzla"]
+
+[dependencies]
+ferriton-llvm-core = { version = "0.1.0", path = "../llvm", optional = true }
+ferriton-synthesis-core = { version = "0.1.0", path = "../synthesis" }
+ferriton-solver-core = { version = "0.1.0", path = "../solver" }
+ferriton-aarch64-core = { version = "0.1.0", path = "../aarch64" }
+ferriton-architecture-values-core = { version = "0.1.0", path = "../architecture" }
+ferriton-arm32-core = { version = "0.1.0", path = "../arm32" }
+ferriton-ast-foundation-core = { version = "0.1.0", path = "../ast" }
+ferriton-modes-core = { version = "0.1.0", path = "../modes" }
+ferriton-numeric-core = { version = "0.1.0", path = "../numeric" }
+num-bigint = "0.4"
+ferriton-symbolic-variable-core = { version = "0.1.0", path = "../variables" }
+
+[dev-dependencies]
+serde_json = "1"

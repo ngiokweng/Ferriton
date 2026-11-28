@@ -1,4 +1,0 @@
-{
-  "reason": "The gate attributed an injected nested callback raise to the exported scenario, although scenario captures it and records the failure in its output. Extract callbacks without changing behavior; re-record and require identical cases bytes. No gate waiver.",
-  "cases_sha256": "880f0f8783a48a6ccb6ce89cdae6d35d189f2d79ed67e3cf0f01deb46f9ce559"
-}

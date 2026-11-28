@@ -1,9 +1,0 @@
-{
-  "passed": true,
-  "source_hashes": 16,
-  "cases": 22411,
-  "retained": 138575,
-  "workspace_tests": 1022,
-  "gate_checks": 12,
-  "speedup": 3.657536549731577
-}

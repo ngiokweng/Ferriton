@@ -1,8 +1,0 @@
-{
-  "passed": true,
-  "revision": "0ff0315021c416995e169334b25eb84f818caaeb",
-  "sha256": {
-    "rust/oracle-native/triton-pinned/src/libtriton/engines/lifters/liftingToPython.cpp": "587946157e51e2acfa0aea12494ab69790363ca8b9d62cb4f9007309a9db0089",
-    "rust/oracle-native/triton-pinned/src/libtriton/engines/lifters/liftingToSMT.cpp": "805726d5d43c932773f9e4f8892872ee979da61e0be4cacf907a0baa0258dcff"
-  }
-}

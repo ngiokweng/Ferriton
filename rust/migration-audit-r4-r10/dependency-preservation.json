@@ -1,8 +1,0 @@
-{
-  "passed": true,
-  "original_commit": "e8141044d7f573f1000e11e3d603d7599dbc3502",
-  "original_lock_sha256": "72b5610e7d489c386c78934aeb908d2da09c579ad891dbd65bf532f2cad9528f",
-  "current_lock_sha256": "1547f4ca3fde98120e435a8e61f2c5cb668750a2da4887c6345b6d1930b64d91",
-  "packages_preserved": 173,
-  "exception": "capstone-sys0.18 registry to local verified5.0.7 source; binding version unchanged"
-}

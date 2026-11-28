@@ -1,0 +1,14 @@
+Ferriton
+Copyright Ferriton contributors.
+
+Ferriton derives portions of its ARM execution engines, architecture metadata,
+symbolic analysis algorithms, synthesis tables and guest libc image from Triton,
+Copyright Jonathan Salwan and contributors, licensed under Apache License 2.0.
+The source has been rewritten and modified for Ferriton's Rust implementation.
+
+The guest libc image's license and provenance are retained alongside the asset
+in crates/context/src/stubs/. Synthesis attribution is retained in
+crates/synthesis/licenses/.
+
+Vendored Capstone and its modified Rust bindings retain their own copyright and
+license notices under vendor/. Other Cargo dependencies retain their licenses.

@@ -1,37 +1,95 @@
 # Ferriton
 
-Rust implementation of Triton's ARM32, Thumb and AArch64 execution and symbolic
-engines. Use the [ferriton crate](rust/ferriton/README.md) for the public Rust API
-and relocatable source SDK.
+Ferriton is a Rust library for ARM32, Thumb and AArch64 program analysis. It
+combines concrete instruction execution, taint propagation, symbolic expressions,
+symbolic memory, path constraints and optional solver and LLVM backends.
 
-```powershell
-python rust/distribution/build_sdk.py
-cargo run -p ferriton --example execute
-python rust/distribution/verify_sdk.py
+Ferriton originated as a rewrite of Triton's ARM analysis engines. It now develops
+as an independent product with its own Rust API and behavior. It does not provide
+Triton's Python namespace or C++ ABI.
+
+## Getting started
+
+Use this checkout as a Cargo path dependency:
+
+```toml
+[dependencies]
+ferriton = { path = "../Ferriton" }
 ```
 
-The source SDK includes thirteen production cores and the aligned Capstone
-sources. Optional Z3, Bitwuzla and LLVM backends remain disabled by default.
-The build requires Rust 1.97+ and a C/C++ toolchain.
+```rust
+use ferriton::{Architecture, ArmContext, ExecutionFault, Instruction};
+use std::{cell::RefCell, rc::Rc};
 
-For production builds, tests and installation checks on a new host, run:
+fn main() -> Result<(), String> {
+    let mut context = ArmContext::new();
+    context.set_architecture(Architecture::Aarch64);
+    let x0 = context.register("x0")?;
+    context.write_register(&x0, &41u32.into(), false)?;
+    let instruction = Rc::new(RefCell::new(Instruction::at(
+        0x1000, &0x91000401u32.to_le_bytes(), // ADD X1, X0, #1
+    )?));
+    assert_eq!(context.processing(&instruction)?, ExecutionFault::NoFault);
+    let x1 = context.register("x1")?;
+    assert_eq!(context.read_register(&x1, false)?, 42u32.into());
+    Ok(())
+}
+```
+
+Rust 1.97 or newer and a C/C++ compiler are required. Default builds include
+Capstone and do not require Python, Triton, Z3, Bitwuzla or LLVM at runtime.
+
+## Examples
 
 ```text
-python rust/migration-audit-r14-r15/platform/check.py
+cargo run --example execute
+cargo run --example taint_flow
+cargo run --example concolic_replay
+cargo run --example custom_ir
+cargo run --example export_trace
 ```
 
-[CI](.github/workflows/rust-sdk.yml) covers Windows, Linux and macOS at Rust
-1.97 and stable, with an additional Linux native-backend matrix. Its jobs must
-actually pass before a new host is considered verified. Native dependencies
-and loader configuration are described in [BACKENDS](rust/distribution/BACKENDS.md).
+The `ferriton` crate exposes `context`, `aarch64`, `arm32`, `cpu`, `values`,
+`operands`, `ast`, `numeric`, `modes`, `variables`, `solver`, `synthesis`, `llvm`
+and `stubs`. Common types are also re-exported from the crate root.
 
-The [maintained contracts](rust/migration-audit-r14-r15/contracts.md) map the
-original headers and caller tests to Rust capabilities, evidence and exclusions.
-The [joint verifier](rust/migration-audit-r14-r15/verify.py) checks current local
-acceptance receipts; add `--run` to reproduce the configured Windows milestone,
-including all optional backends and an SDK installed outside the checkout.
+## Optional backends
 
-See [migration audit](rust/MIGRATION_AUDIT.md) for the compatibility boundary,
-[decisions](rust/DECISIONS.md) for scope, and [handoff](rust/HANDOFF.md) for the
-latest verified state. The characterization adapters are development tools;
-applications depend on `ferriton` and its binding-free cores.
+The independent Cargo features `z3`, `bitwuzla` and `llvm` are disabled by default.
+Each requires its native development libraries. See [backend setup](docs/backends.md)
+before enabling them. Unavailable backends return explicit errors.
+
+On Windows x64 and Ubuntu 24.04 x64, install and use the pinned SDKs with:
+
+```text
+python scripts/native.py install
+python scripts/native.py doctor
+python scripts/native.py run -- cargo test --workspace --all-features
+```
+
+SDKs, downloads and native build tools live in the ignored `.native/<host>/`
+directory and survive `cargo clean`. `run` configures both build and library
+loader paths for its subprocess; it also discovers Windows C++ Build Tools.
+
+## Development
+
+```text
+cargo fmt --all -- --check
+cargo clippy --workspace --all-targets -- -D warnings
+cargo test --workspace
+cargo doc --workspace --no-deps
+```
+
+The workspace contains the public crate here and focused implementation crates
+under [`crates/`](crates/README.md). Tests exercise Ferriton's functionality and
+do not invoke Triton, replay migration corpora or require migration tooling.
+See [testing](docs/testing.md) for backend checks and the test policy.
+
+Create a standalone source distribution with `python scripts/package.py`.
+Add `--verify` to build and run it from a temporary directory outside the checkout.
+Python 3.12+ is only needed for source packaging and the optional SDK manager.
+
+## License
+
+Apache-2.0. See [LICENSE](LICENSE) and [NOTICE](NOTICE) for attribution. Vendored
+Capstone sources retain their own licenses under `vendor/`.

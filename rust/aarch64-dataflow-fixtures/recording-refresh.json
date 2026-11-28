@@ -1,6 +1,0 @@
-{
-  "reason": "Extract callbacks and the source-derived prepared block loop from the scenario exception boundary, and refresh its source line metadata. Gate scans raise tokens without modeling caught exceptions. The exported scenario never intentionally propagates these callback errors. Every expected byte is unchanged.",
-  "cases_sha256_before_and_after": "bcc8c1a3c692578abf97c39539382311db97c05226ef2c9abc61299e792d5919",
-  "old_adapter_sha256": "336a256eee78ffa32bacb8d3bcbce56d53bba8b8bffda1173133101b123bff69",
-  "new_adapter_sha256": "ce8273c04440e450be4a4fe1a91ab01d525dcd103becd0f70460a69296b45271"
-}

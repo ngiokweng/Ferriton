@@ -1,8 +1,0 @@
-{
-  "rust/callback-clear-unit/src/lib.rs": "417273992f70d93bffb4a388ca95ec5b2688e68076658f5a72bba1bf200a48c5",
-  "rust/callback-clear-unit/build.rs": "619d6658e2e4e542a13fb43d8ccbc9403567002142b21f2bcc84c8d7a41eca50",
-  "rust/callback-clear-unit/python/ferriton_callback_clear/__init__.py": "273b4417c8101573eabed373562fab7b940f6bb15f224f49f4b33b1e94d9c262",
-  "rust/callback-clear-unit/README.md": "ef8d34c47f6e5426d0d1c5cb8caca3135bee9075ef39c85927af1b5b70b119c5",
-  "rust/callback-clear-unit/.gitignore": "9d645029f3fb432ef0ca5ac90f5554644488b7e486f6c3e8578a100b9085ca02",
-  "rust/callback-clear-unit/shadow/ferriton_callback_clear_shadow.py": "cc80b6196213d95fb312b923a2c789ba4296506c6e33dc9f70d4ddb9fb1a8bf4"
-}

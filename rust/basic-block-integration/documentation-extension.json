@@ -1,4 +1,0 @@
-{
-  "allowed": ["rust/GLOSSARY.md"],
-  "reason": "whole-app.md requires adding domain terms as units introduce them. Add the BasicBlock name mapping under the existing implementation authorization; preserve its exact baseline bytes in before/rust/GLOSSARY.md without replacing the entry baseline."
-}

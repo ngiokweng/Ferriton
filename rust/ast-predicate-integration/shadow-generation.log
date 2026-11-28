@@ -1,2 +1,0 @@
-Wrote C:\Users\jason\Desktop\A\github\Ferriton\rust\ast-predicate-unit\shadow\ferriton_ast_predicate_shadow.py (scenario)
-Import it in place of the original. RUST_ANYTHING_MODE=old|shadow|new switches at runtime.

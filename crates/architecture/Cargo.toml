@@ -1,0 +1,19 @@
+[package]
+name = "ferriton-architecture-values-core"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.97"
+publish = false
+license = "Apache-2.0"
+description = "Architecture values and register metadata"
+
+[dependencies]
+ferriton-arm-operands-core = { version = "0.1.0", path = "../operands", default-features = false }
+num-bigint = "0.4"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
+
+[lints.rust]
+unused_lifetimes = "warn"
+trivial_numeric_casts = "warn"

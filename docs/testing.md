@@ -1,0 +1,43 @@
+# Testing Ferriton
+
+Run the normal functional suite with:
+
+```text
+cargo test --workspace
+```
+
+Tests cover bitvector arithmetic, concrete CPU state and decoding, representative
+ARM instruction execution, symbolic registers and memory, taint propagation,
+path constraints, callbacks, AST operations and public backend interfaces.
+They use Rust APIs and explicit examples of Ferriton behavior. No reference
+implementation or external recording is required.
+
+Keep regression tests small and focused on supported behavior. For instruction
+families, use representative widths, condition outcomes and boundary values
+instead of Cartesian products of every input combination. Add a regression when
+fixing a bug; update tests deliberately when Ferriton's product behavior changes.
+Compatibility with another product is not an automatic acceptance requirement.
+
+After configuring the native libraries described in [backends](backends.md), run:
+
+```text
+python scripts/native.py run -- cargo test --workspace --all-features
+python scripts/native.py run -- cargo clippy --workspace --all-targets --all-features -- -D warnings
+python scripts/test_native.py
+```
+
+Backend tests execute solver queries and conversions. Default-feature success
+does not establish that optional libraries are installed correctly. Individual
+features can also be selected, for example `--features ferriton/z3`.
+
+Build and test the source distribution independently of the checkout with:
+
+```text
+python scripts/package.py --verify
+```
+
+Use `--offline` when Cargo's dependency cache is populated. Add `--all-features`
+to verify a distribution against all configured native backends.
+Use `python scripts/native.py run -- python scripts/package.py --verify --all-features`
+to supply managed SDK paths to the extracted build. SDKs stay outside both
+`target/` and the source archive.

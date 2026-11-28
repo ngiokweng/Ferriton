@@ -1,0 +1,13 @@
+[package]
+name = "ferriton-modes-core"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.97"
+publish = false
+license = "Apache-2.0"
+description = "Execution and symbolic engine modes"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
+
+[lints.rust]

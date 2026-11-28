@@ -1,9 +1,0 @@
-{
-  "passed": true,
-  "input_value": 37,
-  "result": 3,
-  "formats": [
-    "python",
-    "smt"
-  ]
-}

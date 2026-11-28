@@ -1,3 +1,0 @@
-# Keep the sealed ARM form regression-test bytes on checkout.
-/aarch64_dataflow.rs -text
-/instruction_forms.rs -text

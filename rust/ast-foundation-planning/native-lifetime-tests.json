@@ -1,9 +1,0 @@
-{
-  "tests": 6,
-  "runs": 2,
-  "stdout": "PASS: parent allocation release\nPASS: repeated child and init\nPASS: replace one repeated child\nPASS: shared intermediate child\nPASS: null child during destruction\nPASS: copies and references\n6/6 tests passed\n",
-  "source_sha256": "7209aad165a4d36779d6ca167618b3a23665188866b6f67a4e4cf8a15ce63781",
-  "generated_source_sha256": "e95bec57515e23660ab0ed99dffaadb641119cad8d53b94df73e45548a54d311",
-  "fixture_replacements": 6,
-  "executable_sha256": "a65b90d4897aa3668c66cd977bea2b5e9ec19c9cd6f04126e5bfd8e38b65c025"
-}

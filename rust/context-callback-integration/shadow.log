@@ -1,2 +1,0 @@
-Wrote C:\Users\jason\Desktop\A\github\Ferriton\rust\context-callback-unit\shadow\ferriton_context_callback_shadow.py (scenario)
-Import it in place of the original. RUST_ANYTHING_MODE=old|shadow|new switches at runtime.

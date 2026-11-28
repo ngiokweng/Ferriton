@@ -1,9 +1,0 @@
-{
-  "native_cases": 33067,
-  "isolated_native_crashes": 0,
-  "sha256": {
-    "rust/arm-instruction-forms-fixtures/programs.json": "24f7b5defc00a82b566c1e0391df12543598da6bf3759d160deeb5271a3ed4e0",
-    "rust/reference/arm_instruction_forms.py": "d43a0d70b19102fee0562f0a2610f62fdc80b7e2feb67d692c4c59064048e42e",
-    "rust/arm-instruction-forms-fixtures/native-outputs.jsonl": "626513120cc18c2073cb02e0b8b1cf10bbc0d821f11313cf3bf4de6e8b18de9a"
-  }
-}

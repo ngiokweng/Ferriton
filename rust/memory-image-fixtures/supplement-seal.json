@@ -1,7 +1,0 @@
-{
-  "rust/reference/memory_image_callbacks.py": "1e3a4d088900571c371b854b1208e9f861d4742bf7d97c0f659afcbf0e874cb4",
-  "rust/memory-image-fixtures/native_supplement.py": "e440da9aef7a02080c1d9c896ba67c38a4ca471a2f93ce5b12d94e3f481eff34",
-  "rust/memory-image-fixtures/program-seal.json": "46bc43238f7a4ad8787f0704980eaef0ed3babf8ad64cd9177c71300751b1007",
-  "rust/memory-image-fixtures/initial-recording-seal.json": "6ae4baf211875af4c19f7ebde482a2ce0dde406c481bbfac63bfeb7c7c6b0a7d",
-  "rust/memory-image-fixtures/initial-cases.jsonl": "5767024cd1572c9abf0842f01924c03c541753c645956b839a1cfcb5761ca4ea"
-}

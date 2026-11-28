@@ -1,8 +1,40 @@
+[package]
+name = "ferriton"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.97"
+publish = false
+license = "Apache-2.0"
+description = "ARM32 and AArch64 symbolic execution in Rust"
+readme = "README.md"
+
+[features]
+default = []
+z3 = ["ferriton-arm-context-core/z3", "ferriton-solver-core/z3", "ferriton-synthesis-core/z3"]
+bitwuzla = ["ferriton-arm-context-core/bitwuzla", "ferriton-solver-core/bitwuzla", "ferriton-synthesis-core/bitwuzla"]
+llvm = ["ferriton-arm-context-core/llvm", "ferriton-llvm-core/llvm"]
+
+[dependencies]
+ferriton-aarch64-core = { version = "0.1.0", path = "crates/aarch64" }
+ferriton-architecture-values-core = { version = "0.1.0", path = "crates/architecture" }
+ferriton-arm-context-core = { version = "0.1.0", path = "crates/context" }
+ferriton-arm-operands-core = { version = "0.1.0", path = "crates/operands" }
+ferriton-arm32-core = { version = "0.1.0", path = "crates/arm32" }
+ferriton-ast-foundation-core = { version = "0.1.0", path = "crates/ast" }
+ferriton-concrete-cpu-core = { version = "0.1.0", path = "crates/cpu" }
+ferriton-llvm-core = { version = "0.1.0", path = "crates/llvm" }
+ferriton-modes-core = { version = "0.1.0", path = "crates/modes" }
+ferriton-numeric-core = { version = "0.1.0", path = "crates/numeric" }
+ferriton-solver-core = { version = "0.1.0", path = "crates/solver" }
+ferriton-symbolic-variable-core = { version = "0.1.0", path = "crates/variables" }
+ferriton-synthesis-core = { version = "0.1.0", path = "crates/synthesis" }
+
 [workspace]
-members = ["rust/ferriton", "rust/libc-stubs-execution-unit", "rust/value-container-unit", "rust/metadata-bytes-unit", "rust/lifetime-audit-unit", "rust/decoder-alignment-unit", "rust/ast-lowlevel-unit", "rust/smt-converter-unit", "rust/dot-unit", "rust/aarch64-mov-lanes-unit", "rust/arm-instruction-forms-unit", "rust/llvm-core", "rust/llvm-unit", "rust/synthesis-core", "rust/synthesis-unit", "rust/solver-core", "rust/solver-unit", "rust/libc-stubs-unit", "rust/ir-builder-unit", "rust/explicit-callback-unit", "rust/memory-image-unit", "rust/engine-lifecycle-unit", "rust/architecture-info-unit", "rust/concrete-state-unit", "rust/symbolic-assignment-unit", "rust/context-taint-unit", "rust/concolic-unit", "rust/block-simplification-unit", "rust/symbolic-export-unit", "rust/arm32-completion-unit", "rust/arm32-memory-unit", "rust/aarch64-simd-unit", "rust/aarch64-system-unit", "rust/aarch64-memory-unit", "rust/arm-field-unit", "rust/arm32-integer-unit", "rust/aarch64-comparison-unit", "rust/aarch64-select-unit", "rust/aarch64-arithmetic-unit", "rust/aarch64-bitops-unit", "rust/arm32-execution-unit", "rust/aarch64-controlflow-unit", "rust/aarch64-dataflow-unit", "rust/ir-nop-unit", "rust/filter-disassembly-unit", "rust/control-flow-disassembly-unit", "rust/block-disassembly-unit", "rust/basic-block-unit", "rust/memory-disassembly-unit", "rust/context-disassembly-unit", "rust/lea-register-validity-unit", "rust/lea-segment-unit", "rust/callback-thumb-unit", "rust/callback-architecture-clear-unit", "rust/callback-clear-unit", "rust/callback-removal-unit", "rust/callback-registration-unit", "rust/callback-mode-unit", "rust/concretization-controls-unit", "rust/memory-concretization-unit", "rust/memory-allocation-unit", "rust/memory-area-symbolization-unit", "rust/aarch64-unit", "rust/arm32-unit", "rust/arm-operands-unit", "rust/arm-operands-core", "rust/symbolic-variable-unit", "rust/modes-unit", "rust/numeric-unit", "rust/aarch64-core", "rust/arm32-core", "rust/architecture-values-unit", "rust/architecture-values-core", "rust/concrete-cpu-unit", "rust/concrete-cpu-core", "rust/numeric-core", "rust/modes-core", "rust/symbolic-variable-core", "rust/ast-foundation-unit", "rust/ast-foundation-core", "rust/ast-foundation-observer", "rust/ast-bitvector-unit", "rust/ast-transform-unit", "rust/ast-predicate-unit", "rust/ast-statement-unit", "rust/ast-array-unit", "rust/path-constraint-unit", "rust/instruction-unit", "rust/path-manager-unit", "rust/symbolic-registry-unit", "rust/symbolic-register-unit", "rust/symbolic-memory-unit", "rust/symbolic-array-memory-unit", "rust/symbolic-address-unit", "rust/symbolic-memory-removal-unit", "rust/symbolic-register-removal-unit", "rust/symbolic-engine-copy-unit", "rust/symbolic-memory-area-unit", "rust/taint-engine-unit", "rust/taint-engine-copy-unit", "rust/arm-context-core", "rust/context-callback-unit", "rust/context-lea-unit", "rust/operand-ast-unit", "rust/instruction-read-unit", "rust/instruction-expression-unit", "rust/instruction-memory-write-unit", "rust/symbolic-simplification-unit", "rust/symbolic-allocation-unit", "rust/register-allocation-unit", "rust/register-symbolization-unit", "rust/memory-symbolization-unit", "rust/ast-bitvector-integration/consumer"]
+members = ["crates/*"]
+default-members = [".", "crates/*"]
 resolver = "2"
-exclude = ["rust/vendor/capstone", "rust/vendor/capstone-sys"]
+exclude = ["vendor/capstone", "vendor/capstone-sys"]
 
 [patch.crates-io]
-capstone = { path = "rust/vendor/capstone" }
+capstone = { path = "vendor/capstone" }
 
