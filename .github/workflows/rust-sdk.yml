@@ -20,7 +20,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-2022, ubuntu-24.04, macos-14]
+        os: [windows-2022, ubuntu-24.04, macos-15]
         rust: ['1.97.0', stable]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60

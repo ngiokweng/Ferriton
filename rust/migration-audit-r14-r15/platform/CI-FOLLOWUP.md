@@ -20,6 +20,14 @@ The new regression checks six W/X MOV encodings, their numeric operands and
 both JSON and typed-header output. A separate unit test supplies both printer
 spellings and checks neighboring values and register-only instructions.
 
+The first repair push, `444df54`, triggered run `46127043759`. Its macOS jobs
+were cancelled before receiving a runner, with the annotation
+`The configuration 'macos-14-arm64-us-default' is not supported`.
+GitHub retired all macOS 14 Actions images on November 2, 2026; see the
+[official retirement notice](https://github.com/actions/runner-images/issues/13518).
+The matrix now pins the supported `macos-15` image for both Rust toolchains.
+This changes the runner image without removing a platform or a check.
+
 Current-source Windows verification receipts live under `target/ci-repair`:
 
 - `acceptance.json`: the joined local acceptance passes, with source and
