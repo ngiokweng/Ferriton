@@ -43,6 +43,9 @@ task_z3_root="$task_native_root/z3-4.13.3-x64-glibc-2.35"
 {
   echo "LLVM_SYS_201_PREFIX=/usr/lib/llvm-20"
   echo "LIBCLANG_PATH=/usr/lib/llvm-20/lib"
+  # z3-sys probes pkg-config before applying the explicit SDK search path.
+  # Do not let Ubuntu's Z3 library override bindings from the pinned headers.
+  echo 'Z3_NO_PKG_CONFIG=1'
   echo "Z3_LIBRARY_PATH_OVERRIDE=$task_z3_root/bin"
   echo "Z3_SYS_Z3_HEADER=$task_z3_root/include/z3.h"
   echo 'Z3_SYS_Z3_VERSION=4.13.3'

@@ -28,6 +28,16 @@ GitHub retired all macOS 14 Actions images on November 2, 2026; see the
 The matrix now pins the supported `macos-15` image for both Rust toolchains.
 This changes the runner image without removing a platform or a check.
 
+Run `46127156045` at `1b4cabd` passed all six Windows/Linux/macOS SDK jobs.
+Its Linux backend job passed the default, LLVM, Bitwuzla and Bitwuzla/LLVM
+configurations, then failed Z3 shared-variable simplification with
+`Z3ToTriton::visit(): 'SymVar_0' AST node not supported yet`.
+`z3-sys` probes system pkg-config before emitting the explicit SDK search path;
+Ubuntu's Z3 can therefore win linking despite bindings generated from the
+pinned 4.13.3 headers. The Linux bootstrap now sets `Z3_NO_PKG_CONFIG=1` so
+the explicit SDK path controls linking as well as the existing runtime path.
+The converter, dependency versions and regression expectations are unchanged.
+
 Current-source Windows verification receipts live under `target/ci-repair`:
 
 - `acceptance.json`: the joined local acceptance passes, with source and
