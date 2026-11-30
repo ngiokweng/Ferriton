@@ -67,11 +67,15 @@ fn deinterleave_transform_store_and_scalar_extraction_preserve_symbolic_data() {
     assert_eq!(value(&mut ctx, "x11"), 0x1030);
     assert!(program.instructions()[2].is_symbolized());
     assert!(program.instructions()[0].expressions()[2].is_tainted());
-    // Structure loads set expression taint without changing the register-taint engine.
     assert!(
-        !ctx.taint_engine()
+        ctx.taint_engine()
             .unwrap()
             .is_register_tainted(&ctx.register("v2").unwrap())
+    );
+    assert!(
+        ctx.taint_engine()
+            .unwrap()
+            .is_memory_tainted(&MemoryAccess::new(0x1030, 16).unwrap())
     );
 }
 
@@ -190,24 +194,122 @@ fn structure_writeback_reads_live_base_after_vector_publication_callbacks() {
 }
 
 #[test]
-fn packed_add_preserves_native_cross_lane_carry_and_full_parent_width() {
+fn vector_add_wraps_each_lane_and_clears_the_unused_upper_half() {
     let mut ctx = context();
     write(&mut ctx, "v1", 255);
     write(&mut ctx, "v3", 1);
     ctx.processing(&inst(0x0e238422)).unwrap();
-    assert_eq!(value(&mut ctx, "v2"), 256);
+    assert_eq!(value(&mut ctx, "v2"), 0);
     write(&mut ctx, "v1", 1u128 << 100);
     ctx.processing(&inst(0x0e238422)).unwrap();
-    assert_eq!(value(&mut ctx, "v2"), (1u128 << 100) + 1);
+    assert_eq!(value(&mut ctx, "v2"), 1);
 }
 
 #[test]
-fn eight_byte_logical_forms_retain_native_truncation_asymmetry() {
+fn vector_arithmetic_keeps_carries_borrows_and_products_inside_each_lane() {
+    for (base, operation, max_size) in [
+        (0x0e238422, 0, 3),
+        (0x2e238422, 1, 3),
+        (0x2e20b822, 2, 3),
+        (0x0e239c22, 3, 2),
+    ] {
+        for size in 0..=max_size {
+            let bits = 8u32 << size;
+            let mask = (1u128 << bits) - 1;
+            for wide in [false, true] {
+                if bits == 64 && !wide {
+                    continue;
+                }
+                let lanes = if wide { 128 / bits } else { 64 / bits };
+                let mut a = 0;
+                let mut b = 0;
+                let mut expected = 0;
+                for lane in 0..lanes {
+                    let x = if lane % 2 == 0 { mask } else { 0 };
+                    let y = if lane % 2 == 0 { 2 } else { 1 };
+                    a |= x << (lane * bits);
+                    b |= y << (lane * bits);
+                    let result = match operation {
+                        0 => x.wrapping_add(y),
+                        1 => x.wrapping_sub(y),
+                        2 => 0u128.wrapping_sub(x),
+                        _ => x.wrapping_mul(y),
+                    };
+                    expected |= (result & mask) << (lane * bits);
+                }
+                let mut ctx = context();
+                write(&mut ctx, "v1", a);
+                write(&mut ctx, "v3", b);
+                write(&mut ctx, "v2", u128::MAX);
+                let word = base | (size << 22) | if wide { 1 << 30 } else { 0 };
+                let instruction = inst(word);
+                assert_eq!(
+                    ctx.processing(&instruction).unwrap(),
+                    ExecutionFault::NoFault
+                );
+                assert_eq!(
+                    value(&mut ctx, "v2"),
+                    expected,
+                    "{}",
+                    instruction.borrow().disassembly()
+                );
+            }
+        }
+    }
+}
+
+#[test]
+fn structure_loads_propagate_and_clear_register_taint_for_every_channel() {
+    for (word, count) in [
+        (0x4c404160, 3),
+        (0x4d40e160, 3),
+        (0x4c400160, 4),
+        (0x4d60e160, 4),
+    ] {
+        let mut ctx = context();
+        ctx.set_memory_taint(&MemoryAccess::new(0x1000, 1).unwrap(), true)
+            .unwrap();
+        for channel in 1..count {
+            let register = ctx.register(&format!("v{channel}")).unwrap();
+            ctx.set_register_taint(&register, true).unwrap();
+        }
+        let instruction = inst(word);
+        ctx.processing(&instruction).unwrap();
+        for channel in 0..count {
+            let register = ctx.register(&format!("v{channel}")).unwrap();
+            assert_eq!(
+                ctx.taint_engine().unwrap().is_register_tainted(&register),
+                channel == 0
+            );
+            assert_eq!(
+                instruction.borrow().expressions()[channel].is_tainted(),
+                channel == 0
+            );
+        }
+        write(&mut ctx, "x11", 0x2000);
+        ctx.processing(&inst(0x3d800160)).unwrap();
+        assert!(
+            ctx.taint_engine()
+                .unwrap()
+                .is_memory_tainted(&MemoryAccess::new(0x2000, 16).unwrap())
+        );
+        write(&mut ctx, "x11", 0x3000);
+        ctx.processing(&inst(word)).unwrap();
+        assert!(
+            !ctx.taint_engine()
+                .unwrap()
+                .is_register_tainted(&ctx.register("v0").unwrap())
+        );
+    }
+}
+
+#[test]
+fn eight_byte_logical_forms_clear_the_upper_half() {
     for (word, expected) in [
         (0x0e231c22, 0),
         (0x0ea31c22, 0),
-        (0x0e631c22, 1u128 << 100),
-        (0x0ee31c22, u128::MAX),
+        (0x0e631c22, 0),
+        (0x0ee31c22, u64::MAX as u128),
     ] {
         let mut ctx = context();
         write(&mut ctx, "v1", 1u128 << 100);
@@ -247,29 +349,45 @@ fn narrowing_keeps_low_halves_and_clears_the_upper_parent() {
 }
 
 #[test]
-fn widening_multiply_keeps_the_native_packed_product() {
-    for word in [
-        0x0e23c022, 0x0e63c022, 0x0ea3c022, 0x2e23c022, 0x2e63c022, 0x2ea3c022,
+fn widening_multiply_extends_each_signed_or_unsigned_lane() {
+    for (word, bits, signed) in [
+        (0x0e23c022, 8, true),
+        (0x0e63c022, 16, true),
+        (0x0ea3c022, 32, true),
+        (0x2e23c022, 8, false),
+        (0x2e63c022, 16, false),
+        (0x2ea3c022, 32, false),
     ] {
         let mut ctx = context();
         write(&mut ctx, "v1", u128::MAX);
         write(&mut ctx, "v3", 3);
         ctx.processing(&inst(word)).unwrap();
-        assert_eq!(value(&mut ctx, "v2"), u128::MAX - 2);
+        let expected = if signed {
+            (1u128 << (bits * 2)) - 3
+        } else {
+            ((1u128 << bits) - 1) * 3
+        };
+        assert_eq!(value(&mut ctx, "v2"), expected);
     }
 }
 
 #[test]
-fn lane_multiply_retains_native_width_error_and_completed_input_effects() {
-    for word in [0x4fa38022, 0x0f73a022, 0x2fa3a022] {
+fn indexed_multiply_broadcasts_the_selected_source_lane() {
+    for (word, source_shift, expected) in [
+        (0x4fa38022, 32, 0x20u128 << 32 | 0x10),
+        (0x0f73a022, 48, 0x20u128 << 64 | 0x10),
+        (0x2fa3a022, 32, 0x20u128 << 64 | 0x10),
+    ] {
         let mut ctx = context();
+        write(&mut ctx, "v1", 2u128 << 32 | 1);
+        write(&mut ctx, "v3", 0x10u128 << source_shift);
         let instruction = inst(word);
         assert_eq!(
-            ctx.processing(&instruction).unwrap_err(),
-            "BvmulNode::init(): Must take two nodes of same size."
+            ctx.processing(&instruction).unwrap(),
+            ExecutionFault::NoFault
         );
+        assert_eq!(value(&mut ctx, "v2"), expected);
         assert_eq!(instruction.borrow().reads().len(), 2);
-        assert!(instruction.borrow().expressions().is_empty());
     }
 }
 

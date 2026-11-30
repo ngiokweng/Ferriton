@@ -1,4 +1,4 @@
-//! Native SIMD handlers retain packed arithmetic, memory sampling and publication order.
+//! SIMD lane arithmetic, structure memory access and symbolic/taint publication.
 
 use super::*;
 
@@ -96,8 +96,7 @@ impl ArmContext {
     ) -> Result<bool, String> {
         match kind {
             155..=158 => self.structure_load_live(live, kind)?,
-            6 | 214 | 375 => self.arithmetic_live(live, kind)?,
-            212 | 302 | 419 => self.extended_arithmetic_live(live, kind)?,
+            6 | 212 | 214 | 302 | 375 | 419 => self.simd_arithmetic_live(live, kind)?,
             50 => self.move_live(live, kind)?,
             39 | 240 | 243 | 472 => self.bitops_live(live, kind)?,
             40 | 242 | 244 => {
@@ -126,9 +125,7 @@ impl ArmContext {
                     _ => (BinaryOp::Or, "ORR operation"),
                 };
                 let mut node = AstContext::binary(&self.ast, operation, &left, &right)?;
-                // Only these three native handlers truncate an eight-byte arrangement.
-                if matches!(kind, 14 | 71 | 217) && dst.register().properties().get_vas_size() == 8
-                {
+                if dst.register().properties().get_vas_size() == 8 {
                     node = AstContext::extract(&self.ast, 63, 0, &node)?;
                 }
                 let expression = self.expression_live(live, &node, &dst, comment)?;
@@ -190,6 +187,99 @@ impl ArmContext {
             }
         }
         Ok(true)
+    }
+
+    fn simd_arithmetic_live(
+        &mut self,
+        live: &mut LiveInstruction<'_>,
+        kind: u32,
+    ) -> Result<(), String> {
+        let destination = Self::operand_live(live, 0)?;
+        let vas = destination.register().properties().get_vas_type();
+        let (lanes, bits) = if vas == 0 {
+            (1, destination.bit_size())
+        } else {
+            let (lanes, bytes) = arrangement(vas).ok_or(OPERANDS)?;
+            (lanes, bytes * 8)
+        };
+        let widening = matches!(kind, 302 | 419);
+        let source_bits = if widening { bits / 2 } else { bits };
+        let left = self.input_at(live, 1)?;
+        let right = if kind == 214 {
+            None
+        } else {
+            Some(self.input_at(live, 2)?)
+        };
+        let indexed = if right.is_some() {
+            Self::operand_live(live, 2)?
+                .register()
+                .properties()
+                .get_vector_index()
+                != -1
+        } else {
+            false
+        };
+        let mut parts = Vec::with_capacity(lanes as usize);
+        for lane in (0..lanes).rev() {
+            // Separate bitvectors keep carries and signed extension inside each element.
+            let low = lane * source_bits;
+            let mut a = AstContext::extract(&self.ast, low + source_bits - 1, low, &left)?;
+            let mut b = right
+                .as_ref()
+                .map(|node| {
+                    let low = if indexed { 0 } else { low };
+                    AstContext::extract(&self.ast, low + source_bits - 1, low, node)
+                })
+                .transpose()?;
+            if widening {
+                let extend = if kind == 302 {
+                    AstContext::sx
+                } else {
+                    AstContext::zx
+                };
+                a = extend(&self.ast, source_bits, &a)?;
+                b = Some(extend(&self.ast, source_bits, b.as_ref().ok_or(OPERANDS)?)?);
+            }
+            let node = if kind == 214 {
+                AstContext::unary(&self.ast, UnaryOp::Neg, &a)?
+            } else {
+                let operation = match kind {
+                    6 => BinaryOp::Add,
+                    375 => BinaryOp::Sub,
+                    _ => BinaryOp::Mul,
+                };
+                AstContext::binary(&self.ast, operation, &a, b.as_ref().ok_or(OPERANDS)?)?
+            };
+            parts.push(node);
+        }
+        let node = AstContext::concat_many(&self.ast, &parts)?;
+        // A 64-bit arrangement replaces the whole vector and clears its upper half.
+        let extra = destination
+            .bit_size()
+            .checked_sub(lanes * bits)
+            .ok_or(OPERANDS)?;
+        let node = AstContext::zx(&self.ast, extra, &node)?;
+        let comment = match kind {
+            6 => "ADD operation",
+            214 => "NEG operation",
+            375 => "SUB operation",
+            302 => "SMULL operation",
+            419 => "UMULL operation",
+            _ => "MUL operation",
+        };
+        let expression = self.expression_live(live, &node, &destination, comment)?;
+        let mut tainted = self
+            .state()?
+            .taint
+            .is_tainted(&Self::operand_live(live, 1)?);
+        if right.is_some() {
+            tainted |= self
+                .state()?
+                .taint
+                .is_tainted(&Self::operand_live(live, 2)?);
+        }
+        expression.set_tainted(self.set_register_taint(destination.register(), tainted)?);
+        Ok(())
     }
 
     fn structure_load_live(
@@ -257,9 +347,9 @@ impl ArmContext {
                 &format!("{name} operation - LOAD access"),
             )?);
         }
-        // Native marks the expression only; it leaves register-taint engine state intact.
-        for (expression, taint) in expressions.iter().zip(taints) {
-            expression.set_tainted(taint);
+        for (index, (expression, taint)) in expressions.iter().zip(taints).enumerate() {
+            let destination = Self::operand_live(live, index)?;
+            expression.set_tainted(self.set_register_taint(destination.register(), taint)?);
         }
         let explicit = live.edit(|i| i.operands().len() == count + 2)?;
         if explicit || live.edit(|i| i.is_write_back())? {
