@@ -1,6 +1,9 @@
 #[path = "functional/public_api.rs"]
 mod public_api;
 
+#[path = "functional/bitvector_arithmetic.rs"]
+mod bitvector_arithmetic;
+
 #[path = "functional/basic_block.rs"]
 mod basic_block;
 

@@ -2,7 +2,7 @@
 #![forbid(unsafe_code)]
 
 use num_bigint::{BigInt, BigUint, Sign};
-use num_traits::{One, Zero};
+use num_traits::{One, ToPrimitive, Zero};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum UnaryOp {
@@ -152,7 +152,8 @@ impl BitVector {
         let (a, b) = (&self.value, &other.value);
         let width_mask = mask(self.width);
         let invert = |value: BigUint| (value & &width_mask) ^ &width_mask;
-        let shift = b.iter_u32_digits().next().unwrap_or(0) as usize;
+        // Oversized shifts saturate; narrowing their low bits could turn them into zero.
+        let shift = b.to_usize().unwrap_or(usize::MAX);
         let value = match operation {
             BinaryOp::Add => (a + b) & &width_mask,
             BinaryOp::Sub => wrapping(
@@ -204,7 +205,8 @@ impl BitVector {
             BinaryOp::Smod => {
                 let divisor = other.signed_value();
                 let remainder = self.signed_value() % &divisor;
-                wrapping(signed_512(remainder + &divisor) % divisor, self.width)
+                // The intermediate sum can exceed the signed 512-bit domain.
+                wrapping((remainder + &divisor) % divisor, self.width)
             }
         };
         Ok(Self {

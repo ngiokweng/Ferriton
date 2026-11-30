@@ -6517,7 +6517,7 @@ impl AstContext {
                     return Self::bitvector(context, BigUint::zero(), left.bitvector_size());
                 }
                 BinaryOp::Ashr | BinaryOp::Lshr | BinaryOp::Shl if rzero => return Ok(left.clone()),
-                // Factories compare all 512 bits; node evaluation narrows to u32.
+                // Compare the complete shift amount before folding oversized shifts.
                 BinaryOp::Lshr | BinaryOp::Shl
                     if rc && rv >= BigUint::from(left.bitvector_size()) =>
                 {
