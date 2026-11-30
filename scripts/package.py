@@ -24,7 +24,7 @@ def main() -> None:
     args.out.mkdir(parents=True, exist_ok=True)
     archive = args.out.resolve() / f"{name}.zip"
     files = [ROOT / filename for filename in
-             ("Cargo.toml", "Cargo.lock", "README.md", "LICENSE", "NOTICE",
+             ("Cargo.toml", "Cargo.lock", "README.md", "README.zh-MO.md", "LICENSE", "NOTICE",
               ".gitignore", ".gitattributes")]
     for folder in ("src", "crates", "tests", "examples", "docs", "scripts", "vendor"):
         files.extend(p for p in (ROOT / folder).rglob("*") if p.is_file()
