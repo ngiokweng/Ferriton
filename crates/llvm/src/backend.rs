@@ -533,7 +533,8 @@ impl<'a> LlvmToTriton<'a> {
         let context = self.context.clone();
         let Some(instruction) = integer.as_instruction() else {
             if integer.is_constant_int() {
-                // LLVM's native getLimitedValue saturates instead of truncating wide constants.
+                // LLVM may print high-bit constants as signed decimal; recover all
+                // limbs before rebuilding the unsigned bitvector value.
                 let printed = integer.print_to_string();
                 let text = printed.to_str().map_err(|e| e.to_string())?;
                 let digits = text.split_whitespace().last().ok_or(UNSUPPORTED)?;
@@ -548,12 +549,7 @@ impl<'a> LlvmToTriton<'a> {
                 } else {
                     BigUint::parse_bytes(digits.as_bytes(), 10).ok_or(UNSUPPORTED)?
                 };
-                let limited = if number > BigUint::from(u64::MAX) {
-                    u64::MAX
-                } else {
-                    number.to_u64_digits().first().copied().unwrap_or(0)
-                };
-                return AstContext::bitvector(&context, BigUint::from(limited), width);
+                return AstContext::bitvector(&context, number, width);
             }
             if integer.is_const() {
                 return Err(UNSUPPORTED.into());
