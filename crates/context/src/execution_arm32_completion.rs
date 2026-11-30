@@ -338,9 +338,9 @@ impl ArmContext {
             if push {
                 let source = self.arm32_source_at(live, index)?;
                 let address = self.arm32_align_stack(live, &condition, true)?;
-                let dst = OperandWrapper::from_memory(&MemoryAccess::new(address, 4)?);
-                // Native false PUSH publishes the address constant rather than old memory.
-                let old = AstContext::bitvector(&self.ast, address.into(), 32)?;
+                let mut dst = OperandWrapper::from_memory(&MemoryAccess::new(address, 4)?);
+                // The false branch must retain memory, including its symbolic dependencies.
+                let old = self.input_live(live, &mut dst)?;
                 let node = AstContext::ite(&self.ast, &condition, &source, &old)?;
                 let expression =
                     self.expression_live(live, &node, &dst, "PUSH operation - Push register")?;

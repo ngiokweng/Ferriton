@@ -90,6 +90,12 @@ impl ArmContext {
             _ => "ORN operation",
         };
         let dst = Self::operand_live(live, 0)?;
+        // Capture the shifter result before publishing an overlapping destination register.
+        let carry = if kind != 415 && (testing || live.edit(|i| i.is_update_flag())?) {
+            Some(self.arm32_bitwise_carry_value(live, second)?)
+        } else {
+            None
+        };
         let (condition, expression) = if let Some(condition) = condition {
             let expression =
                 self.create_volatile_expression_live(live, Some(&node), comment.into())?;
@@ -114,8 +120,8 @@ impl ArmContext {
             self.arm32_spread(live, &condition, &expression, &dst, tainted)?;
             (condition, expression)
         };
-        if kind != 415 && (testing || live.edit(|i| i.is_update_flag())?) {
-            self.arm32_bitwise_carry(live, &condition, &expression, second)?;
+        if let Some(carry) = carry {
+            self.arm32_flag(live, &condition, &expression, ("c", "Carry flag"), &carry)?;
             self.arm32_nz(live, &condition, &expression, &dst, true)?;
             self.arm32_nz(live, &condition, &expression, &dst, false)?;
         }
@@ -161,17 +167,14 @@ impl ArmContext {
         self.input_live(live, &mut source)
     }
 
-    fn arm32_bitwise_carry(
+    fn arm32_bitwise_carry_value(
         &mut self,
         live: &mut LiveInstruction<'_>,
-        condition: &NodeHandle,
-        parent: &ExpressionHandle,
         index: usize,
-    ) -> Result<(), String> {
-        // Carry source reads occur after the destination write, so overlap cannot reuse old ASTs.
+    ) -> Result<NodeHandle, String> {
         let value = self.arm32_source_at(live, index)?;
         let source = Self::operand_live(live, index)?;
-        let carry = match source.kind() {
+        Ok(match source.kind() {
             OperandType::Immediate => {
                 let thumb = self.is_thumb();
                 let rotated = live.edit(|i| {
@@ -204,8 +207,7 @@ impl ArmContext {
                 self.arm32_shift_carry_value(&base, shift, &amount)?
             }
             _ => return Err("Arm32Semantics::cfBitwise_s(): Invalid operand type.".into()),
-        };
-        self.arm32_flag(live, condition, parent, ("c", "Carry flag"), &carry)
+        })
     }
 
     fn arm32_other_shift(
@@ -389,13 +391,34 @@ mod tests {
     }
 
     #[test]
-    fn logical_carry_observes_the_already_written_overlapping_source() {
+    fn logical_carry_uses_the_original_overlapping_source() {
         let mut context = context();
         write(&mut context, "r1", 3);
         write(&mut context, "r2", 2);
-        // ANDS r2,r1,r2,LSR #1: carry rereads new r2=1, so bit zero is one.
+        let source = context.register("r2").unwrap();
+        context
+            .symbolize_register(&source, "shifted source".into())
+            .unwrap();
         execute(&mut context, 0xe01120a2);
         assert_eq!(read(&mut context, "r2"), 1);
+        assert_eq!(read(&mut context, "c"), 0);
+        assert!(
+            context
+                .register_ast(&context.register("c").unwrap())
+                .unwrap()
+                .is_symbolized()
+        );
+        execute(&mut context, 0xe2a00000);
+        assert_eq!(read(&mut context, "r0"), 0);
+    }
+
+    #[test]
+    fn logical_carry_captures_an_aliased_register_shift_amount() {
+        let mut context = context();
+        write(&mut context, "r1", 3);
+        write(&mut context, "r2", 2);
+        execute(&mut context, 0xe0112232);
+        assert_eq!(read(&mut context, "r2"), 0);
         assert_eq!(read(&mut context, "c"), 1);
     }
 

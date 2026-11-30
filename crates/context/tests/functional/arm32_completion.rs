@@ -257,16 +257,19 @@ fn stmib_uses_increment_before_addresses_with_normal_total_writeback() {
 }
 
 #[test]
-fn false_push_writes_native_stack_address_constant_without_moving_sp() {
+fn false_push_preserves_stack_memory_and_symbolic_dependencies() {
     let mut ctx = context(false);
     write(&mut ctx, "z", 0);
     ctx.write_memory_area(0x1020, &[0xaa; 4], false).unwrap();
+    let mut memory = MemoryAccess::new(0x1020, 4).unwrap();
+    ctx.symbolize_memory(&mut memory, "untouched stack".into())
+        .unwrap();
+    ctx.set_memory_taint(&memory, true).unwrap();
     let instruction = single(&mut ctx, "03402d09");
     assert_eq!(value(&mut ctx, "sp"), 0x1020);
-    assert_eq!(
-        ctx.read_memory_area(0x1020, 4, false).unwrap(),
-        0x1020u32.to_le_bytes()
-    );
+    assert_eq!(ctx.read_memory_area(0x1020, 4, false).unwrap(), [0xaa; 4]);
+    assert!(ctx.memory_ast(&mut memory).unwrap().is_symbolized());
+    assert!(ctx.taint_engine().unwrap().is_memory_tainted(&memory));
     assert!(!instruction.borrow().is_condition_taken());
 }
 
