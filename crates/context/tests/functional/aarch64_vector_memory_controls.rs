@@ -16,6 +16,7 @@ fn read(c: &mut ArmContext, name: &str) -> BigUint {
 fn context(vl: u32, sme: bool) -> ArmContext {
     let mut c = ArmContext::new();
     c.set_architecture(Architecture::Aarch64);
+    c.set_aarch64_memory_model(ferriton_arm_context_core::Aarch64MemoryModel::El1);
     c.set_sve_vector_length(vl).unwrap();
     c.set_sme_vector_length(vl).unwrap();
     if sme {

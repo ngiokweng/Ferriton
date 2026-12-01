@@ -12,6 +12,11 @@ path constraints, callbacks, AST operations and public backend interfaces.
 They use Rust APIs and explicit examples of Ferriton behavior. No reference
 implementation or external recording is required.
 
+`cargo test -p ferriton-arm-context-core --test functional aarch64_memory_model` checks
+the default EL0 controls, explicit EL1 selection and Flat replay behavior, including
+callback reads, symbolic reevaluation, unchanged addresses and unsupported tag operations.
+Existing privileged-control fixtures select EL1 explicitly.
+
 Keep regression tests small and focused on supported behavior. For instruction
 families, use representative widths, condition outcomes and boundary values
 instead of Cartesian products of every input combination. Add a regression when

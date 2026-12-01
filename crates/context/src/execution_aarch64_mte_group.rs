@@ -3,12 +3,13 @@
 use super::*;
 
 impl ArmContext {
-    /// Execute grouped tag transfers and DC zero/tag writes in the flat EL1 image.
+    /// Execute grouped tag transfers and DC zero/tag writes in the selected architectural image.
     pub(super) fn aarch64_tag_group_live(
         &mut self,
         live: &mut LiveInstruction<'_>,
         name: &str,
     ) -> Result<(), String> {
+        let bits = self.aarch64_control_bits()?;
         let dc = name == "dc";
         let name = if dc {
             match Self::operand_live(live, 0)?.immediate().get_value() {
@@ -35,7 +36,12 @@ impl ArmContext {
         if base.get_name() == "sp" {
             let checked = AstContext::equal(
                 &self.ast,
-                &AstContext::extract(&self.ast, 3, 3, &control)?,
+                &AstContext::extract(
+                    &self.ast,
+                    bits.stack_alignment,
+                    bits.stack_alignment,
+                    &control,
+                )?,
                 &self.mte_constant(1, 1)?,
             )?;
             let aligned = AstContext::equal(
@@ -108,7 +114,7 @@ impl ArmContext {
         };
         let enabled = AstContext::equal(
             &self.ast,
-            &AstContext::extract(&self.ast, 43, 43, &control)?,
+            &AstContext::extract(&self.ast, bits.tag_access, bits.tag_access, &control)?,
             &self.mte_constant(1, 1)?,
         )?;
         let mut result = self.mte_constant(0, 64)?;

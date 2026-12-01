@@ -12,6 +12,7 @@ use std::{cell::RefCell, rc::Rc};
 fn context() -> ArmContext {
     let mut context = ArmContext::new();
     context.set_architecture(Architecture::Aarch64);
+    context.set_aarch64_memory_model(ferriton_arm_context_core::Aarch64MemoryModel::El1);
     write(&mut context, "x1", 0x1000u32);
     write(&mut context, "pc", 0x4000u32);
     context

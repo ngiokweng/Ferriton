@@ -82,19 +82,12 @@ impl ArmContext {
             self.state_mut()?.aarch64_fault = ExecutionFault::AlignmentFault;
             return Ok(());
         }
-        let control = self.register("sctlr_el1")?;
-        let control_node = self.input_live(live, &mut OperandWrapper::from_register(&control))?;
-        let big_endian = AstContext::equal(
-            &self.ast,
-            &AstContext::extract(&self.ast, 25, 25, &control_node)?,
-            &self.mte_constant(1, 1)?,
-        )?;
-        let tcr = self.register("tcr_el1")?;
-        let tcr_node = self.input_live(live, &mut OperandWrapper::from_register(&tcr))?;
-        let flat = self.mte_flat_address(&pointer, &tcr_node)?;
-        let address_tainted = self.state()?.taint.is_register_tainted(&base)
-            | self.state()?.taint.is_register_tainted(&tcr);
-        let control_tainted = self.state()?.taint.is_register_tainted(&control);
+        let controls = self.aarch64_vector_memory_controls(live)?;
+        let big_endian = controls.big_endian.clone();
+        let flat = self.mte_flat_address(&pointer, &controls.tcr)?;
+        let address_tainted =
+            self.state()?.taint.is_register_tainted(&base) | controls.address_tainted;
+        let control_tainted = controls.endian_tainted;
         let mut access =
             MemoryAccess::new(flat.evaluate().iter_u64_digits().next().unwrap_or(0), 64)?;
         *access.displacement_mut() = Immediate::new(access.address(), 8)?;

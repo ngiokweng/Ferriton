@@ -10,6 +10,7 @@ use std::{cell::RefCell, rc::Rc};
 fn context() -> ArmContext {
     let mut ctx = ArmContext::new();
     ctx.set_architecture(Architecture::Aarch64);
+    ctx.set_aarch64_memory_model(ferriton_arm_context_core::Aarch64MemoryModel::El1);
     ctx
 }
 

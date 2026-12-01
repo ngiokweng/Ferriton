@@ -1,10 +1,10 @@
-//! Shared EL1 address and byte-order controls for scalable memory operations.
+//! Shared memory-model controls for AArch64 data transfers.
 
 use super::*;
 
 pub(super) struct Controls {
     pub(super) tcr: NodeHandle,
-    big_endian: NodeHandle,
+    pub(super) big_endian: NodeHandle,
     check_sp: NodeHandle,
     check_alignment: NodeHandle,
     pub(super) unaligned_ordered: NodeHandle,
@@ -17,10 +17,39 @@ pub(super) struct Controls {
 }
 
 impl ArmContext {
+    pub(in crate::execution) fn aarch64_memory_tcr(
+        &mut self,
+        live: &mut LiveInstruction<'_>,
+    ) -> Result<(NodeHandle, bool), String> {
+        if self.aarch64_memory_model == Aarch64MemoryModel::Flat {
+            return Ok((AstContext::bitvector(&self.ast, 0u32.into(), 64)?, false));
+        }
+        let register = self.register("tcr_el1")?;
+        let node = self.input_live(live, &mut OperandWrapper::from_register(&register))?;
+        Ok((node, self.state()?.taint.is_register_tainted(&register)))
+    }
+
     pub(in crate::execution) fn aarch64_vector_memory_controls(
         &mut self,
         live: &mut LiveInstruction<'_>,
     ) -> Result<Controls, String> {
+        let Some(bits) = self.aarch64_memory_model.control_bits() else {
+            let zero = AstContext::bitvector(&self.ast, 0u32.into(), 64)?;
+            let disabled = AstContext::distinct(&self.ast, &zero, &zero)?;
+            return Ok(Controls {
+                tcr: zero.clone(),
+                big_endian: disabled.clone(),
+                check_sp: disabled.clone(),
+                check_alignment: disabled.clone(),
+                unaligned_ordered: AstContext::equal(&self.ast, &zero, &zero)?,
+                tag_check: disabled,
+                tag_fault_mode: AstContext::bitvector(&self.ast, 0u32.into(), 2)?,
+                tag_check_tainted: false,
+                address_tainted: false,
+                endian_tainted: false,
+                alignment_tainted: false,
+            });
+        };
         let sctlr = self.register("sctlr_el1")?;
         let node = self.input_live(live, &mut OperandWrapper::from_register(&sctlr))?;
         let bit = |at| {
@@ -30,22 +59,22 @@ impl ArmContext {
                 &AstContext::bitvector(&self.ast, 1u32.into(), 1)?,
             )
         };
-        let big_endian = bit(25)?;
-        let check_sp = bit(3)?;
+        let big_endian = bit(bits.endian)?;
+        let check_sp = bit(bits.stack_alignment)?;
         let check_alignment = bit(1)?;
         let unaligned_ordered = bit(6)?;
-        let tag_fault_mode = AstContext::extract(&self.ast, 41, 40, &node)?;
+        let tag_fault_mode =
+            AstContext::extract(&self.ast, bits.tag_fault + 1, bits.tag_fault, &node)?;
         let tag_check = AstContext::land(
             &self.ast,
-            &bit(43)?,
+            &bit(bits.tag_access)?,
             &AstContext::distinct(
                 &self.ast,
                 &tag_fault_mode,
                 &AstContext::bitvector(&self.ast, 0u32.into(), 2)?,
             )?,
         )?;
-        let tcr = self.register("tcr_el1")?;
-        let tcr_node = self.input_live(live, &mut OperandWrapper::from_register(&tcr))?;
+        let (tcr_node, address_tainted) = self.aarch64_memory_tcr(live)?;
         Ok(Controls {
             tcr: tcr_node,
             big_endian,
@@ -55,7 +84,7 @@ impl ArmContext {
             tag_check,
             tag_fault_mode,
             tag_check_tainted: self.state()?.taint.is_register_tainted(&sctlr),
-            address_tainted: self.state()?.taint.is_register_tainted(&tcr),
+            address_tainted,
             endian_tainted: self.state()?.taint.is_register_tainted(&sctlr),
             alignment_tainted: self.state()?.taint.is_register_tainted(&sctlr),
         })
@@ -67,7 +96,7 @@ impl ArmContext {
         name: &str,
         base: &NodeHandle,
     ) -> Result<bool, String> {
-        if name != "sp" {
+        if name != "sp" || self.aarch64_memory_model == Aarch64MemoryModel::Flat {
             return Ok(true);
         }
         let aligned = AstContext::equal(
@@ -93,7 +122,7 @@ impl ArmContext {
         controls: &Controls,
         element: &NodeHandle,
     ) -> Result<NodeHandle, String> {
-        if element.bitvector_size() == 8 {
+        if element.bitvector_size() == 8 || self.aarch64_memory_model == Aarch64MemoryModel::Flat {
             return Ok(element.clone());
         }
         let reversed = AstContext::bswap(&self.ast, element)?;
@@ -135,6 +164,9 @@ impl ArmContext {
         fault: &NodeHandle,
         active: &NodeHandle,
     ) -> Result<(), String> {
+        if self.aarch64_memory_model == Aarch64MemoryModel::Flat {
+            return Ok(());
+        }
         let raised = AstContext::land(&self.ast, active, fault)?;
         if self.aarch64_memory_path(&raised, "Scalable memory element alignment")? {
             self.state_mut()?.aarch64_fault = ExecutionFault::AlignmentFault;

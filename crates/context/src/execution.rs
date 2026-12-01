@@ -392,7 +392,9 @@ impl ArmContext {
             Ok(())
         })();
         if let Err(error) = executed {
-            if error != crate::aarch64_memory_faults::DATA_ABORT_UNWIND
+            if error == crate::aarch64_memory_model::UNSUPPORTED {
+                self.state_mut()?.aarch64_fault = ExecutionFault::UndefinedInstruction;
+            } else if error != crate::aarch64_memory_faults::DATA_ABORT_UNWIND
                 && error != crate::aarch64_memory_faults::ALIGNMENT_FAULT_UNWIND
             {
                 return Err(error);

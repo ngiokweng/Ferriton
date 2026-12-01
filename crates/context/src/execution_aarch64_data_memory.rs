@@ -90,6 +90,9 @@ impl ArmContext {
         element_bytes: u32,
         access: Access,
     ) -> Result<(), String> {
+        if self.aarch64_memory_model == Aarch64MemoryModel::Flat {
+            return Ok(());
+        }
         let atomic = matches!(access, Access::Atomic | Access::Exclusive);
         self.aarch64_data_alignment(
             controls,

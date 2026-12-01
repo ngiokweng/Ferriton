@@ -26,6 +26,8 @@ mod aarch64_sve_faults;
 mod aarch64_data_memory_controls;
 #[path = "functional/aarch64_ls64.rs"]
 mod aarch64_ls64;
+#[path = "functional/aarch64_memory_model.rs"]
+mod aarch64_memory_model;
 #[path = "functional/aarch64_vector_memory_controls.rs"]
 mod aarch64_vector_memory_controls;
 

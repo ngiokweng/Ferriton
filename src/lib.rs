@@ -20,4 +20,7 @@ pub use ferriton_synthesis_core as synthesis;
 
 pub use ast::{AstContext, BasicBlock, Instruction, MemoryAccess, NodeHandle};
 pub use context::stubs;
-pub use context::{Architecture, ArmContext, CallbackContext, ExecutionFault, InstructionHandle};
+pub use context::{
+    Aarch64MemoryModel, Architecture, ArmContext, CallbackContext, ExecutionFault,
+    InstructionHandle,
+};

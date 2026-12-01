@@ -96,6 +96,9 @@ impl ArmContext {
         address: &NodeHandle,
         tcr: &NodeHandle,
     ) -> Result<NodeHandle, String> {
+        if self.aarch64_memory_model == Aarch64MemoryModel::Flat {
+            return Ok(address.clone());
+        }
         let upper = AstContext::equal(
             &self.ast,
             &AstContext::extract(&self.ast, 55, 55, address)?,
@@ -175,6 +178,7 @@ impl ArmContext {
         live: &mut LiveInstruction<'_>,
         name: &str,
     ) -> Result<(), String> {
+        let bits = self.aarch64_control_bits()?;
         if matches!(name, "ldgm" | "stgm" | "stzgm" | "dc") {
             return self.aarch64_tag_group_live(live, name);
         }
@@ -216,7 +220,12 @@ impl ArmContext {
         if base.get_name() == "sp" {
             let check_sp = AstContext::equal(
                 &self.ast,
-                &AstContext::extract(&self.ast, 3, 3, &control)?,
+                &AstContext::extract(
+                    &self.ast,
+                    bits.stack_alignment,
+                    bits.stack_alignment,
+                    &control,
+                )?,
                 &self.mte_constant(1, 1)?,
             )?;
             let aligned_sp = AstContext::equal(
@@ -264,7 +273,7 @@ impl ArmContext {
                 .is_tainted(&Self::operand_live(live, 1)?);
         let enabled = AstContext::equal(
             &self.ast,
-            &AstContext::extract(&self.ast, 43, 43, &control)?,
+            &AstContext::extract(&self.ast, bits.tag_access, bits.tag_access, &control)?,
             &self.mte_constant(1, 1)?,
         )?;
         let tcr_register = self.register("tcr_el1")?;
@@ -323,7 +332,7 @@ impl ArmContext {
                 let big = AstContext::concat(&self.ast, &reverse(second)?, &reverse(&source)?)?;
                 let big_endian = AstContext::equal(
                     &self.ast,
-                    &AstContext::extract(&self.ast, 25, 25, &control)?,
+                    &AstContext::extract(&self.ast, bits.endian, bits.endian, &control)?,
                     &self.mte_constant(1, 1)?,
                 )?;
                 AstContext::ite(&self.ast, &big_endian, &big, &little)?

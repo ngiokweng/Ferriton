@@ -1,6 +1,7 @@
 //! ARM Context lifecycle, concrete access and direct solver-free AST simplification.
 #![forbid(unsafe_code)]
 
+mod aarch64_memory_model;
 mod architecture_info;
 mod concolic;
 mod concrete_state;
@@ -19,6 +20,7 @@ mod taint;
 
 pub mod stubs;
 
+pub use aarch64_memory_model::Aarch64MemoryModel;
 pub use execution::ExecutionFault;
 pub use ir_builder::IrBuilder;
 pub use synthesis::{SynthesisResult, Synthesizer};
@@ -251,6 +253,7 @@ pub struct ArmContext {
     active_register_reads: Vec<Option<Cpu>>,
     aarch64_memory_faults: Vec<aarch64_memory_faults::FaultRange>,
     aarch64_ls64_active: bool,
+    aarch64_memory_model: Aarch64MemoryModel,
 }
 
 impl Default for ArmContext {
@@ -538,6 +541,7 @@ impl ArmContext {
             active_register_reads: Vec::new(),
             aarch64_memory_faults: Vec::new(),
             aarch64_ls64_active: false,
+            aarch64_memory_model: Aarch64MemoryModel::default(),
         }
     }
 
@@ -579,6 +583,7 @@ impl ArmContext {
             self.clear_callbacks();
             self.aarch64_memory_faults.clear();
             self.modes.borrow_mut().clear_modes();
+            self.aarch64_memory_model = Aarch64MemoryModel::default();
         }
     }
 

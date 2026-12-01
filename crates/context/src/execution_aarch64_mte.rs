@@ -143,6 +143,7 @@ impl ArmContext {
         &mut self,
         live: &mut LiveInstruction<'_>,
     ) -> Result<(), String> {
+        let bits = self.aarch64_control_bits()?;
         let dst = Self::operand_live(live, 0)?;
         let pointer = self.input_at(live, 1)?;
         let pointer_tainted = self
@@ -168,7 +169,7 @@ impl ArmContext {
         let control_tainted = self.state()?.taint.is_register_tainted(&control_register);
         let enabled = AstContext::equal(
             &ast,
-            &AstContext::extract(&ast, 43, 43, &control)?,
+            &AstContext::extract(&ast, bits.tag_access, bits.tag_access, &control)?,
             &builder.constant(1, 1)?,
         )?;
         let mut tag_tainted = control_tainted;
@@ -266,6 +267,7 @@ impl ArmContext {
         live: &mut LiveInstruction<'_>,
         subtract: bool,
     ) -> Result<(), String> {
+        let bits = self.aarch64_control_bits()?;
         let dst = Self::operand_live(live, 0)?;
         let pointer = self.input_at(live, 1)?;
         let offset = self.input_at(live, 2)?;
@@ -280,7 +282,7 @@ impl ArmContext {
         let builder = TagBuilder { ast: &self.ast };
         let enabled = AstContext::equal(
             &self.ast,
-            &AstContext::extract(&self.ast, 43, 43, &control)?,
+            &AstContext::extract(&self.ast, bits.tag_access, bits.tag_access, &control)?,
             &builder.constant(1, 1)?,
         )?;
         let tag = if !enabled.is_symbolized() && enabled.evaluate() == BigUint::default() {

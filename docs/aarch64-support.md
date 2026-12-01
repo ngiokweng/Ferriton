@@ -77,8 +77,8 @@ The expanded integer execution covers these additional groups:
 - Limited-ordering LDLAR/STLLR forms use the same sequential memory domain.
   LD64B/ST64B snapshot one 64-byte transfer across eight consecutive registers,
   with independent register dependencies and taint ranges. They require 64-byte
-  alignment and use symbolic SCTLR_EL1.EE to reverse bytes within each word,
-  retaining the register order. TBI0/TBI1 and memory-array addressing preserve
+  alignment and use the selected model's endian control to reverse bytes within
+  each word, retaining the register order. TBI0/TBI1 and memory-array addressing preserve
   the logical pointer's symbolic dependencies. The decoder recovers
   the LS64 transfer register omitted by Capstone 5's operand detail. ST64BV
   and ST64BV0 expose a device callback that supplies a symbolic 64-bit status,
@@ -249,16 +249,16 @@ FlagM/FlagM2 handlers cover CFINV, AXFLAG, XAFLAG, RMIF and SETF8/SETF16.
 GMI and SUBP/SUBPS retain tagged pointer and symbolic arithmetic dependencies.
 ADDG/SUBG implement the `2026-03_rel` tag-selection rules, including GCR_EL1
 exclusions, circular selection across sparse masks, the all-excluded zero result,
-and EL1 SCTLR_EL1.ATA gating. Address arithmetic, carry through tag fields,
-symbolic controls and taint remain independent of allocation-tag storage.
+and the selected model's SCTLR_EL1.ATA0/ATA gating. Address arithmetic, carry
+through tag fields, symbolic controls and taint remain independent of allocation-tag storage.
 Both instructions advance through the allowed tags using the encoded positive
 tag offset; SUBG subtracts the address offset. GCR_EL1 has a stable register
 identity and MRS/MSR preserve its implemented Exclude/RRND bits with RES0 elsewhere.
 The tests compare all 16 start tags and all 16 offsets across sparse exclusion
 masks by re-evaluating symbolic inputs against Arm's bounded walk.
 IRG combines explicit and GCR exclusions, advances the RGSR_EL1 seed with Arm's
-four LFSR feedback steps, and updates its tag only when EL1 tag access is enabled
-and RRND is clear. RGSR_EL1 has a stable register identity; MRS/MSR preserve only
+four LFSR feedback steps, and updates its tag only when the selected model's tag
+access is enabled and RRND is clear. RGSR_EL1 has a stable register identity; MRS/MSR preserve only
 its implemented seed and tag fields. RRND selects a fresh four-bit symbolic input
 for each instruction and maps it to an allowed tag. This models every permitted
 outcome, with an initial concrete choice, rather than a hardware probability
@@ -273,13 +273,13 @@ per 16-byte granule. `allocation_tag`, `write_allocation_tag`, `allocation_tag_a
 context APIs. These APIs use flat image addresses directly. Tags survive concrete
 snapshots and transplantation; resetting the CPU clears them. Data writes do not
 implicitly replace allocation tags, and tag taint is independent of byte taint.
-LDG/STG/ST2G/STZG/STZ2G and STGP use this storage in the EL1 allocation-tagged
-image domain. ATA gates tag reads/writes, while zeroing data stores still execute
-with ATA clear. TBI0/TBI1 select the flat address symbolically; pre/post-index
+LDG/STG/ST2G/STZG/STZ2G and STGP use this storage in the selected architectural
+image domain. ATA0/ATA gates tag reads/writes, while zeroing data stores still execute
+with tag access disabled. TBI0/TBI1 select the image address symbolically; pre/post-index
 writeback retains the logical pointer. LDG replaces only destination bits 59:56.
 STGP takes its tag from the effective address, snapshots overlapping sources and
-applies symbolic SCTLR.EE separately to each eight-byte data source. The vendored
-Capstone pair decoder now handles all three STGP addressing forms.
+applies the model's symbolic endian control separately to each eight-byte data
+source. The vendored Capstone pair decoder now handles all three STGP addressing forms.
 
 LDGM/STGM transfer the packed tag nibbles selected by address bits 7:4, for all
 GMID_EL1.BS sizes from 16 through 256 bytes. STZGM writes its source's low nibble
@@ -352,9 +352,38 @@ without issuing a fictitious architectural read. Tests cover every contiguous
 arrangement at VL128, VL384 and VL2048, gather/scaled offsets, inactive lanes,
 first-element exceptions, suppressed faults, symbolic state and callback failures.
 
-SVE and SME memory forms apply `SCTLR_EL1.EE` to each element's bytes and use
+### Memory execution models
+
+`ArmContext::new()` defaults to `Aarch64MemoryModel::El0`. Select a model with
+`set_aarch64_memory_model` before constructing expressions; inspect it with
+`aarch64_memory_model`. It is context execution configuration, not a register value:
+architecture replacement and concrete-state transplantation preserve it, while
+`reset()` restores EL0. Changing it does not rewrite existing expressions.
+
+| Model | Byte order | SP alignment | Tag access / fault mode | Address controls |
+| --- | --- | --- | --- | --- |
+| `El0` (default) | SCTLR_EL1.E0E | SA0 | ATA0 / TCF0 | TCR_EL1.TBI0/TBI1 |
+| `El1` | SCTLR_EL1.EE | SA | ATA / TCF | TCR_EL1.TBI0/TBI1 |
+| `Flat` | Little-endian | No configurable checks | No allocation-tag checks | Unchanged image address |
+
+EL0 and EL1 also apply SCTLR_EL1.A/nAA. Both consume concrete/symbolic control
+registers through normal callbacks; missing observations remain the caller's error.
+These models select data-access controls, not complete exception levels: privilege
+checks, address translation and memory attributes remain outside the implementation.
+
+`Flat` supports recorded application replay when the caller independently validates
+access addresses, bytes and effects. Ordinary transfers never implicitly read
+SCTLR_EL1/TCR_EL1 or strip pointer tags in this model, regardless of those registers'
+stored values. Configurable alignment and allocation-tag checks are outside its
+contract; instruction-specific requirements such as LS64's 64-byte alignment remain.
+Explicit MTE operations (including tag generation and tagged MOPS) require `El0` or
+`El1` and return `UndefinedInstruction` in `Flat`. Other explicit architectural
+dependencies, such as pointer authentication controls, are not synthesized.
+
+In the architectural models, SVE and SME memory forms apply the selected endian
+control to each element's bytes and use
 `TCR_EL1.TBI0/TBI1` to form the flat logical address. This preserves byte order
-for whole-vector transfers. SP-based forms check `SCTLR_EL1.SA` before data
+for whole-vector transfers. SP-based forms check the selected SA0/SA control before data
 effects, including when predicates are inactive. `SCTLR_EL1.A` enforces element
 alignment on active accesses; whole-register byte transfers stay byte-aligned.
 LDFF1 reports a first-active alignment fault and suppresses later ones; LDNF1
@@ -366,11 +395,10 @@ Synthetic lane addresses retain
 their vector-index and tag-control ASTs through no-op read callbacks. An access
 callback runs before the final address is checked against injected Data Abort
 ranges; explicit analysis expression writes remain available for populating or
-inspecting those ranges. EL0 `E0E/SA0`, translation and memory attributes remain
-open.
+inspecting those ranges.
 
 Ordinary scalar and Advanced SIMD single, pair, literal, unscaled and unprivileged
-data transfers now use the EL1 flat-image EE, TBI and A/SA controls as well.
+data transfers use the selected memory model's endian, address and alignment controls.
 Pair transfers reverse bytes within each register independently, and SCTLR.A
 checks their element alignment. Exclusive pairs check aggregate alignment.
 Pre-index writeback keeps the logical pointer, including its tag, separately from
@@ -392,10 +420,11 @@ that cross a 16-byte block fault unless SCTLR.nAA is set. Failed store-exclusive
 monitor checks select the permitted failure response without issuing an access.
 Successful exclusive loads/stores use the flat address for monitor lookup.
 CASP compares and replaces each register's element with symbolic byte order.
-`LDRAA/LDRAB` apply data EE/TBI/A/SA controls around the authenticated address,
+`LDRAA/LDRAB` apply the selected data-access controls around the authenticated address,
 preserving their authenticated logical writeback snapshot.
 
-When `SCTLR_EL1.ATA` enables allocation-tag checks, ordinary data, ordered,
+When the selected `SCTLR_EL1.ATA0/ATA` and `TCF0/TCF` enable allocation-tag checks,
+ordinary data, ordered,
 exclusive and atomic accesses compare the logical pointer tag with the symbolic
 allocation-tag array after TBI selection. Mismatches raise a synchronous
 `DataAbort` before publishing a load/store effect; tag-array taint and symbolic

@@ -108,6 +108,11 @@ impl ArmContext {
         kind: u32,
     ) -> Result<(), String> {
         let spec = spec(kind).ok_or(OPERANDS)?;
+        let tag_bit = if spec.tags {
+            Some(self.aarch64_control_bits()?.tag_access)
+        } else {
+            None
+        };
         let registers = (0..3)
             .map(|i| Self::operand_live(live, i).map(|o| o.register().clone()))
             .collect::<Result<Vec<_>, _>>()?;
@@ -290,14 +295,7 @@ impl ArmContext {
         } else {
             None
         };
-        let tcr = self.input_live(
-            live,
-            &mut OperandWrapper::from_register(&self.register("tcr_el1")?),
-        )?;
-        let tcr_tainted = self
-            .state()?
-            .taint
-            .is_register_tainted(&self.register("tcr_el1")?);
+        let (tcr, tcr_tainted) = self.aarch64_memory_tcr(live)?;
         let control = if spec.tags {
             Some(self.input_live(
                 live,
@@ -311,7 +309,12 @@ impl ArmContext {
             .map(|c| {
                 AstContext::equal(
                     &self.ast,
-                    &AstContext::extract(&self.ast, 43, 43, c)?,
+                    &AstContext::extract(
+                        &self.ast,
+                        tag_bit.ok_or(OPERANDS)?,
+                        tag_bit.ok_or(OPERANDS)?,
+                        c,
+                    )?,
                     &self.mte_constant(1, 1)?,
                 )
             })

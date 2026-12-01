@@ -26,6 +26,7 @@ fn read(context: &mut ArmContext, name: &str) -> BigUint {
 fn context(sctlr: u64, base: &str, address: u64) -> ArmContext {
     let mut context = ArmContext::new();
     context.set_architecture(Architecture::Aarch64);
+    context.set_aarch64_memory_model(ferriton_arm_context_core::Aarch64MemoryModel::El1);
     write(&mut context, "sctlr_el1", sctlr);
     write(&mut context, "tcr_el1", 1 << 37);
     write(&mut context, "pc", 0x4000);
