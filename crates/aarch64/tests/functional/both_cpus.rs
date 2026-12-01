@@ -63,7 +63,7 @@ fn public_register_types_preserve_architecture_specific_storage_and_errors() {
     let w0 = a64.register("w0").unwrap();
     let r0: Arm32Register = arm.register("r0").unwrap();
     assert_eq!((x0.bit_size(), r0.bit_size()), (64, 32));
-    assert_eq!(a64.all_registers().len(), 997);
+    assert_eq!(a64.all_registers().len(), 1099);
     assert_eq!(arm.all_registers().len(), 21);
     a64.set_concrete_register_value(x0, &BigUint::from(0xfeed_face_dead_beefu64))
         .unwrap();
@@ -210,4 +210,44 @@ fn interleaved_decoders_keep_thumb_it_and_architecture_state_separate() {
             .unwrap()["disassembly"],
         "add r0, r0, #1"
     );
+}
+
+#[test]
+fn ls64_decoder_recovers_the_omitted_transfer_register_and_complete_access_width() {
+    let cpu = Aarch64Cpu::new();
+    for first in (0..24).step_by(2) {
+        for store in [false, true] {
+            let word: u32 = if store { 0xf83f93e0 } else { 0xf83fd3e0 } | first;
+            let decoded = cpu.disassemble(&word.to_le_bytes(), Some(0x4000)).unwrap();
+            assert_eq!(decoded["operands"][0]["reg"]["name"], format!("x{first}"));
+            assert_eq!(decoded["operands"][1]["mem"]["size"], 64);
+            assert_eq!(decoded["operands"][1]["mem"]["bits"], 512);
+            assert_eq!(decoded["operands"][1]["mem"]["base"]["name"], "sp");
+        }
+    }
+}
+
+#[test]
+fn ls64_status_decoder_keeps_status_transfer_and_base_owners_distinct() {
+    let cpu = Aarch64Cpu::new();
+    for opcode in [0xf820b3e0u32, 0xf820a3e0] {
+        for first in (0..24).step_by(2) {
+            for status in [0, first, 31] {
+                let word = opcode | (status << 16) | first;
+                let decoded = cpu.disassemble(&word.to_le_bytes(), Some(0x4000)).unwrap();
+                assert_eq!(decoded["operands"].as_array().unwrap().len(), 3);
+                assert_eq!(
+                    decoded["operands"][0]["reg"]["name"],
+                    if status == 31 {
+                        "xzr".into()
+                    } else {
+                        format!("x{status}")
+                    }
+                );
+                assert_eq!(decoded["operands"][1]["reg"]["name"], format!("x{first}"));
+                assert_eq!(decoded["operands"][2]["mem"]["base"]["name"], "sp");
+                assert_eq!(decoded["operands"][2]["mem"]["size"], 64);
+            }
+        }
+    }
 }

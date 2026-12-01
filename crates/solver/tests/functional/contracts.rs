@@ -102,6 +102,21 @@ fn model_copies_share_metadata_but_own_values() {
 }
 
 #[test]
+fn scalable_models_preserve_bits_above_the_legacy_512_bit_domain() {
+    let modes = AstContext::default_modes();
+    let ast = AstContext::shared(modes.clone());
+    let variable = SymbolicRegistry::new(modes, ast)
+        .new_variable(VariableKind::Register, 1500, 2048, "sve input".into())
+        .unwrap();
+    let value: BigUint = (BigUint::from(1u32) << 1800) | BigUint::from(42u32);
+    let model = SolverModel::new(variable.clone(), value.clone());
+    assert_eq!(model.value(), &value);
+    assert_eq!(model.size().unwrap(), 2048);
+    let bounded = SolverModel::new(variable, value.clone() | (BigUint::from(1u32) << 2048));
+    assert_eq!(bounded.value(), &value);
+}
+
+#[test]
 fn custom_dispatch_preserves_outputs_and_drops_exactly_once() {
     let events = Rc::new(RefCell::new(Vec::new()));
     {

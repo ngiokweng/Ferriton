@@ -56,7 +56,7 @@ impl BinaryOp {
     }
 }
 
-/// Width and evaluated uint512 value. Native OR can retain bits above its width.
+/// Width and evaluated integer, preserving native uint512 behavior for legacy widths.
 /// This is a value contract, with no graph identity, hash or execution behavior.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct BitVector {
@@ -95,7 +95,7 @@ impl BitVector {
         if width == 0 {
             return Err("TypeError: BvNode::init(): Size cannot be equal to zero.".into());
         }
-        if width > 512 {
+        if width > 524288 {
             return Err("TypeError: BvNode::init(): Size cannot be greater than triton::bitsize::max_supported.".into());
         }
         Ok(Self {
@@ -106,11 +106,11 @@ impl BitVector {
     pub fn value(&self) -> &BigUint {
         &self.value
     }
-    /// Preserve an AST's evaluated uint512 cache, including bits above its width.
+    /// Preserve an AST's evaluated cache, including legacy bits above its width.
     /// Constant construction must continue to use `new`, which masks those bits.
     pub fn from_evaluated(value: BigUint, width: u32) -> Result<Self, String> {
         let mut result = Self::new(BigUint::zero(), width)?;
-        if value.bits() > 512 {
+        if value.bits() > u64::from(width.max(512)) {
             return Err("ValueError: evaluated value exceeds uint512.".into());
         }
         result.value = value;
@@ -126,8 +126,10 @@ impl BitVector {
         // The sign extension is equivalent to interpreting the declared low bits.
         if self.is_signed() {
             BigInt::from(&self.value & mask(self.width)) - (BigInt::one() << self.width as usize)
-        } else {
+        } else if self.width <= 512 {
             signed_512(BigInt::from(self.value.clone()))
+        } else {
+            BigInt::from(self.value.clone())
         }
     }
     pub fn unary(&self, operation: UnaryOp) -> Self {
@@ -168,9 +170,9 @@ impl BitVector {
             BinaryOp::Nand => invert(a & b),
             BinaryOp::Nor => invert(a | b),
             BinaryOp::Xnor => invert(a ^ b),
-            BinaryOp::Shl if shift >= 512 => BigUint::zero(),
+            BinaryOp::Shl if shift >= self.width.max(512) as usize => BigUint::zero(),
             BinaryOp::Shl => (a << shift) & &width_mask,
-            BinaryOp::Lshr if shift >= 512 => BigUint::zero(),
+            BinaryOp::Lshr if shift >= self.width.max(512) as usize => BigUint::zero(),
             BinaryOp::Lshr => a >> shift,
             BinaryOp::Ashr if shift >= self.width as usize => {
                 if self.is_signed() {

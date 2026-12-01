@@ -186,7 +186,7 @@ fn breakpoint_stops_a_decoded_block_before_the_next_instruction() {
 }
 
 #[test]
-fn system_register_taint_and_symbolic_roundtrips_keep_nzcv_independent_of_flags() {
+fn system_register_roundtrips_share_nzcv_with_condition_flags() {
     for (msr, mrs, name) in [
         (0xd51bd041, 0xd53bd042, "tpidr_el0"),
         (0xd51b4201, 0xd53b4202, "nzcv"),
@@ -209,23 +209,25 @@ fn system_register_taint_and_symbolic_roundtrips_keep_nzcv_independent_of_flags(
                 .unwrap()
                 .is_symbolized()
         );
-        assert_eq!((value(&mut ctx, "n"), value(&mut ctx, "z")), (0, 1));
+        assert_eq!(
+            (value(&mut ctx, "n"), value(&mut ctx, "z")),
+            if name == "nzcv" { (1, 0) } else { (0, 1) }
+        );
     }
 }
 
 #[test]
-fn pac_keeps_pointer_identity_and_only_two_operand_forms_read_the_modifier() {
+fn disabled_pac_preserves_pointer_symbols_and_reads_its_enable_control() {
     for (word, expected_reads) in [
-        (0xdac10022, vec!["x1"]),
-        (0xdac10422, vec!["x1"]),
-        (0xdac123e2, vec![]),
-        (0xdac127e2, vec![]),
+        (0xdac10022, vec!["x2", "x1", "sctlr_el1"]),
+        (0xdac10422, vec!["x2", "x1", "sctlr_el1"]),
+        (0xdac123e2, vec!["x2", "sctlr_el1"]),
+        (0xdac127e2, vec!["x2", "sctlr_el1"]),
     ] {
         let mut ctx = context();
         write(&mut ctx, "x2", 0xdeadbeef);
         let pointer = ctx.register("x2").unwrap();
-        ctx.symbolize_register(&pointer, "pointer".into()).unwrap();
-        let original = ctx.symbolic_register(&pointer).unwrap().unwrap().id();
+        let variable = ctx.symbolize_register(&pointer, "pointer".into()).unwrap();
         ctx.set_register_taint(&pointer, true).unwrap();
         let reads = Rc::new(RefCell::new(Vec::new()));
         let trace = reads.clone();
@@ -238,16 +240,16 @@ fn pac_keeps_pointer_identity_and_only_two_operand_forms_read_the_modifier() {
         assert_eq!(*reads.borrow(), expected_reads);
         assert_eq!(value(&mut ctx, "x2"), 0xdeadbeef);
         assert!(tainted(&ctx, "x2"));
-        assert_eq!(
-            ctx.symbolic_register(&pointer).unwrap().unwrap().id(),
-            original
-        );
-        assert_eq!(instruction.borrow().expressions().len(), 1);
+        let result = ctx.register_ast(&pointer).unwrap();
+        ctx.set_concrete_variable_value(&variable, 0x12345678u32.into())
+            .unwrap();
+        assert_eq!(result.evaluate(), 0x12345678u32.into());
+        assert_eq!(instruction.borrow().expressions().len(), 2);
     }
 }
 
 #[test]
-fn authenticated_calls_and_branches_ignore_modifiers_and_track_actual_target_paths() {
+fn disabled_authenticated_calls_and_branches_track_actual_target_paths() {
     for (word, call) in [
         (0xd71f0822, false),
         (0xd71f0c22, false),
@@ -271,11 +273,16 @@ fn authenticated_calls_and_branches_ignore_modifiers_and_track_actual_target_pat
         });
         let instruction = inst(word, 0x4000);
         ctx.processing(&instruction).unwrap();
-        assert_eq!(*reads.borrow(), ["x1"]);
+        let expected = if word & 0x01000000 != 0 {
+            vec!["x1", "x2", "sctlr_el1"]
+        } else {
+            vec!["x1", "sctlr_el1"]
+        };
+        assert_eq!(*reads.borrow(), expected);
         assert_eq!(value(&mut ctx, "pc"), 0x4040);
         assert_eq!(value(&mut ctx, "x30"), if call { 0x4004 } else { 0 });
         assert!(tainted(&ctx, "pc"));
-        assert_eq!(tainted(&ctx, "x30"), call);
+        assert!(!tainted(&ctx, "x30"));
         assert!(instruction.borrow().is_condition_taken());
         assert_eq!(
             ctx.symbolic_registry()

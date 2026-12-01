@@ -1708,6 +1708,8 @@ static DecodeStatus DecodePairLdStInstruction(MCInst *Inst, uint32_t insn,
 		case AArch64_STPSpost:
 		case AArch64_LDPSpre:
 		case AArch64_STPSpre:
+		case AArch64_STGPpre:
+		case AArch64_STGPpost:
 			DecodeGPR64spRegisterClass(Inst, Rn, Addr, Decoder);
 			break;
 	}
@@ -1729,6 +1731,9 @@ static DecodeStatus DecodePairLdStInstruction(MCInst *Inst, uint32_t insn,
 		case AArch64_LDPXi:
 		case AArch64_STPXi:
 		case AArch64_LDPSWi:
+		case AArch64_STGPi:
+		case AArch64_STGPpre:
+		case AArch64_STGPpost:
 			DecodeGPR64RegisterClass(Inst, Rt, Addr, Decoder);
 			DecodeGPR64RegisterClass(Inst, Rt2, Addr, Decoder);
 			break;

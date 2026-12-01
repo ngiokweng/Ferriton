@@ -22,6 +22,7 @@ impl ArmContext {
             .clone()
             .unwrap_or_else(|| source.clone());
         self.cpu_mut()?.assign_concrete_state(source_cpu)?;
+        self.state_mut()?.aarch64_tags = aarch64_tags::TagMemory::default();
         drop(donor);
         // Capture the callback object now. Following the donor's CPU again during dispatch
         // would incorrectly change this pointer when the donor is transplanted later.

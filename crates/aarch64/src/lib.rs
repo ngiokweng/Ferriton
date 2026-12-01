@@ -13,6 +13,18 @@ use serde_json::{json, Value};
 use std::collections::BTreeMap;
 
 mod generated;
+mod metadata;
+mod scalable;
+
+pub use scalable::{
+    FFR_REGISTER_ID, P_REGISTER_BASE, SVCR_REGISTER_ID, ZA_REGISTER_ID, ZA_ROW_REGISTER_BASE,
+    ZA_TILE_REGISTER_BASE, Z_REGISTER_BASE,
+};
+
+pub use metadata::{
+    aarch64_instruction_by_capstone_id, aarch64_instruction_by_name, aarch64_instructions,
+    Aarch64Instruction,
+};
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 enum RegKind {
@@ -22,6 +34,7 @@ enum RegKind {
     VectorPart,
     Flag,
     Zero,
+    Scalable,
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -39,7 +52,14 @@ impl Reg {
         generated::REGISTER_ROWS
             .iter()
             .find(|row| row.0 == self.id)
-            .map_or("unknown", |row| row.1)
+            .map(|row| row.1)
+            .or_else(|| {
+                scalable::NAMES
+                    .iter()
+                    .find(|row| row.0 == self.id)
+                    .map(|row| row.1)
+            })
+            .unwrap_or("unknown")
     }
     fn invalid(mut self) -> Self {
         self.id = 0;
@@ -82,6 +102,59 @@ fn register_named(name: &str) -> Option<Reg> {
     })
 }
 
+fn register_by_id(id: u32, vl: u32, svl: u32) -> Option<Reg> {
+    if let Some(row) = generated::REGISTER_ROWS.iter().find(|row| row.0 == id) {
+        let mut register = register_named(row.1)?;
+        if vl > 128 {
+            if let Some(index) = scalable::vector_index(id) {
+                register.parent = Z_REGISTER_BASE + index;
+            }
+        }
+        return Some(register);
+    }
+    let (bits, parent) = match id {
+        Z_REGISTER_BASE..=1531 => (
+            vl,
+            if vl == 128 {
+                360 + id - Z_REGISTER_BASE
+            } else {
+                id
+            },
+        ),
+        P_REGISTER_BASE..=1547 | FFR_REGISTER_ID => (vl / 8, id),
+        ZA_REGISTER_ID => (svl * svl / 8, id),
+        SVCR_REGISTER_ID => (64, id),
+        ZA_ROW_REGISTER_BASE..=1855 if id - ZA_ROW_REGISTER_BASE < svl / 8 => (svl, id),
+        _ => {
+            let (_, bytes) = scalable::tile(id)?;
+            (svl * svl / (8 * bytes), id)
+        }
+    };
+    Some(Reg {
+        id,
+        parent,
+        bits,
+        size: bits / 8,
+        mutable: true,
+        kind: RegKind::Scalable,
+    })
+}
+
+fn register_with_lengths(name: &str, vl: u32, svl: u32) -> Option<Reg> {
+    let name = name.to_ascii_lowercase();
+    let id = generated::REGISTER_ROWS
+        .iter()
+        .find(|row| row.1 == name)
+        .map(|row| row.0)
+        .or_else(|| {
+            scalable::NAMES
+                .iter()
+                .find(|row| row.1 == name)
+                .map(|row| row.0)
+        })?;
+    register_by_id(id, vl, svl)
+}
+
 fn register_json(r: Reg) -> Value {
     register_with_properties(r, &ArmOperandProperties::new())
 }
@@ -102,14 +175,20 @@ fn register_with_properties(r: Reg, properties: &ArmOperandProperties) -> Value 
 struct Cpu {
     registers: BTreeMap<u32, u128>,
     memory: BTreeMap<u64, u8>,
+    allocation_tags: BTreeMap<u64, u8>,
     exclusive: BTreeMap<u64, ()>,
+    scalable: scalable::ScalableState,
 }
 
 impl Cpu {
-    fn read_register(&mut self, r: Reg) -> u128 {
-        self.read_register_unobserved(r)
-    }
     fn read_register_unobserved(&self, r: Reg) -> u128 {
+        if r.name() == "nzcv" {
+            return self.registers.get(&350).copied().unwrap_or(0) & 0xf000_0000;
+        }
+        // These implementation-defined sizes must stay valid after reset as well.
+        if matches!(r.name(), "gmid_el1" | "dczid_el0") {
+            return self.registers.get(&r.id).copied().unwrap_or(4);
+        }
         let parent = self.registers.get(&r.parent).copied().unwrap_or(0);
         match r.kind {
             RegKind::Zero => 0,
@@ -129,10 +208,13 @@ impl Cpu {
             _ => self.registers.get(&r.id).copied().unwrap_or(0),
         }
     }
-    fn write_register(&mut self, r: Reg, value: u128) {
-        self.write_register_unobserved(r, value);
-    }
     fn write_register_unobserved(&mut self, r: Reg, value: u128) {
+        if r.name() == "nzcv" {
+            let old = self.registers.get(&350).copied().unwrap_or(0);
+            self.registers
+                .insert(350, (old & !0xf000_0000) | (value & 0xf000_0000));
+            return;
+        }
         if r.kind == RegKind::Zero {
             return;
         }
@@ -167,6 +249,47 @@ impl Cpu {
                 (1u128 << r.bits) - 1
             };
             self.registers.insert(r.id, value & mask);
+        }
+    }
+    fn register_by_id(&self, id: u32) -> Option<Reg> {
+        register_by_id(id, self.scalable.active_length(), self.scalable.svl)
+    }
+    fn register_named(&self, name: &str) -> Option<Reg> {
+        register_with_lengths(name, self.scalable.active_length(), self.scalable.svl)
+    }
+    fn read_register_big(&self, r: Reg) -> BigUint {
+        if let Some(index) = scalable::vector_index(r.id) {
+            return self.scalable.read(Z_REGISTER_BASE + index) & scalable::mask(r.bits);
+        }
+        if r.kind == RegKind::Scalable {
+            return self.scalable.read(r.id) & scalable::mask(r.bits);
+        }
+        BigUint::from(self.read_register_unobserved(r))
+    }
+    fn write_register_big(&mut self, r: Reg, value: &BigUint) {
+        if let Some(index) = scalable::vector_index(r.id) {
+            let id = Z_REGISTER_BASE + index;
+            let bits = self.scalable.active_length();
+            let view_mask = scalable::mask(r.bits.min(bits));
+            let old = self.scalable.read(id);
+            let result = (old & (scalable::mask(bits) ^ &view_mask)) | (value & &view_mask);
+            self.scalable.write(id, &result);
+            self.registers.insert(
+                360 + index,
+                (&result & scalable::mask(128)).to_u128().unwrap_or(0),
+            );
+        } else if r.kind == RegKind::Scalable {
+            self.scalable.write(r.id, value);
+            self.sync_vector_aliases();
+        } else {
+            self.write_register_unobserved(r, value.to_u128().unwrap_or(0));
+        }
+    }
+    fn sync_vector_aliases(&mut self) {
+        for index in 0..32 {
+            let value = self.scalable.read(Z_REGISTER_BASE + index) & scalable::mask(128);
+            self.registers
+                .insert(360 + index, value.to_u128().unwrap_or(0));
         }
     }
     fn read_area(&mut self, address: u64, size: usize) -> Vec<u8> {
@@ -240,6 +363,8 @@ impl Cpu {
     fn clear(&mut self) {
         self.registers.clear();
         self.memory.clear();
+        self.allocation_tags.clear();
+        self.scalable.clear();
     }
 }
 
@@ -306,12 +431,41 @@ impl Aarch64Cpu {
     pub fn assign_concrete_state(&mut self, source: &Self) {
         self.cpu.registers.clone_from(&source.cpu.registers);
         self.cpu.memory.clone_from(&source.cpu.memory);
+        self.cpu
+            .allocation_tags
+            .clone_from(&source.cpu.allocation_tags);
         self.cpu.exclusive.clone_from(&source.cpu.exclusive);
+        self.cpu.scalable.clone_from(&source.cpu.scalable);
     }
 
     /// Borrow every defined physical byte, including explicitly stored zeros.
     pub fn concrete_memory(&self) -> &BTreeMap<u64, u8> {
         &self.cpu.memory
+    }
+
+    /// Read the four-bit allocation tag for the 16-byte granule containing `address`.
+    /// Addresses name the flat memory image; absent granules have tag zero.
+    pub fn allocation_tag(&self, address: u64) -> u8 {
+        self.cpu
+            .allocation_tags
+            .get(&(address & !15))
+            .copied()
+            .unwrap_or(0)
+    }
+
+    /// Set a granule's allocation tag, rejecting values wider than four bits.
+    /// This independent tag plane does not modify data bytes or exclusive tags.
+    pub fn set_allocation_tag(&mut self, address: u64, tag: u8) -> Result<(), String> {
+        if tag > 15 {
+            return Err("AArch64Cpu::setAllocationTag(): Tag must fit four bits.".into());
+        }
+        self.cpu.allocation_tags.insert(address & !15, tag);
+        Ok(())
+    }
+
+    /// Borrow defined allocation tags keyed by aligned addresses in the flat memory image.
+    pub fn allocation_tags(&self) -> &BTreeMap<u64, u8> {
+        &self.cpu.allocation_tags
     }
 
     /// Snapshot physical registers, sparse memory and exclusive tags into a fresh CPU.
@@ -320,29 +474,51 @@ impl Aarch64Cpu {
             cpu: Cpu {
                 registers: self.cpu.registers.clone(),
                 memory: self.cpu.memory.clone(),
+                allocation_tags: self.cpu.allocation_tags.clone(),
                 exclusive: self.cpu.exclusive.clone(),
+                scalable: self.cpu.scalable.clone(),
             },
         }
     }
 }
 
 impl ferriton_architecture_values_core::RegisterSource for Aarch64Cpu {
+    fn register_fragments(&self, id: RegisterId) -> Vec<(RegisterId, u32)> {
+        let svl = self.cpu.scalable.svl;
+        if id.0 == 910 {
+            return vec![
+                (RegisterId(358), 28),
+                (RegisterId(356), 29),
+                (RegisterId(359), 30),
+                (RegisterId(357), 31),
+            ];
+        }
+        let (tile, stride) = if id.0 == ZA_REGISTER_ID {
+            (0, 1)
+        } else if let Some(layout) = scalable::tile(id.0) {
+            layout
+        } else {
+            return Vec::new();
+        };
+        (0..svl / (8 * stride))
+            .map(|row| {
+                (
+                    RegisterId(ZA_ROW_REGISTER_BASE + tile + row * stride),
+                    row * svl,
+                )
+            })
+            .collect()
+    }
+
     fn get_register(
         &self,
         id: ferriton_architecture_values_core::RegisterId,
     ) -> Result<ferriton_architecture_values_core::Register, String> {
-        let row = generated::REGISTER_ROWS
-            .iter()
-            .find(|row| row.0 == id.0)
+        let register = self
+            .cpu
+            .register_by_id(id.0)
             .ok_or("AArch64Cpu::getRegister(): Invalid register for this architecture.")?;
-        ferriton_architecture_values_core::Register::new(
-            id,
-            row.1.into(),
-            ferriton_architecture_values_core::RegisterId(row.2),
-            row.3 - 1,
-            0,
-            row.4,
-        )
+        decoded_register(register, &ArmOperandProperties::new())
     }
 }
 
@@ -415,6 +591,11 @@ impl ferriton_architecture_values_core::MemoryState for Aarch64Cpu {
 }
 
 impl ferriton_architecture_values_core::RegisterState for Aarch64Cpu {
+    fn composite_register_value(&self, id: RegisterId) -> Option<BigUint> {
+        self.cpu
+            .register_by_id(id.0)
+            .map(|register| self.cpu.read_register_big(register))
+    }
     fn register_count(&self) -> usize {
         ferriton_architecture_values_core::REGISTER_ID_COUNT
     }
@@ -423,12 +604,11 @@ impl ferriton_architecture_values_core::RegisterState for Aarch64Cpu {
         &mut self,
         id: ferriton_architecture_values_core::RegisterId,
     ) -> Result<BigUint, String> {
-        let register = generated::REGISTER_ROWS
-            .iter()
-            .find(|row| row.0 == id.0)
-            .and_then(|row| register_named(row.1))
+        let register = self
+            .cpu
+            .register_by_id(id.0)
             .ok_or("AArch64Cpu::getRegister(): Invalid register for this architecture.")?;
-        Ok(BigUint::from(self.cpu.read_register_unobserved(register)))
+        Ok(self.cpu.read_register_big(register))
     }
 
     fn write_concrete_register_value(
@@ -436,16 +616,12 @@ impl ferriton_architecture_values_core::RegisterState for Aarch64Cpu {
         id: ferriton_architecture_values_core::RegisterId,
         value: &BigUint,
     ) -> Result<(), String> {
-        let register = generated::REGISTER_ROWS
-            .iter()
-            .find(|row| row.0 == id.0)
-            .and_then(|row| register_named(row.1))
+        let register = self
+            .cpu
+            .register_by_id(id.0)
             .ok_or("AArch64Cpu::getRegister(): Invalid register for this architecture.")?;
         Self::validate_concrete_register_write(register.bits, value)?;
-        let value = value
-            .to_u128()
-            .ok_or_else(|| "ValueError: invalid register value".to_string())?;
-        self.cpu.write_register_unobserved(register, value);
+        self.cpu.write_register_big(register, value);
         Ok(())
     }
 }
@@ -484,7 +660,7 @@ impl Aarch64Cpu {
     }
 
     pub fn register(&self, name: &str) -> Result<Register, String> {
-        register_named(name).map(Register).ok_or_else(|| {
+        self.cpu.register_named(name).map(Register).ok_or_else(|| {
             "Cpu:AArch64Cpu::getRegister(): Invalid register for this architecture.".into()
         })
     }
@@ -492,16 +668,49 @@ impl Aarch64Cpu {
     pub fn all_registers(&self) -> Vec<Register> {
         generated::REGISTER_ROWS
             .iter()
-            .filter_map(|row| register_named(row.1).map(Register))
+            .map(|row| row.0)
+            .chain(scalable::NAMES.iter().map(|row| row.0))
+            .filter_map(|id| self.cpu.register_by_id(id).map(Register))
             .collect()
     }
 
     pub fn parent_registers(&self) -> Vec<Register> {
-        generated::REGISTER_ROWS
-            .iter()
-            .filter(|row| row.0 == row.2 && !(520..=551).contains(&row.0))
-            .filter_map(|row| register_named(row.1).map(Register))
+        self.all_registers()
+            .into_iter()
+            .filter(|r| {
+                r.id() == r.parent_id()
+                    && !(520..=551).contains(&r.id())
+                    && r.id() != ZA_REGISTER_ID
+            })
             .collect()
+    }
+
+    /// Return the configured non-streaming SVE vector length in bits.
+    pub fn sve_vector_length(&self) -> u32 {
+        self.cpu.scalable.vl
+    }
+
+    /// Set VL in bits, preserving low state bits and rejecting nonarchitectural lengths.
+    pub fn set_sve_vector_length(&mut self, bits: u32) -> Result<(), String> {
+        scalable::validate_length(bits)?;
+        self.cpu.scalable.vl = bits;
+        self.cpu.scalable.resize();
+        self.cpu.sync_vector_aliases();
+        Ok(())
+    }
+
+    /// Return the configured SME streaming vector length in bits.
+    pub fn sme_vector_length(&self) -> u32 {
+        self.cpu.scalable.svl
+    }
+
+    /// Set SVL in bits, resizing streaming vectors and the SME accumulator byte rows.
+    pub fn set_sme_vector_length(&mut self, bits: u32) -> Result<(), String> {
+        scalable::validate_length(bits)?;
+        self.cpu.scalable.svl = bits;
+        self.cpu.scalable.resize();
+        self.cpu.sync_vector_aliases();
+        Ok(())
     }
 
     pub fn program_counter(&self) -> Register {
@@ -525,7 +734,8 @@ impl Aarch64Cpu {
     }
 
     pub fn get_concrete_register_value(&mut self, register: Register) -> BigUint {
-        BigUint::from(self.cpu.read_register(register.0))
+        self.cpu
+            .read_register_big(self.cpu.register_by_id(register.0.id).unwrap_or(register.0))
     }
 
     pub fn set_concrete_register_value(
@@ -533,11 +743,12 @@ impl Aarch64Cpu {
         register: Register,
         value: &BigUint,
     ) -> Result<(), String> {
-        Self::validate_concrete_register_write(register.0.bits, value)?;
-        let value = value
-            .to_u128()
-            .ok_or_else(|| "ValueError: invalid register value".to_string())?;
-        self.cpu.write_register(register.0, value);
+        let register = self
+            .cpu
+            .register_by_id(register.0.id)
+            .ok_or("AArch64Cpu::getRegister(): Invalid register for this architecture.")?;
+        Self::validate_concrete_register_write(register.bits, value)?;
+        self.cpu.write_register_big(register, value);
         Ok(())
     }
 
@@ -593,6 +804,11 @@ impl Aarch64Cpu {
         }
     }
 
+    /// Clear every local exclusive reservation, as required by CLREX.
+    pub fn clear_exclusive_tags(&mut self) {
+        self.cpu.exclusive.clear();
+    }
+
     pub fn is_memory_exclusive(&self, address: u64, size: usize) -> bool {
         (0..size).any(|i| {
             self.cpu
@@ -618,15 +834,21 @@ impl Aarch64Cpu {
                 "AArch64Cpu::disassembly(): Opcode and opcodeSize must be definied.".into(),
             );
         }
-        decode_resolved(code, address, &mut emit)
-            .map(|_| ())
-            .map_err(|error| {
-                error
-                    .strip_prefix("TypeError: ")
-                    .or_else(|| error.strip_prefix("Disassembly:"))
-                    .unwrap_or(&error)
-                    .to_owned()
-            })
+        decode_resolved(
+            code,
+            address,
+            self.cpu.scalable.active_length(),
+            self.cpu.scalable.svl,
+            &mut emit,
+        )
+        .map(|_| ())
+        .map_err(|error| {
+            error
+                .strip_prefix("TypeError: ")
+                .or_else(|| error.strip_prefix("Disassembly:"))
+                .unwrap_or(&error)
+                .to_owned()
+        })
     }
 
     pub fn disassemble(&self, code: &[u8], address: Option<u64>) -> Result<Value, String> {
@@ -804,13 +1026,17 @@ fn invalid_register() -> Reg {
     }
 }
 
-fn capstone_register(id: u32) -> Reg {
-    let triton_id = generated::capstone_register_id(id);
-    generated::REGISTER_ROWS
-        .iter()
-        .find(|row| row.0 == triton_id)
-        .and_then(|row| register_named(row.1))
-        .unwrap_or_else(invalid_register)
+fn capstone_register(id: u32, vl: u32, svl: u32) -> Reg {
+    let id = match id {
+        1 => FFR_REGISTER_ID,
+        10 => ZA_REGISTER_ID,
+        0xda12 => SVCR_REGISTER_ID,
+        107..=122 => P_REGISTER_BASE + id - 107,
+        247..=278 => Z_REGISTER_BASE + id - 247,
+        279..=309 => ZA_TILE_REGISTER_BASE + id - 279,
+        _ => generated::capstone_register_id(id),
+    };
+    register_by_id(id, vl, svl).unwrap_or_else(invalid_register)
 }
 
 fn is_raw_system_register_name(name: &str) -> bool {
@@ -881,11 +1107,13 @@ fn emit_operand(
 fn operand(
     raw: capstone::arch::arm64::Arm64Operand,
     size: usize,
+    vl: u32,
+    svl: u32,
 ) -> Result<(Value, Option<DecodedOperandValue>), String> {
     let mut properties = shifted_properties(raw.shift)?;
     match raw.op_type {
         Arm64OperandType::Reg(id) => {
-            let r = capstone_register(u32::from(id.0));
+            let r = capstone_register(u32::from(id.0), vl, svl);
             extend_properties(&mut properties, raw.ext, (size * 8) as u32)?;
             properties
                 .set_vas_type(vas(raw.vas))
@@ -909,17 +1137,8 @@ fn operand(
         )),
         Arm64OperandType::Mem(m) => {
             let to_reg = |id: capstone::RegId| {
-                generated::REGISTER_ROWS
-                    .iter()
-                    .find(|r| r.0 == generated::capstone_register_id(id.0 as u32))
-                    .map(|r| Reg {
-                        id: r.0,
-                        parent: r.2,
-                        bits: r.3,
-                        size: r.3 / 8,
-                        mutable: r.4,
-                        kind: RegKind::Full,
-                    })
+                let register = capstone_register(u32::from(id.0), vl, svl);
+                (register.id != 0).then_some(register)
             };
             let base = to_reg(m.base());
             let index = to_reg(m.index());
@@ -929,7 +1148,7 @@ fn operand(
             extend_properties(&mut properties, raw.ext, base.map_or(64, |r| r.bits))?;
             let indexj =
                 register_with_properties(index.unwrap_or_else(invalid_register), &properties);
-            let imm_size = base.or(index).map_or(8, |r| r.size) as usize;
+            let imm_size = base.or(index).map_or(8, |r| r.size.min(8)) as usize;
             let scale = if index.is_some() {
                 imm(1, imm_size, &ArmOperandProperties::new())
             } else {
@@ -961,7 +1180,21 @@ fn operand(
                         .into(),
                 );
             }
-            let bits = if size <= 4 {
+            let bits = if size == 2 {
+                // FP immediates are VFPExpandImm constants or zero, exactly representable in FP16.
+                let raw = v.to_bits();
+                let sign = (raw >> 48) & 0x8000;
+                let magnitude = raw & 0x7fffffffffffffff;
+                if magnitude == 0 {
+                    sign as i64
+                } else {
+                    let exponent = (raw >> 52) & 0x7ff;
+                    if !(1009..=1038).contains(&exponent) || raw & ((1u64 << 42) - 1) != 0 {
+                        return Err("Disassembly:Aarch64Cpu::disassembly(): Cannot correctly decode FP operand".into());
+                    }
+                    (sign | ((exponent - 1008) << 10) | ((raw >> 42) & 0x3ff)) as i64
+                }
+            } else if size <= 4 {
                 i64::from((v as f32).to_bits())
             } else {
                 v.to_bits() as i64
@@ -977,9 +1210,9 @@ fn operand(
         }
         Arm64OperandType::RegMrs(id) | Arm64OperandType::RegMsr(id) | Arm64OperandType::Sys(id) => {
             Ok((
-                json!({"reg":register_json(capstone_register(id))}),
+                json!({"reg":register_json(capstone_register(id, vl, svl))}),
                 Some(DecodedOperandValue::Register(decoded_register(
-                    capstone_register(id),
+                    capstone_register(id, vl, svl),
                     &ArmOperandProperties::new(),
                 )?)),
             ))
@@ -988,12 +1221,67 @@ fn operand(
         Arm64OperandType::Invalid => {
             Err("Disassembly:AArch64Cpu::disassembly(): Invalid operand.".into())
         }
-        Arm64OperandType::Cimm(_)
-        | Arm64OperandType::Pstate(_)
-        | Arm64OperandType::Prefetch(_)
-        | Arm64OperandType::SVCR(_)
-        | Arm64OperandType::SMEIndex(_) => {
-            Err("Disassembly:AArch64Cpu::disassembly(): Invalid operand.".into())
+        Arm64OperandType::Cimm(v) => Ok((
+            json!({"imm":imm(v,8,&properties)}),
+            Some(DecodedOperandValue::Immediate(decoded_immediate(
+                v,
+                8,
+                &properties,
+            )?)),
+        )),
+        Arm64OperandType::Prefetch(v) => {
+            let value = v as i64 - 1;
+            Ok((
+                json!({"imm":imm(value,8,&properties)}),
+                Some(DecodedOperandValue::Immediate(decoded_immediate(
+                    value,
+                    8,
+                    &properties,
+                )?)),
+            ))
+        }
+        Arm64OperandType::SVCR(mode) => Ok((
+            json!({"imm":imm(mode as i64,8,&properties)}),
+            Some(DecodedOperandValue::Immediate(decoded_immediate(
+                mode as i64,
+                8,
+                &properties,
+            )?)),
+        )),
+        Arm64OperandType::SMEIndex(index) => {
+            let register = capstone_register(u32::from(index.reg().0), vl, svl);
+            let base = capstone_register(u32::from(index.base().0), vl, svl);
+            properties.set_vector_index(index.disp());
+            properties.set_shift_register(base.id);
+            Ok((
+                json!({"reg":register_with_properties(register,&properties),"sme_base":base.id,"sme_displacement":index.disp()}),
+                Some(DecodedOperandValue::Register(decoded_register(
+                    register,
+                    &properties,
+                )?)),
+            ))
+        }
+        Arm64OperandType::Pstate(field) => {
+            let name = match field as u32 {
+                3 => "uao",
+                4 => "pan",
+                5 => "spsel",
+                26 => "dit",
+                30 | 31 => "daif",
+                _ => {
+                    return Err(
+                        "Disassembly:AArch64Cpu::disassembly(): Invalid PSTATE field.".into(),
+                    )
+                }
+            };
+            let register = register_with_lengths(name, vl, svl).ok_or("Unknown PSTATE register")?;
+            Ok((
+                json!({"reg":register_json(register)}),
+                Some(DecodedOperandValue::Register(decoded_register(
+                    register,
+                    &properties,
+                )?)),
+            ))
         }
     }
 }
@@ -1041,7 +1329,13 @@ fn decode(cpu: &Cpu, op: &Value) -> Result<Value, String> {
     } else {
         requested_address
     };
-    decode_resolved(&bytes, address, &mut |_| Ok(()))
+    decode_resolved(
+        &bytes,
+        address,
+        cpu.scalable.active_length(),
+        cpu.scalable.svl,
+        &mut |_| Ok(()),
+    )
 }
 
 fn disassembly_text(mnemonic: &str, operands: &str, immediate: Option<i64>) -> String {
@@ -1066,6 +1360,8 @@ fn disassembly_text(mnemonic: &str, operands: &str, immediate: Option<i64>) -> S
 fn decode_resolved(
     bytes: &[u8],
     address: u64,
+    vl: u32,
+    svl: u32,
     emit: &mut dyn FnMut(InstructionUpdate) -> Result<(), String>,
 ) -> Result<Value, String> {
     let cs = Capstone::new()
@@ -1090,11 +1386,12 @@ fn decode_resolved(
     let memsize = match insn.mnemonic().unwrap_or_default() {
         "ldarb" | "ldaprb" | "ldaxrb" | "ldrb" | "ldrsb" | "ldtrb" | "ldtrsb" | "ldurb"
         | "ldursb" | "ldapurb" | "ldapursb" | "ldxrb" | "stlrb" | "stlurb" | "stlxrb" | "strb"
-        | "sttrb" | "sturb" | "stxrb" => 1,
+        | "sttrb" | "sturb" | "stxrb" | "ldlarb" | "stllrb" => 1,
         "ldarh" | "ldaprh" | "ldaxrh" | "ldrh" | "ldrsh" | "ldtrh" | "ldtrsh" | "ldurh"
         | "ldursh" | "ldapurh" | "ldapursh" | "ldxrh" | "stlrh" | "stlurh" | "stlxrh" | "strh"
-        | "sttrh" | "sturh" | "stxrh" => 2,
+        | "sttrh" | "sturh" | "stxrh" | "ldlarh" | "stllrh" => 2,
         "ldrsw" | "ldtrsw" | "ldursw" | "ldapursw" => 4,
+        "ld64b" | "st64b" | "st64bv" | "st64bv0" => 64,
         _ => 0,
     };
     let mut id = generated::instruction_id(insn.id().0);
@@ -1129,17 +1426,156 @@ fn decode_resolved(
     })))?;
     let mut size = 0usize;
     let mut operands = Vec::new();
-    for raw in arm.operands() {
+    let mut raw_operands: Vec<_> = arm.operands().collect();
+    let mops_copy = insn
+        .mnemonic()
+        .unwrap_or_default()
+        .strip_prefix("cpyf")
+        .or_else(|| insn.mnemonic().unwrap_or_default().strip_prefix("cpy"))
+        .is_some_and(|suffix| suffix.starts_with(['p', 'm', 'e']));
+    let mops_set = insn
+        .mnemonic()
+        .unwrap_or_default()
+        .strip_prefix("setg")
+        .or_else(|| insn.mnemonic().unwrap_or_default().strip_prefix("set"))
+        .is_some_and(|suffix| suffix.starts_with(['p', 'm', 'e']));
+    if mops_copy || mops_set {
+        // Capstone 5 exposes invalid placeholders for MOPS writeback operands.
+        // All three scalar owners are encoded directly, so retain their identity
+        // independently of the printed brackets and exclamation marks.
+        let word = u32::from_le_bytes(
+            insn.bytes()
+                .try_into()
+                .map_err(|_| "Invalid MOPS opcode size")?,
+        );
+        let d = word & 31;
+        let s = (word >> 16) & 31;
+        let n = (word >> 5) & 31;
+        for index in if mops_copy { [d, s, n] } else { [d, n, s] } {
+            let register = register_with_lengths(
+                if index == 31 {
+                    "xzr".into()
+                } else {
+                    format!("x{index}")
+                }
+                .as_str(),
+                vl,
+                svl,
+            )
+            .ok_or("Invalid MOPS register")?;
+            emit_operand(
+                (
+                    json!({"reg":register_json(register)}),
+                    Some(DecodedOperandValue::Register(decoded_register(
+                        register,
+                        &ArmOperandProperties::new(),
+                    )?)),
+                ),
+                &mut operands,
+                emit,
+            )?;
+        }
+        raw_operands.clear();
+    }
+    if matches!(
+        insn.mnemonic(),
+        Some("ld64b" | "st64b" | "st64bv" | "st64bv0")
+    ) {
+        // Capstone 5 omits Rt from LS64 detail, even when it exposes Rs.
+        // Reconstruct the scalar operands in architectural order from the encoding.
+        let word = u32::from_le_bytes(insn.bytes().try_into().map_err(|_| "Invalid LS64 opcode")?);
+        let status = matches!(insn.mnemonic(), Some("st64bv" | "st64bv0"));
+        let registers = if status {
+            vec![(word >> 16) & 31, word & 31]
+        } else {
+            vec![word & 31]
+        };
+        for index in registers {
+            let name = if index == 31 {
+                "xzr".into()
+            } else {
+                format!("x{index}")
+            };
+            let register = register_with_lengths(&name, vl, svl).ok_or("Invalid LS64 register")?;
+            emit_operand(
+                (
+                    json!({"reg":register_json(register)}),
+                    Some(DecodedOperandValue::Register(decoded_register(
+                        register,
+                        &ArmOperandProperties::new(),
+                    )?)),
+                ),
+                &mut operands,
+                emit,
+            )?;
+        }
+        raw_operands.retain(|operand| matches!(operand.op_type, Arm64OperandType::Mem(_)));
+        size = 8;
+    }
+    let scalable_operands = raw_operands.iter().any(|operand| match operand.op_type {
+        Arm64OperandType::Reg(register) => {
+            matches!(u32::from(register.0), 1 | 10 | 107..=122 | 247..=309)
+        }
+        Arm64OperandType::SMEIndex(_) => true,
+        _ => false,
+    });
+    if matches!(id, 236 | 237)
+        && !raw_operands.first().is_some_and(|op| {
+            matches!(
+                op.op_type,
+                Arm64OperandType::Imm(_) | Arm64OperandType::Prefetch(_)
+            )
+        })
+    {
+        // Capstone's prefetch printer omits the hint operand from its detail
+        // record. PRFM/PRFUM encode prfop directly in bits [4:0].
+        let hint = i64::from(insn.bytes()[0] & 31);
+        let properties = ArmOperandProperties::new();
+        emit_operand(
+            (
+                json!({"imm":imm(hint,8,&properties)}),
+                Some(DecodedOperandValue::Immediate(decoded_immediate(
+                    hint,
+                    8,
+                    &properties,
+                )?)),
+            ),
+            &mut operands,
+            emit,
+        )?;
+    }
+    if matches!(id, 151..=158 | 344..=347) {
+        // Capstone attaches a structure-list lane selector only to its last
+        // register. Every register in the list accesses that same element.
+        let lane = raw_operands.iter().filter_map(|op| op.vector_index).next();
+        if let Some(lane) = lane {
+            for op in &mut raw_operands {
+                if matches!(op.op_type, Arm64OperandType::Mem(_)) {
+                    break;
+                }
+                if matches!(op.op_type, Arm64OperandType::Reg(_)) {
+                    op.vector_index = Some(lane);
+                }
+            }
+        }
+    }
+    for raw in raw_operands {
         match raw.op_type {
-            Arm64OperandType::Imm(v) => {
+            Arm64OperandType::Imm(mut v) => {
                 if operands
                     .last()
                     .is_some_and(|o: &Value| o.get("mem").is_some())
                 {
                     size = 8;
                 }
-                let properties = shifted_properties(raw.shift)?;
-                let immediate_size = if size == 0 { 8 } else { size };
+                let properties = if let Arm64Shift::Msl(shift) = raw.shift {
+                    // MSL fills the vacated low bits with ones, unlike LSL.
+                    v = (((v as u64) << shift) | ((1u64 << shift) - 1)) as i64;
+                    ArmOperandProperties::new()
+                } else {
+                    shifted_properties(raw.shift)?
+                };
+                let immediate_size = if size == 0 || size > 16 { 8 } else { size };
                 let truncated = if immediate_size >= 8 {
                     v as u64
                 } else {
@@ -1163,6 +1599,21 @@ fn decode_resolved(
                     emit,
                 )?;
             }
+            Arm64OperandType::Sys(id) if insn.mnemonic() == Some("dc") => {
+                let properties = ArmOperandProperties::new();
+                emit_operand(
+                    (
+                        json!({"imm":imm(i64::from(id),8,&properties)}),
+                        Some(DecodedOperandValue::Immediate(decoded_immediate(
+                            i64::from(id),
+                            8,
+                            &properties,
+                        )?)),
+                    ),
+                    &mut operands,
+                    emit,
+                )?;
+            }
             Arm64OperandType::Reg(_)
             | Arm64OperandType::RegMrs(_)
             | Arm64OperandType::RegMsr(_)
@@ -1177,7 +1628,7 @@ fn decode_resolved(
                     } else {
                         op_str.rsplit(',').next().unwrap_or_default().trim()
                     };
-                    if capstone_register(*raw_id).id == 0
+                    if capstone_register(*raw_id, vl, svl).id == 0
                         && is_raw_system_register_name(system_name)
                     {
                         return Err(
@@ -1185,7 +1636,7 @@ fn decode_resolved(
                         );
                     }
                 }
-                let j = operand(raw, size)?;
+                let j = operand(raw, size, vl, svl)?;
                 size =
                     j.0.get("reg")
                         .and_then(|r| r.get("size"))
@@ -1197,7 +1648,10 @@ fn decode_resolved(
                 emit_operand(j, &mut operands, emit)?;
             }
             Arm64OperandType::Mem(_) => {
-                let mut j = operand(raw, size)?;
+                // A scalable access can exceed the scalar MemoryAccess limit.
+                // The SVE executor visits active lanes using the encoded element
+                // size; this descriptor denotes the first addressable byte.
+                let mut j = operand(raw, if scalable_operands { 1 } else { size }, vl, svl)?;
                 if memsize > 0 {
                     j.0["mem"]["bits"] = json!(memsize * 8);
                     j.0["mem"]["size"] = json!(memsize);
@@ -1208,7 +1662,66 @@ fn decode_resolved(
                 emit_operand(j, &mut operands, emit)?;
             }
             Arm64OperandType::Barrier(_) => {}
-            _ => emit_operand(operand(raw, size)?, &mut operands, emit)?,
+            Arm64OperandType::Fp(_) => {
+                // A predicate or an entire Z register does not describe the FP element width.
+                let destination = insn
+                    .op_str()
+                    .unwrap_or_default()
+                    .split(',')
+                    .next()
+                    .unwrap_or_default()
+                    .trim();
+                let element = destination
+                    .rsplit_once('.')
+                    .and_then(|(_, arrangement)| arrangement.chars().last())
+                    .or_else(|| destination.chars().next());
+                let fp_size = match element {
+                    Some('h') => 2,
+                    Some('s') => 4,
+                    Some('d') => 8,
+                    _ => size.min(8),
+                };
+                emit_operand(operand(raw, fp_size, vl, svl)?, &mut operands, emit)?;
+            }
+            Arm64OperandType::Invalid
+                if scalable_operands && insn.op_str().unwrap_or_default().contains("[z") =>
+            {
+                // Capstone 5 emits an invalid placeholder for vector-address
+                // displacements. Preserve the encoded printer value for the SVE
+                // gather/scatter executor instead of rejecting a valid opcode.
+                let text = insn.op_str().unwrap_or_default();
+                let displacement = text
+                    .rsplit_once('#')
+                    .and_then(|(_, value)| value.split([']', ',']).next())
+                    .and_then(|value| {
+                        let value = value.trim();
+                        let (negative, digits) = value
+                            .strip_prefix('-')
+                            .map_or((false, value), |v| (true, v));
+                        parse_unsigned(digits).ok().map(|v| {
+                            if negative {
+                                (v as i64).wrapping_neg()
+                            } else {
+                                v as i64
+                            }
+                        })
+                    })
+                    .unwrap_or(0);
+                let properties = ArmOperandProperties::new();
+                emit_operand(
+                    (
+                        json!({"imm":imm(displacement,8,&properties)}),
+                        Some(DecodedOperandValue::Immediate(decoded_immediate(
+                            displacement,
+                            8,
+                            &properties,
+                        )?)),
+                    ),
+                    &mut operands,
+                    emit,
+                )?;
+            }
+            _ => emit_operand(operand(raw, size, vl, svl)?, &mut operands, emit)?,
         }
     }
     if branch {

@@ -21,8 +21,10 @@ fn bitvectors_wrap_at_their_declared_width() {
 #[test]
 fn bitvectors_reject_invalid_widths() {
     assert!(BitVector::new(0u32.into(), 0).is_err());
-    assert!(BitVector::new(0u32.into(), 513).is_err());
+    assert!(BitVector::new(0u32.into(), 524_289).is_err());
     assert!(BitVector::new(0u32.into(), 512).is_ok());
+    assert!(BitVector::new(0u32.into(), 2048).is_ok());
+    assert!(BitVector::new(0u32.into(), 524_288).is_ok());
 }
 
 #[test]
@@ -52,7 +54,7 @@ fn symbolic_variables_preserve_metadata_bytes_and_copy_independence() {
 
 #[test]
 fn symbolic_variables_reject_invalid_widths() {
-    for width in [0, 513] {
+    for width in [0, 524_289] {
         assert!(
             SymbolicVariable::new(VariableKind::Undefined, 0, 0, width, String::new(),).is_err()
         );

@@ -4,7 +4,7 @@ use super::*;
 
 /// Select dedicated SIMD handlers and vector forms of already ported scalar handlers.
 pub(super) fn handles(live: &mut LiveInstruction<'_>, kind: u32) -> Result<bool, String> {
-    if matches!(kind, 124 | 155..=158 | 205 | 244 | 415 | 449) {
+    if matches!(kind, 124 | 205 | 244 | 415 | 449) {
         return Ok(true);
     }
     if !matches!(
@@ -69,13 +69,6 @@ impl ArmContext {
                         && matches!(o.bit_size(), 8 | 16 | 32 | 64 | 128)
                 })
             };
-            if matches!(kind, 155..=158) {
-                let count = if kind <= 156 { 3 } else { 4 };
-                return (ops.len() == count + 1 || ops.len() == count + 2)
-                    && (0..count).all(|n| reg(n) && ops[n].bit_size() == 128)
-                    && ops[count].kind() == OperandType::Memory
-                    && (ops.len() == count + 1 || reg(count + 1));
-            }
             let binary = matches!(kind, 6 | 14 | 18 | 71 | 212 | 216 | 217 | 302 | 375 | 419);
             reg(0)
                 && ops.len() == if binary { 3 } else { 2 }
@@ -95,7 +88,6 @@ impl ArmContext {
         kind: u32,
     ) -> Result<bool, String> {
         match kind {
-            155..=158 => self.structure_load_live(live, kind)?,
             6 | 212 | 214 | 302 | 375 | 419 => self.simd_arithmetic_live(live, kind)?,
             50 => self.move_live(live, kind)?,
             39 | 240 | 243 | 472 => self.bitops_live(live, kind)?,
@@ -279,105 +271,6 @@ impl ArmContext {
                 .is_tainted(&Self::operand_live(live, 2)?);
         }
         expression.set_tainted(self.set_register_taint(destination.register(), tainted)?);
-        Ok(())
-    }
-
-    fn structure_load_live(
-        &mut self,
-        live: &mut LiveInstruction<'_>,
-        kind: u32,
-    ) -> Result<(), String> {
-        let count = if kind <= 156 { 3 } else { 4 };
-        let replicate = matches!(kind, 155 | 158);
-        let name = match kind {
-            155 => "LD3R",
-            156 => "LD3",
-            157 => "LD4",
-            _ => "LD4R",
-        };
-        let dst = Self::operand_live(live, 0)?;
-        let vas = dst.register().properties().get_vas_type();
-        // A lane selector on LD3/LD4 is rejected even when its VAS is otherwise supported.
-        let shape = arrangement(vas).filter(|_| {
-            replicate || (vas != 13 && dst.register().properties().get_vector_index() == -1)
-        });
-        let (lanes, bytes) = shape.ok_or_else(|| {
-            format!(
-                "AArch64Semantics::{}_s(): Invalid VAS encoding.",
-                name.to_lowercase()
-            )
-        })?;
-        let source = Self::operand_live(live, count)?;
-        let memory = source.memory();
-        let mut parts = vec![Vec::with_capacity(lanes as usize); count];
-        let mut taints = vec![false; count];
-        for lane in 0..lanes {
-            let mut accesses = Vec::with_capacity(count);
-            for (index, values) in parts.iter_mut().enumerate() {
-                let offset = (if replicate {
-                    0
-                } else {
-                    lane as u64 * count as u64
-                }) + index as u64;
-                let access = MemoryAccess::new(
-                    memory.address().wrapping_add(offset * u64::from(bytes)),
-                    bytes,
-                )?;
-                let mut operand = OperandWrapper::from_memory(&access);
-                values.push(self.input_live(live, &mut operand)?);
-                accesses.push(access);
-            }
-            // All channels are read before sampling any channel's taint for this lane.
-            for (taint, access) in taints.iter_mut().zip(accesses) {
-                *taint |= self.state()?.taint.is_memory_tainted(&access);
-            }
-        }
-        let mut nodes = Vec::with_capacity(count);
-        for values in &mut parts {
-            values.reverse();
-            nodes.push(AstContext::concat_many(&self.ast, values)?);
-        }
-        let mut expressions = Vec::with_capacity(count);
-        for (index, node) in nodes.iter().enumerate() {
-            let destination = Self::operand_live(live, index)?;
-            expressions.push(self.expression_live(
-                live,
-                node,
-                &destination,
-                &format!("{name} operation - LOAD access"),
-            )?);
-        }
-        for (index, (expression, taint)) in expressions.iter().zip(taints).enumerate() {
-            let destination = Self::operand_live(live, index)?;
-            expression.set_tainted(self.set_register_taint(destination.register(), taint)?);
-        }
-        let explicit = live.edit(|i| i.operands().len() == count + 2)?;
-        if explicit || live.edit(|i| i.is_write_back())? {
-            let base = memory.base();
-            let mut base_operand = OperandWrapper::from_register(base);
-            let base_node = self.input_live(live, &mut base_operand)?;
-            let offset = if explicit {
-                self.input_at(live, count + 1)?
-            } else {
-                let stride = count as u32 * bytes * if replicate { 1 } else { lanes };
-                AstContext::bitvector(&self.ast, stride.into(), base.get_bit_size())?
-            };
-            let node = AstContext::binary(&self.ast, BinaryOp::Add, &base_node, &offset)?;
-            let expression = self.create_register_expression_live(
-                live,
-                &node,
-                base,
-                format!("{name} operation - Post Index"),
-            )?;
-            expression.set_tainted(
-                self.state()?.taint.is_register_tainted(base)
-                    | (explicit
-                        && self
-                            .state()?
-                            .taint
-                            .is_tainted(&Self::operand_live(live, count + 1)?)),
-            );
-        }
         Ok(())
     }
 }

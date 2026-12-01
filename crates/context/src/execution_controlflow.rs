@@ -136,7 +136,9 @@ impl ArmContext {
     ) -> Result<(), String> {
         let pc = self.register("pc")?;
         let call = matches!(kind, 21..=26);
-        let source = if kind == 241 && live.edit(|i| i.operands().is_empty())? {
+        let source = if (kind == 241 && live.edit(|i| i.operands().is_empty())?)
+            || matches!(kind, 0x1_02de | 0x1_02df)
+        {
             OperandWrapper::from_register(&self.register("x30")?)
         } else {
             Self::operand_live(live, 0)?
@@ -147,6 +149,13 @@ impl ArmContext {
             None
         };
         let node = self.input_live(live, &mut source.clone())?;
+        let (node, authenticated_taint) = if system::branches(kind) {
+            let tainted = self.state()?.taint.is_tainted(&source);
+            let (node, tainted) = self.pauth_branch_target_live(live, &node, tainted, kind)?;
+            (node, Some(tainted))
+        } else {
+            (node, None)
+        };
         let mnemonic = match kind {
             21 => "BL",
             22 => "BLR",
@@ -159,6 +168,8 @@ impl ArmContext {
             29 => "BRAAZ",
             30 => "BRAB",
             31 => "BRABZ",
+            0x1_02de => "RETAA",
+            0x1_02df => "RETAB",
             _ => "RET",
         };
         let link = if let Some(next) = next {
@@ -181,14 +192,20 @@ impl ArmContext {
         )?;
         // Both call expressions must finish before either taint assignment can run.
         if let Some((register, link)) = link {
-            link.set_tainted(self.transfer_taint(&register, &source, false)?);
+            link.set_tainted(if system::branches(kind) {
+                // Authenticated calls publish the return address independently
+                // of the target, modifier, authentication key and enable state.
+                self.set_register_taint(register.register(), false)?
+            } else {
+                self.transfer_taint(&register, &source, false)?
+            });
         }
-        expression.set_tainted(self.transfer_taint(
-            &OperandWrapper::from_register(&pc),
-            &source,
-            false,
-        )?);
-        if kind != 241 {
+        expression.set_tainted(if let Some(tainted) = authenticated_taint {
+            self.set_register_taint(&pc, tainted)?
+        } else {
+            self.transfer_taint(&OperandWrapper::from_register(&pc), &source, false)?
+        });
+        if kind != 241 && !matches!(kind, 0x1_02de | 0x1_02df) {
             live.edit(|i| i.set_condition_taken(true))?;
             self.push_execution_path(live, &expression)?;
         }

@@ -23,14 +23,16 @@ pub use dot::{
 const AST_OPTIMIZATIONS: Mode = Mode::AstOptimizations;
 const CONSTANT_FOLDING: Mode = Mode::ConstantFolding;
 
+/// Maximum bitvector width, including a 2048-bit streaming vector's complete ZA array.
+pub const MAX_BITVECTOR_SIZE: u32 = 524_288;
+
 fn mask512() -> BigUint {
     (BigUint::one() << 512usize) - BigUint::one()
 }
 
 fn mask(width: u32) -> BigUint {
-    // Native masks right-shift a fixed u512 by wrapping (512 - width).
     // Invalid widths can remain cached after a caught initialization error.
-    if width == 0 || width > 512 {
+    if width == 0 || width > MAX_BITVECTOR_SIZE {
         BigUint::zero()
     } else {
         (BigUint::one() << width as usize) - BigUint::one()
@@ -1263,6 +1265,7 @@ pub struct TaintEngine {
     modes: Rc<RefCell<Modes>>,
     memory: HashSet<u64>,
     registers: HashSet<u32>,
+    register_aliases: HashMap<u32, Vec<u32>>,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -1277,6 +1280,7 @@ impl TaintEngine {
             modes: symbolic.paths.modes.clone(),
             memory: HashSet::new(),
             registers: HashSet::new(),
+            register_aliases: HashMap::new(),
         }
     }
 
@@ -1291,6 +1295,20 @@ impl TaintEngine {
         self.modes = source.modes.clone();
         self.memory.clone_from(&source.memory);
         self.registers.clone_from(&source.registers);
+    }
+
+    /// Refresh composite register layouts from `cpu`, retaining canonical taint membership.
+    pub fn configure_register_aliases(&mut self, cpu: &impl RegisterState) {
+        self.register_aliases.clear();
+        for id in 0..cpu.register_count() as u32 {
+            let fragments = cpu.register_fragments(RegisterId(id));
+            if !fragments.is_empty() {
+                self.register_aliases
+                    .insert(id, fragments.into_iter().map(|(id, _)| id.0).collect());
+            }
+        }
+        self.registers
+            .retain(|id| cpu.get_register(RegisterId(*id)).is_ok());
     }
 
     pub fn tainted_memory(&self) -> &HashSet<u64> {
@@ -1332,6 +1350,9 @@ impl TaintEngine {
     }
 
     pub fn is_register_tainted(&self, register: &Register) -> bool {
+        if let Some(parts) = self.register_aliases.get(&register.get_id().0) {
+            return parts.iter().any(|id| self.registers.contains(id));
+        }
         self.registers.contains(&register.get_parent().0)
     }
 
@@ -1364,6 +1385,12 @@ impl TaintEngine {
     }
 
     pub fn set_register_taint(&mut self, register: &Register, flag: bool) -> bool {
+        if let Some(parts) = self.register_aliases.get(&register.get_id().0) {
+            for &id in parts {
+                Self::set_member(&mut self.registers, id, flag);
+            }
+            return flag;
+        }
         Self::set_member(&mut self.registers, register.get_parent().0, flag)
     }
 
@@ -2231,6 +2258,28 @@ impl SymbolicRegistry {
         register: &Register,
     ) -> Result<Option<ExpressionHandle>, String> {
         self.ensure_register_table(cpu);
+        let fragments = cpu.register_fragments(register.get_id());
+        if !fragments.is_empty() {
+            if !fragments
+                .iter()
+                .any(|(id, _)| self.symbolic_registers[id.0 as usize].is_some())
+            {
+                return Ok(None);
+            }
+            let value = cpu
+                .composite_register_value(register.get_id())
+                .ok_or("Missing composite register snapshot")?;
+            let root = self.register_ast_from_value(cpu, register, value)?;
+            let expression =
+                self.new_expression(Some(&root), 1, "Composite register view".into())?;
+            expression.set_origin_register(register);
+            expression.set_tainted(fragments.iter().any(|(id, _)| {
+                self.symbolic_registers[id.0 as usize]
+                    .as_ref()
+                    .is_some_and(ExpressionHandle::is_tainted)
+            }));
+            return Ok(Some(expression));
+        }
         let parent = register.get_parent();
         if parent == RegisterId::INVALID || cpu.get_register(parent).is_err() {
             return Err("SymbolicEngine::getSymbolicRegister(): Invalid Register".into());
@@ -2262,6 +2311,15 @@ impl SymbolicRegistry {
     /// Clear the symbolic cell for one register's parent when that parent is valid.
     pub fn concretize_register(&mut self, cpu: &impl RegisterState, register: &Register) {
         self.ensure_register_table(cpu);
+        let fragments = cpu.register_fragments(register.get_id());
+        if !fragments.is_empty() {
+            for (id, _) in fragments {
+                if let Ok(part) = cpu.get_register(id) {
+                    self.concretize_register(cpu, &part);
+                }
+            }
+            return;
+        }
         let parent = register.get_parent();
         if parent != RegisterId::INVALID
             && cpu.get_register(parent).is_ok()
@@ -2308,6 +2366,27 @@ impl SymbolicRegistry {
         register: &Register,
         value: BigUint,
     ) -> Result<NodeHandle, String> {
+        let fragments = cpu.register_fragments(register.get_id());
+        if !fragments.is_empty() {
+            let context = self.paths.ast_context.clone();
+            let width = register.get_bit_size();
+            let mut root = AstContext::bitvector(&context, BigUint::default(), width)?;
+            for (id, low) in fragments {
+                let part = cpu.get_register(id)?;
+                let bits = part.get_bit_size();
+                let concrete = (&value >> low) & ((BigUint::from(1u32) << bits) - 1u32);
+                let node = self.register_ast_from_value(cpu, &part, concrete)?;
+                let extended = AstContext::zx(&context, width - bits, &node)?;
+                let shifted = AstContext::binary(
+                    &context,
+                    BinaryOp::Shl,
+                    &extended,
+                    &AstContext::bitvector(&context, low.into(), width)?,
+                )?;
+                root = AstContext::binary(&context, BinaryOp::Or, &root, &shifted)?;
+            }
+            return Ok(root);
+        }
         let expression = self.symbolic_register(cpu, register)?;
         if let Some(expression) = expression {
             let reference = AstContext::reference(&self.paths.ast_context, expression)?;
@@ -2799,6 +2878,24 @@ impl SymbolicRegistry {
         }
 
         self.ensure_register_table(cpu);
+        let fragments = cpu.register_fragments(register.get_id());
+        if !fragments.is_empty() {
+            let reference = AstContext::reference(&self.paths.ast_context, expression.clone())?;
+            for (part_id, low) in fragments {
+                let part = cpu.get_register(part_id)?;
+                let node = AstContext::extract(
+                    &self.paths.ast_context,
+                    low + part.get_bit_size() - 1,
+                    low,
+                    &reference,
+                )?;
+                let owner = self.new_expression(Some(&node), 1, expression.comment())?;
+                owner.set_tainted(expression.is_tainted());
+                owner.set_origin_register(&part);
+                self.symbolic_registers[part_id.0 as usize] = Some(owner);
+            }
+            return Ok(Some(root.evaluate()));
+        }
         self.symbolic_registers[id.0 as usize] = Some(expression.clone());
         let concrete = root.evaluate();
         Ok(Some(concrete))
@@ -2961,6 +3058,10 @@ impl SymbolicRegistry {
         }
         let width = register.get_bit_size();
         let parent_width = parent.get_bit_size();
+        // Predicate registers can be complete one- or two-byte parents.
+        if register.get_id() == parent.get_id() && width == parent_width {
+            return Ok(node.clone());
+        }
 
         match register.get_size() {
             1 => {
@@ -2987,7 +3088,7 @@ impl SymbolicRegistry {
                     AstContext::extract(context, parent_width.wrapping_sub(1), 16, &original)?;
                 AstContext::concat(context, &keep, node)
             }
-            4 | 8 | 10 | 16 | 32 | 64 => {
+            size if size >= 4 && width <= MAX_BITVECTOR_SIZE => {
                 if zero_extend {
                     return AstContext::zx(
                         context,
@@ -4681,13 +4782,20 @@ impl SymbolicExpression {
 
     /// Format the complete native expression stream as exact bytes, or its native error.
     pub fn formatted_expression_bytes(&self) -> Result<Vec<u8>, String> {
+        self.formatted_expression_bytes_with_array_literals(false)
+    }
+
+    fn formatted_expression_bytes_with_array_literals(
+        &self,
+        array_literals: bool,
+    ) -> Result<Vec<u8>, String> {
         let root = self.root.clone().ok_or_else(|| {
             "SymbolicExpression::getFormattedExpression(): No AST defined.".to_string()
         })?;
         let representation = root.context().borrow().representation();
         let mut output = ByteOutput::default();
         match representation {
-            0 if root.is_array() && root.node_type() == NodeType::Array => {
+            0 if root.is_array() && root.node_type() == NodeType::Array && !array_literals => {
                 output.push_str(&format!(
                     "(declare-fun {} () (Array (_ BitVec {}) (_ BitVec 8)))",
                     self.formatted_id()?,
@@ -4701,7 +4809,10 @@ impl SymbolicExpression {
                     format!("(_ BitVec {})", root.bitvector_size())
                 };
                 output.push_str(&format!("(define-fun {} () {sort} ", self.formatted_id()?));
-                output.push_bytes(&print_node_bytes(&root)?);
+                output.push_bytes(&print_node_bytes_with_array_literals(
+                    &root,
+                    array_literals,
+                )?);
                 output.push(')');
             }
             1 | 2 => {
@@ -4932,7 +5043,12 @@ fn lift_symbolic_expression(
         expressions.pop();
     }
     for (_, expression) in expressions {
-        output.push_bytes(&expression.formatted_expression_bytes()?);
+        output.push_bytes(
+            &expression
+                .rc()
+                .borrow()
+                .formatted_expression_bytes_with_array_literals(!python)?,
+        );
         let disassembly = expression.disassembly_bytes();
         if instruction_comments && !disassembly.is_empty() {
             output.push_str(if !expression.comment().is_empty() {
@@ -4958,7 +5074,10 @@ fn lift_symbolic_expression(
         }
         // Flatten direct LAND children only, retaining duplicates and the native leaf order.
         for node in conjuncts.into_iter().rev() {
-            output.push_bytes(&print_node_bytes(&AstContext::assert_(context, &node)?)?);
+            output.push_bytes(&print_node_bytes_with_array_literals(
+                &AstContext::assert_(context, &node)?,
+                !python,
+            )?);
             output.push('\n');
         }
         output.push_str("(check-sat)\n(get-model)\n");
@@ -5011,6 +5130,13 @@ pub fn print_node(root: &NodeHandle) -> Result<String, String> {
 
 /// Render a finite AST as exact native bytes, including arbitrary metadata.
 pub fn print_node_bytes(root: &NodeHandle) -> Result<Vec<u8>, String> {
+    print_node_bytes_with_array_literals(root, false)
+}
+
+fn print_node_bytes_with_array_literals(
+    root: &NodeHandle,
+    array_literals: bool,
+) -> Result<Vec<u8>, String> {
     let mut pending = vec![PrintPart::Node(root.clone())];
     let mut output = ByteOutput::default();
     while let Some(part) = pending.pop() {
@@ -5033,6 +5159,14 @@ pub fn print_node_bytes(root: &NodeHandle) -> Result<Vec<u8>, String> {
         };
         match kind {
             NodeKind::String(value) => output.push_bytes(value.as_bytes()),
+            NodeKind::Array { index_size, .. } if array_literals && representation == 0 => {
+                // All initial arrays are zero-filled in both solver backends.
+                // Literals also keep independent index widths from sharing the
+                // legacy display name used by native AST formatting.
+                output.push_str(&format!(
+                    "((as const (Array (_ BitVec {index_size}) (_ BitVec 8))) (_ bv0 8))"
+                ));
+            }
             NodeKind::Array { .. } => output.push_str("Memory"),
             NodeKind::Select | NodeKind::Store { .. } => {
                 schedule_array(&mut pending, &kind, &children, representation)?;
@@ -6027,7 +6161,7 @@ impl AstContext {
     }
 
     pub fn integer(context: &ContextHandle, value: BigUint) -> NodeHandle {
-        Self::create(context, NodeKind::Integer(value & mask512()), Vec::new())
+        Self::create(context, NodeKind::Integer(value), Vec::new())
     }
 
     /// Native metadata string: raw UTF-8 bytes, no quoting or normalization.
@@ -7051,13 +7185,12 @@ fn initialize_transform(
                 node.symbolized = false;
                 node.width = width;
             }
-            if width > 512 {
+            if width > MAX_BITVECTOR_SIZE {
                 return Err("ConcatNode::init(): Size cannot be greater than triton::bitsize::max_supported.".into());
             }
             let mut value_out = value;
             for part in children.iter().skip(1).flatten() {
-                value_out =
-                    ((value_out << part.bitvector_size() as usize) | part.evaluate()) & mask512();
+                value_out = (value_out << part.bitvector_size() as usize) | part.evaluate();
             }
             (width, value_out)
         }
@@ -7070,7 +7203,7 @@ fn initialize_transform(
                 );
             }
             let width = high.wrapping_sub(low).wrapping_add(1);
-            let value_out = if low >= 512 {
+            let value_out = if low >= MAX_BITVECTOR_SIZE {
                 BigUint::zero()
             } else {
                 (value >> low as usize) & mask(width)
@@ -7091,7 +7224,7 @@ fn initialize_transform(
             let extension = low_u32(&required_child(children, 0)?.integer_value()?);
             let width = extension.wrapping_add(size);
             handle.rc().borrow_mut().width = width;
-            if width > 512 {
+            if width > MAX_BITVECTOR_SIZE {
                 let method = if matches!(kind, NodeKind::Sx) {
                     "SxNode"
                 } else {
@@ -7105,7 +7238,7 @@ fn initialize_transform(
                 && size != 0
                 && !(&value >> (size - 1) as usize).is_zero()
             {
-                value | (mask512() ^ mask(size))
+                value | (mask(width) ^ mask(size))
             } else {
                 value
             };
@@ -7449,7 +7582,7 @@ fn initialize_node(handle: &NodeHandle) -> Result<(), String> {
             if width == 0 {
                 return Err("BvNode::init(): Size cannot be equal to zero.".into());
             }
-            if width > 512 {
+            if width > MAX_BITVECTOR_SIZE {
                 return Err(
                     "BvNode::init(): Size cannot be greater than triton::bitsize::max_supported."
                         .into(),

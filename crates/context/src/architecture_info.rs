@@ -7,6 +7,171 @@ use ferriton_architecture_values_core::{
 use ferriton_ast_foundation_core::Instruction;
 
 impl ArmContext {
+    /// Preserve canonical symbolic vector owners when a concrete SVCR write changes their width.
+    pub(super) fn write_register_state(
+        &mut self,
+        register: &Register,
+        value: &num_bigint::BigUint,
+    ) -> Result<(), String> {
+        let changes_mode = self.architecture() == Some(Architecture::Aarch64)
+            && register.get_id().0 == ferriton_aarch64_core::SVCR_REGISTER_ID
+            && self.state.is_some();
+        let mut saved = Vec::new();
+        let mut taints = Vec::new();
+        if changes_mode {
+            let old = self
+                .cpu_mut()?
+                .read_concrete_register_value(register.get_id())?;
+            if (&old & num_bigint::BigUint::from(1u32)) != (value & num_bigint::BigUint::from(1u32))
+            {
+                for (id, expression) in self.symbolic_registers()? {
+                    if (360..392).contains(&id.0) || (1500..1549).contains(&id.0) {
+                        let register = self.register_by_id(id)?;
+                        let tainted = self.is_register_tainted(&register)?;
+                        saved.push((register, expression.root()?, tainted));
+                    }
+                }
+                for (register, _, _) in &saved {
+                    self.concretize_register(register)?;
+                }
+                taints = self.take_scalable_taint(false)?;
+            }
+        }
+        self.cpu_mut()?
+            .write_concrete_register_value(register.get_id(), value)?;
+        for (old, root, tainted) in saved {
+            let register = self.register_by_id(old.get_id())?;
+            let parent = self.parent_register(&register)?;
+            let width = parent.get_bit_size();
+            let root = if root.bitvector_size() > width {
+                super::AstContext::extract(&self.ast, width - 1, 0, &root)?
+            } else {
+                super::AstContext::zx(&self.ast, width - root.bitvector_size(), &root)?
+            };
+            let expression = self.new_expression_with_callbacks(
+                Some(&root),
+                1,
+                "Resize streaming vector state".into(),
+            )?;
+            expression.set_tainted(tainted);
+            self.assign_register_expression(&expression, &parent)?;
+            self.set_register_taint(&parent, tainted)?;
+        }
+        self.restore_scalable_taint(taints)?;
+        Ok(())
+    }
+
+    fn take_scalable_taint(&mut self, rows: bool) -> Result<Vec<(RegisterId, bool)>, String> {
+        let ids = (1500..1549).chain(if rows { 1600..1856 } else { 1600..1600 });
+        let mut taints = Vec::new();
+        for id in ids {
+            if let Ok(register) = self.register_by_id(RegisterId(id)) {
+                taints.push((RegisterId(id), self.is_register_tainted(&register)?));
+                self.set_register_taint(&register, false)?;
+            }
+        }
+        Ok(taints)
+    }
+
+    fn restore_scalable_taint(&mut self, taints: Vec<(RegisterId, bool)>) -> Result<(), String> {
+        for (id, tainted) in taints {
+            if let Ok(register) = self.register_by_id(id) {
+                self.set_register_taint(&register, tainted)?;
+            }
+        }
+        Ok(())
+    }
+
+    /// Return the configured non-streaming SVE vector length in bits.
+    pub fn sve_vector_length(&self) -> Result<u32, String> {
+        match self.cpu()? {
+            super::cpu::Cpu::Aarch64(cpu) => Ok(cpu.sve_vector_length()),
+            _ => Err("SVE requires the AArch64 architecture.".into()),
+        }
+    }
+
+    /// Set VL to a multiple of 128 bits, retaining low concrete and symbolic vector bits.
+    pub fn set_sve_vector_length(&mut self, bits: u32) -> Result<(), String> {
+        self.configure_vector_length(bits, false)
+    }
+
+    /// Return the configured SME streaming vector length in bits.
+    pub fn sme_vector_length(&self) -> Result<u32, String> {
+        match self.cpu()? {
+            super::cpu::Cpu::Aarch64(cpu) => Ok(cpu.sme_vector_length()),
+            _ => Err("SME requires the AArch64 architecture.".into()),
+        }
+    }
+
+    /// Set streaming VL, retaining low vector bits and resizing the ZA row expressions.
+    pub fn set_sme_vector_length(&mut self, bits: u32) -> Result<(), String> {
+        self.configure_vector_length(bits, true)
+    }
+
+    fn configure_vector_length(&mut self, bits: u32, streaming: bool) -> Result<(), String> {
+        if !(128..=2048).contains(&bits) || !bits.is_multiple_of(128) {
+            return Err(
+                "SVE vector length must be a multiple of 128 bits from 128 to 2048.".into(),
+            );
+        }
+        if self.architecture() != Some(Architecture::Aarch64) {
+            return Err("Scalable vector lengths require the AArch64 architecture.".into());
+        }
+        let bindings = self.symbolic_registers()?;
+        let mut saved = Vec::new();
+        for (id, expression) in bindings {
+            if (360..392).contains(&id.0)
+                || (1500..1550).contains(&id.0)
+                || (1600..1856).contains(&id.0)
+            {
+                let register = self.register_by_id(id)?;
+                let tainted = self.state()?.taint.is_register_tainted(&register);
+                saved.push((register, expression.root()?, tainted));
+            }
+        }
+        for (register, _, _) in &saved {
+            self.concretize_register(register)?;
+        }
+        let taints = self.take_scalable_taint(true)?;
+        if let super::cpu::Cpu::Aarch64(cpu) = self.cpu_mut()? {
+            if streaming {
+                cpu.set_sme_vector_length(bits)?;
+            } else {
+                cpu.set_sve_vector_length(bits)?;
+            }
+        }
+        let state = self.state_mut()?;
+        state.taint.configure_register_aliases(&state.cpu);
+        // Rebind aliases after the metadata changes: Q becomes a Z view above VL128.
+        for (old, root, tainted) in saved {
+            // Shrinking SVL discards high ZA rows along with their symbolic and taint cells.
+            if !self.is_register_valid_id(old.get_id()) {
+                continue;
+            }
+            let register = self.register_by_id(old.get_id())?;
+            let parent = self.parent_register(&register)?;
+            let width = parent.get_bit_size();
+            let root = if root.bitvector_size() > width {
+                super::AstContext::extract(&self.ast, width - 1, 0, &root)?
+            } else {
+                super::AstContext::zx(&self.ast, width - root.bitvector_size(), &root)?
+            };
+            let expression = self.new_expression_with_callbacks_bytes(
+                Some(&root),
+                1,
+                b"Resize scalable vector state".to_vec(),
+            )?;
+            expression.set_tainted(tainted);
+            let state = self.state_mut()?;
+            state
+                .symbolic
+                .assign_register_expression(&mut state.cpu, &expression, &parent)?;
+            self.set_register_taint(&parent, tainted)?;
+        }
+        self.restore_scalable_taint(taints)?;
+        Ok(())
+    }
+
     /// Return whether an ARM architecture has been selected.
     pub fn is_architecture_valid(&self) -> bool {
         self.architecture().is_some()
@@ -108,6 +273,26 @@ impl ArmContext {
 }
 
 impl CallbackContext<'_> {
+    /// Return the owner's configured non-streaming vector length in bits.
+    pub fn sve_vector_length(&self) -> Result<u32, String> {
+        self.owner.sve_vector_length()
+    }
+
+    /// Resize the owner's non-streaming vectors while retaining low symbolic bits.
+    pub fn set_sve_vector_length(&mut self, bits: u32) -> Result<(), String> {
+        self.owner.set_sve_vector_length(bits)
+    }
+
+    /// Return the owner's configured streaming vector length in bits.
+    pub fn sme_vector_length(&self) -> Result<u32, String> {
+        self.owner.sme_vector_length()
+    }
+
+    /// Resize the owner's streaming vectors and shared ZA rows.
+    pub fn set_sme_vector_length(&mut self, bits: u32) -> Result<(), String> {
+        self.owner.set_sme_vector_length(bits)
+    }
+
     /// Return whether the callback owner has selected an architecture.
     pub fn is_architecture_valid(&self) -> bool {
         self.owner.is_architecture_valid()

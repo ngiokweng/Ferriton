@@ -10,17 +10,23 @@ impl ArmContext {
         kind: u32,
     ) -> Result<(), String> {
         let name = mnemonic(kind);
-        let pair = matches!(kind, 358 | 359 | 369);
-        let exclusive = matches!(kind, 355..=357 | 369..=372);
+        let pair = matches!(kind, 354 | 358 | 359 | 369);
+        let exclusive = matches!(kind, 354..=357 | 369..=372);
         let first_source = usize::from(exclusive);
         let memory_index = first_source + if pair { 2 } else { 1 };
+        let controls = self.aarch64_vector_memory_controls(live)?;
+        let memory = Self::operand_live(live, memory_index)?;
+        self.aarch64_data_sp_alignment(live, &controls, memory.memory())?;
 
         // STXP resizes before consulting the monitor; STP/STNP resize after both reads.
-        if kind == 369 {
+        if matches!(kind, 354 | 369) {
             let width =
                 Self::operand_live(live, 1)?.bit_size() + Self::operand_live(live, 2)?.bit_size();
             Self::store_pair_width_live(live, memory_index, width)?;
         }
+        let mut memory = Self::operand_live(live, memory_index)?;
+        let logical = self.aarch64_data_address(&controls, memory.memory_mut())?;
+        live.edit(|instruction| instruction.operands_mut()[memory_index] = memory)?;
         let successful = if exclusive {
             let memory = Self::operand_live(live, memory_index)?;
             self.state()?.cpu.is_memory_exclusive(memory.memory())
@@ -67,6 +73,41 @@ impl ArmContext {
         if pair && !exclusive {
             Self::store_pair_width_live(live, memory_index, node.bitvector_size())?;
         }
+        let element_bytes = node.bitvector_size() / if pair { 16 } else { 8 };
+        let mut tag_tainted = false;
+        if successful {
+            let destination = Self::operand_live(live, memory_index)?;
+            let access = if exclusive {
+                data_memory::Access::Exclusive
+            } else if kind <= 353 {
+                data_memory::Access::Ordered
+            } else {
+                data_memory::Access::Ordinary
+            };
+            self.aarch64_data_access_alignment(
+                &controls,
+                destination.memory(),
+                element_bytes,
+                access,
+            )?;
+            tag_tainted =
+                self.aarch64_data_tag_check(&controls, &logical, destination.memory(), true)?;
+        }
+        let node = self.aarch64_data_order(&controls, &node, element_bytes * 8)?;
+        let control_taint = self.aarch64_data_control_taint(&controls, element_bytes) | tag_tainted;
+        if exclusive && successful {
+            let memory = Self::operand_live(live, memory_index)?;
+            if let Err(error) = self.check_aarch64_memory_access(memory.memory(), true) {
+                if error == crate::aarch64_memory_faults::DATA_ABORT_UNWIND {
+                    // The monitor has passed and is consumed before an external
+                    // data abort; the status register is written only on return.
+                    self.state_mut()?
+                        .cpu
+                        .set_memory_exclusive_tag(memory.memory(), false);
+                }
+                return Err(error);
+            }
+        }
         if let Some(status) = status {
             let destination = Self::operand_live(live, 0)?;
             let expression = self.expression_live(
@@ -90,11 +131,13 @@ impl ArmContext {
                 let first = Self::operand_live(live, first_source)?;
                 let second = Self::operand_live(live, first_source + 1)?;
                 let tainted = self.state()?.taint.is_tainted(&first)
-                    | self.state()?.taint.is_tainted(&second);
+                    | self.state()?.taint.is_tainted(&second)
+                    | control_taint;
                 expression.set_tainted(self.state_mut()?.taint.set_taint(&destination, tainted));
             } else {
                 let source = Self::operand_live(live, first_source)?;
-                expression.set_tainted(self.transfer_taint(&destination, &source, false)?);
+                let tainted = self.transfer_taint(&destination, &source, false)? | control_taint;
+                expression.set_tainted(self.state_mut()?.taint.set_taint(&destination, tainted));
             }
         }
         if exclusive {
@@ -103,7 +146,7 @@ impl ArmContext {
                 .cpu
                 .set_memory_exclusive_tag(memory.memory(), false);
         } else if matches!(kind, 359..=362) {
-            self.memory_writeback_live(live, memory_index, memory_index + 1, name)?;
+            self.memory_writeback_live(live, memory_index, memory_index + 1, name, Some(&logical))?;
         }
         Ok(())
     }

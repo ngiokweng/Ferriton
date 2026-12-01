@@ -9,7 +9,24 @@ mod store;
 
 /// Return whether `kind` has a native non-structure memory handler.
 pub(super) fn supports(kind: u32) -> bool {
-    matches!(kind, 159..=170 | 172..=199 | 348..=353 | 355..=372)
+    matches!(canonical(kind), 159..=199 | 348..=372)
+}
+
+fn canonical(kind: u32) -> u32 {
+    let name = kind
+        .checked_sub(0x10000)
+        .and_then(ferriton_aarch64_core::aarch64_instruction_by_capstone_id)
+        .map(|i| i.mnemonic);
+    match name {
+        // Limited ordering has the same values in the context's sequential memory model.
+        Some("ldlar") => 161,
+        Some("ldlarb") => 159,
+        Some("ldlarh") => 160,
+        Some("stllr") => 350,
+        Some("stllrb") => 348,
+        Some("stllrh") => 349,
+        _ => kind,
+    }
 }
 
 fn mnemonic(kind: u32) -> &'static str {
@@ -26,6 +43,7 @@ fn mnemonic(kind: u32) -> &'static str {
         168 => "LDAPURSB",
         169 => "LDAPURSH",
         170 => "LDAPURSW",
+        171 => "LDAXP",
         172 => "LDAXRB",
         173 => "LDAXRH",
         174 => "LDAXR",
@@ -60,6 +78,7 @@ fn mnemonic(kind: u32) -> &'static str {
         351 => "STLURB",
         352 => "STLURH",
         353 => "STLUR",
+        354 => "STLXP",
         355 => "STLXRB",
         356 => "STLXRH",
         357 => "STLXR",
@@ -89,6 +108,7 @@ impl ArmContext {
         live: &mut LiveInstruction<'_>,
         kind: u32,
     ) -> Result<(), String> {
+        let kind = canonical(kind);
         let valid = live.edit(|i| {
             let ops = i.operands();
             let reg = |n: usize| {
@@ -111,8 +131,8 @@ impl ArmContext {
                         && r.properties().get_vector_index() == -1
                 })
             };
-            let pair = matches!(kind, 175..=177 | 196 | 358 | 359 | 369);
-            let exclusive = matches!(kind, 355..=357 | 369..=372);
+            let pair = matches!(kind, 171 | 175..=177 | 196 | 354 | 358 | 359 | 369);
+            let exclusive = matches!(kind, 354..=357 | 369..=372);
             let first = usize::from(exclusive);
             let memory = first + if pair { 2 } else { 1 };
             if !reg(first)
@@ -148,6 +168,7 @@ impl ArmContext {
         live: &mut LiveInstruction<'_>,
         kind: u32,
     ) -> Result<(), String> {
+        let kind = canonical(kind);
         if kind < 348 {
             self.memory_load_live(live, kind)
         } else {
@@ -162,6 +183,7 @@ impl ArmContext {
         memory_index: usize,
         post_index: usize,
         name: &str,
+        logical: Option<&NodeHandle>,
     ) -> Result<(), String> {
         let memory = Self::operand_live(live, memory_index)?;
         let base = memory.memory().base().clone();
@@ -181,7 +203,7 @@ impl ArmContext {
                 &AstContext::sx(&self.ast, extra, &immediate_node)?,
             )?)
         } else if live.edit(|i| i.is_write_back())? {
-            memory.memory().lea()
+            logical.cloned().or_else(|| memory.memory().lea())
         } else {
             None
         };

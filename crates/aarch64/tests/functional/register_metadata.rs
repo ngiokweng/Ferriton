@@ -29,7 +29,7 @@ fn snapshot(register: &Register) -> Value {
 fn invalid_constructor_bypass_is_distinct_from_direct_and_foreign_lookup() {
     let a64 = Aarch64Cpu::new();
     let arm = Arm32Cpu::new();
-    for id in [RegisterId::INVALID, RegisterId(1285), RegisterId(u32::MAX)] {
+    for id in [RegisterId::INVALID, RegisterId(1289), RegisterId(u32::MAX)] {
         assert_eq!(
             a64.get_register(id).unwrap_err(),
             "AArch64Cpu::getRegister(): Invalid register for this architecture."

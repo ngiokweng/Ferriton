@@ -31,8 +31,8 @@ impl BitsVector {
     }
     pub fn get_max_value(&self) -> BigUint {
         let width = self.get_vector_size();
-        // The native unsigned shift count wraps when width > 512, yielding zero.
-        if width == 0 || width > 512 {
+        // Malformed wrapping ranges retain zero masks; valid ranges also cover SME ZA.
+        if width == 0 || width > 524288 {
             BigUint::from(0u32)
         } else {
             (BigUint::from(1u32) << width) - 1u32
@@ -40,7 +40,7 @@ impl BitsVector {
     }
     pub fn set_high(&mut self, value: u32) -> Result<(), String> {
         self.high = value;
-        if value >= 512 {
+        if value >= 524288 {
             return Err("BitsVector::setHigh(): The highest bit cannot be greater than triton::bitsize::max_supported.".into());
         }
         Ok(())
@@ -57,7 +57,7 @@ impl BitsVector {
     pub fn set_bits(&mut self, high: u32, low: u32) -> Result<(), String> {
         self.high = high;
         self.low = low;
-        if high >= 512 {
+        if high >= 524288 {
             return Err("BitsVector::setBits(): The highest bit cannot be greater than triton::bitsize::max_supported.".into());
         }
         if low > high {
@@ -81,12 +81,18 @@ impl RegisterId {
     pub const INVALID: Self = Self(0);
 }
 
-/// Number of entries in Triton's global `register_e` table at the pinned source revision.
-pub const REGISTER_ID_COUNT: usize = 1436;
+/// Number of global register identities, including configurable AArch64 vector state.
+pub const REGISTER_ID_COUNT: usize = 1931;
 
 /// The native CpuInterface constructor requests metadata through this interface.
 pub trait RegisterSource {
     fn get_register(&self, id: RegisterId) -> Result<Register, String>;
+
+    /// Describe a composite view as complete canonical registers and their low bit offsets.
+    /// An empty list selects ordinary parent projection; gaps in a composite view read as zero.
+    fn register_fragments(&self, _id: RegisterId) -> Vec<(RegisterId, u32)> {
+        Vec::new()
+    }
 }
 
 /// Graph-free memory operand produced by the existing ARM instruction converters.
@@ -142,6 +148,12 @@ pub enum InstructionUpdate {
 /// architecture callbacks.
 pub trait RegisterState: RegisterSource {
     fn register_count(&self) -> usize;
+
+    /// Snapshot a composite view without callbacks when building a symbolic owner for that view.
+    /// CPUs exposing register fragments must supply this value; ordinary CPUs may return `None`.
+    fn composite_register_value(&self, _id: RegisterId) -> Option<BigUint> {
+        None
+    }
     fn read_concrete_register_value(&mut self, id: RegisterId) -> Result<BigUint, String>;
     fn write_concrete_register_value(
         &mut self,

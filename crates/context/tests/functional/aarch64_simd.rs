@@ -124,7 +124,7 @@ fn all_structure_arrangements_match_an_independent_byte_demultiplexer() {
 }
 
 #[test]
-fn replicate_reads_each_lane_before_publishing_and_retains_each_load_effect() {
+fn replicate_reads_each_element_once_before_publishing_vector_results() {
     let mut ctx = context();
     let reads = Rc::new(RefCell::new(Vec::new()));
     let observed = reads.clone();
@@ -134,9 +134,9 @@ fn replicate_reads_each_lane_before_publishing_and_retains_each_load_effect() {
     });
     let instruction = inst(0x4d40e160);
     ctx.processing(&instruction).unwrap();
-    assert_eq!(*reads.borrow(), [0x1000, 0x1001, 0x1002].repeat(16));
-    assert_eq!(instruction.borrow().loads().len(), 48);
-    assert_eq!(instruction.borrow().reads().len(), 0);
+    assert_eq!(*reads.borrow(), [0x1000, 0x1001, 0x1002]);
+    assert_eq!(instruction.borrow().loads().len(), 3);
+    assert_eq!(instruction.borrow().reads().len(), 2);
 }
 
 #[test]
@@ -409,15 +409,14 @@ fn invalid_prepared_narrowing_returns_native_fault_without_pc_publication() {
 }
 
 #[test]
-fn native_invalid_structure_lane_and_movi_forms_keep_their_errors() {
-    for (word, message) in [
-        (0x0d402160, "ld3_s(): Invalid VAS encoding."),
-        (0x2f05e542, "movi_s(): Invalid VAS encoding."),
-        (0x4e201822, "rev16_s(): Invalid operand size."),
-    ] {
-        let mut ctx = context();
-        assert!(ctx.processing(&inst(word)).unwrap_err().contains(message));
-    }
+fn scalar_bitmap_movi_clears_the_upper_vector_half() {
+    let mut ctx = context();
+    write(&mut ctx, "v2", u128::MAX);
+    assert_eq!(
+        ctx.processing(&inst(0x2f05e542)).unwrap(),
+        ExecutionFault::NoFault
+    );
+    assert_eq!(value(&mut ctx, "v2"), 0xff00ff00ff00ff00);
 }
 
 #[test]

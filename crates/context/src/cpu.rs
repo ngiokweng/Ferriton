@@ -184,12 +184,18 @@ impl Cpu {
 }
 
 impl RegisterSource for Cpu {
+    fn register_fragments(&self, id: RegisterId) -> Vec<(RegisterId, u32)> {
+        with_cpu!(self, |cpu| cpu.register_fragments(id))
+    }
     fn get_register(&self, id: RegisterId) -> Result<Register, String> {
         with_cpu!(self, |cpu| cpu.get_register(id))
     }
 }
 
 impl RegisterState for Cpu {
+    fn composite_register_value(&self, id: RegisterId) -> Option<BigUint> {
+        with_cpu!(self, |cpu| cpu.composite_register_value(id))
+    }
     fn register_count(&self) -> usize {
         with_cpu!(self, |cpu| cpu.register_count())
     }

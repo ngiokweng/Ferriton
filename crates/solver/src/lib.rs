@@ -48,7 +48,7 @@ pub enum SolverStatus {
     Unknown = 4,
 }
 
-/// A model's fixed 512-bit value and shared, independently mutable variable metadata.
+/// A model value and shared, independently mutable variable metadata.
 #[derive(Clone, Default)]
 pub struct SolverModel {
     variable: Option<VariableHandle>,
@@ -56,11 +56,12 @@ pub struct SolverModel {
 }
 
 impl SolverModel {
-    /// Retain `variable` and truncate `value` to the native unsigned 512-bit domain.
+    /// Retain `variable`, preserving scalable values and the legacy 512-bit minimum domain.
     pub fn new(variable: VariableHandle, value: BigUint) -> Self {
+        let width = variable.borrow().get_size().max(512);
         Self {
             variable: Some(variable),
-            value: value & ((BigUint::from(1u8) << 512usize) - 1u8),
+            value: value & ((BigUint::from(1u8) << width) - 1u8),
         }
     }
 

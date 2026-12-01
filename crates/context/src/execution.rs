@@ -24,6 +24,8 @@ mod comparison;
 #[path = "execution_fields.rs"]
 mod fields;
 
+#[path = "execution_aarch64_data_memory.rs"]
+mod data_memory;
 #[path = "execution_memory.rs"]
 mod memory;
 
@@ -32,6 +34,66 @@ mod system;
 
 #[path = "execution_simd.rs"]
 mod simd;
+
+#[path = "execution_simd_data.rs"]
+mod simd_data;
+
+#[path = "execution_simd_memory.rs"]
+mod simd_memory;
+
+#[path = "execution_simd_integer.rs"]
+mod simd_integer;
+
+#[path = "execution_simd_saturating.rs"]
+mod simd_saturating;
+
+#[path = "execution_simd_shift.rs"]
+mod simd_shift;
+
+#[path = "execution_aarch64_crypto.rs"]
+mod crypto;
+
+#[path = "execution_aarch64_crypto_ext.rs"]
+mod crypto_ext;
+
+#[path = "execution_aarch64_atomic.rs"]
+mod atomic;
+
+#[path = "execution_simd_bits.rs"]
+mod simd_bits;
+
+#[path = "execution_simd_immediate.rs"]
+mod simd_immediate;
+
+#[path = "execution_aarch64_fp_arithmetic.rs"]
+mod fp_arithmetic;
+
+#[path = "execution_aarch64_fp.rs"]
+mod fp;
+
+#[path = "execution_aarch64_sve.rs"]
+mod sve;
+
+#[path = "execution_aarch64_sme.rs"]
+mod sme;
+
+#[path = "execution_aarch64_flags.rs"]
+mod flags;
+
+#[path = "execution_aarch64_dot.rs"]
+mod dot;
+
+#[path = "execution_aarch64_complex.rs"]
+mod complex;
+
+#[path = "execution_aarch64_fp_long.rs"]
+mod fp_long;
+#[path = "execution_aarch64_ls64.rs"]
+mod ls64;
+#[path = "execution_aarch64_mops.rs"]
+mod mops;
+#[path = "execution_aarch64_vector_memory.rs"]
+mod vector_memory;
 
 /// Native faults for the currently supported execution domain.
 pub type ExecutionFault = NopFault;
@@ -114,6 +176,12 @@ impl ArmContext {
             42
         };
         let vector = arch == Architecture::Aarch64 && simd::handles(live, kind)?;
+        let structure = arch == Architecture::Aarch64 && simd_memory::handles(live, kind)?;
+        let vector_bits = arch == Architecture::Aarch64 && simd_bits::handles(live, kind)?;
+        let vector_immediate =
+            arch == Architecture::Aarch64 && simd_immediate::handles(live, kind)?;
+        let vector_sve = arch == Architecture::Aarch64 && sve::handles(live, kind)?;
+        let vector_sme = arch == Architecture::Aarch64 && sme::handles(live, kind)?;
         // Capstone decodes UDF, while native ARM dispatch reports FAULT_UD after common IR.
         let undefined_arm = arch == Architecture::Arm32 && kind == 232;
         if arch == Architecture::Arm32 && !arm32::supports(kind) {
@@ -129,6 +197,25 @@ impl ArmContext {
         if kind != 0 && kind != nop && !undefined_arm {
             if arch != Architecture::Aarch64
                 || !(vector
+                    || vector_sve
+                    || vector_sme
+                    || structure
+                    || vector_bits
+                    || vector_immediate
+                    || fp::supports(kind)
+                    || flags::supports(kind)
+                    || dot::name(kind).is_some()
+                    || complex::name(kind).is_some()
+                    || fp_long::name(kind).is_some()
+                    || simd_data::supports(kind)
+                    || simd_integer::supports(kind)
+                    || simd_saturating::supports(kind)
+                    || simd_shift::supports(kind)
+                    || crypto::supports(kind)
+                    || crypto_ext::supports(kind)
+                    || atomic::supports(kind)
+                    || ls64::supports(kind)
+                    || mops::supports(kind)
                     || bitops::supports(kind)
                     || arithmetic::supports(kind)
                     || select::supports(kind)
@@ -163,7 +250,45 @@ impl ArmContext {
             {
                 return self.undefined_execution_live(live);
             }
-            if vector {
+            if vector_sme {
+                self.validate_aarch64_sme_operands(live, kind)?;
+            } else if vector_sve {
+                self.validate_aarch64_sve_operands(live, kind)?;
+            } else if flags::supports(kind) {
+                self.validate_aarch64_flags_operands(live, kind)?;
+            } else if fp_long::name(kind).is_some() {
+                self.validate_aarch64_fp_long_operands(live, kind)?;
+            } else if complex::name(kind).is_some() {
+                self.validate_aarch64_complex_operands(live, kind)?;
+            } else if dot::name(kind).is_some() {
+                self.validate_aarch64_dot_operands(live, kind)?;
+            } else if fp::supports(kind) {
+                self.validate_aarch64_fp_operands(live, kind)?;
+            } else if vector_immediate {
+                self.validate_simd_immediate_operands(live)?;
+            } else if vector_bits {
+                self.validate_simd_bits_operands(live, kind)?;
+            } else if structure {
+                self.validate_structure_memory_operands(live, kind)?;
+            } else if simd_data::supports(kind) {
+                self.validate_simd_data_operands(live, kind)?;
+            } else if simd_integer::supports(kind) {
+                self.validate_simd_integer_operands(live, kind)?;
+            } else if simd_saturating::supports(kind) {
+                self.validate_simd_saturating_operands(live, kind)?;
+            } else if simd_shift::supports(kind) {
+                self.validate_simd_shift_operands(live, kind)?;
+            } else if crypto_ext::supports(kind) {
+                self.validate_aarch64_crypto_ext_operands(live, kind)?;
+            } else if crypto::supports(kind) {
+                self.validate_aarch64_crypto_operands(live, kind)?;
+            } else if atomic::supports(kind) {
+                self.validate_aarch64_atomic_operands(live, kind)?;
+            } else if ls64::supports(kind) {
+                self.validate_aarch64_ls64_operands(live, kind)?;
+            } else if mops::supports(kind) {
+                self.validate_aarch64_mops_operands(live)?;
+            } else if vector {
                 self.validate_simd_operands(live, kind)?;
             } else if bitops::supports(kind) {
                 self.validate_bitops_operands(live, kind)?;
@@ -183,36 +308,105 @@ impl ArmContext {
                 self.validate_integer_operands(live, kind)?;
             }
         }
-        self.pre_execution_ir(live)?;
+        if vector_sve || vector_sme {
+            // Predicated vector addresses are constructed per active lane by SVE.
+            self.pre_ir_init_live(live)?;
+        } else {
+            self.pre_execution_ir(live)?;
+        }
         // The native ISA owns this latch; a nested callback execution can replace it.
         // Pre-IR callbacks run before the outer instruction resets the latch.
         self.state_mut()?.aarch64_fault = ExecutionFault::NoFault;
+        self.state_mut()?.aarch64_data_abort = None;
         if kind == 0 || undefined_arm {
             self.state_mut()?.aarch64_fault = ExecutionFault::UndefinedInstruction;
             self.post_execution_ir(live)?;
             return Ok(ExecutionFault::UndefinedInstruction);
         }
+        if kind == nop {
+            self.execution_pc(live)?;
+            self.post_execution_ir(live)?;
+            return Ok(ExecutionFault::NoFault);
+        }
         let mut advance = true;
-        if vector {
-            advance = self.simd_live(live, kind)?;
-        } else if kind != nop {
-            match kind {
-                kind if bitops::supports(kind) => self.bitops_live(live, kind)?,
-                kind if arithmetic::supports(kind) => self.extended_arithmetic_live(live, kind)?,
-                kind if select::supports(kind) => self.select_live(live, kind)?,
-                kind if comparison::supports(kind) => self.comparison_live(live, kind)?,
-                kind if fields::supports(kind) => self.fields_live(live, kind)?,
-                kind if memory::supports(kind) => self.memory_live(live, kind)?,
-                kind if system::supports(kind) => self.system_live(live, kind)?,
-                6 | 375 | 471 | 482 | 214 | 490 => self.arithmetic_live(live, kind)?,
-                16 | 21 | 22 | 27 | 34 | 35 | 241 | 381 | 383 => {
-                    self.controlflow_live(live, kind)?;
+        let executed = (|| -> Result<(), String> {
+            if vector_sme {
+                self.aarch64_sme_live(live, kind)?;
+            } else if vector_sve {
+                self.aarch64_sve_live(live, kind)?;
+            } else if flags::supports(kind) {
+                self.aarch64_flags_live(live, kind)?;
+            } else if fp_long::name(kind).is_some() {
+                self.aarch64_fp_long_live(live, kind)?;
+            } else if complex::name(kind).is_some() {
+                self.aarch64_complex_live(live, kind)?;
+            } else if dot::name(kind).is_some() {
+                self.aarch64_dot_live(live, kind)?;
+            } else if fp::supports(kind) {
+                self.aarch64_fp_live(live, kind)?;
+            } else if vector_immediate {
+                self.simd_immediate_live(live, kind)?;
+            } else if vector_bits {
+                self.simd_bits_live(live, kind)?;
+            } else if structure {
+                self.structure_memory_live(live, kind)?;
+            } else if simd_data::supports(kind) {
+                self.simd_data_live(live, kind)?;
+            } else if simd_integer::supports(kind) {
+                self.simd_integer_live(live, kind)?;
+            } else if simd_saturating::supports(kind) {
+                self.simd_saturating_live(live, kind)?;
+            } else if simd_shift::supports(kind) {
+                self.simd_shift_live(live, kind)?;
+            } else if crypto_ext::supports(kind) {
+                self.aarch64_crypto_ext_live(live, kind)?;
+            } else if crypto::supports(kind) {
+                self.aarch64_crypto_live(live, kind)?;
+            } else if atomic::supports(kind) {
+                self.aarch64_atomic_live(live, kind)?;
+            } else if ls64::supports(kind) {
+                self.aarch64_ls64_live(live, kind)?;
+            } else if mops::supports(kind) {
+                self.aarch64_mops_live(live, kind)?;
+            } else if vector {
+                advance = self.simd_live(live, kind)?;
+            } else if kind != nop {
+                match kind {
+                    kind if bitops::supports(kind) => self.bitops_live(live, kind)?,
+                    kind if arithmetic::supports(kind) => {
+                        self.extended_arithmetic_live(live, kind)?
+                    }
+                    kind if select::supports(kind) => self.select_live(live, kind)?,
+                    kind if comparison::supports(kind) => self.comparison_live(live, kind)?,
+                    kind if fields::supports(kind) => self.fields_live(live, kind)?,
+                    kind if memory::supports(kind) => self.memory_live(live, kind)?,
+                    kind if system::supports(kind) => self.system_live(live, kind)?,
+                    6 | 375 | 471 | 482 | 214 | 490 => self.arithmetic_live(live, kind)?,
+                    16 | 21 | 22 | 27 | 34 | 35 | 241 | 381 | 383 => {
+                        self.controlflow_live(live, kind)?;
+                    }
+                    473 => self.test_live(live)?,
+                    _ => self.move_live(live, kind)?,
                 }
-                473 => self.test_live(live)?,
-                _ => self.move_live(live, kind)?,
             }
+            Ok(())
+        })();
+        if let Err(error) = executed {
+            if error != crate::aarch64_memory_faults::DATA_ABORT_UNWIND
+                && error != crate::aarch64_memory_faults::ALIGNMENT_FAULT_UNWIND
+            {
+                return Err(error);
+            }
+            advance = false;
         }
         if advance
+            && !matches!(
+                self.state()?.aarch64_fault,
+                ExecutionFault::AlignmentFault
+                    | ExecutionFault::MopsException
+                    | ExecutionFault::UndefinedInstruction
+                    | ExecutionFault::DataAbort
+            )
             && !matches!(kind, 16 | 21 | 22 | 27 | 34 | 35 | 241 | 381 | 383)
             && !system::branches(kind)
         {
@@ -419,7 +613,44 @@ impl ArmContext {
         live: &mut LiveInstruction<'_>,
         operand: &mut OperandWrapper,
     ) -> Result<NodeHandle, String> {
+        if operand.kind() == OperandType::Memory {
+            let origin = self.prepare_memory_ast(operand.memory_mut())?;
+            self.check_aarch64_memory_access(operand.memory(), false)?;
+            return self.input_prepared_memory_live(live, operand.memory(), origin);
+        }
         let node = self.operand_ast(operand)?;
+        self.record_input_live(live, operand, node)
+    }
+
+    fn input_synthetic_memory_live(
+        &mut self,
+        live: &mut LiveInstruction<'_>,
+        memory: &mut MemoryAccess,
+    ) -> Result<NodeHandle, String> {
+        let origin = self.prepare_instruction_memory_ast(memory)?;
+        self.check_aarch64_memory_access(memory, false)?;
+        self.input_prepared_memory_live(live, memory, origin)
+    }
+
+    // Preparing the operand runs callbacks exactly once before the fault test.
+    // First/non-faulting loads can then suppress a hardware response without
+    // suppressing an API error or reading bytes from the inaccessible location.
+    fn input_prepared_memory_live(
+        &mut self,
+        live: &mut LiveInstruction<'_>,
+        memory: &MemoryAccess,
+        origin: (u64, u32),
+    ) -> Result<NodeHandle, String> {
+        let node = self.prepared_memory_ast(memory, origin)?;
+        self.record_input_live(live, &OperandWrapper::from_memory(memory), node)
+    }
+
+    fn record_input_live(
+        &mut self,
+        live: &mut LiveInstruction<'_>,
+        operand: &OperandWrapper,
+        node: NodeHandle,
+    ) -> Result<NodeHandle, String> {
         match operand.kind() {
             OperandType::Register => {
                 live.edit(|i| i.reads_mut().insert(operand.register(), Some(&node)))?

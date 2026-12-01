@@ -73,3 +73,32 @@ fn signed_modulo_retains_512_bit_values_when_folded_or_updated() -> Result<(), S
     }
     Ok(())
 }
+
+#[test]
+fn scalable_values_keep_high_bits_through_arithmetic_extraction_and_updates() -> Result<(), String>
+{
+    for folded in [false, true] {
+        let modes = AstContext::default_modes();
+        modes.borrow_mut().set_mode(Mode::ConstantFolding, folded);
+        let ast = AstContext::shared(modes.clone());
+        let mut registry = SymbolicRegistry::new(modes, ast.clone());
+        let variable = registry.new_variable(VariableKind::Undefined, 0, 2048, "z".into())?;
+        let input = AstContext::variable(&ast, variable.clone())?;
+        let high = (BigUint::from(1u8) << 2047usize) | (BigUint::from(1u8) << 1023usize);
+        registry.set_concrete_variable_value(&variable, high.clone())?;
+        let shift = AstContext::bitvector(&ast, 1024u32.into(), 2048)?;
+        let right = AstContext::binary(&ast, BinaryOp::Lshr, &input, &shift)?;
+        assert_eq!(right.evaluate(), BigUint::from(1u8) << 1023usize);
+        let upper = AstContext::extract(&ast, 2047, 1024, &input)?;
+        let lower = AstContext::extract(&ast, 1023, 0, &input)?;
+        assert_eq!(AstContext::concat(&ast, &upper, &lower)?.evaluate(), high);
+        let sign = AstContext::extract(&ast, 2047, 2047, &input)?;
+        let extended = AstContext::sx(&ast, 2047, &sign)?;
+        assert_eq!(extended.evaluate(), (BigUint::from(1u8) << 2048usize) - 1u8);
+        registry.set_concrete_variable_value(&variable, BigUint::from(1u8) << 1536usize)?;
+        assert_eq!(right.evaluate(), BigUint::from(1u8) << 512usize);
+        assert_eq!(upper.evaluate(), BigUint::from(1u8) << 512usize);
+        assert_eq!(extended.evaluate(), 0u8.into());
+    }
+    Ok(())
+}

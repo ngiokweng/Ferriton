@@ -999,6 +999,11 @@ pub const REGISTER_ROWS: &[(u32, &str, u32, u32, bool, bool)] = &[
 (1282, "zcr_el12", 1282, 64, true, true),
 (1283, "zcr_el2", 1283, 64, true, true),
 (1284, "zcr_el3", 1284, 64, true, true),
+// Preserve native identities while adding the MTE tag exclusion control.
+(1285, "gcr_el1", 1285, 64, true, true),
+(1286, "rgsr_el1", 1286, 64, true, true),
+(1287, "gmid_el1", 1287, 64, true, true),
+(1288, "accdata_el1", 1288, 64, true, true),
 ];
 #[rustfmt::skip]
 pub fn instruction_id(value: u32) -> u32 { match Arm64Insn::from(value) {
@@ -1500,7 +1505,7 @@ pub fn instruction_id(value: u32) -> u32 { match Arm64Insn::from(value) {
  Arm64Insn::ARM64_INS_TLBI => 489,
  Arm64Insn::ARM64_INS_NEGS => 490,
  Arm64Insn::ARM64_INS_NGCS => 491,
-_ => 0, } }
+_ => crate::aarch64_instruction_by_capstone_id(value).map_or(0, |entry| entry.id), } }
 #[rustfmt::skip]
 pub fn capstone_register_id(value: u32) -> u32 { match value {
  x if x == Arm64Reg::ARM64_REG_X0 => 288,
@@ -2494,6 +2499,10 @@ pub fn capstone_register_id(value: u32) -> u32 { match value {
  x if x == Arm64Sysreg::ARM64_SYSREG_ZCR_EL12 as u32 => 1282,
  x if x == Arm64Sysreg::ARM64_SYSREG_ZCR_EL2 as u32 => 1283,
  x if x == Arm64Sysreg::ARM64_SYSREG_ZCR_EL3 as u32 => 1284,
+ x if x == Arm64Sysreg::ARM64_SYSREG_GCR_EL1 as u32 => 1285,
+ x if x == Arm64Sysreg::ARM64_SYSREG_RGSR_EL1 as u32 => 1286,
+ x if x == Arm64Sysreg::ARM64_SYSREG_GMID_EL1 as u32 => 1287,
+ x if x == Arm64Sysreg::ARM64_SYSREG_ACCDATA_EL1 as u32 => 1288,
 _ => 0, } }
 #[rustfmt::skip]
 pub fn instruction_name_id(value: &str) -> u32 { match value {
@@ -2990,4 +2999,4 @@ pub fn instruction_name_id(value: &str) -> u32 { match value {
 "NEGS" => 490,
 "NGCS" => 491,
 "LAST_ITEM" => 492,
-_ => 0, } }
+_ => crate::aarch64_instruction_by_name(value).map_or(0, |entry| entry.id), } }

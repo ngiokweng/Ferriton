@@ -306,7 +306,7 @@ fn pair_store_failure_retains_symbolic_bytes_without_physical_write_or_writeback
 }
 
 #[test]
-fn signed_literal_word_load_reads_eight_bytes_and_inherits_discarded_byte_taint() {
+fn signed_literal_word_load_reads_only_four_bytes_and_excludes_adjacent_taint() {
     let mut ctx = context();
     ctx.write_memory_area(0x5000, &[0x81, 0, 0, 0x80, 1, 2, 3, 4], false)
         .unwrap();
@@ -321,11 +321,11 @@ fn signed_literal_word_load_reads_eight_bytes_and_inherits_discarded_byte_taint(
     let current = instruction(0x98008002);
     ctx.processing(&current).unwrap();
     assert_eq!(value(&mut ctx, "x2"), 0xffffffff80000081);
-    assert!(tainted(&ctx, "x2"));
-    assert_eq!(*reads.borrow(), [(0x5000, 8)]);
+    assert!(!tainted(&ctx, "x2"));
+    assert_eq!(*reads.borrow(), [(0x5000, 4)]);
     let current = current.borrow();
     assert_eq!(current.operands()[1].kind(), OperandType::Memory);
-    assert_eq!(current.operands()[1].memory().size(), 8);
+    assert_eq!(current.operands()[1].memory().size(), 4);
     assert_eq!(current.loads().len(), 1);
 }
 

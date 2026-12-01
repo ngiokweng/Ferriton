@@ -55,6 +55,11 @@ pub enum NopFault {
     NoFault = 0,
     Breakpoint = 2,
     UndefinedInstruction = 3,
+    /// An executed access violated an architectural alignment requirement.
+    AlignmentFault = 4,
+    MopsException = 5,
+    /// An instruction's data access received a synchronous abort response.
+    DataAbort = 6,
 }
 
 const NOP_BORROW: &str = "Instruction is already borrowed during NOP semantics.";
@@ -124,6 +129,7 @@ struct Callbacks {
     memory_write: Entries<MemoryWrite>,
     register_write: Entries<RegisterWrite>,
     symbolic_simplification: Entries<SymbolicSimplification>,
+    aarch64_ls64: Option<Rc<aarch64_ls64::Device>>,
 }
 
 impl Callbacks {
@@ -133,6 +139,7 @@ impl Callbacks {
             || !self.memory_write.is_empty()
             || !self.register_write.is_empty()
             || !self.symbolic_simplification.is_empty()
+            || self.aarch64_ls64.is_some()
     }
 }
 
@@ -213,6 +220,11 @@ fn apply_instruction_update(
     Ok(())
 }
 
+mod aarch64_ls64;
+pub use aarch64_ls64::{Aarch64Ls64Request, Aarch64Ls64Response};
+mod aarch64_memory_faults;
+pub use aarch64_memory_faults::{Aarch64DataAbort, Aarch64MemoryFaultAccess};
+mod aarch64_tags;
 mod engine_lifecycle;
 
 struct Configured {
@@ -222,6 +234,8 @@ struct Configured {
     solver: SolverEngine,
     dot: RefCell<ferriton_ast_foundation_core::DotLifter>,
     aarch64_fault: NopFault,
+    aarch64_tags: aarch64_tags::TagMemory,
+    aarch64_data_abort: Option<Aarch64DataAbort>,
 }
 
 /// Owns the active CPU and the symbolic, taint, mode and callback state.
@@ -235,6 +249,8 @@ pub struct ArmContext {
     suppressed: [bool; 4],
     concrete_callback_owner: Option<Rc<RefCell<ArmContext>>>,
     active_register_reads: Vec<Option<Cpu>>,
+    aarch64_memory_faults: Vec<aarch64_memory_faults::FaultRange>,
+    aarch64_ls64_active: bool,
 }
 
 impl Default for ArmContext {
@@ -306,6 +322,7 @@ impl ArmContext {
         self.pre_execution_ir(&mut live)?;
         if arch == Architecture::Aarch64 {
             self.state_mut()?.aarch64_fault = NopFault::NoFault;
+            self.state_mut()?.aarch64_data_abort = None;
         }
         let fault = if kind == 0 {
             if arch == Architecture::Aarch64 {
@@ -519,6 +536,8 @@ impl ArmContext {
             suppressed: [false; 4],
             concrete_callback_owner: None,
             active_register_reads: Vec::new(),
+            aarch64_memory_faults: Vec::new(),
+            aarch64_ls64_active: false,
         }
     }
 
@@ -527,6 +546,7 @@ impl ArmContext {
     }
 
     pub fn set_architecture(&mut self, arch: Architecture) {
+        self.aarch64_memory_faults.clear();
         self.replace_engines(Cpu::new(arch));
         self.concrete_callback_owner = None;
     }
@@ -557,6 +577,7 @@ impl ArmContext {
                 self.install_engines(cpu);
             }
             self.clear_callbacks();
+            self.aarch64_memory_faults.clear();
             self.modes.borrow_mut().clear_modes();
         }
     }
@@ -582,7 +603,8 @@ impl ArmContext {
 
     fn install_engines(&mut self, cpu: Cpu) {
         let symbolic = SymbolicRegistry::new(self.modes.clone(), self.ast.clone());
-        let taint = TaintEngine::new(&symbolic);
+        let mut taint = TaintEngine::new(&symbolic);
+        taint.configure_register_aliases(&cpu);
         self.state = Some(Configured {
             cpu,
             symbolic,
@@ -590,6 +612,8 @@ impl ArmContext {
             solver: SolverEngine::new(),
             dot: RefCell::new(ferriton_ast_foundation_core::DotLifter::new()),
             aarch64_fault: NopFault::NoFault,
+            aarch64_tags: aarch64_tags::TagMemory::default(),
+            aarch64_data_abort: None,
         });
     }
 
@@ -943,8 +967,7 @@ impl ArmContext {
             |c| &c.register_write,
             |hook, owner| hook(owner, register, value),
         )?;
-        self.cpu_mut()?
-            .write_concrete_register_value(register.get_id(), value)?;
+        self.write_register_state(register, value)?;
         self.concretize_register(register)
     }
 
@@ -973,14 +996,23 @@ impl ArmContext {
         memory: &mut MemoryAccess,
         callbacks: bool,
     ) -> Result<(), String> {
+        self.dispatch_memory_read_with_lea_policy(memory, callbacks, false)
+    }
+
+    fn dispatch_memory_read_with_lea_policy(
+        &mut self,
+        memory: &mut MemoryAccess,
+        callbacks: bool,
+        preserve_synthetic: bool,
+    ) -> Result<(), String> {
         if callbacks && let Some(owner) = self.concrete_callback_owner.clone() {
             // The copied CPU retains the donor's callbacks, including donor LEA refresh.
             return owner
                 .try_borrow_mut()
                 .map_err(|_| "Concrete callback owner is already borrowed.")?
-                .dispatch_memory_read_local(memory, callbacks);
+                .dispatch_memory_read_local_with_lea_policy(memory, callbacks, preserve_synthetic);
         }
-        self.dispatch_memory_read_local(memory, callbacks)
+        self.dispatch_memory_read_local_with_lea_policy(memory, callbacks, preserve_synthetic)
     }
 
     fn dispatch_memory_read_local(
@@ -988,15 +1020,39 @@ impl ArmContext {
         memory: &mut MemoryAccess,
         callbacks: bool,
     ) -> Result<(), String> {
+        self.dispatch_memory_read_local_with_lea_policy(memory, callbacks, false)
+    }
+
+    fn dispatch_memory_read_local_with_lea_policy(
+        &mut self,
+        memory: &mut MemoryAccess,
+        callbacks: bool,
+        preserve_synthetic: bool,
+    ) -> Result<(), String> {
         let slot = CallbackKind::MemoryRead as usize;
         if callbacks && !self.suppressed[slot] {
             let mut index = 0;
             while index < self.callbacks.memory_read.len() {
                 self.suppressed[slot] = true;
                 let callback = self.callbacks.memory_read[index].1.clone();
+                let before_callback = memory.clone();
+                let before_lea = memory.lea();
                 callback(&mut CallbackContext { owner: self }, memory)?;
                 if memory.lea().is_some() {
-                    self.init_lea_ast(memory, true)?;
+                    let after_lea = memory
+                        .lea()
+                        .ok_or("Memory LEA disappeared during refresh.")?;
+                    // Synthetic lane addresses include vector indices and TBI controls
+                    // which cannot be reconstructed from their constant metadata snapshot.
+                    let unchanged_synthetic_lea = preserve_synthetic
+                        && before_lea
+                            .as_ref()
+                            .is_some_and(|lea| lea.identical(&after_lea))
+                        && before_callback.eq(memory)
+                        && !self.has_valid_lea_register(&before_callback)?;
+                    if !unchanged_synthetic_lea {
+                        self.init_lea_ast(memory, true)?;
+                    }
                 }
                 // Native dispatch clears suppression only after the LEA refresh succeeds.
                 self.suppressed[slot] = false;
@@ -1008,6 +1064,13 @@ impl ArmContext {
             }
         }
         Ok(())
+    }
+
+    fn has_valid_lea_register(&self, memory: &MemoryAccess) -> Result<bool, String> {
+        let cpu = self.cpu()?;
+        Ok([memory.base(), memory.index(), memory.segment()]
+            .into_iter()
+            .any(|register| cpu.get_register(register.get_id()).is_ok()))
     }
 
     fn read_concretization_byte(&mut self, address: u64) -> Result<BigUint, String> {
@@ -1202,7 +1265,9 @@ impl ArmContext {
         memory: &MemoryAccess,
         comment: Vec<u8>,
     ) -> Result<ExpressionHandle, String> {
-        self.create_memory_expression_live_bytes(
+        // Explicit analysis writes follow debugger memory APIs. Only the live
+        // instruction store path raises architectural aborts and unwinds dispatch.
+        self.create_memory_expression_unchecked_live_bytes(
             &mut LiveInstruction::Shared(instruction),
             node,
             memory,
@@ -1222,6 +1287,33 @@ impl ArmContext {
 
     /// Run the live instruction operation with exact comment bytes.
     fn create_memory_expression_live_bytes(
+        &mut self,
+        instruction: &mut LiveInstruction<'_>,
+        node: &NodeHandle,
+        memory: &MemoryAccess,
+        comment: Vec<u8>,
+    ) -> Result<ExpressionHandle, String> {
+        self.state.as_ref().ok_or(NO_SYMBOLIC)?;
+        self.check_aarch64_memory_access(memory, true)?;
+        self.create_memory_expression_unchecked_live_bytes(instruction, node, memory, comment)
+    }
+
+    fn create_memory_expression_unchecked_live(
+        &mut self,
+        instruction: &mut LiveInstruction<'_>,
+        node: &NodeHandle,
+        memory: &MemoryAccess,
+        comment: String,
+    ) -> Result<ExpressionHandle, String> {
+        self.create_memory_expression_unchecked_live_bytes(
+            instruction,
+            node,
+            memory,
+            comment.into_bytes(),
+        )
+    }
+
+    fn create_memory_expression_unchecked_live_bytes(
         &mut self,
         instruction: &mut LiveInstruction<'_>,
         node: &NodeHandle,
@@ -1367,8 +1459,31 @@ impl ArmContext {
     /// The registry projects old-address owners over bytes read after callback refresh.
     pub fn memory_ast(&mut self, memory: &mut MemoryAccess) -> Result<NodeHandle, String> {
         self.state.as_ref().ok_or(NO_SYMBOLIC)?;
-        let (address, size) = (memory.address(), memory.size());
-        let concrete = self.read_memory_with_lea(memory, true)?;
+        let origin = self.prepare_memory_ast(memory)?;
+        self.prepared_memory_ast(memory, origin)
+    }
+
+    fn prepare_memory_ast(&mut self, memory: &mut MemoryAccess) -> Result<(u64, u32), String> {
+        let origin = (memory.address(), memory.size());
+        self.dispatch_memory_read(memory, true)?;
+        Ok(origin)
+    }
+
+    fn prepare_instruction_memory_ast(
+        &mut self,
+        memory: &mut MemoryAccess,
+    ) -> Result<(u64, u32), String> {
+        let origin = (memory.address(), memory.size());
+        self.dispatch_memory_read_with_lea_policy(memory, true, true)?;
+        Ok(origin)
+    }
+
+    fn prepared_memory_ast(
+        &mut self,
+        memory: &MemoryAccess,
+        (address, size): (u64, u32),
+    ) -> Result<NodeHandle, String> {
+        let concrete = self.cpu()?.read_memory(memory)?;
         let state = self.state_mut()?;
         state
             .symbolic
@@ -1872,8 +1987,7 @@ impl ArmContext {
             |c| &c.register_write,
             |hook, owner| hook(owner, register, value),
         )?;
-        self.cpu_mut()?
-            .write_concrete_register_value(register.get_id(), value)
+        self.write_register_state(register, value)
     }
 
     /// Seed symbolic state through the existing callback-free registry operation.

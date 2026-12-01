@@ -11,10 +11,10 @@ impl ArmContext {
         kind: u32,
     ) -> Result<(), String> {
         let name = mnemonic(kind);
-        let pair = matches!(kind, 175..=177 | 196);
+        let pair = matches!(kind, 171 | 175..=177 | 196);
         let memory_index = if pair { 2 } else { 1 };
 
-        if matches!(kind, 175 | 176 | 196) {
+        if matches!(kind, 171 | 175 | 176 | 196) {
             let first = Self::operand_live(live, 0)?.bit_size();
             let second = Self::operand_live(live, 1)?.bit_size();
             // Pair decoders supply an element width; the handler exposes the aggregate read.
@@ -30,15 +30,46 @@ impl ArmContext {
             let source = Self::operand_live(live, memory_index)?;
             if source.kind() == OperandType::Immediate {
                 let destination = Self::operand_live(live, 0)?;
-                // Native LDRSW literals read the destination width, including discarded bytes.
-                let memory = MemoryAccess::new(source.immediate().get_value(), destination.size())?;
+                let bytes = if kind == 183 { 4 } else { destination.size() };
+                let mut memory = MemoryAccess::new(source.immediate().get_value(), bytes)?;
+                *memory.displacement_mut() = Immediate::new(memory.address(), 8)?;
+                memory.set_lea(Some(&AstContext::bitvector(
+                    &self.ast,
+                    memory.address().into(),
+                    64,
+                )?));
                 live.edit(|instruction| {
                     instruction.operands_mut()[memory_index] = OperandWrapper::from_memory(&memory);
                 })?;
             }
         }
 
-        let source_node = self.input_at(live, memory_index)?;
+        let element_bytes = if pair {
+            if kind == 177 {
+                4
+            } else {
+                Self::operand_live(live, 0)?.size()
+            }
+        } else {
+            Self::operand_live(live, memory_index)?.size()
+        };
+        let access = match kind {
+            159..=170 => data_memory::Access::Ordered,
+            171..=174 | 196..=199 => data_memory::Access::Exclusive,
+            _ => data_memory::Access::Ordinary,
+        };
+        let controls = self.aarch64_vector_memory_controls(live)?;
+        let memory = Self::operand_live(live, memory_index)?;
+        self.aarch64_data_sp_alignment(live, &controls, memory.memory())?;
+        let (source_node, logical, tag_tainted) = self.input_aarch64_data_memory_at(
+            live,
+            memory_index,
+            &controls,
+            element_bytes,
+            access,
+        )?;
+        let source_node = self.aarch64_data_order(&controls, &source_node, element_bytes * 8)?;
+        let control_taint = self.aarch64_data_control_taint(&controls, element_bytes) | tag_tainted;
         let destination = Self::operand_live(live, 0)?;
         let comment = if matches!(kind, 159..=183 | 196) {
             format!("{name} operation - LOAD access")
@@ -77,8 +108,11 @@ impl ArmContext {
             let second_expression = self.expression_live(live, &second_node, &second, &comment)?;
             // Both publications precede either taint query, and both consume the whole access.
             let source = Self::operand_live(live, memory_index)?;
-            first_expression.set_tainted(self.transfer_taint(&destination, &source, false)?);
-            second_expression.set_tainted(self.transfer_taint(&second, &source, false)?);
+            let first_taint = self.transfer_taint(&destination, &source, false)? | control_taint;
+            first_expression
+                .set_tainted(self.state_mut()?.taint.set_taint(&destination, first_taint));
+            let second_taint = self.transfer_taint(&second, &source, false)? | control_taint;
+            second_expression.set_tainted(self.state_mut()?.taint.set_taint(&second, second_taint));
         } else {
             let width = destination.bit_size();
             let node = match kind {
@@ -103,8 +137,9 @@ impl ArmContext {
                         &source_node,
                     )?
                 }
-                166 | 167 | 184 | 185 | 190 | 192 | 197 | 198 => {
-                    let bits = if matches!(kind, 166 | 184 | 190 | 197) {
+                159 | 160 | 163 | 164 | 166 | 167 | 172 | 173 | 184 | 185 | 190 | 192 | 197
+                | 198 => {
+                    let bits = if matches!(kind, 159 | 163 | 166 | 172 | 184 | 190 | 197) {
                         8
                     } else {
                         16
@@ -119,17 +154,18 @@ impl ArmContext {
             };
             let expression = self.expression_live(live, &node, &destination, &comment)?;
             let source = Self::operand_live(live, memory_index)?;
-            expression.set_tainted(self.transfer_taint(&destination, &source, false)?);
+            let tainted = self.transfer_taint(&destination, &source, false)? | control_taint;
+            expression.set_tainted(self.state_mut()?.taint.set_taint(&destination, tainted));
         }
 
-        if matches!(kind, 172..=174 | 196..=199) {
+        if matches!(kind, 171..=174 | 196..=199) {
             let source = Self::operand_live(live, memory_index)?;
             self.state_mut()?
                 .cpu
                 .set_memory_exclusive_tag(source.memory(), true);
         }
         if matches!(kind, 176..=183) {
-            self.memory_writeback_live(live, memory_index, memory_index + 1, name)?;
+            self.memory_writeback_live(live, memory_index, memory_index + 1, name, Some(&logical))?;
         }
         Ok(())
     }

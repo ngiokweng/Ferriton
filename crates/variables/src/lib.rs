@@ -36,7 +36,7 @@ impl SymbolicVariable {
         size: u32,
         alias: String,
     ) -> Result<Self, String> {
-        if size > 512 {
+        if size > 524_288 {
             return Err("SymbolicVariable::SymbolicVariable(): Size cannot be greater than triton::bitsize::max_supported.".into());
         }
         if size == 0 {

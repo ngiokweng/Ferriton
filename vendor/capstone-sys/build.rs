@@ -66,6 +66,8 @@ enum LinkType {
 
 /// Build capstone using the cc crate
 fn build_capstone_cc() {
+    // Local decoder fixes must invalidate the compiled C library on incremental builds.
+    println!("cargo:rerun-if-changed=capstone");
     use std::fs::DirEntry;
 
     fn read_dir_and_filter<F: Fn(&DirEntry) -> bool>(dir: &str, filter: F) -> Vec<String> {
