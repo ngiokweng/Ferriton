@@ -1,6 +1,7 @@
 //! EL1 flat-image controls for ordinary scalar and Advanced SIMD data accesses.
 
 use super::*;
+use ferriton_architecture_values_core::RegisterId;
 use vector_memory::Controls;
 
 /// Select the alignment rules for the instruction's memory access descriptor.
@@ -138,42 +139,108 @@ impl ArmContext {
         self.check_aarch64_vector_alignment(&fault, &yes)
     }
 
-    /// Check an ordinary data access against the MTE allocation-tag array.
-    /// ATA remains symbolic, and a mismatch raises the same synchronous abort latch
-    /// used by externally injected data faults before any load/store expression exists.
+    /// Return the decoded access's tagchecked condition, including SP and literal exemptions.
+    pub(in crate::execution) fn aarch64_data_tagchecked(
+        live: &mut LiveInstruction<'_>,
+        index: usize,
+    ) -> Result<bool, String> {
+        live.edit(|instruction| {
+            let operand = &instruction.operands()[index];
+            if operand.kind() != OperandType::Memory {
+                return false;
+            }
+            let memory = operand.memory();
+            memory.base().get_id() != RegisterId::INVALID
+                && (memory.base().get_name() != "sp"
+                    || instruction.is_write_back()
+                    || instruction.operands().len() > index + 1
+                    || memory.index().get_id() != RegisterId::INVALID)
+        })
+    }
+
+    /// Check every touched allocation granule with symbolic ATA and TCF controls.
+    /// Only synchronous faults unwind this access; asynchronous modes complete it.
     pub(in crate::execution) fn aarch64_data_tag_check(
         &mut self,
         controls: &Controls,
         logical: &NodeHandle,
         memory: &MemoryAccess,
         write: bool,
+        tagchecked: bool,
     ) -> Result<bool, String> {
+        if !tagchecked
+            || (!controls.tag_check.is_symbolized()
+                && controls.tag_check.evaluate() == BigUint::default())
+        {
+            return Ok(false);
+        }
         let logical_tag = AstContext::extract(&self.ast, 59, 56, logical)?;
         let flat = self.mte_flat_address(logical, &controls.tcr)?;
-        let granule = AstContext::binary(
-            &self.ast,
-            BinaryOp::And,
-            &flat,
-            &AstContext::bitvector(&self.ast, (!15u64).into(), 64)?,
-        )?;
         let (tags, taints) = self.aarch64_tag_arrays()?;
-        let allocation = AstContext::extract(
+        let mut mismatch = AstContext::distinct(&self.ast, &logical_tag, &logical_tag)?;
+        let mut allocation_tainted = false;
+        // Sampling at 16-byte intervals and the last byte covers all granules
+        // even when a symbolic start moves an otherwise aligned access across one.
+        for offset in (0..memory.size())
+            .step_by(16)
+            .chain(std::iter::once(memory.size() - 1))
+        {
+            let at = AstContext::binary(
+                &self.ast,
+                BinaryOp::Add,
+                &flat,
+                &AstContext::bitvector(&self.ast, offset.into(), 64)?,
+            )?;
+            let granule = AstContext::binary(
+                &self.ast,
+                BinaryOp::And,
+                &at,
+                &AstContext::bitvector(&self.ast, (!15u64).into(), 64)?,
+            )?;
+            let allocation = AstContext::extract(
+                &self.ast,
+                3,
+                0,
+                &AstContext::select_node(&self.ast, &tags, &granule)?,
+            )?;
+            mismatch = AstContext::lor(
+                &self.ast,
+                &mismatch,
+                &AstContext::distinct(&self.ast, &logical_tag, &allocation)?,
+            )?;
+            allocation_tainted |= AstContext::select_node(&self.ast, &taints, &granule)?.evaluate()
+                != BigUint::default();
+        }
+        let mut synchronous = AstContext::equal(
             &self.ast,
-            3,
-            0,
-            &AstContext::select_node(&self.ast, &tags, &granule)?,
+            &controls.tag_fault_mode,
+            &AstContext::bitvector(&self.ast, 1u32.into(), 2)?,
         )?;
-        let mismatch = AstContext::distinct(&self.ast, &logical_tag, &allocation)?;
-        let fault = AstContext::land(&self.ast, &controls.tag_check, &mismatch)?;
+        if !write {
+            synchronous = AstContext::lor(
+                &self.ast,
+                &synchronous,
+                &AstContext::equal(
+                    &self.ast,
+                    &controls.tag_fault_mode,
+                    &AstContext::bitvector(&self.ast, 3u32.into(), 2)?,
+                )?,
+            )?;
+        }
+        let fault = AstContext::land(
+            &self.ast,
+            &AstContext::land(&self.ast, &controls.tag_check, &synchronous)?,
+            &mismatch,
+        )?;
         if self.aarch64_memory_path(&fault, "AArch64 MTE allocation tag check")? {
             self.raise_aarch64_data_abort(memory, write)?;
         }
         let tag_enabled = controls.tag_check.evaluate() != BigUint::default();
         let tag_tainted = tag_enabled
-            && (controls.tag_check.is_symbolized()
+            && (controls.tag_check_tainted
                 || self.state()?.taint.is_register_tainted(memory.base())
-                || AstContext::select_node(&self.ast, &taints, &granule)?.evaluate()
-                    != BigUint::default());
+                || self.state()?.taint.is_register_tainted(memory.index())
+                || allocation_tainted);
         Ok(tag_tainted)
     }
 
@@ -196,19 +263,28 @@ impl ArmContext {
         element_bytes: u32,
         access: Access,
     ) -> Result<(NodeHandle, NodeHandle, bool), String> {
+        let tagchecked = Self::aarch64_data_tagchecked(live, index)?;
         let mut operand = Self::operand_live(live, index)?;
         let memory = operand.memory_mut();
         let logical = self.aarch64_data_address(controls, memory)?;
         let before = memory.lea().ok_or(OPERANDS)?;
+        let before_address = memory.address();
         let result = (|| {
             let origin = self.prepare_instruction_memory_ast(memory)?;
             // Register-backed callback refresh reconstructs a logical LEA. With
             // no refresh, the existing flat LEA must not become the writeback.
             let refreshed = memory.lea().filter(|node| !node.identical(&before));
-            let logical = refreshed.unwrap_or(logical);
+            let logical = match refreshed {
+                Some(logical) => logical,
+                None if memory.address() != before_address => {
+                    AstContext::bitvector(&self.ast, memory.address().into(), 64)?
+                }
+                None => logical,
+            };
             self.aarch64_data_address(controls, memory)?;
             self.aarch64_data_access_alignment(controls, memory, element_bytes, access)?;
-            let tag_tainted = self.aarch64_data_tag_check(controls, &logical, memory, false)?;
+            let tag_tainted =
+                self.aarch64_data_tag_check(controls, &logical, memory, false, tagchecked)?;
             self.check_aarch64_memory_access(memory, false)?;
             let node = self.input_prepared_memory_live(live, memory, origin)?;
             Ok((node, logical, tag_tainted))

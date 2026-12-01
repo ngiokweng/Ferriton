@@ -655,6 +655,7 @@ impl ArmContext {
     ) -> Result<(), String> {
         let dst = Self::operand_live(live, 0)?;
         let encoded = Self::operand_live(live, 1)?;
+        let tagchecked = Self::aarch64_data_tagchecked(live, 1)?;
         let base = encoded.memory().base().clone();
         let controls = self.aarch64_vector_memory_controls(live)?;
         self.aarch64_data_sp_alignment(live, &controls, encoded.memory())?;
@@ -688,14 +689,16 @@ impl ArmContext {
         self.dispatch_memory_read(&mut access, true)?;
         if access.lea().is_none() {
             let effective = if access.address() == concrete_address {
-                flat_address
+                address.clone()
             } else {
                 AstContext::bitvector(&self.ast, access.address().into(), 64)?
             };
             access.set_lea(Some(&effective));
         }
-        self.aarch64_data_address(&controls, &mut access)?;
+        let logical = self.aarch64_data_address(&controls, &mut access)?;
         self.aarch64_data_alignment(&controls, &access, 8)?;
+        let tag_tainted =
+            self.aarch64_data_tag_check(&controls, &logical, &access, false, tagchecked)?;
         self.check_aarch64_memory_access(&access, false)?;
         let concrete = self.cpu()?.read_memory(&access)?;
         *access.base_mut() = base.clone();
@@ -719,8 +722,10 @@ impl ArmContext {
             .state()?
             .taint
             .is_memory_range_tainted(access.address(), 8);
-        let tainted =
-            memory_tainted | pointer.tainted | self.aarch64_data_control_taint(&controls, 8);
+        let tainted = memory_tainted
+            | pointer.tainted
+            | self.aarch64_data_control_taint(&controls, 8)
+            | tag_tainted;
         let expression = self.expression_live(live, &value, &dst, "Authenticated pointer load")?;
         expression.set_tainted(self.state_mut()?.taint.set_taint(&dst, tainted));
         // Arm permits WBSUPPRESS for WBOVERLAPLD. Select that constraint so a

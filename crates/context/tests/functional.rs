@@ -129,6 +129,9 @@ mod aarch64_mte;
 #[path = "functional/aarch64_mte_memory.rs"]
 mod aarch64_mte_memory;
 
+#[path = "functional/aarch64_mte_data.rs"]
+mod aarch64_mte_data;
+
 #[path = "functional/aarch64_mops.rs"]
 mod aarch64_mops;
 

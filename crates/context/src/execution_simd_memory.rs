@@ -141,6 +141,7 @@ impl ArmContext {
             _ => "ST4",
         };
         let bits = shape.bytes * 8;
+        let tagchecked = Self::aarch64_data_tagchecked(live, shape.registers)?;
         let controls = self.aarch64_vector_memory_controls(live)?;
         self.aarch64_data_sp_alignment(live, &controls, &memory)?;
         let logical = memory.lea().unwrap_or(AstContext::bitvector(
@@ -156,7 +157,16 @@ impl ArmContext {
                         .as_ref()
                         .is_some_and(|s| s.taint.is_register_tainted(register))
                 });
-        let control_taint = self.aarch64_data_control_taint(&controls, shape.bytes) | pointer_taint;
+        let tag_pointer_taint = tagchecked
+            && controls.tag_check.evaluate() != BigUint::default()
+            && [memory.base(), memory.index()].iter().any(|register| {
+                self.state
+                    .as_ref()
+                    .is_some_and(|s| s.taint.is_register_tainted(register))
+            });
+        let control_taint = self.aarch64_data_control_taint(&controls, shape.bytes)
+            | pointer_taint
+            | tag_pointer_taint;
         if shape.store {
             // Snapshot every source before the first store callback can change a register.
             let mut sources = Vec::with_capacity(shape.registers);
@@ -181,13 +191,21 @@ impl ArmContext {
                 let low = lane as u32 * bits;
                 let node = AstContext::extract(&self.ast, low + bits - 1, low, &sources[register])?;
                 let node = self.aarch64_vector_memory_order(&controls, &node)?;
-                let access = self.aarch64_structure_access(
+                let (mut access, _) = self.aarch64_structure_access(
                     &controls,
                     &logical,
                     position as u32,
                     shape.bytes,
                 )?;
+                let element_logical = self.aarch64_data_address(&controls, &mut access)?;
                 self.aarch64_data_alignment(&controls, &access, shape.bytes)?;
+                let tag_tainted = self.aarch64_data_tag_check(
+                    &controls,
+                    &element_logical,
+                    &access,
+                    true,
+                    tagchecked,
+                )?;
                 let dst = OperandWrapper::from_memory(&access);
                 let expression = self.expression_live(
                     live,
@@ -195,8 +213,9 @@ impl ArmContext {
                     &dst,
                     &format!("{name} operation - STORE access"),
                 )?;
-                expression
-                    .set_tainted(self.set_memory_taint(&access, taints[register] | control_taint)?);
+                expression.set_tainted(
+                    self.set_memory_taint(&access, taints[register] | control_taint | tag_tainted)?,
+                );
             }
         } else {
             let iterations = if shape.replicate { 1 } else { shape.lanes };
@@ -208,7 +227,7 @@ impl ArmContext {
                 } else {
                     position % shape.registers
                 };
-                let mut access = self.aarch64_structure_access(
+                let (mut access, _) = self.aarch64_structure_access(
                     &controls,
                     &logical,
                     position as u32,
@@ -216,8 +235,15 @@ impl ArmContext {
                 )?;
                 let origin = self.prepare_instruction_memory_ast(&mut access)?;
                 // A callback can replace the synthetic address with a new logical LEA.
-                self.aarch64_data_address(&controls, &mut access)?;
+                let element_logical = self.aarch64_data_address(&controls, &mut access)?;
                 self.aarch64_data_alignment(&controls, &access, shape.bytes)?;
+                taints[register] |= self.aarch64_data_tag_check(
+                    &controls,
+                    &element_logical,
+                    &access,
+                    false,
+                    tagchecked,
+                )?;
                 self.check_aarch64_memory_access(&access, false)?;
                 let node = self.input_prepared_memory_live(live, &access, origin)?;
                 elements[register].push(self.aarch64_vector_memory_order(&controls, &node)?);
@@ -304,7 +330,7 @@ impl ArmContext {
         base: &NodeHandle,
         position: u32,
         bytes: u32,
-    ) -> Result<MemoryAccess, String> {
+    ) -> Result<(MemoryAccess, NodeHandle), String> {
         let logical = AstContext::binary(
             &self.ast,
             BinaryOp::Add,
@@ -315,7 +341,7 @@ impl ArmContext {
         let concrete = address.evaluate().iter_u64_digits().next().unwrap_or(0);
         let mut access = MemoryAccess::new(concrete, bytes)?;
         *access.displacement_mut() = Immediate::new(concrete, 8)?;
-        access.set_lea(Some(&address));
-        Ok(access)
+        access.set_lea(Some(&logical));
+        Ok((access, logical))
     }
 }

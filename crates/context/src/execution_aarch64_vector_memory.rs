@@ -9,6 +9,8 @@ pub(super) struct Controls {
     check_alignment: NodeHandle,
     pub(super) unaligned_ordered: NodeHandle,
     pub(super) tag_check: NodeHandle,
+    pub(super) tag_fault_mode: NodeHandle,
+    pub(super) tag_check_tainted: bool,
     pub(super) address_tainted: bool,
     pub(super) endian_tainted: bool,
     alignment_tainted: bool,
@@ -32,7 +34,16 @@ impl ArmContext {
         let check_sp = bit(3)?;
         let check_alignment = bit(1)?;
         let unaligned_ordered = bit(6)?;
-        let tag_check = bit(43)?;
+        let tag_fault_mode = AstContext::extract(&self.ast, 41, 40, &node)?;
+        let tag_check = AstContext::land(
+            &self.ast,
+            &bit(43)?,
+            &AstContext::distinct(
+                &self.ast,
+                &tag_fault_mode,
+                &AstContext::bitvector(&self.ast, 0u32.into(), 2)?,
+            )?,
+        )?;
         let tcr = self.register("tcr_el1")?;
         let tcr_node = self.input_live(live, &mut OperandWrapper::from_register(&tcr))?;
         Ok(Controls {
@@ -42,6 +53,8 @@ impl ArmContext {
             check_alignment,
             unaligned_ordered,
             tag_check,
+            tag_fault_mode,
+            tag_check_tainted: self.state()?.taint.is_register_tainted(&sctlr),
             address_tainted: self.state()?.taint.is_register_tainted(&tcr),
             endian_tainted: self.state()?.taint.is_register_tainted(&sctlr),
             alignment_tainted: self.state()?.taint.is_register_tainted(&sctlr),

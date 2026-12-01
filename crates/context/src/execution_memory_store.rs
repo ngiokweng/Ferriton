@@ -14,6 +14,7 @@ impl ArmContext {
         let exclusive = matches!(kind, 354..=357 | 369..=372);
         let first_source = usize::from(exclusive);
         let memory_index = first_source + if pair { 2 } else { 1 };
+        let tagchecked = Self::aarch64_data_tagchecked(live, memory_index)?;
         let controls = self.aarch64_vector_memory_controls(live)?;
         let memory = Self::operand_live(live, memory_index)?;
         self.aarch64_data_sp_alignment(live, &controls, memory.memory())?;
@@ -90,8 +91,23 @@ impl ArmContext {
                 element_bytes,
                 access,
             )?;
-            tag_tainted =
-                self.aarch64_data_tag_check(&controls, &logical, destination.memory(), true)?;
+            match self.aarch64_data_tag_check(
+                &controls,
+                &logical,
+                destination.memory(),
+                true,
+                tagchecked,
+            ) {
+                Ok(tainted) => tag_tainted = tainted,
+                Err(error) => {
+                    if exclusive && error == crate::aarch64_memory_faults::DATA_ABORT_UNWIND {
+                        self.state_mut()?
+                            .cpu
+                            .set_memory_exclusive_tag(destination.memory(), false);
+                    }
+                    return Err(error);
+                }
+            }
         }
         let node = self.aarch64_data_order(&controls, &node, element_bytes * 8)?;
         let control_taint = self.aarch64_data_control_taint(&controls, element_bytes) | tag_tainted;

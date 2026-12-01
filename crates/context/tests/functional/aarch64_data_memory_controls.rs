@@ -758,7 +758,7 @@ fn ordinary_data_accesses_check_mte_allocation_tags_before_load_store_effects() 
     let mut c = context();
     write(&mut c, "x1", tagged);
     write(&mut c, "tcr_el1", 1u64 << 37);
-    write(&mut c, "sctlr_el1", 1u64 << 43);
+    write(&mut c, "sctlr_el1", (1u64 << 43) | (1u64 << 40));
     c.write_memory_area(0x1000, &0x123456789abcdef0u64.to_le_bytes(), false)
         .unwrap();
     c.write_allocation_tag(0x1000, 0x0a).unwrap();
@@ -769,7 +769,7 @@ fn ordinary_data_accesses_check_mte_allocation_tags_before_load_store_effects() 
     write(&mut c, "x1", tagged);
     write(&mut c, "x0", 0xfeedu32);
     write(&mut c, "tcr_el1", 1u64 << 37);
-    write(&mut c, "sctlr_el1", 1u64 << 43);
+    write(&mut c, "sctlr_el1", (1u64 << 43) | (1u64 << 40));
     c.write_memory_area(0x1000, &[0x55; 8], false).unwrap();
     c.write_allocation_tag(0x1000, 3).unwrap();
     let store = execute(&mut c, 0xf9000020, ExecutionFault::DataAbort);
@@ -780,7 +780,7 @@ fn ordinary_data_accesses_check_mte_allocation_tags_before_load_store_effects() 
     let mut c = context();
     write(&mut c, "x1", tagged);
     write(&mut c, "tcr_el1", 1u64 << 37);
-    write(&mut c, "sctlr_el1", 1u64 << 43);
+    write(&mut c, "sctlr_el1", (1u64 << 43) | (1u64 << 40));
     c.write_memory_area(0x1000, &[0x11; 8], false).unwrap();
     c.write_allocation_tag(0x1000, 3).unwrap();
     let pointer = c
