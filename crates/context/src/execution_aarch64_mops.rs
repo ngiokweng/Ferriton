@@ -109,7 +109,7 @@ impl ArmContext {
     ) -> Result<(), String> {
         let spec = spec(kind).ok_or(OPERANDS)?;
         let tag_bit = if spec.tags {
-            Some(self.aarch64_control_bits()?.tag_access)
+            Some(self.aarch64_control_bits().tag_access)
         } else {
             None
         };
@@ -296,13 +296,11 @@ impl ArmContext {
             None
         };
         let (tcr, tcr_tainted) = self.aarch64_memory_tcr(live)?;
-        let control = if spec.tags {
-            Some(self.input_live(
-                live,
-                &mut OperandWrapper::from_register(&self.register("sctlr_el1")?),
-            )?)
+        let (control, tag_control_tainted) = if spec.tags {
+            let (node, tainted) = self.aarch64_configuration_live(live, "sctlr_el1")?;
+            (Some(node), tainted)
         } else {
-            None
+            (None, false)
         };
         let enabled = control
             .as_ref()
@@ -319,11 +317,6 @@ impl ArmContext {
                 )
             })
             .transpose()?;
-        let tag_control_tainted = spec.tags
-            && self
-                .state()?
-                .taint
-                .is_register_tainted(&self.register("sctlr_el1")?);
         let fill = AstContext::extract(&self.ast, 7, 0, &source)?;
         let mut completed = 0;
         let transferred = (|| -> Result<(), String> {

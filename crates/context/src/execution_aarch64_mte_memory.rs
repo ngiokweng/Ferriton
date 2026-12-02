@@ -178,7 +178,7 @@ impl ArmContext {
         live: &mut LiveInstruction<'_>,
         name: &str,
     ) -> Result<(), String> {
-        let bits = self.aarch64_control_bits()?;
+        let bits = self.aarch64_control_bits();
         if matches!(name, "ldgm" | "stgm" | "stzgm" | "dc") {
             return self.aarch64_tag_group_live(live, name);
         }
@@ -188,10 +188,7 @@ impl ArmContext {
         let base = encoded.memory().base().clone();
         let base_node = self.input_live(live, &mut OperandWrapper::from_register(&base))?;
         let base_tainted = self.state()?.taint.is_register_tainted(&base);
-        let control_register = self.register("sctlr_el1")?;
-        let control =
-            self.input_live(live, &mut OperandWrapper::from_register(&control_register))?;
-        let control_tainted = self.state()?.taint.is_register_tainted(&control_register);
+        let (control, control_tainted) = self.aarch64_configuration_live(live, "sctlr_el1")?;
         let postindex = live.edit(|i| i.operands().len() == memory_index + 2)?;
         let offset = if postindex {
             self.input_at(live, memory_index + 1)?
@@ -276,9 +273,7 @@ impl ArmContext {
             &AstContext::extract(&self.ast, bits.tag_access, bits.tag_access, &control)?,
             &self.mte_constant(1, 1)?,
         )?;
-        let tcr_register = self.register("tcr_el1")?;
-        let tcr = self.input_live(live, &mut OperandWrapper::from_register(&tcr_register))?;
-        let tcr_tainted = self.state()?.taint.is_register_tainted(&tcr_register);
+        let (tcr, tcr_tainted) = self.aarch64_configuration_live(live, "tcr_el1")?;
         let flat = self.mte_flat_address(&address, &tcr)?;
         let aligned = AstContext::binary(
             &self.ast,

@@ -204,9 +204,8 @@ impl ArmContext {
             }
             return self.fp_publish(live, &ops[0], &result, tainted);
         }
-        let fpcr_reg = self.register("fpcr")?;
-        let fpcr = self.input_live(live, &mut OperandWrapper::from_register(&fpcr_reg))?;
-        tainted |= self.state()?.taint.is_register_tainted(&fpcr_reg);
+        let (fpcr, control_tainted) = self.aarch64_configuration_live(live, "fpcr")?;
+        tainted |= control_tainted;
         if matches!(kind, 76 | 128) {
             let source = values[1].as_ref().ok_or(OPERANDS)?;
             let mut result = Vec::new();
@@ -504,10 +503,8 @@ impl ArmContext {
             let tainted = self.state()?.taint.is_tainted(&ops[1]);
             return self.fp_publish(live, &ops[0], &self.fp_pack(output)?, tainted);
         }
-        let control = self.register("fpcr")?;
-        let fpcr = self.input_live(live, &mut OperandWrapper::from_register(&control))?;
-        let mut tainted = self.state()?.taint.is_tainted(&ops[1])
-            || self.state()?.taint.is_register_tainted(&control);
+        let (fpcr, control_tainted) = self.aarch64_configuration_live(live, "fpcr")?;
+        let mut tainted = self.state()?.taint.is_tainted(&ops[1]) || control_tainted;
         if name == "fjcvtzs" {
             let (result, z) = self.fp_to_integer_js(&source, &fpcr)?;
             self.fp_publish(live, &ops[0], &result.value, tainted)?;
@@ -634,12 +631,11 @@ impl ArmContext {
         let mut source = ops[2].clone();
         source.register_mut().properties_mut().set_vector_index(-1);
         let b = self.input_live(live, &mut source)?;
-        let control = self.register("fpcr")?;
-        let fpcr = self.input_live(live, &mut OperandWrapper::from_register(&control))?;
+        let (fpcr, control_tainted) = self.aarch64_configuration_live(live, "fpcr")?;
         let tainted = ops
             .iter()
             .any(|o| self.state().is_ok_and(|s| s.taint.is_tainted(o)))
-            || self.state()?.taint.is_register_tainted(&control);
+            || control_tainted;
         let (lanes, _) = shape(&ops[0]).ok_or(OPERANDS)?;
         let mut output = Vec::new();
         let mut flags = self.fp_constant(0, 32)?;
@@ -778,10 +774,8 @@ impl ArmContext {
         let integer_shape = |op: &OperandWrapper| shape(op).unwrap_or((1, op.bit_size()));
         let (lanes, bits) = integer_shape(dst);
         let (source_lanes, source_bits) = integer_shape(&ops[1]);
-        let fpcr_reg = self.register("fpcr")?;
-        let fpcr = self.input_live(live, &mut OperandWrapper::from_register(&fpcr_reg))?;
-        let tainted = self.state()?.taint.is_tainted(&ops[1])
-            || self.state()?.taint.is_register_tainted(&fpcr_reg);
+        let (fpcr, control_tainted) = self.aarch64_configuration_live(live, "fpcr")?;
+        let tainted = self.state()?.taint.is_tainted(&ops[1]) || control_tainted;
         let upper = matches!(kind, 101 | 105);
         let old = if upper {
             Some(self.input_live(live, &mut dst.clone())?)

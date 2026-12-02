@@ -72,9 +72,8 @@ impl ArmContext {
             values.push(self.input_live(live, &mut source)?);
             tainted |= self.state()?.taint.is_tainted(op);
         }
-        let control = self.register("fpcr")?;
-        let fpcr = self.input_live(live, &mut OperandWrapper::from_register(&control))?;
-        tainted |= self.state()?.taint.is_register_tainted(&control);
+        let (fpcr, control_tainted) = self.aarch64_configuration_live(live, "fpcr")?;
+        tainted |= control_tainted;
         let index = u32::try_from(ops[2].register().properties().get_vector_index()).ok();
         let offset = if name.ends_with('2') { 4 } else { 0 };
         let mut flags = AstContext::bitvector(&self.ast, 0u32.into(), 32)?;

@@ -127,9 +127,8 @@ impl ArmContext {
                     self.input_live(live, &mut OperandWrapper::from_register(&register))?;
                 let source_taint = self.state()?.taint.is_register_tainted(&register);
                 let accdata_taint = if i == 0 && mnemonic(kind) == Some("st64bv0") {
-                    let register = self.register("accdata_el1")?;
-                    let accdata =
-                        self.input_live(live, &mut OperandWrapper::from_register(&register))?;
+                    let (accdata, tainted) =
+                        self.aarch64_configuration_live(live, "accdata_el1")?;
                     node = AstContext::concat_many(
                         &self.ast,
                         &[
@@ -137,7 +136,7 @@ impl ArmContext {
                             AstContext::extract(&self.ast, 31, 0, &accdata)?,
                         ],
                     )?;
-                    Some(self.state()?.taint.is_register_tainted(&register))
+                    Some(tainted)
                 } else {
                     None
                 };

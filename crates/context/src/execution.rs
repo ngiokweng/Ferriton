@@ -392,9 +392,7 @@ impl ArmContext {
             Ok(())
         })();
         if let Err(error) = executed {
-            if error == crate::aarch64_memory_model::UNSUPPORTED {
-                self.state_mut()?.aarch64_fault = ExecutionFault::UndefinedInstruction;
-            } else if error != crate::aarch64_memory_faults::DATA_ABORT_UNWIND
+            if error != crate::aarch64_memory_faults::DATA_ABORT_UNWIND
                 && error != crate::aarch64_memory_faults::ALIGNMENT_FAULT_UNWIND
             {
                 return Err(error);
@@ -608,6 +606,30 @@ impl ArmContext {
             })??;
         }
         result
+    }
+
+    /// Read an implicit configuration dependency, returning its AST and taint.
+    /// Flat defaults never observe callbacks, symbolic state or live register taint.
+    fn aarch64_configuration_live(
+        &mut self,
+        live: &mut LiveInstruction<'_>,
+        name: &str,
+    ) -> Result<(NodeHandle, bool), String> {
+        let register = self.register(name)?;
+        if self.aarch64_memory_model == Aarch64MemoryModel::Flat {
+            // Size registers reset to BS=4; zero would be an invalid block size here.
+            let value = if matches!(name, "dczid_el0" | "gmid_el1") {
+                4u64
+            } else {
+                0
+            };
+            return Ok((
+                AstContext::bitvector(&self.ast, value.into(), register.get_bit_size())?,
+                false,
+            ));
+        }
+        let node = self.input_live(live, &mut OperandWrapper::from_register(&register))?;
+        Ok((node, self.state()?.taint.is_register_tainted(&register)))
     }
 
     fn input_live(

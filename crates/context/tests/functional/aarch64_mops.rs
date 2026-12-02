@@ -44,78 +44,101 @@ fn process(ctx: &mut ArmContext, word: u32) -> String {
 
 #[test]
 fn all_120_mops_stage_ids_execute_their_copy_or_set_program() {
-    let mut seen = BTreeSet::new();
-    for forward_only in [false, true] {
-        for options in 0..16 {
+    use ferriton_arm_context_core::Aarch64MemoryModel::{El0, El1, Flat};
+
+    for model in [El0, El1, Flat] {
+        let configured_context = || {
             let mut ctx = context();
-            write(&mut ctx, "x0", 0x2000);
-            write(&mut ctx, "x1", 0x1000);
-            write(&mut ctx, "x2", 19);
-            write(&mut ctx, "nzcv", 0xf0000000);
-            let data: Vec<_> = (0..19).map(|i| i * 7 + 1).collect();
-            ctx.write_memory_area(0x1000, &data, false).unwrap();
-            let base = if forward_only {
-                0x19010440u32
-            } else {
-                0x1d010440
-            };
-            seen.insert(process(&mut ctx, base | (options << 12)));
-            assert_eq!(read(&mut ctx, "x0"), 0x2013u64.into());
-            assert_eq!(read(&mut ctx, "x1"), 0x1013u64.into());
-            assert_eq!(read(&mut ctx, "x2"), 0u64.wrapping_sub(19).into());
-            assert_eq!(read(&mut ctx, "nzcv"), 0u32.into());
-            assert!(
-                ctx.read_memory_area(0x2000, 19, false)
-                    .unwrap()
-                    .iter()
-                    .all(|&v| v == 0)
-            );
-            seen.insert(process(&mut ctx, base | (1 << 22) | (options << 12)));
-            assert_eq!(ctx.read_memory_area(0x2000, 19, false).unwrap(), data);
-            assert_eq!(read(&mut ctx, "x2"), 0u32.into());
-            seen.insert(process(&mut ctx, base | (2 << 22) | (options << 12)));
-        }
-    }
-    for tags in [false, true] {
-        for options in 0..4 {
-            let mut ctx = context();
-            write(&mut ctx, "tcr_el1", 1 << 37);
-            write(&mut ctx, "sctlr_el1", 1 << 43);
-            write(&mut ctx, "x0", 0x0900000000001000);
-            write(&mut ctx, "x1", 0x155);
-            write(&mut ctx, "x2", 32);
-            let base = if tags { 0x1dc10440 } else { 0x19c10440 };
-            for stage in 0..3 {
-                seen.insert(process(&mut ctx, base | (stage << 14) | (options << 12)));
+            ctx.set_aarch64_memory_model(model);
+            if model == Flat {
+                ctx.on_register_read(CallbackId(99), |_, register| {
+                    if register.get_name().ends_with("_el1") {
+                        Err("Flat read a live configuration register".into())
+                    } else {
+                        Ok(())
+                    }
+                });
             }
-            assert_eq!(ctx.read_memory_area(0x1000, 32, false).unwrap(), [0x55; 32]);
-            assert_eq!(read(&mut ctx, "x0"), 0x0900000000001020u64.into());
-            assert_eq!(read(&mut ctx, "x1"), 0x155u32.into());
-            assert_eq!(read(&mut ctx, "x2"), 0u32.into());
-            assert_eq!(
-                ctx.allocation_tag(0x1000).unwrap(),
-                if tags { 9 } else { 0 }
-            );
-            assert_eq!(
-                ctx.allocation_tag(0x1010).unwrap(),
-                if tags { 9 } else { 0 }
-            );
+            ctx
+        };
+        let mut seen = BTreeSet::new();
+        for forward_only in [false, true] {
+            for options in 0..16 {
+                let mut ctx = configured_context();
+                write(&mut ctx, "x0", 0x2000);
+                write(&mut ctx, "x1", 0x1000);
+                write(&mut ctx, "x2", 19);
+                write(&mut ctx, "nzcv", 0xf0000000);
+                let data: Vec<_> = (0..19).map(|i| i * 7 + 1).collect();
+                ctx.write_memory_area(0x1000, &data, false).unwrap();
+                let base = if forward_only {
+                    0x19010440u32
+                } else {
+                    0x1d010440
+                };
+                seen.insert(process(&mut ctx, base | (options << 12)));
+                assert_eq!(read(&mut ctx, "x0"), 0x2013u64.into());
+                assert_eq!(read(&mut ctx, "x1"), 0x1013u64.into());
+                assert_eq!(read(&mut ctx, "x2"), 0u64.wrapping_sub(19).into());
+                assert_eq!(read(&mut ctx, "nzcv"), 0u32.into());
+                assert!(
+                    ctx.read_memory_area(0x2000, 19, false)
+                        .unwrap()
+                        .iter()
+                        .all(|&v| v == 0)
+                );
+                seen.insert(process(&mut ctx, base | (1 << 22) | (options << 12)));
+                assert_eq!(ctx.read_memory_area(0x2000, 19, false).unwrap(), data);
+                assert_eq!(read(&mut ctx, "x2"), 0u32.into());
+                seen.insert(process(&mut ctx, base | (2 << 22) | (options << 12)));
+            }
         }
+        for tags in [false, true] {
+            for options in 0..4 {
+                let mut ctx = configured_context();
+                write(&mut ctx, "tcr_el1", 1 << 37);
+                write(&mut ctx, "sctlr_el1", (1 << 42) | (1 << 43));
+                let pointer = if model == Flat {
+                    0x1000
+                } else {
+                    0x0900000000001000
+                };
+                write(&mut ctx, "x0", pointer);
+                write(&mut ctx, "x1", 0x155);
+                write(&mut ctx, "x2", 32);
+                let base = if tags { 0x1dc10440 } else { 0x19c10440 };
+                for stage in 0..3 {
+                    seen.insert(process(&mut ctx, base | (stage << 14) | (options << 12)));
+                }
+                assert_eq!(ctx.read_memory_area(0x1000, 32, false).unwrap(), [0x55; 32]);
+                assert_eq!(read(&mut ctx, "x0"), (pointer + 32).into());
+                assert_eq!(read(&mut ctx, "x1"), 0x155u32.into());
+                assert_eq!(read(&mut ctx, "x2"), 0u32.into());
+                assert_eq!(
+                    ctx.allocation_tag(0x1000).unwrap(),
+                    if tags && model != Flat { 9 } else { 0 }
+                );
+                assert_eq!(
+                    ctx.allocation_tag(0x1010).unwrap(),
+                    if tags && model != Flat { 9 } else { 0 }
+                );
+            }
+        }
+        let expected: BTreeSet<_> = ferriton_aarch64_core::aarch64_instructions()
+            .iter()
+            .map(|i| i.mnemonic)
+            .filter(|name| {
+                name.strip_prefix("cpyf")
+                    .or_else(|| name.strip_prefix("cpy"))
+                    .or_else(|| name.strip_prefix("setg"))
+                    .or_else(|| name.strip_prefix("set"))
+                    .is_some_and(|s| s.starts_with(['p', 'm', 'e']))
+            })
+            .map(str::to_owned)
+            .collect();
+        assert_eq!(seen.len(), 120);
+        assert_eq!(seen, expected);
     }
-    let expected: BTreeSet<_> = ferriton_aarch64_core::aarch64_instructions()
-        .iter()
-        .map(|i| i.mnemonic)
-        .filter(|name| {
-            name.strip_prefix("cpyf")
-                .or_else(|| name.strip_prefix("cpy"))
-                .or_else(|| name.strip_prefix("setg"))
-                .or_else(|| name.strip_prefix("set"))
-                .is_some_and(|s| s.starts_with(['p', 'm', 'e']))
-        })
-        .map(str::to_owned)
-        .collect();
-    assert_eq!(seen.len(), 120);
-    assert_eq!(seen, expected);
 }
 
 #[test]

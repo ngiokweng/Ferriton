@@ -371,14 +371,40 @@ registers through normal callbacks; missing observations remain the caller's err
 These models select data-access controls, not complete exception levels: privilege
 checks, address translation and memory attributes remain outside the implementation.
 
-`Flat` supports recorded application replay when the caller independently validates
-access addresses, bytes and effects. Ordinary transfers never implicitly read
-SCTLR_EL1/TCR_EL1 or strip pointer tags in this model, regardless of those registers'
-stored values. Configurable alignment and allocation-tag checks are outside its
-contract; instruction-specific requirements such as LS64's 64-byte alignment remain.
-Explicit MTE operations (including tag generation and tagged MOPS) require `El0` or
-`El1` and return `UndefinedInstruction` in `Flat`. Other explicit architectural
-dependencies, such as pointer authentication controls, are not synthesized.
+All three models use the same implemented instruction families and operand forms.
+`Flat` supports MTE operations, DC zero/tag operations, tagged MOPS and the other
+families supported by EL0/EL1. Ordinary transfers keep their original image addresses,
+including pointer tags. Configurable alignment and allocation-tag checks are outside
+its contract; instruction-specific requirements such as MTE granule alignment and
+LS64's 64-byte alignment remain.
+
+Implicit configuration dependencies in `Flat` use fixed Ferriton defaults, without
+reading physical registers, invoking register-read callbacks, recording those
+registers as instruction inputs, or importing their symbolic dependencies or taint:
+
+| Implicit configuration | Flat value | Result |
+| --- | --- | --- |
+| SCTLR_EL1 / TCR_EL1 | 0 | Little-endian; no configurable checks, TBI, PAC enable or allocation-tag access |
+| DCZID_EL0 / GMID_EL1 | BS=4 | 64-byte DC and grouped-tag transfer blocks |
+| FPCR | 0 | Default rounding and floating-point controls |
+| PAC keys, GCR_EL1, RGSR_EL1, ACCDATA_EL1 | 0 | Fixed default key, tag-generation and LS64 configuration |
+
+MTE tag reads therefore produce zero tags and tag writes retain the existing
+allocation tags under the default disabled ATA state. Their data writes still
+execute, including DC ZVA/GZVA, STZG/STZ2G/STZGM, STGP and tagged MOPS. Default
+configuration is an execution assumption, not a claim about an Arm CPU's reset state.
+The selected memory model does not suppress live instruction state: NZCV condition
+flags, cumulative FPSR flags, SVCR streaming transitions, vector lengths, predicates
+and allocation-tag storage remain ordinary context state.
+
+Explicit MRS/MSR instructions retain their normal live-register behavior and taint.
+They do not change Flat's implicit configuration defaults. For example, MRS can
+observe DCZID_EL0.BS=7 while Flat DC ZVA still clears a 64-byte block; a program
+using the observed value for a 512-byte loop stride would leave bytes uncleared.
+Likewise, MSR FPCR does not change the controls used by Flat floating-point operations.
+Use EL0/EL1 when execution must follow recorded system configuration. Flat replay
+requires the caller to validate access addresses, bytes and effects against the
+fixed defaults; switching models does not rewrite expressions already constructed.
 
 In the architectural models, SVE and SME memory forms apply the selected endian
 control to each element's bytes and use

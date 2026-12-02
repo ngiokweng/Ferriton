@@ -143,7 +143,7 @@ impl ArmContext {
         &mut self,
         live: &mut LiveInstruction<'_>,
     ) -> Result<(), String> {
-        let bits = self.aarch64_control_bits()?;
+        let bits = self.aarch64_control_bits();
         let dst = Self::operand_live(live, 0)?;
         let pointer = self.input_at(live, 1)?;
         let pointer_tainted = self
@@ -163,10 +163,7 @@ impl ArmContext {
         } else {
             (builder.constant(0, 16)?, false)
         };
-        let control_register = self.register("sctlr_el1")?;
-        let control =
-            self.input_live(live, &mut OperandWrapper::from_register(&control_register))?;
-        let control_tainted = self.state()?.taint.is_register_tainted(&control_register);
+        let (control, control_tainted) = self.aarch64_configuration_live(live, "sctlr_el1")?;
         let enabled = AstContext::equal(
             &ast,
             &AstContext::extract(&ast, bits.tag_access, bits.tag_access, &control)?,
@@ -176,9 +173,7 @@ impl ArmContext {
         let tag = if !enabled.is_symbolized() && enabled.evaluate() == BigUint::default() {
             builder.constant(0, 4)?
         } else {
-            let gcr_register = self.register("gcr_el1")?;
-            let gcr = self.input_live(live, &mut OperandWrapper::from_register(&gcr_register))?;
-            let gcr_tainted = self.state()?.taint.is_register_tainted(&gcr_register);
+            let (gcr, gcr_tainted) = self.aarch64_configuration_live(live, "gcr_el1")?;
             let exclude = builder.binary(
                 BinaryOp::Or,
                 &AstContext::extract(&ast, 15, 0, &gcr)?,
@@ -194,9 +189,7 @@ impl ArmContext {
                 || random_mode.evaluate() == BigUint::default()
             {
                 let rgsr_register = self.register("rgsr_el1")?;
-                let rgsr =
-                    self.input_live(live, &mut OperandWrapper::from_register(&rgsr_register))?;
-                let old_tainted = self.state()?.taint.is_register_tainted(&rgsr_register);
+                let (rgsr, old_tainted) = self.aarch64_configuration_live(live, "rgsr_el1")?;
                 let (seed, offset) =
                     builder.random_offset(&AstContext::extract(&ast, 23, 8, &rgsr)?)?;
                 let selected =
@@ -267,18 +260,14 @@ impl ArmContext {
         live: &mut LiveInstruction<'_>,
         subtract: bool,
     ) -> Result<(), String> {
-        let bits = self.aarch64_control_bits()?;
+        let bits = self.aarch64_control_bits();
         let dst = Self::operand_live(live, 0)?;
         let pointer = self.input_at(live, 1)?;
         let offset = self.input_at(live, 2)?;
         self.input_at(live, 3)?;
         let tag_offset = Self::operand_live(live, 3)?.immediate().get_value();
-        let control_register = self.register("sctlr_el1")?;
-        let control =
-            self.input_live(live, &mut OperandWrapper::from_register(&control_register))?;
-        let exclude_register = self.register("gcr_el1")?;
-        let exclude =
-            self.input_live(live, &mut OperandWrapper::from_register(&exclude_register))?;
+        let (control, control_tainted) = self.aarch64_configuration_live(live, "sctlr_el1")?;
+        let (exclude, exclude_tainted) = self.aarch64_configuration_live(live, "gcr_el1")?;
         let builder = TagBuilder { ast: &self.ast };
         let enabled = AstContext::equal(
             &self.ast,
@@ -317,9 +306,9 @@ impl ArmContext {
             .state()?
             .taint
             .is_tainted(&Self::operand_live(live, 1)?)
-            | self.state()?.taint.is_register_tainted(&control_register)
+            | control_tainted
             | ((enabled.is_symbolized() || enabled.evaluate() != BigUint::default())
-                && self.state()?.taint.is_register_tainted(&exclude_register));
+                && exclude_tainted);
         let expression = self.expression_live(live, &result, &dst, "Tagged pointer arithmetic")?;
         expression.set_tainted(self.state_mut()?.taint.set_taint(&dst, tainted));
         Ok(())

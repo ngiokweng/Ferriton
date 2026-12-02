@@ -497,6 +497,10 @@ impl ArmContext {
         live: &mut LiveInstruction<'_>,
         name: &str,
     ) -> Result<PauthValue, String> {
+        if name.ends_with("_el1") {
+            let (node, tainted) = self.aarch64_configuration_live(live, name)?;
+            return Ok(PauthValue { node, tainted });
+        }
         let register = self.register(name)?;
         let node = self.input_live(live, &mut OperandWrapper::from_register(&register))?;
         Ok(PauthValue {
@@ -789,9 +793,9 @@ impl ArmContext {
                 .is_tainted(&Self::operand_live(live, 2)?);
         let mut keys = Vec::with_capacity(2);
         for name in ["apgakeyhi_el1", "apgakeylo_el1"] {
-            let register = self.register(name)?;
-            keys.push(self.input_live(live, &mut OperandWrapper::from_register(&register))?);
-            tainted |= self.state()?.taint.is_register_tainted(&register);
+            let (node, key_tainted) = self.aarch64_configuration_live(live, name)?;
+            keys.push(node);
+            tainted |= key_tainted;
         }
         let builder = Qarma { ast: &self.ast };
         let pac = builder.compute(&data, &modifier, &keys[0], &keys[1])?;

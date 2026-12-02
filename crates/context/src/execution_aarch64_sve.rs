@@ -223,6 +223,12 @@ impl Inputs {
         if let Some(node) = self.values.get(name) {
             return Ok(node.clone());
         }
+        if name == "fpcr" {
+            let (node, tainted) = context.aarch64_configuration_live(live, name)?;
+            self.tainted |= tainted;
+            self.values.insert(name.to_string(), node.clone());
+            return Ok(node);
+        }
         let register = context.register(name)?;
         let mut operand = OperandWrapper::from_register(&register);
         let node = context.input_live(live, &mut operand)?;

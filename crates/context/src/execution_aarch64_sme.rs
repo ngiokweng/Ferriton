@@ -132,6 +132,12 @@ impl Inputs {
         if let Some(value) = self.values.get(name) {
             return Ok(value.clone());
         }
+        if name == "fpcr" {
+            let (node, tainted) = ctx.aarch64_configuration_live(live, name)?;
+            self.tainted |= tainted;
+            self.values.insert(name.to_owned(), node.clone());
+            return Ok(node);
+        }
         let register = ctx.register(name)?;
         let node = ctx.input_live(live, &mut OperandWrapper::from_register(&register))?;
         self.tainted |= ctx.state()?.taint.is_register_tainted(&register);

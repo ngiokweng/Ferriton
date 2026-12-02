@@ -14,7 +14,9 @@ implementation or external recording is required.
 
 `cargo test -p ferriton-arm-context-core --test functional aarch64_memory_model` checks
 the default EL0 controls, explicit EL1 selection and Flat replay behavior, including
-callback reads, symbolic reevaluation, unchanged addresses and unsupported tag operations.
+callback reads, symbolic reevaluation, unchanged addresses, MTE/DC support parity,
+fixed implicit configuration, live explicit MRS/MSR, and exclusion of configuration
+taint. The MOPS catalog fixture executes all 120 stage IDs in EL0, EL1 and Flat.
 Existing privileged-control fixtures select EL1 explicitly.
 
 Keep regression tests small and focused on supported behavior. For instruction

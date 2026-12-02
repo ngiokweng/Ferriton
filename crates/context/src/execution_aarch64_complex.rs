@@ -98,11 +98,10 @@ impl ArmContext {
         let old = if multiply { read(&ops[0])? } else { zero };
         let a = read(&ops[1])?;
         let b = read(&ops[2])?;
-        let control = self.register("fpcr")?;
-        let fpcr = self.input_live(live, &mut OperandWrapper::from_register(&control))?;
+        let (fpcr, control_tainted) = self.aarch64_configuration_live(live, "fpcr")?;
         let tainted = ops.iter().take(3).enumerate().any(|(i, op)| {
             (i != 0 || multiply) && self.state().is_ok_and(|s| s.taint.is_tainted(op))
-        }) || self.state()?.taint.is_register_tainted(&control);
+        }) || control_tainted;
         let result = self.fp_complex_vector(
             &old,
             &a,

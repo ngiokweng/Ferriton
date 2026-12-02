@@ -10,9 +10,10 @@ pub enum Aarch64MemoryModel {
     El0,
     /// Privileged execution using SCTLR_EL1.EE/SA/ATA/TCF and TCR_EL1.
     El1,
-    /// Little-endian transfers at unchanged image addresses, without architectural control reads.
-    /// Alignment and allocation-tag checks are outside this model; explicit MTE operations require
-    /// an architectural model. Recorded replay must validate addresses and effects independently.
+    /// Little-endian transfers at unchanged image addresses, using fixed implicit configuration.
+    /// Every implemented instruction is available without reading live configuration registers.
+    /// Explicit MRS/MSR and execution state such as NZCV, FPSR and SVCR remain live.
+    /// Recorded replay must validate addresses and effects against these default assumptions.
     Flat,
 }
 
@@ -23,15 +24,17 @@ pub(crate) struct ControlBits {
     pub tag_fault: u32,
 }
 
+const EL0_CONTROL_BITS: ControlBits = ControlBits {
+    endian: 24,
+    stack_alignment: 4,
+    tag_access: 42,
+    tag_fault: 38,
+};
+
 impl Aarch64MemoryModel {
     pub(crate) fn control_bits(self) -> Option<ControlBits> {
         match self {
-            Self::El0 => Some(ControlBits {
-                endian: 24,
-                stack_alignment: 4,
-                tag_access: 42,
-                tag_fault: 38,
-            }),
+            Self::El0 => Some(EL0_CONTROL_BITS),
             Self::El1 => Some(ControlBits {
                 endian: 25,
                 stack_alignment: 3,
@@ -42,8 +45,6 @@ impl Aarch64MemoryModel {
         }
     }
 }
-
-pub(crate) const UNSUPPORTED: &str = "AArch64 operation requires an EL0 or EL1 memory model.";
 
 impl ArmContext {
     /// Return this context's memory execution model (EL0 by default).
@@ -58,9 +59,9 @@ impl ArmContext {
         self.aarch64_memory_model = model;
     }
 
-    pub(crate) fn aarch64_control_bits(&self) -> Result<ControlBits, String> {
+    pub(crate) fn aarch64_control_bits(&self) -> ControlBits {
         self.aarch64_memory_model
             .control_bits()
-            .ok_or_else(|| UNSUPPORTED.into())
+            .unwrap_or(EL0_CONTROL_BITS)
     }
 }

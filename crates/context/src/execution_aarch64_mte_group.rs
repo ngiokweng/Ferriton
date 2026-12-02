@@ -9,7 +9,7 @@ impl ArmContext {
         live: &mut LiveInstruction<'_>,
         name: &str,
     ) -> Result<(), String> {
-        let bits = self.aarch64_control_bits()?;
+        let bits = self.aarch64_control_bits();
         let dc = name == "dc";
         let name = if dc {
             match Self::operand_live(live, 0)?.immediate().get_value() {
@@ -29,10 +29,7 @@ impl ArmContext {
         };
         let address = self.input_live(live, &mut OperandWrapper::from_register(&base))?;
         let base_tainted = self.state()?.taint.is_register_tainted(&base);
-        let control_register = self.register("sctlr_el1")?;
-        let control =
-            self.input_live(live, &mut OperandWrapper::from_register(&control_register))?;
-        let control_tainted = self.state()?.taint.is_register_tainted(&control_register);
+        let (control, control_tainted) = self.aarch64_configuration_live(live, "sctlr_el1")?;
         if base.get_name() == "sp" {
             let checked = AstContext::equal(
                 &self.ast,
@@ -67,10 +64,8 @@ impl ArmContext {
         }
 
         let zero = matches!(name, "stzgm" | "dc_zva" | "dc_gzva");
-        let size_register = self.register(if zero || dc { "dczid_el0" } else { "gmid_el1" })?;
-        let size_input =
-            self.input_live(live, &mut OperandWrapper::from_register(&size_register))?;
-        let size_tainted = self.state()?.taint.is_register_tainted(&size_register);
+        let (size_input, size_tainted) = self
+            .aarch64_configuration_live(live, if zero || dc { "dczid_el0" } else { "gmid_el1" })?;
         let bs = AstContext::extract(&self.ast, 3, 0, &size_input)?;
         let exponent = bs.evaluate().iter_u32_digits().next().unwrap_or(0);
         if !(2..=if zero || dc { 9 } else { 6 }).contains(&exponent) {
@@ -92,10 +87,8 @@ impl ArmContext {
             &address,
             &self.mte_constant(!(size - 1), 64)?,
         )?;
-        let tcr_register = self.register("tcr_el1")?;
-        let tcr = self.input_live(live, &mut OperandWrapper::from_register(&tcr_register))?;
-        let address_tainted =
-            base_tainted | size_tainted | self.state()?.taint.is_register_tainted(&tcr_register);
+        let (tcr, tcr_tainted) = self.aarch64_configuration_live(live, "tcr_el1")?;
+        let address_tainted = base_tainted | size_tainted | tcr_tainted;
         let source = if dc {
             address.clone()
         } else if name == "ldgm" {
