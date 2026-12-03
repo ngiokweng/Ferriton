@@ -35,6 +35,12 @@ identity test covers the complete 16-bit system-register encoding namespace with
 op0 equal to 2 or 3; this tests storage identities rather than architectural access
 permission or complete system-instruction semantics.
 
+Restricted-interval regressions preserve recorded starting-state provenance and
+keep earlier memory unknown until a read observation or native write establishes
+its value. Only replay from the original virtual entry uses sparse zero defaults.
+Opaque BL/BLR regressions distinguish callee targets from return continuations,
+including backward calls and BLR through the link register.
+
 Keep regression tests small and focused on supported behavior. For instruction
 families, use representative widths, condition outcomes and boundary values
 instead of Cartesian products of every input combination. Add a regression when

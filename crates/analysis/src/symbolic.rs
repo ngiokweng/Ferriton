@@ -33,6 +33,7 @@ pub(super) struct SymbolicObserver {
     value: Option<String>,
     target_bytes: Vec<Value>,
     unavailable_memory: HashSet<u64>,
+    zero_initialized_memory: bool,
     initialized: bool,
     instructions: u64,
     ast_work: u64,
@@ -180,6 +181,7 @@ impl SymbolicObserver {
             value: None,
             target_bytes: vec![],
             unavailable_memory: HashSet::new(),
+            zero_initialized_memory: true,
             initialized: false,
             instructions: 0,
             ast_work: 0,
@@ -195,6 +197,11 @@ impl SymbolicObserver {
     /// Charge all symbolic work to the caller's original cumulative deadline.
     pub(super) fn set_deadline(&mut self, deadline: Instant) {
         self.deadline = self.deadline.min(deadline);
+    }
+
+    /// Retain whether the replay starts at the virtual image's original entry.
+    pub(super) fn set_initial_memory(&mut self, zero_initialized: bool) {
+        self.zero_initialized_memory = zero_initialized;
     }
 
     /// Retain stopped replay evidence without attempting an unrelated derived operation.
@@ -514,6 +521,23 @@ impl SymbolicObserver {
         instruction: &InstructionHandle,
         row: &Value,
     ) -> Result<Value, String> {
+        let destination = if instruction.borrow().is_branch() {
+            let pc = ctx.register("pc")?;
+            Some(ctx.read_register(&pc, false)?)
+        } else {
+            None
+        };
+        self.record_with_branch_destination(ctx, instruction, row, destination)
+    }
+
+    /// Record definitions and guards with a separately captured branch target.
+    pub(super) fn record_with_branch_destination(
+        &mut self,
+        ctx: &mut ArmContext,
+        instruction: &InstructionHandle,
+        row: &Value,
+        destination: Option<BigUint>,
+    ) -> Result<Value, String> {
         let inst = instruction.borrow();
         for entry in inst.loads().entries_by_address() {
             let memory = entry.value();
@@ -632,11 +656,9 @@ impl SymbolicObserver {
                     .transpose()?
                     .unwrap_or(false);
                 let key = self.fresh("b");
-                let pc = ctx.register("pc")?;
-                let destination = ctx.read_register(&pc, false)?;
                 self.add(positioned(json!({"id":key,"kind":"recordedBranch","bitWidth":1,"inputs":inputs,"predicateValue":predicate,
                     "conditionStatus":if path.is_some(){"nativePredicate"}else{"noNativePredicate"},"conditional":conditional,
-                    "taken":if conditional{inst.is_condition_taken()}else{true},"destination":format!("0x{destination:x}")}),row))?;
+                    "taken":if conditional{inst.is_condition_taken()}else{true},"destination":destination.as_ref().map(|value|format!("0x{value:x}"))}),row))?;
             }
         }
         self.capture(ctx, row)?;
@@ -1190,7 +1212,11 @@ impl SymbolicObserver {
             let mut limitations = if self.guarded() {
                 vec![
                     "recordedAddressesAndAliases",
-                    "zeroInitializedVirtualMemory",
+                    if self.zero_initialized_memory {
+                        "zeroInitializedVirtualMemory"
+                    } else {
+                        "observedInitialMemory"
+                    },
                 ]
             } else {
                 vec!["registerOnly"]

@@ -279,6 +279,7 @@ pub(super) struct ReplayState {
     header: Value,
     register_origins: HashMap<u32, Value>,
     pub known_memory: HashSet<u64>,
+    zero_initialized_memory: bool,
     known_registers: HashSet<u32>,
     partial_registers: HashMap<u32, u32>,
     unknown_flags: HashSet<u32>,
@@ -306,11 +307,12 @@ impl ReplayState {
             && (self.system_defaults_valid || self.known_registers.contains(&id))
     }
 
-    /// Initial virtual bytes are zero until a write, observation or unknown external effect.
+    /// Only a replay from the original entry can rely on the virtual zero image.
     fn memory_available(&self, location: u64) -> bool {
         !self.stale_memory.contains(&location)
             && !self.memory_gaps.contains_key(&location)
-            && (self.known_memory.contains(&location) || self.memory_invalidation.is_none())
+            && (self.known_memory.contains(&location)
+                || self.zero_initialized_memory && self.memory_invalidation.is_none())
     }
 
     fn prepare(&mut self, events: &Value, allow_partial: bool) -> Result<(), String> {
@@ -438,7 +440,11 @@ fn memory_read(
                     state.memory_available(location),
                     state.observer.clone(),
                     state.memory_gaps.get(&location).cloned().unwrap_or_else(|| {
-                        json!({"kind":"observationGap","reason":"unobservedExternalMemory","boundary":state.memory_invalidation})
+                        if state.memory_invalidation.is_some() {
+                            json!({"kind":"observationGap","reason":"unobservedExternalMemory","boundary":state.memory_invalidation})
+                        } else {
+                            json!({"kind":"observationGap","reason":"unobservedInitialMemory","startingState":state.header["startingState"]})
+                        }
                     }),
                 )
             };
@@ -740,6 +746,15 @@ fn initialize(
     observer: Option<Rc<RefCell<SymbolicObserver>>>,
 ) -> Result<(ArmContext, Rc<RefCell<ReplayState>>), String> {
     let mut ctx = super::new_context();
+    let zero_initialized_memory = header["startingState"]["globalPosition"]
+        .as_u64()
+        .unwrap_or(0)
+        == 0;
+    if let Some(observer) = &observer {
+        observer
+            .borrow_mut()
+            .set_initial_memory(zero_initialized_memory);
+    }
     ctx.set_mode(ferriton::modes::Mode::TaintThroughPointers, false);
     let mut parsed = Vec::new();
     for (name, value) in header["entryRegisters"]
@@ -789,6 +804,7 @@ fn initialize(
         header: header.clone(),
         register_origins,
         known_memory: HashSet::new(),
+        zero_initialized_memory,
         known_registers: known,
         partial_registers: partial,
         unknown_flags,
@@ -1978,7 +1994,10 @@ fn execute(
     control: ReplayControl<'_>,
 ) -> Result<Option<Value>, String> {
     let ReplayInstruction {
-        row, code, next, ..
+        row,
+        transitions,
+        code,
+        next,
     } = record;
     let following = next.and_then(|raw| decode(raw).ok()).unwrap_or(Value::Null);
     let opcode = u32::from_le_bytes(code.try_into().map_err(|_| "instruction_bytes")?);
@@ -1990,6 +2009,26 @@ fn execute(
         // BL/BLR's link write belongs to the instruction, even when the callee's
         // effects are represented by the following opaque event.
         let link = opcode & 0xffe0001f != 0xd4000001;
+        // BLR X30 must consume the old link value, and the callee target must
+        // remain independent of the PC used to resume after the opaque event.
+        let destination = if opcode & 0xfc000000 == 0x94000000 {
+            let offset = i64::from((opcode << 6) as i32 >> 4);
+            Some(BigUint::from(
+                address(&row["absoluteAddress"])?.wrapping_add_signed(offset),
+            ))
+        } else if opcode & 0xfffffc1f == 0xd63f0000 {
+            let target = ctx.register(&format!("x{}", (opcode >> 5) & 31))?;
+            if state.borrow().known_registers.contains(&target.get_id().0) {
+                Some(ctx.read_register(&target, false)?)
+            } else {
+                transitions
+                    .iter()
+                    .find(|change| change.register.get_name() == "pc")
+                    .map(|change| change.after.clone())
+            }
+        } else {
+            None
+        };
         let instruction = Rc::new(RefCell::new(Instruction::at(
             address(&row["absoluteAddress"])?,
             code,
@@ -2022,7 +2061,7 @@ fn execute(
                 prepare_capture(ctx, state, row, settings)?;
                 return observer
                     .borrow_mut()
-                    .record(ctx, &instruction, row)
+                    .record_with_branch_destination(ctx, &instruction, row, destination)
                     .map(Some);
             }
             return evidence(
@@ -2963,4 +3002,66 @@ fn cross_boundary(
         )?;
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::{io::Cursor, time::Duration};
+
+    #[test]
+    fn recorded_start_memory_target_does_not_compare_an_invented_zero() {
+        let settings = RunSettings {
+            source_execution_id: "64".into(),
+            end_execution_id: "64".into(),
+            analysis_kind: Some("pathFormula".into()),
+            target_id: Some("output:64".into()),
+            target_memory: Some(crate::MemoryRange {
+                address: "0x2001".into(),
+                size: "1".into(),
+            }),
+            target_bytes: Some(vec![Some("aa".into())]),
+            ..Default::default()
+        };
+        let header = json!({"type":"header","format":"nggtui2-analysis-input","schemaVersion":1,
+            "architecture":"aarch64","byteOrder":"little","traceId":"test","scopeId":"test",
+            "entryExecutionId":"64","endExecutionId":"64","entryRegisters":{"pc":"0x1000"},
+            "startingState":{"mode":"recorded-pre-state","memory":"recorded-reads",
+                "exclusiveMonitor":"unknown","flags":"native-from-interval","unknownFlags":[],
+                "globalPosition":64,"originalEntryExecutionId":"0"}});
+        let instruction = json!({"type":"instruction","sequence":0,"executionId":"64","sourceLine":66,
+            "absoluteAddress":"0x1000","traceOffset":"0x1000","instructionBytes":"1f2003d5",
+            "disassembly":"nop","registerTransitions":[],"memoryEvents":[],"diagnostics":[],
+            "nextRecordedPc":"0x1004"});
+        let mut input = Vec::new();
+        for row in [header, instruction] {
+            serde_json::to_writer(&mut input, &row).unwrap();
+            input.push(b'\n');
+        }
+        let seal = json!({"type":"summary","recordCount":1,"instructionCount":1,
+            "lastExecutionId":"64","sha256":format!("{:x}",Sha256::digest(&input))});
+        serde_json::to_writer(&mut input, &seal).unwrap();
+        input.push(b'\n');
+        let mut output = Vec::new();
+        run_stream(
+            &mut Cursor::new(input),
+            &mut output,
+            &settings,
+            &AtomicBool::new(false),
+            Instant::now() + Duration::from_secs(15),
+            &json!({}),
+            &|_| {},
+        )
+        .unwrap();
+        let summary: Value = serde_json::from_slice(
+            output
+                .split(|byte| *byte == b'\n')
+                .rfind(|line| !line.is_empty())
+                .unwrap(),
+        )
+        .unwrap();
+        assert_eq!(summary["status"], "completed", "{summary}");
+        assert!(summary["formula"]["value"].is_null(), "{summary}");
+        assert_eq!(summary["formula"]["closure"], "unresolved");
+    }
 }

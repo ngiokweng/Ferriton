@@ -722,6 +722,202 @@ fn merged_opaque_calls_preserve_instruction_link_register_writes() {
 }
 
 #[test]
+fn merged_opaque_calls_record_the_callee_as_the_branch_destination() {
+    for (opcode, old_link, destination) in [
+        (0x94000004, 0, 0x1010),
+        (0x97ffffff, 0, 0xffc),
+        (0xd63f0020, 0, 0x1010),
+        (0xd63f03c0, 0x1010, 0x1010),
+    ] {
+        let mut call = instruction(0, opcode, "x30", old_link, 0x1004);
+        call["registerTransitions"][1]["after"] = json!(format!("0x{destination:x}"));
+        let boundary = json!({"type":"boundary","sequence":1,"occurrenceId":"50","sourceLine":3,
+            "category":"ExternalFunction","name":"opaque","effectsComplete":true,"nextExecutionId":"2"});
+        let mut nop = instruction(1, 0xd503201f, "x2", 0, 0);
+        nop["sourceLine"] = json!(4);
+        let mut input = trace(Some(7), vec![call, boundary, nop]);
+        input.header["entryRegisters"]["x30"] = json!(format!("0x{old_link:x}"));
+        input.header["entryRegisters"]["x1"] = json!("0x1010");
+        let artifact = AnalysisSession::new(input)
+            .influence(vec!["x1".into()], vec![], ("1", "2"), Default::default())
+            .unwrap();
+        assert_eq!(
+            artifact.summary()["status"],
+            "completed",
+            "{}",
+            artifact.summary()
+        );
+        let nodes = artifact.nodes();
+        let branch = nodes
+            .iter()
+            .find(|node| node["kind"] == "recordedBranch")
+            .unwrap();
+        assert_eq!(branch["destination"], format!("0x{destination:x}"));
+    }
+}
+
+#[test]
+fn restricted_intervals_recover_prior_memory_from_recorded_reads() {
+    let mut store = instruction(0, 0x39000060, "x0", 0xaa, 0xaa);
+    store["memoryEvents"] = json!([memory_event("Write", 0x2001, 1, "aa")]);
+    let mut load = instruction(2, 0x39400061, "x1", 0, 0xaa);
+    load["registerTransitions"]
+        .as_array_mut()
+        .unwrap()
+        .push(json!({"register":"x3","before":"0x2001","after":"0x2001"}));
+    load["memoryEvents"] = json!([memory_event("Read", 0x2001, 1, "aa")]);
+    let artifact = AnalysisSession::new(trace(
+        Some(0xaa),
+        vec![store, instruction(1, 0xd503201f, "x2", 0, 0), load],
+    ))
+    .explain(
+        target(3, "x1"),
+        ExplainOptions {
+            start_execution: Some("2".into()),
+            ..Default::default()
+        },
+    )
+    .unwrap();
+    assert_eq!(
+        artifact.summary()["status"],
+        "completed",
+        "{}",
+        artifact.summary()
+    );
+    assert_eq!(
+        artifact.summary()["unknownInstructions"],
+        0,
+        "{}",
+        artifact.summary()
+    );
+    assert_eq!(artifact.summary()["formula"]["value"], "0x00000000000000aa");
+}
+
+#[test]
+fn restricted_intervals_do_not_invent_zero_for_unobserved_memory() {
+    let artifact = AnalysisSession::new(trace(
+        Some(0xaa),
+        vec![
+            instruction(0, 0x39000060, "x0", 0xaa, 0xaa),
+            instruction(1, 0xd503201f, "x2", 0, 0),
+        ],
+    ))
+    .explain(
+        Target::Memory {
+            execution: "2".into(),
+            range: ferriton_analysis::MemoryRange {
+                address: "0x2001".into(),
+                size: "1".into(),
+            },
+        },
+        ExplainOptions {
+            start_execution: Some("2".into()),
+            ..Default::default()
+        },
+    )
+    .unwrap();
+    assert!(
+        artifact.summary()["formula"]["value"].is_null(),
+        "{}",
+        artifact.summary()
+    );
+    assert_eq!(artifact.summary()["formula"]["closure"], "unresolved");
+}
+
+#[test]
+fn recorded_start_provenance_survives_session_slicing() {
+    for (start, position) in [("1", 64), ("2", 65)] {
+        let mut input = trace(
+            None,
+            vec![
+                instruction(0, 0xd503201f, "x2", 0, 0),
+                instruction(1, 0xd503201f, "x2", 0, 0),
+            ],
+        );
+        input.header["startingState"] = json!({"mode":"recorded-pre-state","memory":"recorded-reads",
+            "exclusiveMonitor":"unknown","flags":"native-from-interval","unknownFlags":[],
+            "globalPosition":64,"originalEntryExecutionId":"0"});
+        let artifact = AnalysisSession::new(input)
+            .explain(
+                Target::Memory {
+                    execution: "2".into(),
+                    range: ferriton_analysis::MemoryRange {
+                        address: "0x2001".into(),
+                        size: "1".into(),
+                    },
+                },
+                ExplainOptions {
+                    start_execution: Some(start.into()),
+                    ..Default::default()
+                },
+            )
+            .unwrap();
+        assert_eq!(
+            artifact.summary()["status"],
+            "completed",
+            "{}",
+            artifact.summary()
+        );
+        assert!(
+            artifact.summary()["formula"]["value"].is_null(),
+            "{}",
+            artifact.summary()
+        );
+        let input = artifact
+            .rows
+            .iter()
+            .find(|row| row["type"] == "input")
+            .unwrap();
+        assert_eq!(input["startingState"]["globalPosition"], position);
+        assert_eq!(input["startingState"]["originalEntryExecutionId"], "0");
+        assert!(
+            !artifact.summary()["formula"]["limitations"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .any(|value| value == "zeroInitializedVirtualMemory")
+        );
+    }
+}
+
+#[test]
+fn restricted_intervals_keep_stored_bytes_and_adjacent_unknown_memory() {
+    let mut store = instruction(1, 0x39000060, "x0", 0xaa, 0xaa);
+    store["registerTransitions"]
+        .as_array_mut()
+        .unwrap()
+        .push(json!({"register":"x3","before":"0x2001","after":"0x2001"}));
+    let artifact = AnalysisSession::new(trace(
+        None,
+        vec![instruction(0, 0xd503201f, "x2", 0, 0), store],
+    ))
+    .explain(
+        Target::Memory {
+            execution: "2".into(),
+            range: ferriton_analysis::MemoryRange {
+                address: "0x2001".into(),
+                size: "2".into(),
+            },
+        },
+        ExplainOptions {
+            start_execution: Some("2".into()),
+            ..Default::default()
+        },
+    )
+    .unwrap();
+    assert_eq!(
+        artifact.summary()["status"],
+        "completed",
+        "{}",
+        artifact.summary()
+    );
+    assert_eq!(artifact.summary()["unknownInstructions"], 0);
+    assert_eq!(artifact.summary()["formula"]["bytes"][0]["value"], "0xaa");
+    assert!(artifact.summary()["formula"]["bytes"][1]["value"].is_null());
+    assert_eq!(artifact.summary()["formula"]["closure"], "unresolved");
+}
+
+#[test]
 fn unmodeled_partial_write_gaps_survive_later_byte_observations() {
     let mut store = instruction(0, 0, "x0", 0x2211, 0x2211);
     store["memoryEvents"] = json!([memory_event("Write", 0x2000, 4, "11")]);

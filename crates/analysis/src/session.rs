@@ -214,6 +214,20 @@ impl<S: TraceSource> AnalysisSession<S> {
         // A restricted interval retains only actual before observations. Unobserved
         // entry cells remain absent and become local gaps when an instruction needs them.
         if start > 0 {
+            let original_entry = header["startingState"]["originalEntryExecutionId"]
+                .as_str()
+                .map(str::to_owned)
+                .unwrap_or_else(|| {
+                    header["entryExecutionId"]
+                        .as_str()
+                        .unwrap_or_default()
+                        .into()
+                });
+            let global_position = header["startingState"]["globalPosition"]
+                .as_u64()
+                .unwrap_or(0)
+                .checked_add(start as u64)
+                .ok_or("starting_state: global position overflow")?;
             header["entryRegisters"] = json!({});
             for transition in first["registerTransitions"]
                 .as_array()
@@ -224,14 +238,16 @@ impl<S: TraceSource> AnalysisSession<S> {
                     header["entryRegisters"][name] = transition["before"].clone();
                 }
             }
+            header["startingState"] = json!({
+                "mode":"recorded-pre-state", "memory":"recorded-reads",
+                "exclusiveMonitor":"unknown", "flags":"native-from-interval",
+                "globalPosition":global_position, "originalEntryExecutionId":original_entry,
+                "unknownFlags":[]
+            });
         }
         header["entryRegisters"]["pc"] = first["absoluteAddress"].clone();
         header["entryExecutionId"] = json!(settings.source_execution_id);
         header["endExecutionId"] = json!(settings.end_execution_id);
-        header
-            .as_object_mut()
-            .ok_or("invalid_header")?
-            .remove("startingState");
         let mut input = Vec::new();
         write_row(&mut input, &header)?;
         let mut instructions = 0;
