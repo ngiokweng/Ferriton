@@ -1,0 +1,24 @@
+[package]
+name = "ferriton-analysis"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.97"
+publish = false
+license = "Apache-2.0"
+description = "Recorded AArch64 execution explanations and guarded analysis"
+
+[features]
+default = []
+z3 = ["ferriton/z3"]
+bitwuzla = ["ferriton/bitwuzla"]
+llvm = ["ferriton/llvm"]
+native-test-hooks = []
+
+[dependencies]
+ferriton = { path = "../..", default-features = false }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+num-bigint = "0.4"
+num-traits = "0.2"
+indexmap = "2"
