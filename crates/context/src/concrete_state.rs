@@ -110,7 +110,7 @@ impl ArmContext {
         target.symbolic = source.symbolic.clone();
         target.taint = source.taint.clone();
         target.aarch64_fault = source.aarch64_fault;
-        target.aarch64_data_abort = source.aarch64_data_abort.clone();
+        target.aarch64_data_abort = source.aarch64_data_abort;
         target.aarch64_tags.values = source.aarch64_tags.values.clone();
         target.aarch64_tags.taint = source.aarch64_tags.taint.clone();
         Ok(fork)

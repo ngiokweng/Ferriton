@@ -24,6 +24,22 @@ use std::{
 
 const MAX_LINE: usize = 4 * 1024 * 1024;
 
+/// Cancellation and deadline shared by every stage of one replay.
+#[derive(Clone, Copy)]
+pub(crate) struct ReplayControl<'a> {
+    cancelled: &'a AtomicBool,
+    deadline: Instant,
+}
+
+/// Keep one instruction's observations paired with its bytes and continuation.
+#[derive(Clone, Copy)]
+struct ReplayInstruction<'a> {
+    row: &'a Value,
+    transitions: &'a [Transition],
+    code: &'a [u8],
+    next: Option<&'a Vec<u8>>,
+}
+
 pub(super) fn failure(code: &str, message: impl std::fmt::Display) -> String {
     format!("{code}: {message}")
 }
@@ -817,13 +833,13 @@ fn set_diagnostic(summary: &mut Value, error: String, row: &Value, line: u64, ru
     summary["status"] = json!(if stopped { "stopped" } else { "error" });
     summary["diagnostic"] =
         json!({"code":code,"message":message,"inputLine":line,"record":row,"runtime":runtime});
-    if let Some(details) = summary.as_object_mut().unwrap().remove("pendingDiagnostic") {
-        if let Some(details) = details.as_object() {
-            summary["diagnostic"]
-                .as_object_mut()
-                .unwrap()
-                .extend(details.clone());
-        }
+    if let Some(details) = summary.as_object_mut().unwrap().remove("pendingDiagnostic")
+        && let Some(details) = details.as_object()
+    {
+        summary["diagnostic"]
+            .as_object_mut()
+            .unwrap()
+            .extend(details.clone());
     }
     for key in [
         "executionId",
@@ -1078,8 +1094,10 @@ pub(crate) fn run_stream(
             input,
             output,
             settings,
-            cancelled,
-            deadline,
+            ReplayControl {
+                cancelled,
+                deadline,
+            },
             runtime,
             &mut summary,
             progress,
@@ -1127,12 +1145,15 @@ pub(crate) fn replay(
     input: &mut impl BufRead,
     output: &mut impl Write,
     settings: &RunSettings,
-    cancelled: &AtomicBool,
-    deadline: Instant,
+    control: ReplayControl<'_>,
     runtime: &Value,
     summary: &mut Value,
     progress: &dyn Fn(Value),
 ) -> Result<(), String> {
+    let ReplayControl {
+        cancelled,
+        deadline,
+    } = control;
     check_stop(cancelled, deadline)?;
     let raw = read_line(input)?.ok_or_else(|| failure("invalid_header", "missing header"))?;
     let header = decode(&raw)?;
@@ -1319,10 +1340,8 @@ pub(crate) fn replay(
                         &row,
                         &following,
                         call_state.as_ref(),
-                        settings,
                         summary,
-                        cancelled,
-                        deadline,
+                        control,
                     );
                     if let Err(error) = crossed {
                         set_diagnostic(summary, error, &row, line, runtime);
@@ -1616,14 +1635,15 @@ pub(crate) fn replay(
                 execute(
                     &mut ctx,
                     &state,
-                    &row,
-                    &observed,
-                    &code,
+                    ReplayInstruction {
+                        row: &row,
+                        transitions: &observed,
+                        code: &code,
+                        next: next.as_ref(),
+                    },
                     settings,
                     summary,
-                    next.as_ref(),
-                    cancelled,
-                    deadline,
+                    control,
                 )
             })();
             match executed {
@@ -1925,14 +1945,13 @@ fn pc_failure(
     instruction["sequence"] = json!(0);
     instruction.as_object_mut().unwrap().remove("nextBoundary");
     let mut omitted = Vec::new();
-    if let Some(transitions) = instruction["registerTransitions"].as_array_mut() {
-        if transitions
+    if let Some(transitions) = instruction["registerTransitions"].as_array_mut()
+        && transitions
             .iter()
             .any(|transition| transition["register"] == "pc")
-        {
-            transitions.retain(|transition| transition["register"] != "pc");
-            omitted.push("recordedPostPc");
-        }
+    {
+        transitions.retain(|transition| transition["register"] != "pc");
+        omitted.push("recordedPostPc");
     }
     let mut raw = Vec::new();
     for record in [header, instruction] {
@@ -1953,15 +1972,14 @@ fn pc_failure(
 fn execute(
     ctx: &mut ArmContext,
     state: &Rc<RefCell<ReplayState>>,
-    row: &Value,
-    transitions: &[Transition],
-    code: &[u8],
+    record: ReplayInstruction<'_>,
     settings: &RunSettings,
     summary: &mut Value,
-    next: Option<&Vec<u8>>,
-    cancelled: &AtomicBool,
-    deadline: Instant,
+    control: ReplayControl<'_>,
 ) -> Result<Option<Value>, String> {
+    let ReplayInstruction {
+        row, code, next, ..
+    } = record;
     let following = next.and_then(|raw| decode(raw).ok()).unwrap_or(Value::Null);
     let opcode = u32::from_le_bytes(code.try_into().map_err(|_| "instruction_bytes")?);
     if following["type"] == "boundary"
@@ -2031,14 +2049,10 @@ fn execute(
     let result = execute_native(
         &mut candidate,
         &staged,
-        row,
-        transitions,
-        code,
+        record,
         settings,
         &mut candidate_summary,
-        next,
-        cancelled,
-        deadline,
+        control,
     );
     candidate.clear_callbacks();
     match result {
@@ -2083,12 +2097,10 @@ fn execute(
             let evidence = apply_recorded(
                 ctx,
                 state,
-                row,
-                transitions,
+                record,
                 settings,
                 summary,
                 &error,
-                true,
                 recovered.as_ref(),
             )?;
             summary["gaps"].as_array_mut().unwrap().push(json!({"executionId":row["executionId"],"sourceLine":row["sourceLine"],"reason":error}));
@@ -2337,15 +2349,17 @@ fn prepare_capture(
 fn execute_native(
     ctx: &mut ArmContext,
     state: &Rc<RefCell<ReplayState>>,
-    row: &Value,
-    transitions: &[Transition],
-    code: &[u8],
+    record: ReplayInstruction<'_>,
     settings: &RunSettings,
     summary: &mut Value,
-    next: Option<&Vec<u8>>,
-    cancelled: &AtomicBool,
-    deadline: Instant,
+    control: ReplayControl<'_>,
 ) -> Result<Option<Value>, String> {
+    let ReplayInstruction {
+        row,
+        transitions,
+        code,
+        next,
+    } = record;
     let opcode = u32::from_le_bytes(
         code.try_into()
             .map_err(|_| failure("instruction_bytes", "expected four bytes"))?,
@@ -2393,7 +2407,7 @@ fn execute_native(
         }
         Err(error) => return Err(failure("native_execution_error", error)),
     }
-    check_stop(cancelled, deadline)?;
+    check_stop(control.cancelled, control.deadline)?;
     for entry in instruction.borrow().reads().entries_by_address() {
         let parent = ctx.parent_register(entry.value())?;
         if is_defaulted_system_register(&parent) {
@@ -2456,19 +2470,17 @@ fn execute_native(
     if !row["nextRecordedPc"].is_null()
         && following["type"] != "boundary"
         && row.get("nextBoundary").is_none()
-    {
-        if ctx.read_register(&ctx.register("pc")?, false)?
+        && ctx.read_register(&ctx.register("pc")?, false)?
             != BigUint::from(address(&row["nextRecordedPc"])?)
-        {
-            return Err(pc_failure(
-                ctx,
-                &state.borrow(),
-                row,
-                summary,
-                &pre_values,
-                opcode,
-            )?);
-        }
+    {
+        return Err(pc_failure(
+            ctx,
+            &state.borrow(),
+            row,
+            summary,
+            &pre_values,
+            opcode,
+        )?);
     }
     for entry in instruction.borrow().writes().entries_by_address() {
         let parent = ctx.parent_register(entry.value())?;
@@ -2526,23 +2538,20 @@ fn execute_native(
 fn apply_recorded(
     ctx: &mut ArmContext,
     state: &Rc<RefCell<ReplayState>>,
-    row: &Value,
-    transitions: &[Transition],
+    record: ReplayInstruction<'_>,
     settings: &RunSettings,
     summary: &mut Value,
     reason: &str,
-    unknown: bool,
     recovered: Option<&InstructionHandle>,
 ) -> Result<Option<Value>, String> {
+    let ReplayInstruction {
+        row, transitions, ..
+    } = record;
     let policy = "unknownEffect";
-    state.borrow_mut().reconciliations.insert(
-        if unknown {
-            "unknownInstruction"
-        } else {
-            reason
-        }
-        .into(),
-    );
+    state
+        .borrow_mut()
+        .reconciliations
+        .insert("unknownInstruction".into());
     let before = tainted_registers(ctx)?;
     let before_memory = ctx.tainted_memory()?.clone();
     // An engine failure leaves the read set unknown, so recorded effects carry conservative taint.
@@ -2607,10 +2616,6 @@ fn apply_recorded(
                             effect["provenance"] = provenance;
                         }
                     }
-                    if !unknown {
-                        effect["provenanceKind"] = json!("recordedContinuation");
-                        effect["policy"] = json!("recorded");
-                    }
                     if state.borrow().observer.is_some() {
                         let variable = ctx.symbolize_memory_without_callbacks(
                             &MemoryAccess::new(location, 1)?,
@@ -2645,10 +2650,6 @@ fn apply_recorded(
             if parent.is_mutable() && parent.get_name() != "pc" {
                 ctx.set_register_taint(&parent, true)?;
                 let mut effect = json!({"kind":"register","register":parent.get_name(),"bitWidth":parent.get_bit_size(),"value":format!("0x{:x}",transition.after),"variableId":null,"expressionId":null,"sourceId":format!("unknown:{}:{}",row["executionId"].as_str().unwrap_or(""),parent.get_name()),"policy":policy});
-                if !unknown {
-                    effect["provenanceKind"] = json!("recordedContinuation");
-                    effect["policy"] = json!("recorded");
-                }
                 if state.borrow().observer.is_some() {
                     let variable = ctx.symbolize_register_without_callbacks(
                         &parent,
@@ -2673,36 +2674,34 @@ fn apply_recorded(
     state.borrow_mut().applying = false;
     result?;
     state.borrow_mut().pending.clear();
-    if unknown {
-        increment(summary, "unknownInstructions");
-        if settings.unknown_audit {
-            let audit = summary["unknownAudit"].as_array_mut().unwrap();
-            if audit.len() < 1024 {
-                let mut item = identity(row);
-                for key in ["instructionBytes", "disassembly"] {
-                    item[key] = row[key].clone();
-                }
-                item["code"] = json!(reason);
-                item["policy"] = json!(policy);
-                item["effectModel"] = json!(if recovered.is_some() {
-                    "deterministicMemoryAndRecordedRegisters"
-                } else {
-                    "recordedEffectsOnly"
-                });
-                item["registers"] = json!(
-                    transitions
-                        .iter()
-                        .filter(|item| item.register.get_name() != "pc")
-                        .map(|item| item.register.get_name())
-                        .collect::<Vec<_>>()
-                );
-                item["memoryWrites"] = json!(memory_writes);
-                item["taintPropagated"] = json!(true);
-                item["nativeFailure"] = Value::Null;
-                audit.push(item);
-            } else {
-                summary["unknownAuditTruncated"] = json!(true);
+    increment(summary, "unknownInstructions");
+    if settings.unknown_audit {
+        let audit = summary["unknownAudit"].as_array_mut().unwrap();
+        if audit.len() < 1024 {
+            let mut item = identity(row);
+            for key in ["instructionBytes", "disassembly"] {
+                item[key] = row[key].clone();
             }
+            item["code"] = json!(reason);
+            item["policy"] = json!(policy);
+            item["effectModel"] = json!(if recovered.is_some() {
+                "deterministicMemoryAndRecordedRegisters"
+            } else {
+                "recordedEffectsOnly"
+            });
+            item["registers"] = json!(
+                transitions
+                    .iter()
+                    .filter(|item| item.register.get_name() != "pc")
+                    .map(|item| item.register.get_name())
+                    .collect::<Vec<_>>()
+            );
+            item["memoryWrites"] = json!(memory_writes);
+            item["taintPropagated"] = json!(true);
+            item["nativeFailure"] = Value::Null;
+            audit.push(item);
+        } else {
+            summary["unknownAuditTruncated"] = json!(true);
         }
     }
     summary["taintPassedThroughUnknown"] = json!(true);
@@ -2732,7 +2731,7 @@ fn apply_recorded(
         .collect();
     let mut result = identity(row);
     result["type"] = json!("evidence");
-    result["unknownInstruction"] = json!(unknown);
+    result["unknownInstruction"] = json!(true);
     result["unknownPolicy"] = json!(policy);
     result["taintedInputs"] = json!(
         before
@@ -2803,12 +2802,10 @@ fn cross_boundary(
     boundary: &Value,
     following: &Value,
     call: Option<&models::CallState>,
-    _settings: &RunSettings,
     summary: &mut Value,
-    cancelled: &AtomicBool,
-    deadline: Instant,
+    control: ReplayControl<'_>,
 ) -> Result<(), String> {
-    check_stop(cancelled, deadline)?;
+    check_stop(control.cancelled, control.deadline)?;
     if following["type"] != "instruction" && following["type"] != "boundary" {
         return Err(failure(
             "record_order",
@@ -2869,15 +2866,14 @@ fn cross_boundary(
     if !observed.iter().any(|t| {
         ctx.parent_register(&t.register)
             .is_ok_and(|p| p.get_name() == "x0")
-    }) {
-        if let Some(value) = models::return_value(&boundary["result"]) {
-            let register = ctx.register("x0")?;
-            observed.push(Transition {
-                before: ctx.read_register(&register, false)?,
-                register,
-                after: value,
-            });
-        }
+    }) && let Some(value) = models::return_value(&boundary["result"])
+    {
+        let register = ctx.register("x0")?;
+        observed.push(Transition {
+            before: ctx.read_register(&register, false)?,
+            register,
+            after: value,
+        });
     }
     for transition in observed {
         let parent = ctx.parent_register(&transition.register)?;

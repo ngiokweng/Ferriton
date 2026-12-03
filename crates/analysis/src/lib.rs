@@ -156,11 +156,11 @@ pub fn file_test_hook(path: std::path::PathBuf) -> NativeHook {
                         rows[0][key] = item.clone();
                     }
                 }
-                if let Some(patch) = rule["summaryPatch"].as_object() {
-                    if let Some(row) = rows.last_mut() {
-                        for (key, item) in patch {
-                            row[key] = item.clone();
-                        }
+                if let Some(patch) = rule["summaryPatch"].as_object()
+                    && let Some(row) = rows.last_mut()
+                {
+                    for (key, item) in patch {
+                        row[key] = item.clone();
                     }
                 }
                 let mut bytes = Vec::new();

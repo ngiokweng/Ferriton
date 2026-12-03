@@ -12,44 +12,6 @@ pub struct PathModel {
     document: Value,
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn reports_cannot_certify_unknown_models_or_omit_observation_checks() {
-        let source = json!({"id":"s","kind":"entryRegister","sourceId":"entry:x0","policy":"parameter",
-            "bitWidth":8,"value":"0x1","inputs":[]});
-        let model = PathModel::new(
-            json!({"root":"s","value":"0x1","formulaStatus":"complete",
-            "proofStatus":"notProven","nodes":[source],"guards":[]}),
-            "parent",
-        )
-        .unwrap();
-        let mut report = json!({"modelId":model.summary()["modelId"],"proofStatus":"notProven",
-            "observationStatus":"matched","output":"0x1","evaluatedNodes":1,"checkedNodes":1,"guardCount":0});
-        assert!(model.validate_check(&report).is_ok());
-        report["checkedNodes"] = json!(0);
-        assert!(
-            model.validate_check(&report).is_err(),
-            "every source observation must have been checked"
-        );
-        let unknown = PathModel::new(
-            json!({"root":null,"value":null,"formulaStatus":"unavailable",
-            "proofStatus":"notProven","nodes":[],"guards":[]}),
-            "parent",
-        )
-        .unwrap();
-        report["modelId"] = unknown.summary()["modelId"].clone();
-        report["output"] = json!("0x");
-        report["evaluatedNodes"] = json!(0);
-        assert!(
-            unknown.validate_check(&report).is_err(),
-            "unknown target cannot certify agreement"
-        );
-    }
-}
-
 impl PathModel {
     /// Bind a validated environment to its parent run and the exact embedded evaluator bytes.
     pub fn new(mut document: Value, run_id: &str) -> Result<Self, String> {
@@ -214,5 +176,43 @@ impl PathModel {
         summary["bytes"] = json!(bytes.len());
         summary["sha256"] = json!(format!("{:x}", Sha256::digest(&bytes)));
         Ok(summary)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn reports_cannot_certify_unknown_models_or_omit_observation_checks() {
+        let source = json!({"id":"s","kind":"entryRegister","sourceId":"entry:x0","policy":"parameter",
+            "bitWidth":8,"value":"0x1","inputs":[]});
+        let model = PathModel::new(
+            json!({"root":"s","value":"0x1","formulaStatus":"complete",
+            "proofStatus":"notProven","nodes":[source],"guards":[]}),
+            "parent",
+        )
+        .unwrap();
+        let mut report = json!({"modelId":model.summary()["modelId"],"proofStatus":"notProven",
+            "observationStatus":"matched","output":"0x1","evaluatedNodes":1,"checkedNodes":1,"guardCount":0});
+        assert!(model.validate_check(&report).is_ok());
+        report["checkedNodes"] = json!(0);
+        assert!(
+            model.validate_check(&report).is_err(),
+            "every source observation must have been checked"
+        );
+        let unknown = PathModel::new(
+            json!({"root":null,"value":null,"formulaStatus":"unavailable",
+            "proofStatus":"notProven","nodes":[],"guards":[]}),
+            "parent",
+        )
+        .unwrap();
+        report["modelId"] = unknown.summary()["modelId"].clone();
+        report["output"] = json!("0x");
+        report["evaluatedNodes"] = json!(0);
+        assert!(
+            unknown.validate_check(&report).is_err(),
+            "unknown target cannot certify agreement"
+        );
     }
 }

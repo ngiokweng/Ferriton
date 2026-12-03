@@ -726,10 +726,9 @@ impl SymbolicObserver {
                         .and_then(|bytes| bytes.get(offset as usize))
                         .and_then(Option::as_ref),
                     value.as_ref(),
-                ) {
-                    if &value[2..] != expected {
-                        return Err("target_value_mismatch: captured memory target differs".into());
-                    }
+                ) && &value[2..] != expected
+                {
+                    return Err("target_value_mismatch: captured memory target differs".into());
                 }
                 roots.push(key.clone());
                 bytes.push(json!({"address":format!("0x{location:x}"),"root":key,"value":value}));
@@ -789,10 +788,10 @@ impl SymbolicObserver {
                 root = AstContext::extract(&ast, low + width - 1, low, &root)?;
             }
             let value = (concrete >> low) & ((BigUint::one() << width) - 1u8);
-            if let Some(expected) = self.settings.target_value.as_deref() {
-                if value != number(expected, width)? {
-                    return Err("target_value_mismatch: captured register target differs".into());
-                }
+            if let Some(expected) = self.settings.target_value.as_deref()
+                && value != number(expected, width)?
+            {
+                return Err("target_value_mismatch: captured register target differs".into());
             }
             self.root = Some(self.ast(&root)?);
             self.value = Some(format!(
@@ -1042,7 +1041,7 @@ impl SymbolicObserver {
         Ok(result)
     }
 
-    fn selection(&self) -> Result<BTreeMap<String, Vec<(u64, u64, &'static str)>>, String> {
+    fn selection(&self) -> Result<crate::graph::DependencySelection, String> {
         crate::graph::select(
             &self.nodes.values().cloned().collect::<Vec<_>>(),
             self.root.as_deref(),
@@ -1052,10 +1051,7 @@ impl SymbolicObserver {
         )
     }
 
-    fn unresolved_scope(
-        &self,
-        selection: &BTreeMap<String, Vec<(u64, u64, &'static str)>>,
-    ) -> bool {
+    fn unresolved_scope(&self, selection: &crate::graph::DependencySelection) -> bool {
         self.settings
             .scope_context
             .as_ref()
@@ -1842,9 +1838,7 @@ fn simplify(
     if synthesis {
         result["searchElapsedMillis"] = json!(elapsed);
     }
-    if let Err(error) = check_control(cancelled, deadline) {
-        return Err(error);
-    }
+    check_control(cancelled, deadline)?;
     let candidate = match search {
         Ok(candidate) => candidate,
         Err(error) => {
@@ -2473,15 +2467,15 @@ pub(super) fn check_model(
         }
     }
     let output = environment.root.evaluate();
-    if let Some(expected) = document["value"].as_str() {
-        if output != number(expected, environment.root.bitvector_size())? {
-            return Ok(fail(
-                "mismatch",
-                nodes.iter().find(|node| node["id"] == document["root"]),
-                Some(&document["value"]),
-                Some(json!(format!("0x{output:x}"))),
-            ));
-        }
+    if let Some(expected) = document["value"].as_str()
+        && output != number(expected, environment.root.bitvector_size())?
+    {
+        return Ok(fail(
+            "mismatch",
+            nodes.iter().find(|node| node["id"] == document["root"]),
+            Some(&document["value"]),
+            Some(json!(format!("0x{output:x}"))),
+        ));
     }
     let mut report = base;
     report["observationStatus"] = json!("matched");

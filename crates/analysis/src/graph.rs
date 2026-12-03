@@ -1,6 +1,10 @@
 //! Shared graph validation and bit-precise dependency selection.
 use serde_json::Value;
 use std::collections::{BTreeMap, HashMap};
+
+/// Selected bit ranges and dependency kinds keyed by graph node identity.
+pub(super) type DependencySelection = BTreeMap<String, Vec<(u64, u64, &'static str)>>;
+
 /// Select value, address and path dependencies from one topologically ordered graph.
 pub fn select(
     graph: &[Value],
@@ -8,14 +12,14 @@ pub fn select(
     conditions: &[Value],
     addresses: &[Value],
     formula: bool,
-) -> Result<BTreeMap<String, Vec<(u64, u64, &'static str)>>, String> {
+) -> Result<DependencySelection, String> {
     validate(graph)?;
     let ids = graph
         .iter()
         .enumerate()
         .filter_map(|(i, n)| n["id"].as_str().map(|id| (id.to_string(), i)))
         .collect::<HashMap<_, _>>();
-    let mut selected = std::collections::BTreeMap::<String, Vec<(u64, u64, &'static str)>>::new();
+    let mut selected = DependencySelection::new();
     let mut todo = match root {
         Some(id) => vec![(
             id.to_string(),

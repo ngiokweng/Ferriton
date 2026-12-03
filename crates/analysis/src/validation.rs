@@ -106,18 +106,17 @@ impl<'a> ValidationContext<'a> {
                 ));
             }
         }
-        if let Some(actual) = formula["root"].as_str().and_then(|key| values.get(key)) {
-            if formula["value"].is_string()
-                && *actual
-                    != bitvector::number(
-                        &formula["value"],
-                        self.graph[self.graph_ids[formula["root"].as_str().unwrap()]]["bitWidth"]
-                            .as_u64()
-                            .unwrap(),
-                    )?
-            {
-                return Err("observed computation differs from target".into());
-            }
+        if let Some(actual) = formula["root"].as_str().and_then(|key| values.get(key))
+            && formula["value"].is_string()
+            && *actual
+                != bitvector::number(
+                    &formula["value"],
+                    self.graph[self.graph_ids[formula["root"].as_str().unwrap()]]["bitWidth"]
+                        .as_u64()
+                        .unwrap(),
+                )?
+        {
+            return Err("observed computation differs from target".into());
         }
         if self
             .formula_conditions
@@ -648,18 +647,12 @@ impl<'a> ValidationContext<'a> {
             }
             match node["kind"].as_str() {
                 Some("entryRegister" | "entryMemory" | "unknownSource")
-                    if sources.contains(node) =>
-                {
-                    ()
-                }
+                    if sources.contains(node) => {}
                 Some("constant")
                     if inputs.is_empty()
                         && node["value"].as_str().is_some_and(|v| {
                             !v.is_empty() && v.len() <= 155 && v.bytes().all(|d| d.is_ascii_digit())
-                        }) =>
-                {
-                    ()
-                }
+                        }) => {}
                 Some("operation") => (),
                 _ => return Err("candidate changes source identity or node kind".into()),
             }

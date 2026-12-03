@@ -233,7 +233,7 @@ pub fn evaluate(
                     "LNOT" => boolean(a.is_zero()),
                     "BSWAP" => {
                         let bytes = a.to_bytes_le();
-                        let mut padded = vec![0; (width + 7) / 8];
+                        let mut padded = vec![0; width.div_ceil(8)];
                         padded[..bytes.len()].copy_from_slice(&bytes);
                         BigUint::from_bytes_be(&padded)
                     }
