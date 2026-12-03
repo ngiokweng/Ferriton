@@ -63,6 +63,57 @@ fn adr(register: u32, displacement: i32, page: bool) -> u32 {
 }
 
 #[test]
+fn counter_set_clear_views_share_concrete_symbolic_and_taint_state() {
+    for (set, clear, set_name, clear_name) in [
+        (0xdce1, 0xdce2, "pmcntenset_el0", "pmcntenclr_el0"),
+        (0xc4f1, 0xc4f2, "pmintenset_el1", "pmintenclr_el1"),
+        (0xdcf3, 0xdce3, "pmovsset_el0", "pmovsclr_el0"),
+        (0xde95, 0xde94, "amcntenset0_el0", "amcntenclr0_el0"),
+        (0xde99, 0xde98, "amcntenset1_el0", "amcntenclr1_el0"),
+    ] {
+        let mut ctx = context();
+        let owner = ctx
+            .parent_register(&ctx.register(clear_name).unwrap())
+            .unwrap();
+        assert_eq!(owner, ctx.register(set_name).unwrap());
+        // Concrete snapshots through either spelling initialize the same bank.
+        write(&mut ctx, clear_name, 0x80000000);
+        assert_eq!(value(&mut ctx, set_name), 0x80000000);
+        write(&mut ctx, set_name, 0);
+        write(&mut ctx, "x0", 0x80000000);
+        let x0 = ctx.register("x0").unwrap();
+        let input = ctx.symbolize_register(&x0, "enable".into()).unwrap();
+        ctx.set_register_taint(&x0, true).unwrap();
+        let mut program = block(&[
+            0xd5000000 | (set << 5), // Set bit 31.
+            0xd5000001 | (set << 5), // A zero set write preserves it.
+            0xd5200002 | (clear << 5),
+            0xd5000001 | (clear << 5), // A zero clear write also preserves it.
+            0xd5200003 | (set << 5),
+        ]);
+        assert_eq!(
+            ctx.processing_block(&mut program, 0x4000).unwrap(),
+            ExecutionFault::NoFault
+        );
+        assert_eq!(value(&mut ctx, "x2"), 0x80000000);
+        assert_eq!(value(&mut ctx, "x3"), 0x80000000);
+        assert!(tainted(&ctx, "x3"));
+        let result = ctx.register_ast(&ctx.register("x3").unwrap()).unwrap();
+        ctx.set_concrete_variable_value(&input, 0u32.into())
+            .unwrap();
+        assert_eq!(result.evaluate(), 0u32.into());
+        ctx.set_concrete_variable_value(&input, 0x80000000u32.into())
+            .unwrap();
+        let mut clear_program = block(&[0xd5000000 | (clear << 5), 0xd5200004 | (set << 5)]);
+        assert_eq!(
+            ctx.processing_block(&mut clear_program, 0x5000).unwrap(),
+            ExecutionFault::NoFault
+        );
+        assert_eq!(value(&mut ctx, "x4"), 0);
+    }
+}
+
+#[test]
 fn position_independent_data_roundtrip_runs_system_registers_barriers_and_svc() {
     let mut ctx = context();
     let mut input = MemoryAccess::new(0x1000, 8).unwrap();

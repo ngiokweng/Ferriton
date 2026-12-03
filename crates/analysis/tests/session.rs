@@ -722,8 +722,8 @@ fn merged_opaque_calls_preserve_instruction_link_register_writes() {
 }
 
 #[test]
-fn partial_write_gaps_survive_later_byte_observations() {
-    let mut store = instruction(0, 0xb9000060, "x0", 0x2211, 0x2211);
+fn unmodeled_partial_write_gaps_survive_later_byte_observations() {
+    let mut store = instruction(0, 0, "x0", 0x2211, 0x2211);
     store["memoryEvents"] = json!([memory_event("Write", 0x2000, 4, "11")]);
     let mut load = instruction(1, 0x39400461, "x1", 0, 0x22);
     load["memoryEvents"] = json!([memory_event("Read", 0x2001, 1, "22")]);
@@ -799,9 +799,9 @@ fn influence_resolves_simd_and_case_aliases() {
 }
 
 #[test]
-fn partial_write_origins_survive_failed_reads_and_end_at_precise_overwrites() {
+fn unmodeled_partial_write_origins_survive_failed_reads_and_end_at_precise_overwrites() {
     for overwrite in [false, true] {
-        let mut store = instruction(0, 0xb9000060, "x0", 0x2211, 0x2211);
+        let mut store = instruction(0, 0, "x0", 0x2211, 0x2211);
         store["memoryEvents"] = json!([memory_event("Write", 0x2000, 4, "11")]);
         let mut read = instruction(1, 0x39400081, "x1", 0, 0x22);
         read["memoryEvents"] = json!([memory_event("Read", 0x2001, 1, "22")]);
@@ -855,7 +855,7 @@ fn partial_write_origins_survive_failed_reads_and_end_at_precise_overwrites() {
 }
 
 #[test]
-fn memory_output_explanations_locate_each_unobserved_target_byte() {
+fn memory_output_explanations_include_untouched_virtual_zero_bytes() {
     let mut store = instruction(0, 0x39000060, "x0", 0x11, 0x11);
     store["memoryEvents"] = json!([memory_event("Write", 0x2000, 1, "11")]);
     let mut input = trace(Some(0x11), vec![store]);
@@ -873,13 +873,9 @@ fn memory_output_explanations_locate_each_unobserved_target_byte() {
         )
         .unwrap();
     let explanation = artifact.explanation();
-    assert!(explanation["value"].is_null());
+    assert_eq!(explanation["value"], "0x0011");
     let gaps = explanation["gaps"].as_array().unwrap();
-    assert_eq!(gaps.len(), 1, "{explanation}");
-    assert_eq!(gaps[0]["address"], "0x2001");
-    assert_eq!(gaps[0]["executionId"], "1");
-    assert_eq!(gaps[0]["provenance"]["reason"], "missingTargetByte");
-    assert!(gaps[0]["sourceId"].is_string());
+    assert!(gaps.is_empty(), "{explanation}");
     let mut encoded = vec![];
     artifact.save(&mut encoded).unwrap();
     assert_eq!(

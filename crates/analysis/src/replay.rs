@@ -266,10 +266,15 @@ pub(super) struct ReplayState {
     known_registers: HashSet<u32>,
     partial_registers: HashMap<u32, u32>,
     unknown_flags: HashSet<u32>,
+    unknown_system_registers: HashSet<u32>,
+    system_defaults_valid: bool,
     pending: BTreeMap<u64, VecDeque<PendingByte>>,
     events: Vec<Value>,
     read_taint: Vec<HashSet<u64>>,
     callback_failure: Option<String>,
+    attempted_writes: Vec<(u64, u32)>,
+    native_instruction: Option<InstructionHandle>,
+    native_completed: bool,
     reconciliations: BTreeSet<String>,
     pub applying: bool,
     memory_invalidation: Option<Value>,
@@ -280,6 +285,18 @@ pub(super) struct ReplayState {
 }
 
 impl ReplayState {
+    fn system_available(&self, id: u32) -> bool {
+        !self.unknown_system_registers.contains(&id)
+            && (self.system_defaults_valid || self.known_registers.contains(&id))
+    }
+
+    /// Initial virtual bytes are zero until a write, observation or unknown external effect.
+    fn memory_available(&self, location: u64) -> bool {
+        !self.stale_memory.contains(&location)
+            && !self.memory_gaps.contains_key(&location)
+            && (self.known_memory.contains(&location) || self.memory_invalidation.is_none())
+    }
+
     fn prepare(&mut self, events: &Value, allow_partial: bool) -> Result<(), String> {
         self.events = events
             .as_array()
@@ -288,6 +305,9 @@ impl ReplayState {
         self.pending.clear();
         self.reconciliations.clear();
         self.callback_failure = None;
+        self.attempted_writes.clear();
+        self.native_instruction = None;
+        self.native_completed = false;
         self.read_taint = vec![HashSet::new(); self.events.len()];
         for (event_index, event) in self.events.iter().enumerate() {
             if !event["diagnostics"]
@@ -356,34 +376,28 @@ impl ReplayState {
         start: u64,
         size: u32,
         read: bool,
-    ) -> Result<Vec<(u64, PendingByte)>, String> {
+    ) -> Result<Vec<(u64, Option<PendingByte>)>, String> {
         let mut result = Vec::new();
         for offset in 0..size {
             let location = start
                 .checked_add(u64::from(offset))
                 .ok_or_else(|| failure("memory_access_mismatch", "native access wraps"))?;
-            let missing_code = if self.events.is_empty() {
-                "missing_memory_event"
-            } else {
-                "memory_access_mismatch"
+            // Trace exporters may omit ordinary memory accesses. The native CPU's
+            // sparse memory is the virtual image for those bytes; only an event
+            // that is present can constrain the replay.
+            let Some(observations) = self.pending.get_mut(&location) else {
+                result.push((location, None));
+                continue;
             };
-            let observations = self.pending.get_mut(&location).ok_or_else(|| {
-                failure(
-                    missing_code,
-                    format!("native access at {location:#x} lacks recorded evidence"),
-                )
-            })?;
             if observations.front().is_none_or(|byte| byte.read != read) {
-                return Err(failure(
-                    "memory_access_mismatch",
-                    "native memory direction/order differs",
-                ));
+                result.push((location, None));
+                continue;
             }
             let byte = observations.pop_front().unwrap();
             if observations.is_empty() {
                 self.pending.remove(&location);
             }
-            result.push((location, byte));
+            result.push((location, Some(byte)));
         }
         Ok(result)
     }
@@ -401,6 +415,51 @@ fn memory_read(
         .borrow_mut()
         .take(memory.address(), memory.size(), true)?;
     for (location, byte) in parts {
+        let Some(byte) = byte else {
+            let (available, observer, provenance) = {
+                let state = state.borrow();
+                (
+                    state.memory_available(location),
+                    state.observer.clone(),
+                    state.memory_gaps.get(&location).cloned().unwrap_or_else(|| {
+                        json!({"kind":"observationGap","reason":"unobservedExternalMemory","boundary":state.memory_invalidation})
+                    }),
+                )
+            };
+            if available {
+                state.borrow_mut().known_memory.insert(location);
+                // A requested taint source still needs an entry node even when
+                // its initial concrete value comes from the virtual zero image.
+                if let Some(observer) = observer
+                    && ctx.is_memory_range_tainted(location, 1)?
+                {
+                    let value = ctx.read_byte(location, false)?;
+                    state.borrow_mut().applying = true;
+                    let result = observer
+                        .borrow_mut()
+                        .memory_read(ctx, location, value, None);
+                    state.borrow_mut().applying = false;
+                    result?;
+                }
+            } else {
+                if state.borrow_mut().stale_memory.remove(&location) {
+                    ctx.concretize_memory(&MemoryAccess::new(location, 1)?)?;
+                    state.borrow_mut().known_memory.remove(&location);
+                }
+                ctx.set_address_taint(location, true)?;
+                if let Some(observer) = observer
+                    && ctx.symbolic_memory_byte(location)?.is_none()
+                {
+                    state.borrow_mut().applying = true;
+                    let result = observer
+                        .borrow_mut()
+                        .recorded_memory(ctx, location, None, None, provenance);
+                    state.borrow_mut().applying = false;
+                    result?;
+                }
+            }
+            continue;
+        };
         if state.borrow_mut().stale_memory.remove(&location) {
             ctx.concretize_memory(&MemoryAccess::new(location, 1)?)?;
             state.borrow_mut().known_memory.remove(&location);
@@ -439,20 +498,28 @@ fn memory_read(
                 let mut retained = state.borrow_mut();
                 retained.memory_gaps.remove(&location).or_else(|| {
                     retained.memory_invalidation.as_ref().map(|boundary| {
-                        json!({"kind":"OpaqueCall","boundary":boundary,"policy":"frozen"})
+                        if boundary["kind"] == "unmodeledInstruction" {
+                            boundary.clone()
+                        } else {
+                            json!({"kind":"OpaqueCall","boundary":boundary,"policy":"frozen"})
+                        }
                     })
                 })
             } else {
                 None
             };
             let result = if let Some(provenance) = provenance {
-                observer
-                    .borrow_mut()
-                    .recorded_memory(ctx, location, byte.value, byte.event, provenance)
+                observer.borrow_mut().recorded_memory(
+                    ctx,
+                    location,
+                    Some(byte.value),
+                    Some(byte.event),
+                    provenance,
+                )
             } else {
                 observer
                     .borrow_mut()
-                    .memory_read(ctx, location, byte.value, byte.event)
+                    .memory_read(ctx, location, byte.value, Some(byte.event))
             };
             state.borrow_mut().applying = false;
             result?;
@@ -471,6 +538,11 @@ fn memory_write(
         return Ok(());
     }
     let mut actual = value.to_bytes_le();
+    // Keep the entire attempted access, including bytes after a rejected observation.
+    state
+        .borrow_mut()
+        .attempted_writes
+        .push((memory.address(), memory.size()));
     actual.resize(memory.size() as usize, 0);
     let parts = state
         .borrow_mut()
@@ -478,15 +550,93 @@ fn memory_write(
     for ((location, byte), actual) in parts.into_iter().zip(actual) {
         state.borrow_mut().stale_memory.remove(&location);
         state.borrow_mut().memory_gaps.remove(&location);
-        if actual != byte.value {
+        if let Some(byte) = byte
+            && actual != byte.value
+        {
             return Err(failure(
                 "memory_write_mismatch",
                 format!("native write at {location:#x} differs"),
             ));
         }
+        // Native writes establish the virtual byte even when the logger omitted
+        // the corresponding event. A later observed read can still validate it.
         state.borrow_mut().known_memory.insert(location);
     }
     Ok(())
+}
+
+/// System state uses the native CPU's model defaults when the exporter omits it.
+fn is_defaulted_system_register(register: &Register) -> bool {
+    ferriton::aarch64::is_system_register(register.get_id())
+}
+
+/// Import an otherwise unrecorded system read from the instruction's observed result.
+/// Read-only implementation configuration is learned once; hardware counters can
+/// change between reads without a traced MSR instruction.
+fn observe_system_read(
+    ctx: &mut ArmContext,
+    state: &Rc<RefCell<ReplayState>>,
+    instruction: &Instruction,
+    transitions: &[Transition],
+    row: &Value,
+) -> Result<(), String> {
+    if instruction.instruction_type() != 209 || instruction.operands().len() != 2 {
+        return Ok(());
+    }
+    let destination = instruction.operands()[0].register();
+    let source = instruction.operands()[1].register();
+    let parent = ctx.parent_register(source)?;
+    if !is_defaulted_system_register(source)
+        || !source.is_mutable()
+        || matches!(
+            source.get_name().as_str(),
+            "nzcv" | "spsr" | "n" | "z" | "c" | "v"
+        )
+        || state
+            .borrow()
+            .opaque_registers
+            .contains_key(&parent.get_id().0)
+        || !state.borrow().system_available(parent.get_id().0)
+    {
+        return Ok(());
+    }
+    let encoding =
+        u32::from_le_bytes(instruction.opcode_buffer()[..4].try_into().unwrap()) >> 5 & 0xffff;
+    if !volatile_system_read(encoding)
+        && state.borrow().known_registers.contains(&parent.get_id().0)
+    {
+        return Ok(());
+    }
+    let Some(observed) = transitions
+        .iter()
+        .find(|t| t.register.get_id() == destination.get_id())
+    else {
+        return Ok(());
+    };
+    if ctx.read_register(source, false)? != observed.after {
+        ctx.write_register(source, &observed.after, false)?;
+        let observer = state.borrow().observer.clone();
+        if let Some(observer) = observer {
+            observer.borrow_mut().system_observation(ctx, source, row)?;
+        }
+        state
+            .borrow_mut()
+            .reconciliations
+            .insert("systemRegisterObservation".into());
+    }
+    state.borrow_mut().known_registers.insert(parent.get_id().0);
+    Ok(())
+}
+
+/// Classify autonomous inputs by architectural encoding, including unnamed register views.
+fn volatile_system_read(encoding: u32) -> bool {
+    matches!(encoding,
+        0xdf01 | 0xdf02 | 0xdf05 | 0xdf06 // Physical/virtual counters and self-synchronized views.
+        | 0xdf10 | 0xdf18 | 0xef10 | 0xef18 | 0xe710 | 0xe718 | 0xe720 | 0xe728 | 0xff10 // Timer countdowns.
+        | 0xdce8 | 0xdcea // PMU cycle and selected event counters.
+        | 0xdf40..=0xdf5e // PMU event counters 0..30.
+        | 0xdea0..=0xdeaf | 0xdee0..=0xdeef // AMU counter groups 0 and 1.
+    )
 }
 
 fn install_callbacks(ctx: &mut ArmContext, state: &Rc<RefCell<ReplayState>>) {
@@ -513,6 +663,19 @@ fn install_callbacks(ctx: &mut ArmContext, state: &Rc<RefCell<ReplayState>>) {
         }
         let parent = ctx.parent_register(register)?;
         let check = |parent: Register| {
+            if is_defaulted_system_register(&parent)
+                && !registers
+                    .borrow()
+                    .unknown_flags
+                    .contains(&parent.get_id().0)
+                && !registers
+                    .borrow()
+                    .opaque_registers
+                    .contains_key(&parent.get_id().0)
+                && registers.borrow().system_available(parent.get_id().0)
+            {
+                return Ok(());
+            }
             if !parent.is_mutable()
                 || registers
                     .borrow()
@@ -613,10 +776,15 @@ fn initialize(
         known_registers: known,
         partial_registers: partial,
         unknown_flags,
+        unknown_system_registers: HashSet::new(),
+        system_defaults_valid: true,
         pending: BTreeMap::new(),
         events: vec![],
         read_taint: vec![],
         callback_failure: None,
+        attempted_writes: Vec::new(),
+        native_instruction: None,
+        native_completed: false,
         reconciliations: BTreeSet::new(),
         applying: false,
         memory_invalidation: None,
@@ -1356,6 +1524,10 @@ pub(crate) fn replay(
                     }
                     if transition.register.get_id() == parent.get_id() {
                         state.borrow_mut().known_registers.insert(parent.get_id().0);
+                        state
+                            .borrow_mut()
+                            .unknown_system_registers
+                            .remove(&parent.get_id().0);
                     } else if !known {
                         state
                             .borrow_mut()
@@ -1871,19 +2043,8 @@ fn execute(
     candidate.clear_callbacks();
     match result {
         Ok(evidence) => {
-            ctx.clear_callbacks();
-            *ctx = candidate;
-            let original_observer = state.borrow().observer.clone();
-            if let (Some(original), Some(candidate)) =
-                (&original_observer, &staged.borrow().observer)
-            {
-                *original.borrow_mut() = candidate.borrow().clone();
-            }
-            let mut committed = staged.borrow().clone();
-            committed.observer = original_observer;
-            *state.borrow_mut() = committed;
+            commit_candidate(ctx, state, candidate, &staged);
             *summary = candidate_summary;
-            install_callbacks(ctx, state);
             Ok(evidence)
         }
         Err(error)
@@ -1895,14 +2056,30 @@ fn execute(
             Err(error)
         }
         Err(error) => {
-            // Failed native writes, path predicates and callback suppression are discarded
-            // with the candidate. Only recorded outputs can become committed definitions.
-            rollback()?;
-            ctx.clear_callbacks();
-            *ctx = ctx.fork_execution()?;
-            install_callbacks(ctx, state);
+            let recovered = if staged.borrow().native_completed
+                && error.starts_with("register_after_mismatch:")
+                && u32::from_le_bytes(code.try_into().unwrap()) & !31 == 0xd50b7420
+            {
+                // DC ZVA's address, controls and memory evidence were validated before
+                // comparing the recorded registers. An unrelated register mismatch
+                // cannot make its completed zero stores unknown.
+                let native = staged.borrow().native_instruction.clone().unwrap();
+                commit_candidate(ctx, state, candidate, &staged);
+                state
+                    .borrow_mut()
+                    .reconciliations
+                    .insert("deterministicDcZva".into());
+                Some(native)
+            } else {
+                // Roll back speculative effects, then invalidate their possible outputs.
+                rollback()?;
+                ctx.clear_callbacks();
+                *ctx = ctx.fork_execution()?;
+                install_callbacks(ctx, state);
+                invalidate_failed(ctx, state, &mut candidate, &staged.borrow(), row, code)?;
+                None
+            };
             summary.as_object_mut().unwrap().remove("pendingDiagnostic");
-            invalidate_failed(ctx, state, &mut candidate, row, code)?;
             let evidence = apply_recorded(
                 ctx,
                 state,
@@ -1912,6 +2089,7 @@ fn execute(
                 summary,
                 &error,
                 true,
+                recovered.as_ref(),
             )?;
             summary["gaps"].as_array_mut().unwrap().push(json!({"executionId":row["executionId"],"sourceLine":row["sourceLine"],"reason":error}));
             Ok(evidence)
@@ -1919,18 +2097,57 @@ fn execute(
     }
 }
 
+/// Commit one candidate's context and observer while retaining callback ownership.
+fn commit_candidate(
+    ctx: &mut ArmContext,
+    state: &Rc<RefCell<ReplayState>>,
+    candidate: ArmContext,
+    staged: &Rc<RefCell<ReplayState>>,
+) {
+    ctx.clear_callbacks();
+    *ctx = candidate;
+    let original_observer = state.borrow().observer.clone();
+    if let (Some(original), Some(candidate)) = (&original_observer, &staged.borrow().observer) {
+        *original.borrow_mut() = candidate.borrow().clone();
+    }
+    let mut committed = staged.borrow().clone();
+    committed.observer = original_observer;
+    *state.borrow_mut() = committed;
+    install_callbacks(ctx, state);
+}
+
 fn invalidate_failed(
     ctx: &mut ArmContext,
     state: &Rc<RefCell<ReplayState>>,
     candidate: &mut ArmContext,
+    staged: &ReplayState,
     row: &Value,
     code: &[u8],
 ) -> Result<(), String> {
     let mut instruction = Instruction::at(address(&row["absoluteAddress"])?, code)?;
     let decoded = ctx.disassemble(&mut instruction).is_ok();
+    let mnemonic = instruction
+        .disassembly()
+        .split_whitespace()
+        .next()
+        .unwrap_or("")
+        .to_owned();
     let mut written = HashSet::new();
     let old = ctx.symbolic_registers()?;
     for (id, expression) in candidate.symbolic_registers()? {
+        // Learning an MRS input changes its symbolic owner, but is not a write
+        // by the rejected instruction. Its original model state survives rollback.
+        if decoded
+            && instruction.instruction_type() == 209
+            && instruction.operands().get(1).is_some_and(|operand| {
+                operand.kind() == OperandType::Register
+                    && ctx
+                        .parent_register(operand.register())
+                        .is_ok_and(|parent| parent.get_id() == id)
+            })
+        {
+            continue;
+        }
         if old
             .get(&id)
             .is_none_or(|prior| prior.id() != expression.id())
@@ -1950,7 +2167,26 @@ fn invalidate_failed(
             }
         }
     }
+    if decoded && mnemonic == "at" {
+        // AT writes PAR implicitly even though no register destination is decoded.
+        written.insert(ctx.register("par_el1")?.get_id().0);
+    }
+    let unbounded_system = !decoded || matches!(mnemonic.as_str(), "sys" | "sysl");
+    if unbounded_system {
+        state.borrow_mut().system_defaults_valid = false;
+        written.extend(state.borrow().known_registers.iter().copied().filter(|id| {
+            ctx.register_by_id(RegisterId(*id))
+                .is_ok_and(|r| is_defaulted_system_register(&r))
+        }));
+        written.extend(
+            ctx.parent_registers()?
+                .iter()
+                .filter(|r| is_defaulted_system_register(r))
+                .map(|r| r.get_id().0),
+        );
+    }
     if !decoded {
+        written.extend(state.borrow().known_registers.iter().copied());
         written.extend(
             ctx.parent_registers()?
                 .iter()
@@ -1966,8 +2202,70 @@ fn invalidate_failed(
         ctx.concretize_register(&reg)?;
         state.borrow_mut().known_registers.remove(&id);
         state.borrow_mut().partial_registers.remove(&id);
+        if is_defaulted_system_register(&reg) {
+            state.borrow_mut().unknown_system_registers.insert(id);
+        }
     }
-    if !decoded
+    let mut possible_writes = staged.attempted_writes.clone();
+    let mut unbounded_memory = !decoded || matches!(mnemonic.as_str(), "sys" | "sysl");
+    if !staged.native_completed && decoded {
+        let native = staged
+            .native_instruction
+            .as_ref()
+            .map(|native| native.borrow());
+        let native = native.as_deref().unwrap_or(&instruction);
+        let kind = instruction.instruction_type();
+        let memory = native
+            .operands()
+            .iter()
+            .find(|op| op.kind() == OperandType::Memory);
+        if (348..=372).contains(&kind) {
+            // Scalar stores resolve the address before reading their data. A failed
+            // source read must invalidate that range even when no store was published.
+            let controls_known = ["tcr_el1", "sctlr_el1"].iter().all(|name| {
+                ctx.register(name)
+                    .is_ok_and(|r| state.borrow().system_available(r.get_id().0))
+            });
+            if let Some(memory) = memory.filter(|m| m.memory().lea().is_some() && controls_known) {
+                let pair = matches!(kind, 354 | 358 | 359 | 369);
+                let size = if pair {
+                    let first = usize::from(matches!(kind, 354..=357 | 369..=372));
+                    (native.operands()[first].bit_size() + native.operands()[first + 1].bit_size())
+                        / 8
+                } else {
+                    memory.memory().size()
+                };
+                possible_writes.push((memory.memory().address(), size));
+            } else {
+                unbounded_memory = true;
+            }
+        } else if memory.is_some() && !(159..=199).contains(&kind)
+            || mnemonic == "dc"
+                && native.operands().first().is_some_and(|op| {
+                    op.kind() == OperandType::Immediate
+                        && matches!(op.immediate().get_value(), 198 | 199 | 206)
+                })
+        {
+            // Other families can scatter, resize or derive additional destinations.
+            // Without completed semantics their footprint is not bounded by one operand.
+            unbounded_memory = true;
+        }
+    }
+    let mut origin = identity(row);
+    origin["kind"] = json!("unmodeledInstruction");
+    origin["reason"] = json!("unknownMemoryEffect");
+    for (start, size) in possible_writes {
+        for offset in 0..size {
+            let location = start.wrapping_add(u64::from(offset));
+            ctx.concretize_memory(&MemoryAccess::new(location, 1)?)?;
+            ctx.set_address_taint(location, true)?;
+            let mut retained = state.borrow_mut();
+            retained.known_memory.remove(&location);
+            retained.stale_memory.insert(location);
+            retained.memory_gaps.insert(location, origin.clone());
+        }
+    }
+    if unbounded_memory
         || row["memoryEvents"].as_array().is_some_and(|events| {
             events
                 .iter()
@@ -1976,6 +2274,7 @@ fn invalidate_failed(
     {
         let known = state.borrow().known_memory.clone();
         state.borrow_mut().stale_memory.extend(known);
+        state.borrow_mut().memory_invalidation = Some(origin);
     }
     Ok(())
 }
@@ -1997,9 +2296,11 @@ fn prepare_capture(
         let (start, size) = range.bounds()?;
         for offset in 0..size {
             let location = start + offset as u64;
-            if state.borrow().stale_memory.contains(&location)
-                || !state.borrow().known_memory.contains(&location)
-            {
+            let available = state.borrow().memory_available(location);
+            observer
+                .borrow_mut()
+                .memory_availability(location, available);
+            if state.borrow().stale_memory.contains(&location) {
                 ctx.concretize_memory(&MemoryAccess::new(location, 1)?)?;
             }
         }
@@ -2016,6 +2317,8 @@ fn prepare_capture(
                 .known_registers
                 .contains(&register.get_id().0)
                 && register.is_mutable()
+                && (!is_defaulted_system_register(&register)
+                    || !state.borrow().system_available(register.get_id().0))
                 && (!state
                     .borrow()
                     .partial_registers
@@ -2054,6 +2357,18 @@ fn execute_native(
     )?));
     ctx.disassemble(&mut instruction.borrow_mut())
         .map_err(|e| failure("native_execution_error", e))?;
+    state.borrow_mut().native_instruction = Some(instruction.clone());
+    if opcode & !31 == 0xd50b7420
+        && ctx
+            .read_register(&ctx.register("dczid_el0")?, false)?
+            .bit(4)
+    {
+        return Err(failure(
+            "unsupported_instruction",
+            "DC ZVA is prohibited by DCZID_EL0.DZP",
+        ));
+    }
+    observe_system_read(ctx, state, &instruction.borrow(), transitions, row)?;
     let before = tainted_registers(ctx)?;
     let before_memory = ctx.tainted_memory()?.clone();
     let mut pre_values = HashMap::new();
@@ -2064,6 +2379,7 @@ fn execute_native(
         );
     }
     let processed = ctx.build_semantics(&instruction);
+    state.borrow_mut().native_completed = matches!(&processed, Ok(ExecutionFault::NoFault));
     if let Some(error) = state.borrow_mut().callback_failure.take() {
         return Err(error);
     }
@@ -2078,6 +2394,12 @@ fn execute_native(
         Err(error) => return Err(failure("native_execution_error", error)),
     }
     check_stop(cancelled, deadline)?;
+    for entry in instruction.borrow().reads().entries_by_address() {
+        let parent = ctx.parent_register(entry.value())?;
+        if is_defaulted_system_register(&parent) {
+            state.borrow_mut().known_registers.insert(parent.get_id().0);
+        }
+    }
     if !state.borrow().pending.is_empty() {
         return Err(failure(
             "memory_access_mismatch",
@@ -2099,16 +2421,23 @@ fn execute_native(
         let mut recorded = BTreeSet::new();
         for event in &state.borrow().events {
             if (event["direction"] == "Read") == read {
+                // An event without an address carries no coverage constraint;
+                // the native operation remains responsible for its own address.
+                if event["address"].is_null() {
+                    continue;
+                }
                 let start = address(&event["address"])?;
                 for offset in 0..event["declaredSize"].as_u64().unwrap_or(0) {
                     recorded.insert(start + offset);
                 }
             }
         }
-        if native != recorded {
+        // Evidence may be sparse, but a recorded range must still be executed
+        // by the native instruction. Unrecorded native bytes use virtual memory.
+        if !recorded.is_subset(&native) {
             return Err(failure(
                 "memory_access_mismatch",
-                "native/recorded memory coverage differs",
+                "recorded memory coverage is not executed natively",
             ));
         }
     }
@@ -2149,6 +2478,7 @@ fn execute_native(
         }
         let flag = matches!(parent.get_name().as_str(), "n" | "z" | "c" | "v");
         if !flag
+            && !is_defaulted_system_register(&parent)
             && pre_values.get(&id).is_some_and(|value| {
                 ctx.read_register(&parent, false)
                     .is_ok_and(|after| after != *value)
@@ -2165,6 +2495,7 @@ fn execute_native(
         }
         let mut retained = state.borrow_mut();
         retained.known_registers.insert(id);
+        retained.unknown_system_registers.remove(&id);
         retained.unknown_flags.remove(&id);
         retained.opaque_registers.remove(&id);
         let mut writer = identity(row);
@@ -2201,6 +2532,7 @@ fn apply_recorded(
     summary: &mut Value,
     reason: &str,
     unknown: bool,
+    recovered: Option<&InstructionHandle>,
 ) -> Result<Option<Value>, String> {
     let policy = "unknownEffect";
     state.borrow_mut().reconciliations.insert(
@@ -2221,6 +2553,10 @@ fn apply_recorded(
     let result = (|| {
         let events = state.borrow().events.clone();
         for event in &events {
+            if recovered.is_some() && event["direction"] == "Write" {
+                // The recovered native stores already validated these observations.
+                continue;
+            }
             if event["address"].is_null() {
                 continue;
             }
@@ -2295,6 +2631,10 @@ fn apply_recorded(
             ctx.concretize_register(&parent)?;
             ctx.write_register(&transition.register, &transition.after, false)?;
             state.borrow_mut().known_registers.insert(parent.get_id().0);
+            state
+                .borrow_mut()
+                .unknown_system_registers
+                .remove(&parent.get_id().0);
             let mut origin = identity(row);
             origin["kind"] = json!("recordedContinuation");
             origin["policy"] = json!(policy);
@@ -2344,7 +2684,11 @@ fn apply_recorded(
                 }
                 item["code"] = json!(reason);
                 item["policy"] = json!(policy);
-                item["effectModel"] = json!("recordedEffectsOnly");
+                item["effectModel"] = json!(if recovered.is_some() {
+                    "deterministicMemoryAndRecordedRegisters"
+                } else {
+                    "recordedEffectsOnly"
+                });
                 item["registers"] = json!(
                     transitions
                         .iter()
@@ -2369,7 +2713,7 @@ fn apply_recorded(
         state.borrow_mut().applying = true;
         let result = observer
             .borrow_mut()
-            .unknown_instruction(ctx, row, effects)
+            .unknown_instruction(ctx, row, effects, recovered)
             .map(Some);
         state.borrow_mut().applying = false;
         return result;

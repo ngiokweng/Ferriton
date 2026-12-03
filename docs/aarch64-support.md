@@ -367,7 +367,8 @@ architecture replacement and concrete-state transplantation preserve it, while
 | `Flat` | Little-endian | No configurable checks | No allocation-tag checks | Unchanged image address |
 
 EL0 and EL1 also apply SCTLR_EL1.A/nAA. Both consume concrete/symbolic control
-registers through normal callbacks; missing observations remain the caller's error.
+registers through normal callbacks. The CPU's system-register cells have model
+defaults; a caller can validate or replace them with trace observations.
 These models select data-access controls, not complete exception levels: privilege
 checks, address translation and memory attributes remain outside the implementation.
 
@@ -405,6 +406,67 @@ Likewise, MSR FPCR does not change the controls used by Flat floating-point oper
 Use EL0/EL1 when execution must follow recorded system configuration. Flat replay
 requires the caller to validate access addresses, bytes and effects against the
 fixed defaults; switching models does not rewrite expressions already constructed.
+
+### Trace replay environment
+
+`ferriton-analysis` uses EL0 with live controls, identified in saved artifacts as
+`aarch64-virtual-el0-v2`. It no longer selects Flat's fixed implicit configuration.
+System-register snapshots are optional: the bank defaults to zero except
+`DCZID_EL0.BS` and `GMID_EL1.BS`, which default to 4. These are explicit Ferriton
+model assumptions, not universal Arm reset values; Arm specifies UNKNOWN or
+implementation-defined reset state for many registers. General-purpose, SIMD,
+SVE and ZA data registers do not become observed inputs through these defaults.
+
+MRS reads the bank and MSR updates it using the implemented transfer, PSTATE and
+reserved-bit semantics. An MRS post-state can establish an unsnapshotted system
+input before its first use. Counter observations can refresh on later reads;
+replay does not read the host clock. Imported observations are retained as frozen
+sources in explanations. Explicit snapshots, prior native writes and prior uses
+remain constraints, so a contradictory observation still rejects native execution.
+Counter classification uses instruction encodings, including self-synchronized
+CNTPCTSS/CNTVCTSS views and physical/virtual timer countdowns. NZCV uses the
+modeled flag state rather than importing an MRS result over it. PMU counter-enable,
+interrupt-enable and overflow SET/CLR pairs, and AMU counter-enable pairs, share
+one storage owner. MSR applies write-one-to-set or write-one-to-clear semantics
+while retaining the previous state's symbolic and taint dependencies.
+Encoded `sN_N_cN_cN_N` names have stable bank identities, share existing named
+identities where available, and default to zero otherwise. Storage for an encoding
+does not establish its architectural availability, privilege rules or side effects.
+
+All addresses belong to a sparse virtual byte image whose untouched bytes are
+zero, including addresses outside the ranges mentioned by the trace. Native stores
+persist without `[W]` events, and loads can consume the image without `[R]` events.
+An initial recorded read can seed bytes whose real initial contents were absent
+from the trace header. Present events still constrain addresses, access directions,
+coverage and byte values; partial events constrain their observed bytes. Failed
+native stores invalidate their possible write ranges before recorded effects
+are applied, including stores interrupted before reading their data. An unbounded
+write invalidates the virtual image. Unknown external effects invalidate affected knowledge: those bytes
+remain unknown until observed or overwritten and never silently revert to zero.
+
+`DC ZVA` aligns its operand down to `4 << DCZID_EL0.BS` bytes and clears that
+block without requiring write events. If its native memory semantics completed
+and memory evidence was validated, an unrelated recorded register mismatch does
+not discard the zero block: fallback retains the native stores and address guards,
+then applies the recorded register effects as unknown sources. Unknown addresses,
+unknown controls, invalid BS values, DZP prohibition or conflicting memory evidence
+prevent that recovery. Supported sizes remain 16 bytes through
+2 KB; GVA/GZVA retain their separate allocation-tag/data effects. Other decoded DC
+clean/invalidate operations, IC and TLBI consume their register operands but do
+not load, overwrite or erase data in the sequential image, which has no caches or
+translation cache. Barriers and supported speculation/trace hints preserve this
+image. WFE/WFI and timed variants continue along the recorded execution without
+blocking the host; virtual interrupt delivery and timing are outside this model.
+
+This environment removes missing-state/evidence requirements across implemented
+AArch64 semantics. It is not a full-system Arm emulator: page-table translation
+and AT results, arbitrary SYS/SYSL operation effects, exception entry/return,
+privilege/feature traps and OS calls still require additional semantics or trace
+boundaries. Unsupported effects remain explicit unknowns, never successful no-ops.
+An unsupported AT invalidates PAR_EL1, including previously observed values;
+opaque SYS/SYSL effects invalidate system defaults and memory knowledge.
+Adding a bank cell alone does not implement such an instruction. Saved artifacts
+using the old Flat model are incompatible with this runtime identity.
 
 In the architectural models, SVE and SME memory forms apply the selected endian
 control to each element's bytes and use

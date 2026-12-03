@@ -11,6 +11,17 @@ impl ArmContext {
     ) -> Result<(), String> {
         let bits = self.aarch64_control_bits();
         let dc = name == "dc";
+        if dc
+            && !matches!(
+                Self::operand_live(live, 0)?.immediate().get_value(),
+                198 | 199 | 206
+            )
+        {
+            // Clean/invalidate operations affect caches, not the sequential data
+            // image. GVA/GZVA/ZVA below still publish their tag/data writes.
+            self.input_at(live, 1)?;
+            return Ok(());
+        }
         let name = if dc {
             match Self::operand_live(live, 0)?.immediate().get_value() {
                 198 => "dc_gva",

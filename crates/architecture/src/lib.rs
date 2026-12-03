@@ -81,8 +81,8 @@ impl RegisterId {
     pub const INVALID: Self = Self(0);
 }
 
-/// Number of global register identities, including configurable AArch64 vector state.
-pub const REGISTER_ID_COUNT: usize = 1931;
+/// Number of global identities, including AArch64 vectors and encoded system-register cells.
+pub const REGISTER_ID_COUNT: usize = 2048 + 32768;
 
 /// The native CpuInterface constructor requests metadata through this interface.
 pub trait RegisterSource {

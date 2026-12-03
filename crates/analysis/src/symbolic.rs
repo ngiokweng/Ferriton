@@ -32,6 +32,7 @@ pub(super) struct SymbolicObserver {
     target_ast: Option<NodeHandle>,
     value: Option<String>,
     target_bytes: Vec<Value>,
+    unavailable_memory: HashSet<u64>,
     initialized: bool,
     instructions: u64,
     ast_work: u64,
@@ -178,6 +179,7 @@ impl SymbolicObserver {
             target_ast: None,
             value: None,
             target_bytes: vec![],
+            unavailable_memory: HashSet::new(),
             initialized: false,
             instructions: 0,
             ast_work: 0,
@@ -362,7 +364,7 @@ impl SymbolicObserver {
         ctx: &mut CallbackContext<'_>,
         location: u64,
         value: u8,
-        event_index: usize,
+        event_index: Option<usize>,
     ) -> Result<(), String> {
         if ctx.symbolic_memory_byte(location)?.is_some() {
             return Ok(());
@@ -390,7 +392,7 @@ impl SymbolicObserver {
                     .map(String::as_str)
                     .unwrap_or("parameter")
             );
-            node["provenance"] = json!({"kind":"recordedFirstRead","address":format!("0x{location:x}"),"eventIndex":event_index});
+            node["provenance"] = json!({"kind":if event_index.is_some(){"recordedFirstRead"}else{"virtualMemoryDefault"},"address":format!("0x{location:x}"),"eventIndex":event_index});
         }
         self.variables.insert(source_id, variable);
         self.add(node)?;
@@ -665,6 +667,15 @@ impl SymbolicObserver {
         Ok(result)
     }
 
+    /// Retain unavailable external/failed bytes separately from the initial zero image.
+    pub(super) fn memory_availability(&mut self, address: u64, available: bool) {
+        if available {
+            self.unavailable_memory.remove(&address);
+        } else {
+            self.unavailable_memory.insert(address);
+        }
+    }
+
     fn capture(&mut self, ctx: &mut ArmContext, row: &Value) -> Result<(), String> {
         if self.settings.analysis_kind.as_deref() == Some("influence") {
             return Ok(());
@@ -698,6 +709,12 @@ impl SymbolicObserver {
                         key,
                         Some(format!("0x{:02x}", expression.root()?.evaluate())),
                     )
+                } else if !self.unavailable_memory.contains(&location) {
+                    let value = ctx.read_byte(location, false)?;
+                    let node = AstContext::bitvector(&ast, value.into(), 8)?;
+                    let key = self.ast(&node)?;
+                    parts.push(node);
+                    (key, Some(format!("0x{value:02x}")))
                 } else {
                     let key = self.fresh("u");
                     (self.add(positioned(json!({"id":key,"kind":"memoryFrontier","bitWidth":8,"address":format!("0x{location:x}"),"value":null,"reason":"missingTargetByte","inputs":[]}),row))?,None)
@@ -815,6 +832,31 @@ impl SymbolicObserver {
         Ok(())
     }
 
+    /// Retain an observed implementation-defined system input without inventing an MSR.
+    pub(super) fn system_observation(
+        &mut self,
+        ctx: &mut ArmContext,
+        register: &ferriton::values::Register,
+        row: &Value,
+    ) -> Result<(), String> {
+        let value = ctx.read_register(register, false)?;
+        let variable = ctx.symbolize_register_without_callbacks(register, String::new())?;
+        let source = self.key(&format!("s{}", variable.borrow().get_id()));
+        let source_id = format!(
+            "system:{}:{}",
+            row["executionId"].as_str().unwrap_or(""),
+            register.get_name()
+        );
+        self.add(positioned(json!({"id":source,"kind":"entryRegister","register":register.get_name(),
+            "sourceId":source_id,"bitWidth":register.get_bit_size(),"value":format!("0x{value:x}"),
+            "policy":"frozen","timing":"beforeExecution","inputs":[],"provenance":{"kind":"recordedSystemRead"}}),row))?;
+        self.variables.insert(source_id, variable);
+        if let Some(expression) = ctx.symbolic_register(register)? {
+            self.add(json!({"id":self.key(&format!("e{}",expression.id())),"kind":"entryDefinition","bitWidth":register.get_bit_size(),"inputs":[source]}))?;
+        }
+        Ok(())
+    }
+
     /// Retain an unobserved register as a gap; the engine's placeholder is never an observation.
     pub(super) fn unobserved_register(
         &mut self,
@@ -908,8 +950,8 @@ impl SymbolicObserver {
         &mut self,
         ctx: &mut CallbackContext<'_>,
         location: u64,
-        value: u8,
-        event_index: usize,
+        value: Option<u8>,
+        event_index: Option<usize>,
         provenance: Value,
     ) -> Result<(), String> {
         let mut memory = MemoryAccess::new(location, 1)?;
@@ -917,11 +959,11 @@ impl SymbolicObserver {
         let source = self.key(&format!("s{}", variable.borrow().get_id()));
         let mut node = positioned(
             json!({"id":source,"kind":"unknownSource","bitWidth":8,"address":format!("0x{location:x}"),"eventIndex":event_index,
-            "sourceId":format!("unknown:memory:{location:x}:{}",variable.borrow().get_id()),"value":format!("0x{value:x}"),"timing":"beforeExecution",
+            "sourceId":format!("unknown:memory:{location:x}:{}",variable.borrow().get_id()),"value":value.map(|value|format!("0x{value:x}")),"timing":"beforeExecution",
             "inputs":[],"provenance":provenance}),
             &self.current,
         );
-        if provenance_kind_is_external(&node) {
+        if value.is_some() && provenance_kind_is_external(&node) {
             node["policy"] = json!("frozen");
         }
         self.add(node)?;
@@ -936,12 +978,13 @@ impl SymbolicObserver {
         Ok(())
     }
 
-    /// Record modeled-unknown writes as explicit sources while preserving recorded effects.
+    /// Record unknown outputs, retaining any independently validated native memory effects.
     pub(super) fn unknown_instruction(
         &mut self,
         ctx: &mut ArmContext,
         row: &Value,
         effects: Vec<Value>,
+        recovered: Option<&InstructionHandle>,
     ) -> Result<Value, String> {
         for effect in &effects {
             let (Some(variable_id), Some(expression_id)) = (
@@ -967,6 +1010,12 @@ impl SymbolicObserver {
             }
             self.add(node)?;
             self.add(json!({"id":self.key(&format!("e{expression_id}")),"kind":"entryDefinition","bitWidth":effect["bitWidth"],"inputs":[source]}))?;
+        }
+        if let Some(instruction) = recovered {
+            let mut result = self.record(ctx, instruction, row)?;
+            result["unknownPolicy"] = json!("unknownEffect");
+            result["modeledMemoryEffect"] = json!("dcZva");
+            return Ok(result);
         }
         self.capture(ctx, row)?;
         let mut result = positioned(
@@ -1143,11 +1192,18 @@ impl SymbolicObserver {
         }
         if self.formula() {
             let mut limitations = if self.guarded() {
-                vec!["recordedAddressesAndAliases", "unobservedBytesUnknown"]
+                vec![
+                    "recordedAddressesAndAliases",
+                    "zeroInitializedVirtualMemory",
+                ]
             } else {
                 vec!["registerOnly"]
             };
-            limitations.extend(["observedIntervalEntry", "noEquivalenceProof"]);
+            limitations.extend([
+                "defaultSystemState",
+                "observedIntervalEntry",
+                "noEquivalenceProof",
+            ]);
             if !frontier.is_empty() {
                 limitations.push("memoryProducerNotExpanded");
             }

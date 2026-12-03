@@ -24,7 +24,7 @@ impl ArmContext {
                 let ops = i.operands();
                 ops.len() == 2
                     && ops[0].kind() == OperandType::Immediate
-                    && matches!(ops[0].immediate().get_value(), 198 | 199 | 206)
+                    && matches!(ops[0].immediate().get_value(), 179..=206)
                     && ops[1].kind() == OperandType::Register
                     && ops[1].bit_size() == 64
                     && ops[1].register().get_name().starts_with('x')

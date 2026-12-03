@@ -10,11 +10,12 @@ use ferriton_arm_operands_core::ArmOperandProperties;
 use num_bigint::BigUint;
 use num_traits::ToPrimitive;
 use serde_json::{json, Value};
-use std::collections::BTreeMap;
+use std::{borrow::Cow, collections::BTreeMap};
 
 mod generated;
 mod metadata;
 mod scalable;
+mod system_registers;
 
 pub use scalable::{
     FFR_REGISTER_ID, P_REGISTER_BASE, SVCR_REGISTER_ID, ZA_REGISTER_ID, ZA_ROW_REGISTER_BASE,
@@ -23,7 +24,7 @@ pub use scalable::{
 
 pub use metadata::{
     aarch64_instruction_by_capstone_id, aarch64_instruction_by_name, aarch64_instructions,
-    Aarch64Instruction,
+    is_system_register, Aarch64Instruction,
 };
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -48,7 +49,10 @@ struct Reg {
 }
 
 impl Reg {
-    fn name(self) -> &'static str {
+    fn name(self) -> Cow<'static, str> {
+        if let Some(name) = system_registers::raw_name(self.id) {
+            return Cow::Owned(name);
+        }
         generated::REGISTER_ROWS
             .iter()
             .find(|row| row.0 == self.id)
@@ -60,6 +64,7 @@ impl Reg {
                     .map(|row| row.1)
             })
             .unwrap_or("unknown")
+            .into()
     }
     fn invalid(mut self) -> Self {
         self.id = 0;
@@ -75,7 +80,9 @@ impl Reg {
 fn register_named(name: &str) -> Option<Reg> {
     let name = name.to_ascii_lowercase();
     let row = generated::REGISTER_ROWS.iter().find(|r| r.1 == name)?;
-    let kind = if matches!(name.as_str(), "n" | "z" | "c" | "v") {
+    let kind = if row.5 {
+        RegKind::Full
+    } else if matches!(name.as_str(), "n" | "z" | "c" | "v") {
         RegKind::Flag
     } else if matches!(name.as_str(), "xzr" | "wzr") {
         RegKind::Zero
@@ -94,7 +101,7 @@ fn register_named(name: &str) -> Option<Reg> {
     };
     Some(Reg {
         id: row.0,
-        parent: row.2,
+        parent: system_registers::storage_parent(row.2),
         bits: row.3,
         size: row.3 / 8,
         mutable: row.4,
@@ -103,6 +110,16 @@ fn register_named(name: &str) -> Option<Reg> {
 }
 
 fn register_by_id(id: u32, vl: u32, svl: u32) -> Option<Reg> {
+    if system_registers::is_raw(id) {
+        return Some(Reg {
+            id,
+            parent: id,
+            bits: 64,
+            size: 8,
+            mutable: true,
+            kind: RegKind::Full,
+        });
+    }
     if let Some(row) = generated::REGISTER_ROWS.iter().find(|row| row.0 == id) {
         let mut register = register_named(row.1)?;
         if vl > 128 {
@@ -151,7 +168,8 @@ fn register_with_lengths(name: &str, vl: u32, svl: u32) -> Option<Reg> {
                 .iter()
                 .find(|row| row.1 == name)
                 .map(|row| row.0)
-        })?;
+        })
+        .or_else(|| system_registers::raw_id(&name))?;
     register_by_id(id, vl, svl)
 }
 
@@ -186,7 +204,7 @@ impl Cpu {
             return self.registers.get(&350).copied().unwrap_or(0) & 0xf000_0000;
         }
         // These implementation-defined sizes must stay valid after reset as well.
-        if matches!(r.name(), "gmid_el1" | "dczid_el0") {
+        if matches!(r.name().as_ref(), "gmid_el1" | "dczid_el0") {
             return self.registers.get(&r.id).copied().unwrap_or(4);
         }
         let parent = self.registers.get(&r.parent).copied().unwrap_or(0);
@@ -197,7 +215,7 @@ impl Cpu {
             RegKind::VectorPart => parent & ((1u128 << r.bits) - 1),
             RegKind::Flag => {
                 (self.registers.get(&350).copied().unwrap_or(0)
-                    >> match r.name() {
+                    >> match r.name().as_ref() {
                         "n" => 31,
                         "z" => 30,
                         "c" => 29,
@@ -205,7 +223,7 @@ impl Cpu {
                     })
                     & 1
             }
-            _ => self.registers.get(&r.id).copied().unwrap_or(0),
+            _ => parent,
         }
     }
     fn write_register_unobserved(&mut self, r: Reg, value: u128) {
@@ -225,7 +243,7 @@ impl Cpu {
                 (old & !u128::from(u32::MAX)) | (value & u128::from(u32::MAX)),
             );
         } else if r.kind == RegKind::Flag {
-            let shift = match r.name() {
+            let shift = match r.name().as_ref() {
                 "n" => 31,
                 "z" => 30,
                 "c" => 29,
@@ -248,7 +266,7 @@ impl Cpu {
             } else {
                 (1u128 << r.bits) - 1
             };
-            self.registers.insert(r.id, value & mask);
+            self.registers.insert(r.parent, value & mask);
         }
     }
     fn register_by_id(&self, id: u32) -> Option<Reg> {
@@ -399,7 +417,7 @@ impl Register {
 
     pub fn overlaps(self, other: Self) -> bool {
         let low = |r: Reg| match r.kind {
-            RegKind::Flag => match r.name() {
+            RegKind::Flag => match r.name().as_ref() {
                 "n" => 31,
                 "z" => 30,
                 "c" => 29,
@@ -670,6 +688,13 @@ impl Aarch64Cpu {
             .iter()
             .map(|row| row.0)
             .chain(scalable::NAMES.iter().map(|row| row.0))
+            .chain(
+                self.cpu
+                    .registers
+                    .keys()
+                    .copied()
+                    .filter(|id| system_registers::is_raw(*id)),
+            )
             .filter_map(|id| self.cpu.register_by_id(id).map(Register))
             .collect()
     }
@@ -1039,36 +1064,10 @@ fn capstone_register(id: u32, vl: u32, svl: u32) -> Reg {
     register_by_id(id, vl, svl).unwrap_or_else(invalid_register)
 }
 
-fn is_raw_system_register_name(name: &str) -> bool {
-    let mut fields = name.split('_');
-    let Some(op0) = fields.next() else {
-        return false;
-    };
-    let Some(op1) = fields.next() else {
-        return false;
-    };
-    let Some(crn) = fields.next() else {
-        return false;
-    };
-    let Some(crm) = fields.next() else {
-        return false;
-    };
-    let Some(op2) = fields.next() else {
-        return false;
-    };
-    let numeric = |value: &str| !value.is_empty() && value.bytes().all(|b| b.is_ascii_digit());
-    op0.strip_prefix('s').is_some_and(numeric)
-        && numeric(op1)
-        && crn.strip_prefix('c').is_some_and(numeric)
-        && crm.strip_prefix('c').is_some_and(numeric)
-        && numeric(op2)
-        && fields.next().is_none()
-}
-
 fn decoded_register(r: Reg, properties: &ArmOperandProperties) -> Result<SharedRegister, String> {
     let mut value = SharedRegister::new(
         RegisterId(r.id),
-        r.name().into(),
+        r.name().into_owned(),
         RegisterId(r.parent),
         r.bits - 1,
         0,
@@ -1209,10 +1208,13 @@ fn operand(
             ))
         }
         Arm64OperandType::RegMrs(id) | Arm64OperandType::RegMsr(id) | Arm64OperandType::Sys(id) => {
+            let register = system_registers::register_id(id)
+                .and_then(|id| register_by_id(id, vl, svl))
+                .unwrap_or_else(invalid_register);
             Ok((
-                json!({"reg":register_json(capstone_register(id, vl, svl))}),
+                json!({"reg":register_json(register)}),
                 Some(DecodedOperandValue::Register(decoded_register(
-                    capstone_register(id, vl, svl),
+                    register,
                     &ArmOperandProperties::new(),
                 )?)),
             ))
@@ -1599,7 +1601,9 @@ fn decode_resolved(
                     emit,
                 )?;
             }
-            Arm64OperandType::Sys(id) if insn.mnemonic() == Some("dc") => {
+            Arm64OperandType::Sys(id)
+                if matches!(insn.mnemonic(), Some("dc" | "ic" | "at" | "tlbi")) =>
+            {
                 let properties = ArmOperandProperties::new();
                 emit_operand(
                     (
@@ -1618,24 +1622,6 @@ fn decode_resolved(
             | Arm64OperandType::RegMrs(_)
             | Arm64OperandType::RegMsr(_)
             | Arm64OperandType::Sys(_) => {
-                if let Arm64OperandType::RegMrs(raw_id)
-                | Arm64OperandType::RegMsr(raw_id)
-                | Arm64OperandType::Sys(raw_id) = &raw.op_type
-                {
-                    let op_str = insn.op_str().unwrap_or_default();
-                    let system_name = if insn.mnemonic() == Some("msr") {
-                        op_str.split(',').next().unwrap_or_default().trim()
-                    } else {
-                        op_str.rsplit(',').next().unwrap_or_default().trim()
-                    };
-                    if capstone_register(*raw_id, vl, svl).id == 0
-                        && is_raw_system_register_name(system_name)
-                    {
-                        return Err(
-                            "Disassembly:AArch64Cpu::disassembly(): Invalid operand.".into()
-                        );
-                    }
-                }
                 let j = operand(raw, size, vl, svl)?;
                 size =
                     j.0.get("reg")

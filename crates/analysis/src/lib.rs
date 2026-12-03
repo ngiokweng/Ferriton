@@ -4,13 +4,13 @@ mod models;
 mod replay;
 mod symbolic;
 
-pub const MEMORY_MODEL: &str = "aarch64-flat-little-v1";
+pub const MEMORY_MODEL: &str = "aarch64-virtual-el0-v2";
 
-/// Create a context for the recorded image contract without inventing system-register evidence.
+/// Create an AArch64 virtual replay context with live EL0 controls and sparse zero-filled memory.
 pub fn new_context() -> ferriton::ArmContext {
     let mut context = ferriton::ArmContext::new();
     context.set_architecture(ferriton::Architecture::Aarch64);
-    context.set_aarch64_memory_model(ferriton::Aarch64MemoryModel::Flat);
+    context.set_aarch64_memory_model(ferriton::Aarch64MemoryModel::El0);
     context
 }
 

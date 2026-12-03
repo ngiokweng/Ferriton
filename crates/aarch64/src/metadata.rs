@@ -35,6 +35,16 @@ pub fn aarch64_instruction_by_name(name: &str) -> Option<&'static Aarch64Instruc
         .find(|entry| entry.mnemonic.eq_ignore_ascii_case(name))
 }
 
+/// Return whether `id` identifies AArch64 system state, including PSTATE flag views.
+/// General-purpose, SIMD, SVE and ZA data registers return false.
+pub fn is_system_register(id: ferriton_architecture_values_core::RegisterId) -> bool {
+    crate::system_registers::is_raw(id.0)
+        || id.0 == crate::SVCR_REGISTER_ID
+        || crate::generated::REGISTER_ROWS
+            .iter()
+            .any(|row| row.0 == id.0 && (row.5 || matches!(row.1, "spsr" | "n" | "z" | "c" | "v")))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

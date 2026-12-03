@@ -287,8 +287,13 @@ fn saved_solving_reconstructs_native_arithmetic_and_ignores_process_identity() {
 #[test]
 fn saved_solving_rejects_missing_or_different_memory_models() {
     let mut current = identity();
-    current["runtime"]["memoryModel"] = json!("aarch64-flat-little-v1");
-    for model in [None, Some("aarch64-el0"), Some("aarch64-el1")] {
+    current["runtime"]["memoryModel"] = json!(crate::MEMORY_MODEL);
+    for model in [
+        None,
+        Some("aarch64-flat-little-v1"),
+        Some("aarch64-el0"),
+        Some("aarch64-el1"),
+    ] {
         let mut document = saved();
         document["runtime"]
             .as_object_mut()
