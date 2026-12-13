@@ -3,6 +3,13 @@ use serde_json::{Value, json};
 use std::collections::HashMap;
 /// Render selected dependencies as computation steps with original execution locations.
 pub fn explain(nodes: &[Value], graph: &Value) -> Value {
+    explain_nodes(nodes, graph)
+}
+
+pub(crate) fn explain_nodes<'a>(
+    nodes: impl IntoIterator<Item = &'a Value>,
+    graph: &Value,
+) -> Value {
     let selected = graph["nodeIds"]
         .as_array()
         .into_iter()

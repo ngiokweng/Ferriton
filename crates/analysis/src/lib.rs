@@ -215,8 +215,10 @@ pub use request::*;
 
 pub mod trace;
 pub use trace::{NdjsonTrace, TraceSource};
+mod batch;
 mod formula;
 mod session;
+pub use batch::BatchArtifact;
 pub use formula::{FormulaControl, FormulaFormat, FormulaOperation, ImmutableFormula};
 pub use session::{AnalysisArtifact, AnalysisSession, ExplainOptions, Target};
 

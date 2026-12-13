@@ -11,13 +11,31 @@ use num_bigint::BigUint;
 use num_traits::{One, Zero};
 use serde_json::{Value, json};
 use std::collections::{BTreeMap, HashMap, HashSet};
+use std::rc::Rc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, Instant};
+
+type Schedule = HashMap<String, Vec<(usize, RunSettings)>>;
+
+#[derive(Default)]
+struct Capture {
+    index: usize,
+    instruction: u64,
+    root: Option<String>,
+    value: Option<String>,
+    bytes: Vec<Value>,
+    conditions: usize,
+    addresses: usize,
+}
 
 /// Retain one instruction interval's native SSA graph and explicit applicability guards.
 #[derive(Clone)]
 pub(super) struct SymbolicObserver {
     settings: RunSettings,
+    pub(super) schedule: Rc<Schedule>,
+    captures: Vec<Rc<Capture>>,
+    missing_outputs: HashMap<String, String>,
+    edges: usize,
     nodes: IndexMap<String, Value>,
     structures: HashMap<String, String>,
     pending: Vec<Value>,
@@ -164,8 +182,20 @@ impl SymbolicObserver {
     pub(super) fn new(settings: &RunSettings) -> Self {
         let deadline = Instant::now()
             + Duration::from_millis(settings.limits.clone().unwrap_or_default().millis);
+        let mut settings = settings.clone();
+        let mut schedule = Schedule::new();
+        for (index, target) in settings.targets.drain(..).enumerate() {
+            schedule
+                .entry(target.execution().into())
+                .or_default()
+                .push((index, target.settings()));
+        }
         Self {
-            settings: settings.clone(),
+            settings,
+            schedule: Rc::new(schedule),
+            captures: Vec::new(),
+            missing_outputs: HashMap::new(),
+            edges: 0,
             nodes: IndexMap::new(),
             structures: HashMap::new(),
             pending: vec![],
@@ -271,21 +301,12 @@ impl SymbolicObserver {
             if self.nodes.len() >= limits.nodes {
                 return Err("slice_budget: nodes".into());
             }
-            let edges: usize = self
-                .nodes
-                .values()
-                .map(|node| {
-                    node["inputs"].as_array().map_or(0, Vec::len)
-                        + node["addressInputs"].as_array().map_or(0, Vec::len)
-                })
-                .sum();
-            if edges
-                + node["inputs"].as_array().map_or(0, Vec::len)
-                + node["addressInputs"].as_array().map_or(0, Vec::len)
-                > 32768
-            {
+            let edges = node["inputs"].as_array().map_or(0, Vec::len)
+                + node["addressInputs"].as_array().map_or(0, Vec::len);
+            if self.edges + edges > 32768 {
                 return Err("slice_budget: edges".into());
             }
+            self.edges += edges;
             if !node["inputs"].is_array() {
                 node["inputs"] = json!([]);
             }
@@ -311,6 +332,7 @@ impl SymbolicObserver {
         }
         self.current = row.clone();
         self.loads.clear();
+        self.missing_outputs.clear();
         if !self.initialized {
             ctx.set_mode(Mode::PcTrackingSymbolic, false);
             for register in ctx.parent_registers()? {
@@ -698,21 +720,91 @@ impl SymbolicObserver {
         }
     }
 
+    // Target-only gaps must never create native definitions that a later instruction can read.
+    pub(super) fn missing_output(
+        &mut self,
+        register: &ferriton::values::Register,
+        row: &Value,
+    ) -> Result<(), String> {
+        let name = register.get_name();
+        if !self.missing_outputs.contains_key(&name) {
+            let key = self.fresh("u");
+            let id = self.add(positioned(json!({"id":key,"kind":"unknownSource","bitWidth":register.get_bit_size(),
+                "register":name,"sourceId":format!("missing:{name}:{key}"),"value":null,"timing":"afterExecution","inputs":[],
+                "provenance":{"kind":"observationGap","reason":"unobservedOutput"}}),row))?;
+            self.missing_outputs.insert(name, id);
+        }
+        Ok(())
+    }
+
     fn capture(&mut self, ctx: &mut ArmContext, row: &Value) -> Result<(), String> {
-        if self.settings.analysis_kind.as_deref() == Some("influence") {
+        if !self.schedule.is_empty() {
+            let schedule = self.schedule.clone();
+            if let Some(outputs) = schedule.get(text(row, "executionId")?) {
+                for (index, target) in outputs {
+                    self.check()?;
+                    self.capture_target(ctx, row, target)?;
+                    self.captures.push(Rc::new(Capture {
+                        index: *index,
+                        instruction: self.instructions,
+                        root: self.root.take(),
+                        value: self.value.take(),
+                        bytes: std::mem::take(&mut self.target_bytes),
+                        conditions: self.conditions.len(),
+                        addresses: self.addresses.len(),
+                    }));
+                    self.target_ast = None;
+                }
+            }
             return Ok(());
         }
-        if row["executionId"] != self.settings.end_execution_id {
+        if self.settings.analysis_kind.as_deref() == Some("influence")
+            || row["executionId"] != self.settings.end_execution_id
+        {
             return Ok(());
         }
+        self.capture_target(ctx, row, &self.settings.clone())?;
+        // Observation availability follows the selected bits, independently of the
+        // wider operands retained to reconstruct a guarded formula.
+        let observed = crate::graph::select(
+            &self.nodes.values().cloned().collect::<Vec<_>>(),
+            self.root.as_deref(),
+            &[],
+            &[],
+            false,
+        )?;
+        if observed.keys().any(|id| {
+            matches!(
+                self.nodes[id]["kind"].as_str(),
+                Some("unknownSource" | "memoryFrontier")
+            ) && self.nodes[id]["value"].is_null()
+        }) {
+            self.value = None;
+        }
+        if self.formula()
+            && self
+                .settings
+                .source_policies
+                .keys()
+                .any(|key| !self.variables.contains_key(key))
+            // A target dependency can lead to this source in the next automatic interval.
+            && !self.unresolved_scope(&self.selection()?)
+        {
+            return Err("invalid_source_policy: unobserved source".into());
+        }
+        Ok(())
+    }
+
+    fn capture_target(
+        &mut self,
+        ctx: &mut ArmContext,
+        row: &Value,
+        target: &RunSettings,
+    ) -> Result<(), String> {
         let ast = ctx.ast_context();
-        if let Some(range) = self.settings.target_memory.clone() {
-            let range = serde_json::to_value(range).map_err(|e| e.to_string())?;
-            let start = address(&range["address"])?;
-            let size = range["size"]
-                .as_u64()
-                .or_else(|| range["size"].as_str().and_then(|s| s.parse().ok()))
-                .ok_or("invalid_target: memory size")?;
+        if let Some(range) = &target.target_memory {
+            let (start, size) = range.bounds()?;
+            let size = size as u64;
             let mut parts = vec![];
             let mut roots = vec![];
             let mut bytes = vec![];
@@ -721,7 +813,10 @@ impl SymbolicObserver {
                     .checked_add(offset)
                     .ok_or("invalid_target: wrapping memory")?;
 
-                let (key, value) = if let Some(expression) = ctx.symbolic_memory_byte(location)? {
+                let available = !self.unavailable_memory.contains(&location);
+                let (key, value) = if let Some(expression) = ctx.symbolic_memory_byte(location)?
+                    && (available || self.schedule.is_empty())
+                {
                     let key = self.key(&format!("e{}", expression.id()));
                     if !self.nodes.contains_key(&key) {
                         self.expression(&expression, row)?;
@@ -731,18 +826,22 @@ impl SymbolicObserver {
                         key,
                         Some(format!("0x{:02x}", expression.root()?.evaluate())),
                     )
-                } else if !self.unavailable_memory.contains(&location) {
+                } else if available {
                     let value = ctx.read_byte(location, false)?;
                     let node = AstContext::bitvector(&ast, value.into(), 8)?;
                     let key = self.ast(&node)?;
                     parts.push(node);
                     (key, Some(format!("0x{value:02x}")))
                 } else {
-                    let key = self.fresh("u");
+                    let key = if self.schedule.is_empty() {
+                        self.fresh("u")
+                    } else {
+                        self.key(&format!("u{}_{location:x}", self.instructions))
+                    };
                     (self.add(positioned(json!({"id":key,"kind":"memoryFrontier","bitWidth":8,"address":format!("0x{location:x}"),"value":null,"reason":"missingTargetByte","inputs":[]}),row))?,None)
                 };
                 if let (Some(expected), Some(value)) = (
-                    self.settings
+                    target
                         .target_bytes
                         .as_ref()
                         .and_then(|bytes| bytes.get(offset as usize))
@@ -774,12 +873,11 @@ impl SymbolicObserver {
             }
             self.target_bytes = bytes;
         } else {
-            let name = self
-                .settings
+            let name = target
                 .target_register
                 .as_deref()
                 .ok_or("invalid_target: missing register")?;
-            let low = self.settings.target_bit_offset.unwrap_or(0);
+            let low = target.target_bit_offset.unwrap_or(0);
             let (mut root, concrete, bits) = if matches!(name, "nzcv" | "pstate" | "cpsr") {
                 let mut parts = vec![];
                 let mut concrete = BigUint::zero();
@@ -802,7 +900,7 @@ impl SymbolicObserver {
                     reg.get_bit_size(),
                 )
             };
-            let width = self.settings.target_bit_width.unwrap_or(bits - low);
+            let width = target.target_bit_width.unwrap_or(bits - low);
             if low >= bits || width == 0 || width > bits - low {
                 return Err("invalid_target: register slice exceeds alias".into());
             }
@@ -810,47 +908,61 @@ impl SymbolicObserver {
                 root = AstContext::extract(&ast, low + width - 1, low, &root)?;
             }
             let value = (concrete >> low) & ((BigUint::one() << width) - 1u8);
-            if let Some(expected) = self.settings.target_value.as_deref()
+            if let Some(expected) = target.target_value.as_deref()
                 && value != number(expected, width)?
             {
                 return Err("target_value_mismatch: captured register target differs".into());
             }
-            self.root = Some(self.ast(&root)?);
+            self.root = Some(if self.missing_outputs.is_empty() {
+                self.ast(&root)?
+            } else {
+                self.output_with_gaps(ctx, name, &root, low, width)?
+            });
             self.value = Some(format!(
                 "0x{value:0digits$x}",
                 digits = width.div_ceil(4) as usize
             ));
             self.target_ast = Some(root);
         }
-        // Observation availability follows the selected bits, independently of the
-        // wider operands retained to reconstruct a guarded formula.
-        let observed = crate::graph::select(
-            &self.nodes.values().cloned().collect::<Vec<_>>(),
-            self.root.as_deref(),
-            &[],
-            &[],
-            false,
-        )?;
-        if observed.keys().any(|id| {
-            matches!(
-                self.nodes[id]["kind"].as_str(),
-                Some("unknownSource" | "memoryFrontier")
-            ) && self.nodes[id]["value"].is_null()
-        }) {
-            self.value = None;
-        }
-        if self.formula()
-            && self
-                .settings
-                .source_policies
-                .keys()
-                .any(|key| !self.variables.contains_key(key))
-            // A target dependency can lead to this source in the next automatic interval.
-            && !self.unresolved_scope(&self.selection()?)
-        {
-            return Err("invalid_source_policy: unobserved source".into());
-        }
         Ok(())
+    }
+
+    fn output_with_gaps(
+        &mut self,
+        ctx: &mut ArmContext,
+        name: &str,
+        root: &NodeHandle,
+        low: u32,
+        width: u32,
+    ) -> Result<String, String> {
+        let (input, offset, bits) = if matches!(name, "nzcv" | "cpsr" | "pstate") {
+            let mut inputs = Vec::new();
+            for flag in ["n", "z", "c", "v"] {
+                inputs.push(match self.missing_outputs.get(flag) {
+                    Some(key) => key.clone(),
+                    None => self.ast(&ctx.register_ast(&ctx.register(flag)?)?)?,
+                });
+            }
+            inputs.push(self.ast(&AstContext::bitvector(&ctx.ast_context(), 0u8.into(), 28)?)?);
+            let id = self.add(json!({"id":self.fresh("n"),"kind":"operation","op":"CONCAT","bitWidth":32,"inputs":inputs}))?;
+            (id, low, 32)
+        } else {
+            let alias = ctx.register(&normalize_register(name))?;
+            let parent = ctx.parent_register(&alias)?;
+            let Some(key) = self.missing_outputs.get(&parent.get_name()) else {
+                return self.ast(root);
+            };
+            (key.clone(), low + alias.get_low(), parent.get_bit_size())
+        };
+        if width == bits {
+            return Ok(input);
+        }
+        let mut inputs = Vec::new();
+        for bit in [offset + width - 1, offset] {
+            inputs.push(self.add(json!({"id":self.fresh("n"),"kind":"constant","value":bit.to_string(),"bitWidth":0,"inputs":[]}))?);
+        }
+        inputs.push(input);
+        self.add(json!({"id":self.fresh("n"),"kind":"operation","op":"EXTRACT","bitWidth":width,"inputs":inputs}))
     }
 
     /// Retain an observed implementation-defined system input without inventing an MSR.
@@ -1090,58 +1202,29 @@ impl SymbolicObserver {
 
     fn summary(&self) -> Result<Value, String> {
         let selection = self.selection()?;
-        let seen = selection.keys().cloned().collect::<Vec<_>>();
+        let capture = Capture {
+            root: self.root.clone(),
+            value: self.value.clone(),
+            bytes: self.target_bytes.clone(),
+            conditions: self.conditions.len(),
+            addresses: self.addresses.len(),
+            ..Default::default()
+        };
+        let mut result = self.output_summary(&capture, &selection, self.formula())?;
+        result
+            .as_object_mut()
+            .unwrap()
+            .append(self.graph_summary().as_object_mut().unwrap());
+        Ok(result)
+    }
+
+    fn graph_summary(&self) -> Value {
         let branches = self
             .nodes
             .values()
             .take(self.committed)
             .filter(|node| node["kind"] == "recordedBranch")
             .cloned()
-            .collect::<Vec<_>>();
-        let selected = seen
-            .iter()
-            .filter_map(|key| self.nodes.get(key))
-            .collect::<Vec<_>>();
-        let target_dependency = |node: &&Value| {
-            selection[node["id"].as_str().unwrap()]
-                .iter()
-                .any(|(_, _, dependency)| *dependency != "recordedBranch")
-        };
-        let frontier = selected
-            .iter()
-            .filter(|node| node["kind"] == "memoryFrontier" && target_dependency(node))
-            .map(|node| (*node).clone())
-            .collect::<Vec<_>>();
-        let branch_frontiers = selected
-            .iter()
-            .filter(|node| {
-                node["kind"] == "memoryFrontier"
-                    && selection[node["id"].as_str().unwrap()]
-                        .iter()
-                        .any(|(_, _, dependency)| *dependency == "recordedBranch")
-            })
-            .count();
-        let unknown = selected
-            .iter()
-            .filter(|node| node["kind"] == "unknownSource")
-            .map(|node| (*node).clone())
-            .collect::<Vec<_>>();
-        let sources = selected
-            .iter()
-            .filter(|node| {
-                (matches!(node["kind"].as_str(), Some("entryRegister" | "entryMemory"))
-                    || provenance_kind_is_external(node))
-            })
-            .map(|node| (*node).clone())
-            .collect::<Vec<_>>();
-        let scope_sources = selected
-            .iter()
-            .filter(|node| {
-                (matches!(node["kind"].as_str(), Some("entryRegister" | "entryMemory"))
-                    || provenance_kind_is_external(node))
-                    && target_dependency(node)
-            })
-            .map(|node| (*node).clone())
             .collect::<Vec<_>>();
         let committed = self
             .nodes
@@ -1156,26 +1239,81 @@ impl SymbolicObserver {
                     + node["addressInputs"].as_array().map_or(0, Vec::len)
             })
             .sum();
-        let scope_unresolved = self.unresolved_scope(&selection);
+        json!({
+            "branches":branches.iter().take(64).collect::<Vec<_>>(),"branchCount":branches.len(),
+            "nodeCount":committed.len(),"edgeCount":edge_count,"graphSha256":crate::wire::settings_digest(&json!(committed)),
+            "resourceUsage":{"nativeStateUnits":self.nodes.keys().filter_map(|key|key.rsplit(':').next()?.strip_prefix('e')?.parse::<u64>().ok()).max().map_or(0,|id|id+1),
+                "astWork":self.ast_work,"graphNodes":committed.len(),"graphEdges":edge_count,"encodedGraphBytes":committed.iter().map(|node|node.to_string().len()).sum::<usize>(),"resultEvidenceBytes":self.scratch}})
+    }
+
+    fn output_summary(
+        &self,
+        capture: &Capture,
+        selection: &crate::graph::DependencySelection,
+        formula: bool,
+    ) -> Result<Value, String> {
+        let conditions = &self.conditions[..capture.conditions];
+        let addresses = &self.addresses[..capture.addresses];
+        let seen = selection.keys().collect::<Vec<_>>();
+        let selected = seen
+            .iter()
+            .filter_map(|key| self.nodes.get(*key))
+            .collect::<Vec<_>>();
+        let target_dependency = |node: &&Value| {
+            selection[node["id"].as_str().unwrap()]
+                .iter()
+                .any(|(_, _, dependency)| *dependency != "recordedBranch")
+        };
+        let frontier = selected
+            .iter()
+            .filter(|node| node["kind"] == "memoryFrontier" && target_dependency(node))
+            .copied()
+            .collect::<Vec<_>>();
+        let branch_frontiers = selected
+            .iter()
+            .filter(|node| {
+                node["kind"] == "memoryFrontier"
+                    && selection[node["id"].as_str().unwrap()]
+                        .iter()
+                        .any(|(_, _, dependency)| *dependency == "recordedBranch")
+            })
+            .count();
+        let unknown = selected
+            .iter()
+            .filter(|node| node["kind"] == "unknownSource")
+            .copied()
+            .collect::<Vec<_>>();
+        let sources = selected
+            .iter()
+            .filter(|node| {
+                (matches!(node["kind"].as_str(), Some("entryRegister" | "entryMemory"))
+                    || provenance_kind_is_external(node))
+            })
+            .copied()
+            .collect::<Vec<_>>();
+        let scope_unresolved = self.unresolved_scope(selection);
         let gaps = unknown
             .iter()
             .filter(|node| !provenance_kind_is_external(node))
             .cloned()
             .collect::<Vec<_>>();
         let closed =
-            self.root.is_some() && frontier.is_empty() && gaps.is_empty() && !scope_unresolved;
-        let mut result = json!({"schemaVersion":1,"kind":self.settings.analysis_kind,"targetId":self.settings.target_id,"root":self.root,"value":self.value,
+            capture.root.is_some() && frontier.is_empty() && gaps.is_empty() && !scope_unresolved;
+        let mut result = json!({"schemaVersion":1,"kind":self.settings.analysis_kind,"targetId":self.settings.target_id,"root":capture.root,"value":capture.value,
             "nodeIds":seen,"closure":if closed{"closed"}else{"unresolved"},"frontier":frontier.iter().take(64).collect::<Vec<_>>(),"frontierCount":frontier.len(),
             "unknownSources":gaps.iter().take(64).collect::<Vec<_>>(),"unknownSourceCount":gaps.len(),"externalSources":unknown.iter().filter(|node|provenance_kind_is_external(node)).collect::<Vec<_>>(),"targetDependsOnUnknown":!gaps.is_empty(),
-            "branches":branches.iter().take(64).collect::<Vec<_>>(),"branchCount":branches.len(),"branchFrontierCount":branch_frontiers,
+            "branchFrontierCount":branch_frontiers,
             "conditionScope":{"branches":"successfulReplayPrefix","valueConditions":"nativeValueAst","completeControlDependencies":false},
-            "nodeCount":committed.len(),"edgeCount":edge_count,"graphSha256":crate::wire::settings_digest(&json!(committed)),
-            "resourceUsage":{"nativeStateUnits":self.nodes.keys().filter_map(|key|key.rsplit(':').next()?.strip_prefix('e')?.parse::<u64>().ok()).max().map_or(0,|id|id+1),
-                "astWork":self.ast_work,"graphNodes":committed.len(),"graphEdges":edge_count,"encodedGraphBytes":committed.iter().map(|node|node.to_string().len()).sum::<usize>(),"resultEvidenceBytes":self.scratch}});
-        if !self.target_bytes.is_empty() {
-            result["bytes"] = json!(self.target_bytes);
+        });
+        if !capture.bytes.is_empty() {
+            result["bytes"] = json!(capture.bytes);
         }
         if let Some(context) = self.settings.scope_context.as_ref() {
+            let scope_sources = sources
+                .iter()
+                .filter(|node| target_dependency(node))
+                .copied()
+                .collect::<Vec<_>>();
             let mut scope = context.clone();
             scope["validated"] = json!({"startExecutionId":if self.instructions>0{Some(&self.settings.source_execution_id)}else{None},"endExecutionId":self.last_success,"count":self.instructions});
             scope["totalReplayed"] =
@@ -1208,7 +1346,7 @@ impl SymbolicObserver {
                 0
             });
         }
-        if self.formula() {
+        if formula {
             let mut limitations = if self.guarded() {
                 vec![
                     "recordedAddressesAndAliases",
@@ -1238,15 +1376,15 @@ impl SymbolicObserver {
                 sources.clone()
             });
             result["sourceCount"] = json!(sources.len());
-            result["conditions"] = json!(self.conditions.iter().take(64).collect::<Vec<_>>());
-            result["conditionCount"] = json!(self.conditions.len());
+            result["conditions"] = json!(conditions.iter().take(64).collect::<Vec<_>>());
+            result["conditionCount"] = json!(conditions.len());
             result["proofStatus"] = json!("notProven");
-            result["observationStatus"] = json!(if self.value.is_some() {
+            result["observationStatus"] = json!(if capture.value.is_some() {
                 "matched"
             } else {
                 "unavailable"
             });
-            result["formulaStatus"] = json!(if self.root.is_none() {
+            result["formulaStatus"] = json!(if capture.root.is_none() {
                 "unavailable"
             } else if closed {
                 "complete"
@@ -1267,11 +1405,79 @@ impl SymbolicObserver {
                 vec![]
             });
         }
-        if self.guarded() {
-            result["addressGuards"] = json!(self.addresses.iter().take(64).collect::<Vec<_>>());
-            result["addressGuardCount"] = json!(self.addresses.len());
+        if formula && self.guarded() {
+            result["addressGuards"] = json!(addresses.iter().take(64).collect::<Vec<_>>());
+            result["addressGuardCount"] = json!(addresses.len());
             result["memoryModel"] = json!("recordedAddressesAndAliases");
         }
+        Ok(result)
+    }
+
+    fn finish_batch(&self, cancelled: &AtomicBool, deadline: Instant) -> Result<Value, String> {
+        let nodes = self.nodes.values().cloned().collect::<Vec<_>>();
+        let graph = crate::graph::GraphIndex::new(&nodes)?;
+        let mut outputs = vec![Value::Null; self.schedule.values().map(Vec::len).sum()];
+        let mut scratch = self.scratch + self.settings.scratch_reserved.unwrap_or(0);
+        if self
+            .settings
+            .source_policies
+            .keys()
+            .any(|key| !self.variables.contains_key(key))
+        {
+            return Err("invalid_source_policy: unobserved source".into());
+        }
+        let captured = self
+            .captures
+            .iter()
+            .filter(|c| c.instruction < self.instructions)
+            .map(|c| (c.index, c.as_ref()))
+            .collect::<HashMap<_, _>>();
+        for (execution, scheduled) in self.schedule.iter() {
+            for (index, target) in scheduled {
+                check_control(cancelled, deadline)?;
+                let missing = Capture::default();
+                let capture = captured.get(index).copied().unwrap_or(&missing);
+                let root = capture.root.as_deref();
+                let slice = graph.select(root, &[], &[], false)?;
+                let formula = graph.select(
+                    root,
+                    &self.conditions[..capture.conditions],
+                    &self.addresses[..capture.addresses],
+                    true,
+                )?;
+                let unavailable = slice.keys().any(|id| {
+                    matches!(
+                        self.nodes[id]["kind"].as_str(),
+                        Some("unknownSource" | "memoryFrontier")
+                    ) && self.nodes[id]["value"].is_null()
+                });
+                let mut output = json!({"executionId":execution, "targetId":format!("output:{index}"),
+                    "formula": self.output_summary(capture, &formula, true)?,
+                    "slice": self.output_summary(capture, &slice, false)?});
+                output["slice"]["kind"] = json!(if target.target_memory.is_some() {
+                    "memorySlice"
+                } else {
+                    "registerSlice"
+                });
+                output["slice"]["ranges"] = json!(slice);
+                for field in ["formula", "slice"] {
+                    output[field]["targetId"] = output["targetId"].clone();
+                    if unavailable {
+                        output[field]["value"] = Value::Null;
+                    }
+                }
+                if unavailable {
+                    output["formula"]["observationStatus"] = json!("unavailable");
+                }
+                scratch += output.to_string().len() as u64;
+                if scratch > self.limits().scratch_bytes {
+                    return Err("slice_budget: scratch".into());
+                }
+                outputs[*index] = output;
+            }
+        }
+        let mut result = json!({"graph":self.graph_summary()});
+        result["outputs"] = Value::Array(outputs);
         Ok(result)
     }
 
@@ -1291,6 +1497,9 @@ impl SymbolicObserver {
             .retain(|(_, _, position)| *position < self.instructions);
         self.conditions.truncate(self.native_conditions.len());
         self.addresses.truncate(self.native_addresses.len());
+        if !self.schedule.is_empty() {
+            return self.finish_batch(cancelled, deadline);
+        }
         if self.last_success.as_deref() != Some(self.settings.end_execution_id.as_str()) {
             self.root = None;
             self.value = None;
@@ -2517,7 +2726,7 @@ pub(super) fn check_model(
     Ok(report)
 }
 
-fn provenance_kind_is_external(node: &Value) -> bool {
+pub(crate) fn provenance_kind_is_external(node: &Value) -> bool {
     node["provenance"]["kind"] == "OpaqueCall"
 }
 

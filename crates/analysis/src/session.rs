@@ -28,6 +28,37 @@ pub enum Target {
     },
 }
 
+impl Target {
+    pub(crate) fn execution(&self) -> &str {
+        match self {
+            Self::Register { execution, .. } | Self::Memory { execution, .. } => execution,
+        }
+    }
+
+    pub(crate) fn settings(&self) -> RunSettings {
+        let mut settings = RunSettings {
+            end_execution_id: self.execution().into(),
+            analysis_kind: Some("pathFormula".into()),
+            target_id: Some(format!("output:{}", self.execution())),
+            ..Default::default()
+        };
+        match self {
+            Self::Register {
+                register,
+                offset,
+                width,
+                ..
+            } => {
+                settings.target_register = Some(register.to_ascii_lowercase());
+                settings.target_bit_offset = Some(*offset);
+                settings.target_bit_width = *width;
+            }
+            Self::Memory { range, .. } => settings.target_memory = Some(range.clone()),
+        }
+        settings
+    }
+}
+
 /// Optional lower bound and a single cumulative budget for preparation and replay.
 #[derive(Clone, Debug, Default)]
 pub struct ExplainOptions {
@@ -42,7 +73,7 @@ pub struct AnalysisArtifact {
     pub rows: Vec<Value>,
 }
 
-/// A synchronous, storage-independent analysis owner. Each request owns its replay context.
+/// A synchronous, storage-independent owner of single and shared replay requests.
 pub struct AnalysisSession<S: TraceSource> {
     source: S,
 }
@@ -71,9 +102,7 @@ impl<S: TraceSource> AnalysisSession<S> {
     ) -> Result<AnalysisArtifact, String> {
         options.limits.validate()?;
         let deadline = Instant::now() + Duration::from_millis(options.limits.millis);
-        let execution = match &target {
-            Target::Register { execution, .. } | Target::Memory { execution, .. } => execution,
-        };
+        let execution = target.execution();
         let end = self.source.execution_position(execution)?;
         let start = match &options.start_execution {
             Some(id) => self.source.execution_position(id)?,
@@ -81,30 +110,11 @@ impl<S: TraceSource> AnalysisSession<S> {
                 .saturating_add(1)
                 .saturating_sub(options.limits.executions as usize),
         };
-        let mut settings = RunSettings {
-            end_execution_id: execution.clone(),
-            target_id: Some(format!("output:{execution}")),
-            limits: Some(options.limits.clone()),
-            ..Default::default()
-        };
-        match target {
-            Target::Register {
-                register,
-                offset,
-                width,
-                ..
-            } => {
-                settings.analysis_kind = Some("pathFormula".into());
-                settings.target_register = Some(register);
-                settings.target_bit_offset = Some(offset);
-                settings.target_bit_width = width;
-            }
-            Target::Memory { range, .. } => {
-                range.bounds()?;
-                settings.analysis_kind = Some("pathFormula".into());
-                settings.target_memory = Some(range);
-            }
+        if let Target::Memory { range, .. } = &target {
+            range.bounds()?;
         }
+        let mut settings = target.settings();
+        settings.limits = Some(options.limits.clone());
         if options.start_execution.is_some() {
             return self.interval(start, end, &mut settings, cancelled, deadline);
         }
@@ -149,6 +159,61 @@ impl<S: TraceSource> AnalysisSession<S> {
             }
             retained = Some(result);
         }
+    }
+
+    /// Replay once through the latest output. Without a start, use the longest
+    /// suffix allowed by the execution budget, with no speculative retries.
+    pub fn explain_many(
+        &self,
+        targets: Vec<Target>,
+        options: ExplainOptions,
+    ) -> Result<crate::BatchArtifact, String> {
+        self.explain_many_controlled(targets, options, &AtomicBool::new(false))
+    }
+
+    /// Capture outputs in request order under one cumulative budget.
+    pub fn explain_many_controlled(
+        &self,
+        targets: Vec<Target>,
+        options: ExplainOptions,
+        cancelled: &AtomicBool,
+    ) -> Result<crate::BatchArtifact, String> {
+        options.limits.validate()?;
+        let deadline = Instant::now() + Duration::from_millis(options.limits.millis);
+        control(cancelled, deadline)?;
+        if targets.is_empty() {
+            return Err("invalid_target: expected at least one output".into());
+        }
+        let mut positions = std::collections::HashMap::new();
+        for target in &targets {
+            control(cancelled, deadline)?;
+            if let std::collections::hash_map::Entry::Vacant(entry) =
+                positions.entry(target.execution())
+            {
+                entry.insert(self.source.execution_position(target.execution())?);
+            }
+        }
+        let (&last, &end) = positions
+            .iter()
+            .max_by_key(|(_, position)| **position)
+            .unwrap();
+        let start = match &options.start_execution {
+            Some(id) => self.source.execution_position(id)?,
+            None => end.saturating_sub(options.limits.executions as usize - 1),
+        };
+        if positions.values().any(|&pos| pos < start) {
+            return Err("analysis_budget: output outside shared interval".into());
+        }
+        let mut settings = RunSettings {
+            analysis_kind: Some("pathFormula".into()),
+            end_execution_id: last.to_owned(),
+            targets,
+            limits: Some(options.limits),
+            ..Default::default()
+        };
+        let artifact = self.interval(start, end, &mut settings, cancelled, deadline)?;
+        control(cancelled, deadline)?;
+        crate::BatchArtifact::from_replay(artifact)
     }
 
     /// Compute source influence over an inclusive execution interval using the same replay effects.

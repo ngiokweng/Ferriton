@@ -114,6 +114,10 @@ pub fn settings(run: &RunSettings) -> Result<Value, String> {
             "kind":run.analysis_kind,"schemaVersion":1,"targetRegister":run.target_register,"targetId":run.target_id,
             "targetBitOffset":run.target_bit_offset.unwrap_or(0),"targetBitWidth":run.target_bit_width,"targetValue":run.target_value,
             "limits":{"executions":limits.executions,"nodes":limits.nodes,"millis":limits.millis,"edges":32768,"bytes":8*1024*1024,"nativeStates":limits.native_states,"astWork":limits.ast_work,"scratchBytes":limits.scratch_bytes}});
+        if !run.targets.is_empty() {
+            value["targets"] = json!(run.targets);
+            value["supportedPath"] = json!("multi-output-explicit-interval");
+        }
         if matches!(
             run.analysis_kind.as_deref(),
             Some("registerFormula" | "pathFormula")

@@ -5,6 +5,7 @@ use serde_json::{Value, json};
 struct Trace {
     header: Value,
     rows: Vec<Value>,
+    reads: std::rc::Rc<std::cell::Cell<usize>>,
 }
 impl TraceSource for Trace {
     fn header(&self) -> Result<Value, String> {
@@ -20,6 +21,7 @@ impl TraceSource for Trace {
             .ok_or("execution_missing".into())
     }
     fn read_records(&self, start: usize, count: usize, bytes: usize) -> Result<Vec<Value>, String> {
+        self.reads.set(self.reads.get() + 1);
         let rows = self
             .rows
             .get(start..start + count)
@@ -44,6 +46,7 @@ fn trace(value: Option<u64>, rows: Vec<Value>) -> Trace {
         entry["x0"] = json!(format!("0x{value:x}"));
     }
     Trace {
+        reads: Default::default(),
         header: json!({"type":"header","format":"nggtui2-analysis-input","schemaVersion":1,"architecture":"aarch64","byteOrder":"little","traceId":"test","scopeId":"test","entryExecutionId":"1","endExecutionId":rows.len().to_string(),"entryRegisters":entry}),
         rows,
     }
@@ -1193,4 +1196,265 @@ fn memory_output_explanations_include_untouched_virtual_zero_bytes() {
             .explanation(),
         explanation
     );
+}
+
+#[test]
+fn batch_preserves_versions_order_shared_roots_and_guard_prefixes() {
+    let mut first = instruction(0, 0xb9000060, "x0", 0x2211, 0x2211);
+    first["memoryEvents"] = json!([memory_event("Write", 0x2000, 4, "11220000")]);
+    let branch = instruction(1, 0xb4000040, "x1", 0, 0);
+    let mut second = instruction(2, 0x39000460, "x0", 0x2211, 0x2211);
+    second["memoryEvents"] = json!([memory_event("Write", 0x2001, 1, "11")]);
+    let mut input = trace(Some(0x2211), vec![first, branch, second]);
+    input.header["entryRegisters"]["x3"] = json!("0x2000");
+    let memory = |execution: &str, size: &str| Target::Memory {
+        execution: execution.into(),
+        range: ferriton_analysis::MemoryRange {
+            address: "0x2000".into(),
+            size: size.into(),
+        },
+    };
+    let targets = vec![
+        memory("3", "2"),
+        memory("1", "2"),
+        memory("3", "1"),
+        target(1, "x0"),
+        memory("1", "2"),
+    ];
+    let session = AnalysisSession::new(input);
+    let result = session
+        .explain_many(targets.clone(), Default::default())
+        .unwrap();
+    assert_eq!(
+        result.summary()["status"],
+        "completed",
+        "{}",
+        result.summary()
+    );
+    assert_eq!(result.summary()["replayedInstructions"], 3);
+    assert_eq!(
+        result.summary()["graph"]["nodeCount"],
+        result.nodes().count()
+    );
+    let outputs = result.outputs();
+    assert_eq!(outputs.len(), targets.len());
+    let new = &outputs[0]["formula"];
+    let old = &outputs[1]["formula"];
+    assert_eq!(new["value"], "0x1111");
+    assert_eq!(old["value"], "0x2211");
+    assert_eq!(old["bytes"][0]["root"], new["bytes"][0]["root"]);
+    assert_ne!(old["bytes"][1]["root"], new["bytes"][1]["root"]);
+    assert_eq!(new["bytes"][0]["root"], outputs[2]["formula"]["root"]);
+    assert_eq!(old["root"], outputs[4]["formula"]["root"]);
+    assert_ne!(outputs[1]["targetId"], outputs[4]["targetId"]);
+    assert_eq!(old["conditionCount"], 0);
+    assert_eq!(new["conditionCount"], 1);
+    assert_eq!(old["addressGuardCount"], 1);
+    assert_eq!(new["addressGuardCount"], 2);
+    for (index, target) in targets.into_iter().enumerate() {
+        let single = session
+            .explain(
+                target,
+                ExplainOptions {
+                    start_execution: Some("1".into()),
+                    ..Default::default()
+                },
+            )
+            .unwrap();
+        let formula = &outputs[index]["formula"];
+        for key in [
+            "value",
+            "closure",
+            "formulaStatus",
+            "conditionCount",
+            "addressGuardCount",
+        ] {
+            assert_eq!(
+                formula[key],
+                single.summary()["formula"][key],
+                "output {index} {key}"
+            );
+        }
+        assert_eq!(
+            result.explanation(index).unwrap()["value"],
+            formula["value"]
+        );
+        let model = result.model(index).unwrap();
+        assert_eq!(
+            model["guards"].as_array().unwrap().len(),
+            single.model()["guards"].as_array().unwrap().len()
+        );
+        let checked = ferriton_analysis::check_model(
+            &model,
+            &std::sync::atomic::AtomicBool::new(false),
+            std::time::Instant::now() + std::time::Duration::from_secs(5),
+        )
+        .unwrap();
+        assert_eq!(checked["observationStatus"], "matched", "{checked}");
+    }
+}
+
+#[test]
+fn batch_localizes_missing_outputs_and_failed_native_effects() {
+    let rows = vec![
+        instruction(0, 0x91000401, "x1", 0, 0x99),
+        instruction(1, 0x91000802, "x2", 0, 9),
+    ];
+    let session = AnalysisSession::new(trace(Some(7), rows));
+    let batch = session
+        .explain_many(
+            vec![
+                target(2, "x1"),
+                target(1, "x4"),
+                target(2, "x2"),
+                Target::Register {
+                    execution: "2".into(),
+                    register: "w2".into(),
+                    offset: 1,
+                    width: Some(3),
+                },
+            ],
+            Default::default(),
+        )
+        .unwrap();
+    let out = batch.outputs();
+    assert_eq!(out[0]["formula"]["closure"], "unresolved");
+    assert_eq!(out[1]["formula"]["value"], Value::Null);
+    assert_eq!(out[1]["formula"]["observationStatus"], "unavailable");
+    assert_eq!(out[2]["formula"]["closure"], "closed");
+    assert_eq!(out[2]["formula"]["unknownSourceCount"], 0);
+    assert_eq!(out[3]["formula"]["value"], "0x4");
+    assert_eq!(out[3]["slice"]["closure"], "closed");
+    assert!(
+        !batch.explanation(0).unwrap()["gaps"]
+            .as_array()
+            .unwrap()
+            .is_empty()
+    );
+    assert!(
+        batch.explanation(2).unwrap()["gaps"]
+            .as_array()
+            .unwrap()
+            .is_empty()
+    );
+    assert!(batch.model(4).is_err());
+}
+
+#[test]
+fn batch_rejects_invalid_targets_and_honors_shared_execution_and_cancellation_limits() {
+    let session = AnalysisSession::new(trace(
+        Some(7),
+        vec![
+            instruction(0, 0x91000401, "x1", 0, 8),
+            instruction(1, 0x91000802, "x2", 0, 9),
+        ],
+    ));
+    assert!(session.explain_many(vec![], Default::default()).is_err());
+    assert!(
+        session
+            .explain_many(vec![target(1, "invalid")], Default::default())
+            .is_err()
+    );
+    assert!(
+        session
+            .explain_many(vec![target(3, "x1")], Default::default())
+            .is_err()
+    );
+    let mut opts = ExplainOptions::default();
+    opts.limits.executions = 1;
+    assert!(
+        session
+            .explain_many(vec![target(1, "x1"), target(2, "x2")], opts)
+            .is_err()
+    );
+    assert!(
+        session
+            .explain_many_controlled(
+                vec![target(1, "x1")],
+                Default::default(),
+                &std::sync::atomic::AtomicBool::new(true)
+            )
+            .unwrap_err()
+            .starts_with("cancelled:")
+    );
+}
+
+#[cfg(feature = "native-test-hooks")]
+#[test]
+fn batch_executes_each_instruction_once_for_many_outputs() {
+    use std::sync::{
+        Arc,
+        atomic::{AtomicUsize, Ordering},
+    };
+    let count = Arc::new(AtomicUsize::new(0));
+    let counter = count.clone();
+    let hook = ferriton_analysis::NativeHook::new(move |stage, _, _, _| {
+        if stage == "instruction" {
+            counter.fetch_add(1, Ordering::Relaxed);
+        }
+        Ok(())
+    });
+    let input = trace(
+        Some(7),
+        vec![
+            instruction(0, 0x91000401, "x1", 0, 8),
+            instruction(1, 0x91000802, "x2", 0, 9),
+        ],
+    );
+    let reads = input.reads.clone();
+    let session = AnalysisSession::new(input);
+    let mut options = ExplainOptions::default();
+    options.limits.nodes = 256;
+    let result = ferriton_analysis::with_test_hook(Some(hook), || {
+        session.explain_many((0..512).map(|i| target(1 + i % 2, "x1")).collect(), options)
+    })
+    .unwrap();
+    assert_eq!(result.outputs().len(), 512);
+    assert_eq!(reads.get(), 1);
+    assert!(result.nodes().count() < 256);
+    assert_eq!(count.load(Ordering::Relaxed), 2);
+}
+
+#[test]
+fn batch_keeps_full_guard_prefixes_beyond_preview_without_replay() {
+    let rows = (0..70)
+        .map(|index| instruction(index, 0xb4000040, "x1", 0, 0))
+        .collect();
+    let batch = AnalysisSession::new(trace(Some(7), rows))
+        .explain_many(vec![target(70, "x0"), target(2, "x0")], Default::default())
+        .unwrap();
+    assert_eq!(batch.evidence().count(), 70);
+    assert_eq!(batch.settings()["targets"][0]["execution"], "70");
+    assert_eq!(batch.guards(1).unwrap().len(), 2);
+    assert_eq!(batch.guards(0).unwrap().len(), 70);
+    assert_eq!(
+        batch.model(0).unwrap()["guards"].as_array().unwrap().len(),
+        70
+    );
+    assert_eq!(
+        batch.formula(0).unwrap()["root"],
+        batch.formula(1).unwrap()["root"]
+    );
+    assert_eq!(
+        batch.slice(0).unwrap()["nodeIds"],
+        batch.slice(1).unwrap()["nodeIds"]
+    );
+    assert_eq!(batch.gaps(0).unwrap().count(), 0);
+}
+
+#[test]
+fn batch_retains_only_committed_targets_when_replay_stops() {
+    let mut second = instruction(1, 0x91000802, "x2", 0, 9);
+    second["diagnostics"] = json!(["incomplete evidence"]);
+    let batch = AnalysisSession::new(trace(
+        Some(7),
+        vec![instruction(0, 0x91000401, "x1", 0, 8), second],
+    ))
+    .explain_many(vec![target(2, "x2"), target(1, "x1")], Default::default())
+    .unwrap();
+    assert_eq!(batch.summary()["diagnostic"]["code"], "input_diagnostics");
+    assert_eq!(batch.formula(0).unwrap()["formulaStatus"], "unavailable");
+    assert_eq!(batch.formula(1).unwrap()["closure"], "closed");
+    assert_eq!(batch.formula(1).unwrap()["value"], "0x0000000000000008");
+    assert_eq!(batch.evidence().count(), 1);
 }

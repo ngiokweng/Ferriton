@@ -966,7 +966,43 @@ fn admit(settings: &RunSettings) -> Result<Value, String> {
         ));
     }
     let ctx = super::new_context();
-    if matches!(kind, "forwardTaint" | "influence") {
+    if !settings.targets.is_empty() {
+        if kind != "pathFormula"
+            || settings.target_id.is_some()
+            || settings.target_memory.is_some()
+            || settings.target_register.is_some()
+            || settings.target_bit_offset.is_some()
+            || settings.target_bit_width.is_some()
+            || settings.target_bytes.is_some()
+            || settings.target_value.is_some()
+            || !settings.registers.is_empty()
+            || !settings.memory.is_empty()
+            || settings.solving.is_some()
+            || settings.simplification.is_some()
+            || settings.synthesis.is_some()
+            || settings.output_scope.is_some()
+            || settings.scope_context.is_some()
+        {
+            return Err(failure(
+                "invalid_target",
+                "batch requires pathFormula without single-output fields",
+            ));
+        }
+        let limits = settings.limits.clone().unwrap_or_default();
+        limits.validate()?;
+        if settings
+            .targets
+            .len()
+            .saturating_mul(std::mem::size_of::<RunSettings>())
+            > limits.scratch_bytes as usize
+        {
+            return Err(failure("slice_budget", "scratch"));
+        }
+        for target in &settings.targets {
+            canonical_id(&json!(target.execution()))?;
+            validate_target(&ctx, &target.settings())?;
+        }
+    } else if matches!(kind, "forwardTaint" | "influence") {
         if settings.registers.is_empty() && settings.memory.is_empty() {
             return Err(failure(
                 "invalid_source",
@@ -994,43 +1030,7 @@ fn admit(settings: &RunSettings) -> Result<Value, String> {
         if kind != "pathFormula" && (kind == "memorySlice") != settings.target_memory.is_some() {
             return Err(failure("invalid_target", "target kind mismatch"));
         }
-        if let Some(target) = &settings.target_register {
-            let bits = if matches!(target.as_str(), "nzcv" | "pstate" | "cpsr") {
-                32
-            } else {
-                register_values(&ctx, target, &json!("0"))?
-                    .first()
-                    .ok_or_else(|| failure("invalid_target", "missing target register"))?
-                    .0
-                    .get_bit_size()
-            };
-            let offset = settings.target_bit_offset.unwrap_or(0);
-            let width = settings
-                .target_bit_width
-                .unwrap_or(bits.saturating_sub(offset));
-            if width == 0 || offset.checked_add(width).is_none_or(|end| end > bits) {
-                return Err(failure(
-                    "invalid_target",
-                    "target register bits exceed its width",
-                ));
-            }
-        }
-        if let Some(target) = &settings.target_memory {
-            let (_, size) = target
-                .bounds()
-                .map_err(|error| failure("invalid_target", error))?;
-            if settings.target_bytes.as_ref().is_some_and(|values| {
-                values.len() != size
-                    || values.iter().flatten().any(|value| {
-                        value.len() != 2 || !value.bytes().all(|byte| byte.is_ascii_hexdigit())
-                    })
-            }) {
-                return Err(failure(
-                    "invalid_target",
-                    "captured target bytes must be address-ordered hex pairs or null",
-                ));
-            }
-        }
+        validate_target(&ctx, settings)?;
         let limits = settings.limits.clone().unwrap_or_default();
         if !(1..=100000).contains(&limits.executions)
             || !(256..=8192).contains(&limits.nodes)
@@ -1046,6 +1046,47 @@ fn admit(settings: &RunSettings) -> Result<Value, String> {
         }
     }
     crate::wire::settings(settings).map_err(|error| failure("invalid_source", error))
+}
+
+fn validate_target(ctx: &ArmContext, settings: &RunSettings) -> Result<(), String> {
+    if let Some(target) = &settings.target_register {
+        let bits = if matches!(target.as_str(), "nzcv" | "pstate" | "cpsr") {
+            32
+        } else {
+            register_values(ctx, target, &json!("0"))?
+                .first()
+                .ok_or_else(|| failure("invalid_target", "missing target register"))?
+                .0
+                .get_bit_size()
+        };
+        let offset = settings.target_bit_offset.unwrap_or(0);
+        let width = settings
+            .target_bit_width
+            .unwrap_or(bits.saturating_sub(offset));
+        if width == 0 || offset.checked_add(width).is_none_or(|end| end > bits) {
+            return Err(failure(
+                "invalid_target",
+                "target register bits exceed its width",
+            ));
+        }
+    }
+    if let Some(target) = &settings.target_memory {
+        let (_, size) = target
+            .bounds()
+            .map_err(|error| failure("invalid_target", error))?;
+        if settings.target_bytes.as_ref().is_some_and(|values| {
+            values.len() != size
+                || values.iter().flatten().any(|value| {
+                    value.len() != 2 || !value.bytes().all(|byte| byte.is_ascii_hexdigit())
+                })
+        }) {
+            return Err(failure(
+                "invalid_target",
+                "captured target bytes must be address-ordered hex pairs or null",
+            ));
+        }
+    }
+    Ok(())
 }
 
 fn report_progress(summary: &Value, phase: &str, progress: &dyn Fn(Value)) {
@@ -1124,10 +1165,12 @@ pub(crate) fn run_stream(
         let line = summary["currentLine"].as_u64().unwrap_or(1);
         set_diagnostic(&mut summary, error, &row, line, runtime);
     }
-    if matches!(
-        settings.analysis_kind.as_deref(),
-        Some("registerSlice" | "memorySlice" | "registerFormula" | "pathFormula")
-    ) {
+    if settings.targets.is_empty()
+        && matches!(
+            settings.analysis_kind.as_deref(),
+            Some("registerSlice" | "memorySlice" | "registerFormula" | "pathFormula")
+        )
+    {
         let field = if matches!(
             settings.analysis_kind.as_deref(),
             Some("registerFormula" | "pathFormula")
@@ -1769,6 +1812,33 @@ pub(crate) fn replay(
             observer.borrow_mut().suppress_derivation();
         }
         let final_state = observer.borrow_mut().finish(&mut ctx, cancelled, deadline);
+        if !settings.targets.is_empty() {
+            let mut result = final_state?;
+            let outputs = result["outputs"].take();
+            summary["targetDependsOnUnknown"] = json!(
+                outputs
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .any(|out| out["formula"]["targetDependsOnUnknown"] == true)
+            );
+            summary["outputs"] = outputs;
+            summary["graph"] = result["graph"].take();
+            replay_result?;
+            if summary["status"] == "completed"
+                && summary["outputs"]
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .any(|out| out["formula"]["root"].is_null())
+            {
+                return Err(failure(
+                    "invalid_target",
+                    "output execution missing from replay",
+                ));
+            }
+            return Ok(());
+        }
         let retained = observer.borrow().retained_summary()?;
         summary[if matches!(
             settings.analysis_kind.as_deref(),
@@ -2056,7 +2126,7 @@ fn execute(
             .borrow_mut()
             .reconciliations
             .insert("opaqueCall".into());
-        if link {
+        if link || !settings.targets.is_empty() {
             if let Some(observer) = state.borrow().observer.clone() {
                 prepare_capture(ctx, state, row, settings)?;
                 return observer
@@ -2336,49 +2406,58 @@ fn prepare_capture(
     row: &Value,
     settings: &RunSettings,
 ) -> Result<(), String> {
-    if row["executionId"] != settings.end_execution_id {
-        return Ok(());
-    }
     let observer = state.borrow().observer.clone();
     let Some(observer) = observer else {
         return Ok(());
     };
+    let mut observer = observer.borrow_mut();
+    if settings.targets.is_empty() {
+        if row["executionId"] == settings.end_execution_id {
+            prepare_output(ctx, &state.borrow(), row, settings, &mut observer, false)?;
+        }
+    } else {
+        let schedule = observer.schedule.clone();
+        if let Some(outputs) = schedule.get(row["executionId"].as_str().unwrap()) {
+            for (_, output) in outputs {
+                prepare_output(ctx, &state.borrow(), row, output, &mut observer, true)?;
+            }
+        }
+    }
+    Ok(())
+}
+
+fn prepare_output(
+    ctx: &mut ArmContext,
+    state: &ReplayState,
+    row: &Value,
+    settings: &RunSettings,
+    observer: &mut SymbolicObserver,
+    batch: bool,
+) -> Result<(), String> {
     if let Some(range) = &settings.target_memory {
         let (start, size) = range.bounds()?;
         for offset in 0..size {
             let location = start + offset as u64;
-            let available = state.borrow().memory_available(location);
-            observer
-                .borrow_mut()
-                .memory_availability(location, available);
-            if state.borrow().stale_memory.contains(&location) {
+            observer.memory_availability(location, state.memory_available(location));
+            if !batch && state.stale_memory.contains(&location) {
                 ctx.concretize_memory(&MemoryAccess::new(location, 1)?)?;
             }
         }
     } else if let Some(name) = &settings.target_register {
-        let names = if matches!(name.as_str(), "nzcv" | "pstate" | "cpsr") {
-            vec!["n", "z", "c", "v"]
-        } else {
-            vec![name.as_str()]
-        };
-        for name in names {
-            let register = ctx.parent_register(&ctx.register(name)?)?;
-            if !state
-                .borrow()
-                .known_registers
-                .contains(&register.get_id().0)
+        for (alias, _) in register_values(ctx, name, &json!("0"))? {
+            let register = ctx.parent_register(&alias)?;
+            let id = register.get_id().0;
+            if !state.known_registers.contains(&id)
                 && register.is_mutable()
-                && (!is_defaulted_system_register(&register)
-                    || !state.borrow().system_available(register.get_id().0))
-                && (!state
-                    .borrow()
-                    .partial_registers
-                    .contains_key(&register.get_id().0)
+                && (!is_defaulted_system_register(&register) || !state.system_available(id))
+                && (!state.partial_registers.contains_key(&id)
                     || ctx.symbolic_register(&register)?.is_none())
             {
-                observer
-                    .borrow_mut()
-                    .unobserved_register(ctx, &register, row)?;
+                if batch {
+                    observer.missing_output(&register, row)?;
+                } else {
+                    observer.unobserved_register(ctx, &register, row)?;
+                }
             }
         }
     }

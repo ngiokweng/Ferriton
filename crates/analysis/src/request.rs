@@ -11,7 +11,7 @@ pub struct MemoryRange {
     pub size: String,
 }
 
-/// Lossless memory sources use the runner's ADDRESS:SIZE text contract.
+/// Native replay settings. An ordered target list shares one guarded path.
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct RunSettings {
@@ -22,6 +22,9 @@ pub struct RunSettings {
     /// Optional typed native operation; omitted retains forward-taint behavior.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub analysis_kind: Option<String>,
+    /// Batch path formulas, mutually exclusive with the single-target fields.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub targets: Vec<crate::Target>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub target_register: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
