@@ -93,6 +93,92 @@ fn output_only_workflow_preserves_width_wrap_and_reopens_independently() {
 }
 
 #[test]
+fn immutable_formula_reuses_a_sealed_graph_with_independent_controls() {
+    use ferriton_analysis::{FormulaControl, FormulaFormat, FormulaOperation as Op};
+    use std::{
+        sync::atomic::AtomicBool,
+        time::{Duration, Instant},
+    };
+    let result = AnalysisSession::new(trace(Some(2), vec![instruction(0, 0x91000401, "x1", 0, 3)]))
+        .explain(target(1, "x1"), ExplainOptions::default())
+        .unwrap();
+    let cancelled = AtomicBool::new(false);
+    let budget = FormulaControl::new(&cancelled, Instant::now() + Duration::from_secs(30));
+    let formula = result.formula(budget).unwrap();
+    let before = result.summary().clone();
+    let evaluate = || Op::Evaluate(Default::default());
+    assert_eq!(formula.derive(evaluate(), budget).unwrap()["output"], "0x3");
+    let source = before["formula"]["sources"][0]["sourceId"]
+        .as_str()
+        .unwrap();
+    let input = [(source.to_owned(), "0x9".to_owned())].into();
+    assert_eq!(
+        formula.derive(Op::Evaluate(input), budget).unwrap()["output"],
+        "0xa"
+    );
+    let mut tiny = budget;
+    tiny.output_bytes = 1;
+    assert!(
+        formula
+            .derive(Op::Export(FormulaFormat::Python), tiny)
+            .unwrap_err()
+            .contains("budget")
+    );
+    tiny = budget;
+    tiny.environment_bytes = 8;
+    assert!(
+        formula
+            .derive(evaluate(), tiny)
+            .unwrap_err()
+            .contains("budget")
+    );
+    let mut expired = budget;
+    expired.deadline = Instant::now();
+    assert!(
+        formula
+            .derive(evaluate(), expired)
+            .unwrap_err()
+            .contains("time_limit")
+    );
+    cancelled.store(true, std::sync::atomic::Ordering::Release);
+    assert!(
+        formula
+            .derive(evaluate(), budget)
+            .unwrap_err()
+            .contains("cancelled")
+    );
+    cancelled.store(false, std::sync::atomic::Ordering::Release);
+    assert_eq!(
+        formula.derive(Op::Explain, budget).unwrap(),
+        result.explanation()
+    );
+    for format in [
+        FormulaFormat::Python,
+        FormulaFormat::Smt,
+        FormulaFormat::Dot,
+    ] {
+        let exported = formula.derive(Op::Export(format), budget).unwrap();
+        assert!(!exported["text"].as_str().unwrap().is_empty());
+        assert!(exported["guards"].is_array());
+    }
+    #[cfg(feature = "z3")]
+    {
+        let proof = formula
+            .derive(
+                Op::VerifyEquivalent(ferriton_analysis::SimplificationOptions {
+                    candidate_value: Some("4".into()),
+                    ..Default::default()
+                }),
+                budget,
+            )
+            .unwrap();
+        assert_eq!(proof["proofStatus"], "counterexample");
+    }
+    assert_eq!(formula.derive(evaluate(), budget).unwrap()["output"], "0x3");
+    assert_eq!(result.summary(), &before);
+}
+
+#[test]
 fn missing_input_preserves_a_local_gap_and_later_arithmetic() {
     let result = AnalysisSession::new(trace(
         None,
@@ -535,6 +621,33 @@ fn saved_public_workflow_keeps_every_guard_beyond_the_summary_preview() {
     let reopened = AnalysisArtifact::open(&mut bytes.as_slice()).unwrap();
     let options=serde_json::from_value(json!({"conditions":[{"subject":{"kind":"formula"},"bitWidth":64,"relation":"eq","value":"0x14"}]})).unwrap();
     assert_eq!(reopened.solve(options).unwrap()["solverState"], "SAT");
+    let cancelled = std::sync::atomic::AtomicBool::new(false);
+    let control = ferriton_analysis::FormulaControl::new(
+        &cancelled,
+        std::time::Instant::now() + std::time::Duration::from_secs(30),
+    );
+    let formula = reopened.formula(control).unwrap();
+    let source = reopened.summary()["formula"]["sources"][0]["sourceId"]
+        .as_str()
+        .unwrap();
+    let evaluate = |value: &str| {
+        ferriton_analysis::FormulaOperation::Evaluate(
+            [(source.to_owned(), value.to_owned())].into(),
+        )
+    };
+    let invalid = formula.derive(evaluate("0"), control).unwrap();
+    assert_eq!(invalid["guardsSatisfied"], false);
+    assert_eq!(invalid["failedGuards"].as_array().unwrap().len(), 70);
+    assert!(invalid["output"].is_null());
+    assert!(
+        formula
+            .derive(evaluate("0x10000000000000000"), control)
+            .is_err()
+    );
+    assert_eq!(
+        formula.derive(evaluate("9"), control).unwrap()["output"],
+        "0xa"
+    );
 }
 
 #[test]

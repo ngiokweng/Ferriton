@@ -215,7 +215,9 @@ pub use request::*;
 
 pub mod trace;
 pub use trace::{NdjsonTrace, TraceSource};
+mod formula;
 mod session;
+pub use formula::{FormulaControl, FormulaFormat, FormulaOperation, ImmutableFormula};
 pub use session::{AnalysisArtifact, AnalysisSession, ExplainOptions, Target};
 
 pub mod bitvector;

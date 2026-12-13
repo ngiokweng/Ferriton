@@ -359,42 +359,23 @@ impl AnalysisArtifact {
     }
     /// Solve immutable conditions while retaining branch and address guards.
     pub fn solve(&self, options: crate::SolvingOptions) -> Result<Value, String> {
-        self.derive(
-            "solve",
-            serde_json::to_value(options).map_err(|e| e.to_string())?,
-        )
+        self.derive_default(crate::FormulaOperation::Solve(options))
     }
     /// Prove a deterministic simplification in the original guarded environment.
     pub fn simplify(&self, options: crate::SimplificationOptions) -> Result<Value, String> {
-        self.derive(
-            "simplify",
-            serde_json::to_value(options).map_err(|e| e.to_string())?,
-        )
+        self.derive_default(crate::FormulaOperation::Simplify(options))
     }
     /// Search for and validate an equivalent expression in the original environment.
     pub fn synthesize(&self, options: crate::SynthesisOptions) -> Result<Value, String> {
-        self.derive(
-            "synthesize",
-            serde_json::to_value(options).map_err(|e| e.to_string())?,
-        )
+        self.derive_default(crate::FormulaOperation::Synthesize(options))
     }
-    fn derive(&self, operation: &str, mut options: Value) -> Result<Value, String> {
-        if self.summary()["formula"]["unknownSourceCount"]
-            .as_u64()
-            .unwrap_or(0)
-            > 0
-        {
-            return Ok(
-                json!({"solverState":"UNKNOWN","reason":"necessary unknown effects lack a complete model"}),
-            );
-        }
-        options["parentGraphSha256"] = self.summary()["formula"]["graphSha256"].clone();
-        let doc = json!({"schemaVersion":1,"formula":self.summary()["formula"],"nodes":self.nodes(),"conditions":self.guards("conditions"),"addressGuards":self.guards("addressGuards"),"options":options});
-        crate::symbolic::derive_saved(
-            &doc,
+    fn derive_default(&self, operation: crate::FormulaOperation) -> Result<Value, String> {
+        self.derive(
             operation,
-            &AtomicBool::new(false),
-            Instant::now() + Duration::from_secs(30),
+            crate::FormulaControl::new(
+                &AtomicBool::new(false),
+                Instant::now() + Duration::from_secs(30),
+            ),
         )
     }
     /// Save a sealed artifact. Persisted results are independent of trace storage lifetimes.
@@ -440,7 +421,18 @@ impl AnalysisArtifact {
         }
         let conditions = result.guards("conditions");
         let addresses = result.guards("addressGuards");
-        let summary = result.summary();
+        result.validate_graph(&nodes, &conditions, &addresses)?;
+        Ok(result)
+    }
+
+    pub(crate) fn validate_graph(
+        &self,
+        nodes: &[Value],
+        conditions: &[Value],
+        addresses: &[Value],
+    ) -> Result<(), String> {
+        let summary = self.summary();
+        let header = &self.rows[0];
         let graph = if summary["formula"].is_object() {
             &summary["formula"]
         } else {
@@ -453,10 +445,10 @@ impl AnalysisArtifact {
                 return Err("artifact_corrupt: graph identity mismatch".into());
             }
             let selected = crate::graph::select(
-                &nodes,
+                nodes,
                 graph["root"].as_str(),
-                &conditions,
-                &addresses,
+                conditions,
+                addresses,
                 summary["formula"].is_object(),
             )?;
             let claimed = graph["nodeIds"]
@@ -519,14 +511,14 @@ impl AnalysisArtifact {
                 return Err("artifact_corrupt: incomplete guards".into());
             }
             let validation = crate::validation::ValidationContext::new(
-                &nodes,
-                &conditions,
-                &addresses,
+                nodes,
+                conditions,
+                addresses,
                 &header["settings"],
             )?;
             validation.validate_observed_computation(graph)?;
             validation.validate_solving(summary)?;
         }
-        Ok(result)
+        Ok(())
     }
 }

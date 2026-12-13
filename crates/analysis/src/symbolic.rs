@@ -1411,7 +1411,7 @@ struct FormulaEnvironment {
     values: HashMap<String, NodeHandle>,
 }
 
-fn check_control(cancelled: &AtomicBool, deadline: Instant) -> Result<(), String> {
+pub(crate) fn check_control(cancelled: &AtomicBool, deadline: Instant) -> Result<(), String> {
     if cancelled.load(Ordering::Acquire) {
         Err("cancelled: native analysis stopped".into())
     } else if Instant::now() >= deadline {
@@ -1844,7 +1844,12 @@ fn simplify(
             }]
             .as_u64()
             .unwrap_or(2000)
-            .min(u64::from(u32::MAX)) as u32,
+            .min(
+                deadline
+                    .saturating_duration_since(Instant::now())
+                    .as_millis()
+                    .clamp(1, u32::MAX as u128) as u64,
+            ) as u32,
         )?;
         if let Some(value) = options["candidateValue"].as_str() {
             Ok(Some(AstContext::bitvector(
@@ -2519,37 +2524,124 @@ fn provenance_kind_is_external(node: &Value) -> bool {
 /// Apply a saved immutable derivation using the same reconstructed environment as solving.
 pub(crate) fn derive_saved(
     document: &Value,
-    operation: &str,
-    cancelled: &AtomicBool,
-    deadline: Instant,
+    operation: crate::FormulaOperation,
+    control: crate::FormulaControl<'_>,
 ) -> Result<Value, String> {
-    let (mut ctx, environment) = reconstruct(document, cancelled, deadline)?;
-    match operation {
-        "solve" => solve_output(
-            &mut ctx,
-            &environment,
-            &document["options"],
-            cancelled,
-            deadline,
-        ),
-        "simplify" => simplify(
-            &mut ctx,
-            &environment,
-            &document["options"],
-            false,
-            cancelled,
-            deadline,
-        ),
-        "synthesize" => simplify(
-            &mut ctx,
-            &environment,
-            &document["options"],
-            true,
-            cancelled,
-            deadline,
-        ),
-        _ => Err("invalid_operation".into()),
+    use crate::FormulaOperation as Op;
+    let (cancelled, deadline) = (control.cancelled, control.deadline);
+    if matches!(operation, Op::Explain) {
+        return Ok(crate::presentation::explain(
+            document["nodes"].as_array().unwrap(),
+            &document["formula"],
+        ));
     }
+    let (mut ctx, env) = reconstruct(document, cancelled, deadline)?;
+    control.check()?;
+    let mut options = match operation {
+        Op::Evaluate(assignments) => {
+            let sources = source_nodes(&env);
+            for (key, input) in assignments {
+                control.check()?;
+                let source = sources
+                    .iter()
+                    .find(|s| s["sourceId"] == key)
+                    .ok_or("invalid_source: unknown input")?;
+                if source["policy"] != "parameter" {
+                    return Err("invalid_source: frozen input".into());
+                }
+                let variable = env.variables.get(&key).ok_or("invalid_source")?;
+                let value = number(
+                    &input,
+                    source["bitWidth"].as_u64().ok_or("invalid_source")? as u32,
+                )?;
+                ctx.set_concrete_variable_value(variable, value)?;
+            }
+            let mut failed = vec![];
+            for (guard, predicate, _) in env.conditions.iter().chain(&env.addresses) {
+                control.check()?;
+                if predicate.evaluate() != BigUint::one() {
+                    failed.push(guard)
+                }
+            }
+            return Ok(
+                json!({"output":if failed.is_empty(){Some(format!("0x{:x}",env.root.evaluate()))}else{None},
+                "guardsSatisfied":failed.is_empty(),"failedGuards":failed}),
+            );
+        }
+        Op::Export(format) => return export_formula(&mut ctx, &env, format, control),
+        Op::Solve(ref o) => json!(o),
+        Op::Simplify(ref o) => json!(o),
+        Op::Synthesize(ref o) => json!(o),
+        Op::VerifyEquivalent(ref o) => {
+            if o.candidate_value.is_none() {
+                return Err("invalid_argument: candidateValue required".into());
+            }
+            json!(o)
+        }
+        Op::Explain => unreachable!(),
+    };
+    let digest = &env.formula["graphSha256"];
+    if options["parentGraphSha256"] != "" && options["parentGraphSha256"] != *digest {
+        return Err("parent_formula_mismatch: graph identity changed".into());
+    }
+    options["parentGraphSha256"] = digest.clone();
+    #[cfg(any(feature = "z3", feature = "bitwuzla"))]
+    ctx.set_solver_memory_limit(control.solver_memory_mib)?;
+    if matches!(operation, Op::Solve(_)) {
+        solve_output(&mut ctx, &env, &options, cancelled, deadline)
+    } else {
+        simplify(
+            &mut ctx,
+            &env,
+            &options,
+            matches!(operation, Op::Synthesize(_)),
+            cancelled,
+            deadline,
+        )
+    }
+}
+
+fn export_formula(
+    ctx: &mut ArmContext,
+    env: &FormulaEnvironment,
+    format: crate::FormulaFormat,
+    control: crate::FormulaControl<'_>,
+) -> Result<Value, String> {
+    use crate::FormulaFormat::*;
+    let mut names = BTreeMap::new();
+    for (source, var) in &env.variables {
+        let name = var.borrow().get_name().to_owned();
+        var.borrow_mut().set_alias(String::new());
+        names.insert(source, name);
+    }
+    let mut remaining = control.output_bytes;
+    let mut lift = |node: &NodeHandle, name: &str| -> Result<String, String> {
+        control.check()?;
+        let text = match format {
+            Dot => ctx.lift_to_dot(Some(node)),
+            Llvm => ctx.lift_to_llvm(Some(node), name, false),
+            Python | Smt => {
+                let expr = ctx.new_expression(Some(node), String::new())?;
+                if matches!(format, Python) {
+                    ctx.lift_to_python(Some(&expr), false)
+                } else {
+                    ctx.lift_to_smt(Some(&expr), false, false)
+                }
+            }
+        }?;
+        remaining = remaining
+            .checked_sub(text.len())
+            .ok_or("formula_budget: export bytes")?;
+        Ok(text)
+    };
+    let output = lift(&env.root, "formula")?;
+    let mut guards = vec![];
+    for (index, (descriptor, node, _)) in env.conditions.iter().chain(&env.addresses).enumerate() {
+        guards.push(json!({"descriptor":descriptor,"text":lift(node,&format!("guard_{index}"))?}));
+    }
+    Ok(
+        json!({"text":output,"guards":guards,"sources":source_nodes(env),"variables":names,"graphSha256":env.formula["graphSha256"]}),
+    )
 }
 
 #[cfg(all(test, feature = "z3"))]
