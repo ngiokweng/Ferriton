@@ -5,6 +5,8 @@ use std::collections::{BTreeMap, HashMap};
 /// Selected bit ranges and dependency kinds keyed by graph node identity.
 pub(super) type DependencySelection = BTreeMap<String, Vec<(u64, u64, &'static str)>>;
 
+type Demand = (String, u64, u64, &'static str);
+
 /// Select value, address and path dependencies from one topologically ordered graph.
 pub fn select(
     graph: &[Value],
@@ -91,86 +93,101 @@ impl<'a> GraphIndex<'a> {
                 continue;
             }
             ranges.push((low, width, dependency));
-            if let Some(addresses) = node["addressInputs"].as_array() {
-                todo.extend(addresses.iter().map(|id| {
-                    (
-                        id.as_str().unwrap().to_string(),
-                        0,
-                        64,
-                        if dependency == "recordedBranch" {
-                            dependency
-                        } else {
-                            "addressSelection"
-                        },
-                    )
-                }));
-            }
-            let inputs = node["inputs"].as_array().unwrap();
-            let key = |i: usize| inputs[i].as_str().unwrap().to_string();
-            let bits = |i: usize| {
-                graph[ids[inputs[i].as_str().unwrap()]]["bitWidth"]
-                    .as_u64()
-                    .unwrap()
-            };
-            let meta = |i: usize| {
-                graph[ids[inputs[i].as_str().unwrap()]]["value"]
-                    .as_str()
-                    .and_then(|s| s.parse::<u64>().ok())
-                    .ok_or("invalid native AST bit metadata")
-            };
-            if formula {
-                todo.extend((0..inputs.len()).map(|i| (key(i), 0, bits(i), dependency)));
-                continue;
-            }
-            match node["op"].as_str() {
-                Some("EXTRACT") if inputs.len() == 3 => {
-                    let high = meta(0)?;
-                    let offset = meta(1)?;
-                    if high < offset || high >= bits(2) || high - offset + 1 != node["bitWidth"] {
-                        return Err("invalid native extract width".into());
-                    }
-                    todo.extend([
-                        (key(0), 0, 0, dependency),
-                        (key(1), 0, 0, dependency),
-                        (key(2), low + offset, width, dependency),
-                    ]);
-                }
-                Some("ZX" | "SX") if inputs.len() == 2 => {
-                    if bits(1) == 0 || meta(0)?.checked_add(bits(1)) != node["bitWidth"].as_u64() {
-                        return Err("invalid native extension width".into());
-                    }
-                    todo.push((key(0), 0, 0, dependency));
-                    if low < bits(1) {
-                        todo.push((key(1), low, width.min(bits(1) - low), dependency));
-                    } else if node["op"] == "SX" {
-                        todo.push((key(1), bits(1) - 1, 1, dependency));
-                    }
-                }
-                Some("CONCAT") => {
-                    let mut offset = 0;
-                    for i in (0..inputs.len()).rev() {
-                        let start = low.max(offset);
-                        let end = (low + width).min(offset + bits(i));
-                        if start < end {
-                            todo.push((key(i), start - offset, end - start, dependency));
-                        }
-                        offset += bits(i);
-                    }
-                    if offset != node["bitWidth"] {
-                        return Err("invalid native concat width".into());
-                    }
-                }
-                _ if matches!(
-                    node["kind"].as_str(),
-                    Some("producer" | "entryDefinition" | "memoryRead" | "modeledDefinition")
-                ) =>
-                {
-                    todo.extend((0..inputs.len()).map(|i| (key(i), low, width, dependency)))
-                }
-                _ => todo.extend((0..inputs.len()).map(|i| (key(i), 0, bits(i), dependency))),
-            }
+            self.expand(node, low, width, dependency, formula, &mut todo)?;
         }
         Ok(selected)
+    }
+
+    fn expand(
+        &self,
+        node: &Value,
+        low: u64,
+        width: u64,
+        dependency: &'static str,
+        formula: bool,
+        todo: &mut Vec<Demand>,
+    ) -> Result<(), String> {
+        let graph = self.graph;
+        let ids = &self.ids;
+        if let Some(addresses) = node["addressInputs"].as_array() {
+            todo.extend(addresses.iter().map(|id| {
+                (
+                    id.as_str().unwrap().to_string(),
+                    0,
+                    64,
+                    if dependency == "recordedBranch" {
+                        dependency
+                    } else {
+                        "addressSelection"
+                    },
+                )
+            }));
+        }
+        let inputs = node["inputs"].as_array().unwrap();
+        let key = |i: usize| inputs[i].as_str().unwrap().to_string();
+        let bits = |i: usize| {
+            graph[ids[inputs[i].as_str().unwrap()]]["bitWidth"]
+                .as_u64()
+                .unwrap()
+        };
+        let meta = |i: usize| {
+            graph[ids[inputs[i].as_str().unwrap()]]["value"]
+                .as_str()
+                .and_then(|s| s.parse::<u64>().ok())
+                .ok_or("invalid native AST bit metadata")
+        };
+        if formula {
+            todo.extend((0..inputs.len()).map(|i| (key(i), 0, bits(i), dependency)));
+            return Ok(());
+        }
+        match node["op"].as_str() {
+            Some("EXTRACT") if inputs.len() == 3 => {
+                let high = meta(0)?;
+                let offset = meta(1)?;
+                if high < offset || high >= bits(2) || high - offset + 1 != node["bitWidth"] {
+                    return Err("invalid native extract width".into());
+                }
+                todo.extend([
+                    (key(0), 0, 0, dependency),
+                    (key(1), 0, 0, dependency),
+                    (key(2), low + offset, width, dependency),
+                ]);
+            }
+            Some("ZX" | "SX") if inputs.len() == 2 => {
+                if bits(1) == 0 || meta(0)?.checked_add(bits(1)) != node["bitWidth"].as_u64() {
+                    return Err("invalid native extension width".into());
+                }
+                todo.push((key(0), 0, 0, dependency));
+                if low < bits(1) {
+                    todo.push((key(1), low, width.min(bits(1) - low), dependency));
+                } else if node["op"] == "SX" {
+                    todo.push((key(1), bits(1) - 1, 1, dependency));
+                }
+            }
+            Some("CONCAT") => {
+                let mut offset = 0;
+                for i in (0..inputs.len()).rev() {
+                    let start = low.max(offset);
+                    let end = (low + width).min(offset + bits(i));
+                    if start < end {
+                        todo.push((key(i), start - offset, end - start, dependency));
+                    }
+                    offset += bits(i);
+                }
+                if offset != node["bitWidth"] {
+                    return Err("invalid native concat width".into());
+                }
+            }
+            _ if matches!(
+                node["kind"].as_str(),
+                Some("producer" | "entryDefinition" | "memoryRead" | "modeledDefinition")
+            ) =>
+            {
+                todo.extend((0..inputs.len()).map(|i| (key(i), low, width, dependency)))
+            }
+            _ => todo.extend((0..inputs.len()).map(|i| (key(i), 0, bits(i), dependency))),
+        }
+        Ok(())
     }
 }
 
@@ -390,30 +407,106 @@ pub fn influence(
         }
     }
     let mut outputs = Vec::new();
+    let mut cache = HashMap::new();
+    let has_sources = !registers.is_empty() || !memory.is_empty();
+    let mut branch_unknown = false;
+    if has_sources {
+        for branch in &index.branches {
+            let demand = (branch.clone(), 0, 1, "recordedBranch");
+            branch_unknown |= index
+                .influence_of(demand, &sources, &mut cache, deadline)?
+                .unknown;
+        }
+    }
     for node in graph.iter().filter(|n| {
         n["kind"] == "producer" && (n["register"].is_string() || n["memoryAccess"].is_object())
     }) {
-        if std::time::Instant::now() >= deadline {
-            return Err("analysis_budget: influence selection time".into());
-        }
-        let selected = index.select(node["id"].as_str(), &[], &[], false)?;
-        let definite = selected.iter().any(|(id, ranges)| {
-            sources.get(id).is_some_and(|source_ranges| {
-                source_ranges.iter().any(|(source_low, source_width)| {
-                    ranges.iter().any(|(low, width, dependency)| {
-                        *dependency == "value"
-                            && *low < source_low + source_width
-                            && *source_low < low + width
-                    })
-                })
-            })
-        });
-        let possible = (!registers.is_empty() || !memory.is_empty())
-            && graph.iter().any(|n| {
-                n["id"].as_str().is_some_and(|id| selected.contains_key(id))
-                    && matches!(n["kind"].as_str(), Some("unknownSource" | "memoryFrontier"))
-            });
+        let demand = (
+            node["id"].as_str().unwrap().to_owned(),
+            0,
+            node["bitWidth"].as_u64().unwrap(),
+            "value",
+        );
+        let result = index.influence_of(demand, &sources, &mut cache, deadline)?;
+        let definite = result.definite;
+        let possible = has_sources && (branch_unknown || result.unknown);
         outputs.push(json!({"nodeId":node["id"],"executionId":node["executionId"],"register":node["register"],"memoryAccess":node["memoryAccess"],"influence":if definite{"definite"}else if possible{"possible"}else{"none"}}));
     }
     Ok(json!({"schemaVersion":2,"outputs":outputs}))
+}
+
+#[derive(Clone, Copy, Default)]
+struct Influence {
+    definite: bool,
+    unknown: bool,
+}
+
+impl GraphIndex<'_> {
+    // Postorder traversal without recursion. A result is reusable only for the
+    // same bit range and dependency kind under this call's source selection.
+    fn influence_of(
+        &self,
+        root: Demand,
+        sources: &HashMap<String, Vec<(u64, u64)>>,
+        cache: &mut HashMap<Demand, Influence>,
+        deadline: std::time::Instant,
+    ) -> Result<Influence, String> {
+        // A different extraction range can create a distinct entry at every
+        // ancestor. Bound retention across outputs as well as per-root work.
+        if cache.len() >= 32768 {
+            cache.clear();
+        }
+        let mut todo = vec![root];
+        let mut parents = Vec::new();
+        let mut result = Influence::default();
+        let mut work = 0;
+        while let Some(demand) = todo.pop() {
+            work += 1;
+            if work > 32768 {
+                return Err("slice selection work limit".into());
+            }
+            if work % 256 == 1 && std::time::Instant::now() >= deadline {
+                return Err("analysis_budget: influence selection time".into());
+            }
+            if let Some(hit) = cache.get(&demand) {
+                result.definite |= hit.definite;
+                result.unknown |= hit.unknown;
+            } else {
+                let (id, low, width, kind) = &demand;
+                let node = &self.graph[self.ids[id]];
+                if low + width > node["bitWidth"].as_u64().unwrap() {
+                    return Err("slice bit range exceeds native definition".into());
+                }
+                let children = todo.len();
+                self.expand(node, *low, *width, kind, false, &mut todo)?;
+                let local = Influence {
+                    definite: *kind == "value"
+                        && sources.get(id).is_some_and(|ranges| {
+                            ranges
+                                .iter()
+                                .any(|(start, len)| *low < start + len && *start < low + width)
+                        }),
+                    unknown: matches!(
+                        node["kind"].as_str(),
+                        Some("unknownSource" | "memoryFrontier")
+                    ),
+                };
+                parents.push((children, demand, result));
+                result = local;
+            }
+            // All children above this stack offset have contributed their flags.
+            while parents
+                .last()
+                .is_some_and(|(base, _, _)| *base == todo.len())
+            {
+                let (_, key, parent) = parents.pop().unwrap();
+                if cache.len() < 32768 {
+                    cache.insert(key, result);
+                }
+                result.definite |= parent.definite;
+                result.unknown |= parent.unknown;
+            }
+        }
+        Ok(result)
+    }
 }

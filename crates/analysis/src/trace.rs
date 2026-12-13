@@ -19,6 +19,7 @@ pub trait TraceSource {
     /// Locate one dynamic execution, including repeated code addresses.
     fn execution_position(&self, execution: &str) -> Result<usize, String>;
     /// Read at most `count` records and `max_bytes` encoded bytes in storage order.
+    /// Return a nonempty prefix or a `trace_read_budget` error for an oversized batch.
     fn read_records(
         &self,
         start: usize,
@@ -29,7 +30,7 @@ pub trait TraceSource {
 
 /// Seekable NDJSON adapter with a bounded position index and verified input seal.
 pub struct NdjsonTrace {
-    file: File,
+    file: std::sync::Mutex<File>,
     header: Value,
     offsets: Vec<(u64, usize)>,
     executions: HashMap<String, usize>,
@@ -93,7 +94,7 @@ impl NdjsonTrace {
             digest.update(&raw);
         }
         Ok(Self {
-            file,
+            file: std::sync::Mutex::new(file),
             header,
             offsets,
             executions,
@@ -143,14 +144,24 @@ impl TraceSource for NdjsonTrace {
         if total > max_bytes {
             return Err("trace_read_budget: requested evidence exceeds byte allowance".into());
         }
-        let mut file = self.file.try_clone().map_err(|e| e.to_string())?;
-        let mut rows = Vec::with_capacity(count);
-        for (offset, size) in &self.offsets[start..end] {
-            file.seek(SeekFrom::Start(*offset))
+        if count == 0 {
+            return Ok(Vec::new());
+        }
+        // Cloned file handles share their seek position. Keep the seek and
+        // contiguous read together, and release the lock before decoding.
+        let mut bytes = vec![0; total];
+        {
+            let mut file = self.file.lock().map_err(|_| "trace file lock poisoned")?;
+            file.seek(SeekFrom::Start(self.offsets[start].0))
                 .map_err(|e| e.to_string())?;
-            let mut bytes = vec![0; *size];
             file.read_exact(&mut bytes).map_err(|e| e.to_string())?;
-            rows.push(wire::decode(&bytes)?);
+        }
+        let mut rows = Vec::with_capacity(count);
+        let mut remaining = bytes.as_slice();
+        for &(_, size) in &self.offsets[start..end] {
+            let (line, rest) = remaining.split_at(size);
+            rows.push(wire::decode(line)?);
+            remaining = rest;
         }
         Ok(rows)
     }

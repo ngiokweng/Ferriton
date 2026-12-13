@@ -28,6 +28,12 @@ struct Capture {
     addresses: usize,
 }
 
+#[derive(Clone, Hash, PartialEq, Eq)]
+enum AstKey {
+    Constant(u32, BigUint),
+    Operation(&'static str, u32, Vec<String>),
+}
+
 /// Retain one instruction interval's native SSA graph and explicit applicability guards.
 #[derive(Clone)]
 pub(super) struct SymbolicObserver {
@@ -36,8 +42,8 @@ pub(super) struct SymbolicObserver {
     captures: Vec<Rc<Capture>>,
     missing_outputs: HashMap<String, String>,
     edges: usize,
-    nodes: IndexMap<String, Value>,
-    structures: HashMap<String, String>,
+    nodes: IndexMap<String, Rc<Value>>,
+    structures: HashMap<Rc<AstKey>, String>,
     pending: Vec<Value>,
     variables: BTreeMap<String, VariableHandle>,
     conditions: Vec<Value>,
@@ -279,22 +285,26 @@ impl SymbolicObserver {
         self.key(&format!("{prefix}{}", self.nodes.len()))
     }
 
-    fn add(&mut self, mut node: Value) -> Result<String, String> {
-        self.check()?;
-        let kind = node["kind"].as_str().unwrap_or("");
-        let signature = if matches!(kind, "constant" | "operation") {
-            let mut signature = node.clone();
-            signature.as_object_mut().unwrap().remove("id");
-            Some(signature.to_string())
-        } else {
-            None
-        };
-        if let Some(key) = signature
-            .as_ref()
-            .and_then(|signature| self.structures.get(signature))
-        {
+    fn intern(&mut self, shape: AstKey) -> Result<String, String> {
+        if let Some(key) = self.structures.get(&shape) {
             return Ok(key.clone());
         }
+        let key = self.fresh("n");
+        let node = match &shape {
+            AstKey::Constant(width, value) => {
+                json!({"id":key,"kind":"constant","bitWidth":width,"value":value.to_str_radix(10),"inputs":[]})
+            }
+            AstKey::Operation(op, width, inputs) => {
+                json!({"id":key,"kind":"operation","op":op,"bitWidth":width,"inputs":inputs})
+            }
+        };
+        let key = self.add(node)?;
+        self.structures.insert(Rc::new(shape), key.clone());
+        Ok(key)
+    }
+
+    fn add(&mut self, mut node: Value) -> Result<String, String> {
+        self.check()?;
         let key = text(&node, "id")?.to_owned();
         if !self.nodes.contains_key(&key) {
             let limits = self.limits();
@@ -311,10 +321,7 @@ impl SymbolicObserver {
                 node["inputs"] = json!([]);
             }
             self.pending.push(node.clone());
-            self.nodes.insert(key.clone(), node);
-            if let Some(signature) = signature {
-                self.structures.insert(signature, key.clone());
-            }
+            self.nodes.insert(key.clone(), Rc::new(node));
         }
         Ok(key)
     }
@@ -481,8 +488,7 @@ impl SymbolicObserver {
                     } else {
                         node.evaluate()
                     };
-                    let key = self.fresh("n");
-                    results.push(self.add(json!({"id":key,"kind":"constant","bitWidth":node.bitvector_size(),"value":value.to_str_radix(10),"inputs":[]}))?);
+                    results.push(self.intern(AstKey::Constant(node.bitvector_size(), value))?);
                 }
                 _ => {
                     let children = node
@@ -500,8 +506,11 @@ impl SymbolicObserver {
                                 .checked_sub(children.len())
                                 .ok_or("invalid_formula: AST stack")?,
                         );
-                        let key = self.fresh("n");
-                        results.push(self.add(json!({"id":key,"kind":"operation","op":op_name(node.node_type()),"bitWidth":node.bitvector_size(),"inputs":inputs}))?);
+                        results.push(self.intern(AstKey::Operation(
+                            op_name(node.node_type()),
+                            node.bitvector_size(),
+                            inputs,
+                        ))?);
                     }
                 }
             }
@@ -766,13 +775,8 @@ impl SymbolicObserver {
         self.capture_target(ctx, row, &self.settings.clone())?;
         // Observation availability follows the selected bits, independently of the
         // wider operands retained to reconstruct a guarded formula.
-        let observed = crate::graph::select(
-            &self.nodes.values().cloned().collect::<Vec<_>>(),
-            self.root.as_deref(),
-            &[],
-            &[],
-            false,
-        )?;
+        let observed =
+            crate::graph::select(&self.graph_nodes(), self.root.as_deref(), &[], &[], false)?;
         if observed.keys().any(|id| {
             matches!(
                 self.nodes[id]["kind"].as_str(),
@@ -859,8 +863,7 @@ impl SymbolicObserver {
             self.root = if roots.len() == 1 {
                 Some(roots[0].clone())
             } else {
-                let key = self.fresh("n");
-                Some(self.add(json!({"id":key,"kind":"operation","op":"CONCAT","bitWidth":size*8,"inputs":roots}))?)
+                Some(self.intern(AstKey::Operation("CONCAT", (size * 8) as u32, roots))?)
             };
             if parts.len() == size as usize {
                 let root = AstContext::concat_many(&ast, &parts)?;
@@ -944,7 +947,7 @@ impl SymbolicObserver {
                 });
             }
             inputs.push(self.ast(&AstContext::bitvector(&ctx.ast_context(), 0u8.into(), 28)?)?);
-            let id = self.add(json!({"id":self.fresh("n"),"kind":"operation","op":"CONCAT","bitWidth":32,"inputs":inputs}))?;
+            let id = self.intern(AstKey::Operation("CONCAT", 32, inputs))?;
             (id, low, 32)
         } else {
             let alias = ctx.register(&normalize_register(name))?;
@@ -959,10 +962,10 @@ impl SymbolicObserver {
         }
         let mut inputs = Vec::new();
         for bit in [offset + width - 1, offset] {
-            inputs.push(self.add(json!({"id":self.fresh("n"),"kind":"constant","value":bit.to_string(),"bitWidth":0,"inputs":[]}))?);
+            inputs.push(self.intern(AstKey::Constant(0, bit.into()))?);
         }
         inputs.push(input);
-        self.add(json!({"id":self.fresh("n"),"kind":"operation","op":"EXTRACT","bitWidth":width,"inputs":inputs}))
+        self.intern(AstKey::Operation("EXTRACT", width, inputs))
     }
 
     /// Retain an observed implementation-defined system input without inventing an MSR.
@@ -1053,7 +1056,7 @@ impl SymbolicObserver {
             "sourceId":format!("unknown:register:{}:{}",register.get_name(),variable.borrow().get_id()),"value":format!("0x{value:x}"),
             "timing":timing,"inputs":[],"provenance":provenance}),row))?;
         if provenance_kind_is_external(&self.nodes[&source]) {
-            self.nodes.get_mut(&source).unwrap()["policy"] = json!("frozen");
+            Rc::make_mut(self.nodes.get_mut(&source).unwrap())["policy"] = json!("frozen");
             if let Some(pending) = self.pending.iter_mut().find(|node| node["id"] == source) {
                 pending["policy"] = json!("frozen");
             }
@@ -1175,9 +1178,16 @@ impl SymbolicObserver {
         Ok(result)
     }
 
+    fn graph_nodes(&self) -> Vec<Value> {
+        self.nodes
+            .values()
+            .map(|node| node.as_ref().clone())
+            .collect()
+    }
+
     fn selection(&self) -> Result<crate::graph::DependencySelection, String> {
         crate::graph::select(
-            &self.nodes.values().cloned().collect::<Vec<_>>(),
+            &self.graph_nodes(),
             self.root.as_deref(),
             &self.conditions,
             &self.addresses,
@@ -1224,13 +1234,13 @@ impl SymbolicObserver {
             .values()
             .take(self.committed)
             .filter(|node| node["kind"] == "recordedBranch")
-            .cloned()
+            .map(Rc::as_ref)
             .collect::<Vec<_>>();
         let committed = self
             .nodes
             .values()
             .take(self.committed)
-            .cloned()
+            .map(Rc::as_ref)
             .collect::<Vec<_>>();
         let edge_count: usize = committed
             .iter()
@@ -1257,7 +1267,7 @@ impl SymbolicObserver {
         let seen = selection.keys().collect::<Vec<_>>();
         let selected = seen
             .iter()
-            .filter_map(|key| self.nodes.get(*key))
+            .filter_map(|key| self.nodes.get(*key).map(Rc::as_ref))
             .collect::<Vec<_>>();
         let target_dependency = |node: &&Value| {
             selection[node["id"].as_str().unwrap()]
@@ -1414,7 +1424,7 @@ impl SymbolicObserver {
     }
 
     fn finish_batch(&self, cancelled: &AtomicBool, deadline: Instant) -> Result<Value, String> {
-        let nodes = self.nodes.values().cloned().collect::<Vec<_>>();
+        let nodes = self.graph_nodes();
         let graph = crate::graph::GraphIndex::new(&nodes)?;
         let mut outputs = vec![Value::Null; self.schedule.values().map(Vec::len).sum()];
         let mut scratch = self.scratch + self.settings.scratch_reserved.unwrap_or(0);
@@ -1510,10 +1520,7 @@ impl SymbolicObserver {
         let mut result = json!({});
         let field = if self.formula() { "formula" } else { "slice" };
         result[field] = summary.clone();
-        result["explanation"] = crate::presentation::explain(
-            &self.nodes.values().cloned().collect::<Vec<_>>(),
-            &summary,
-        );
+        result["explanation"] = crate::presentation::explain(&self.graph_nodes(), &summary);
         if self.root.is_some()
             && (self.settings.solving.is_some()
                 || self.settings.simplification.is_some()
@@ -1525,7 +1532,7 @@ impl SymbolicObserver {
                 .ok_or("incomplete_formula: target unavailable")?;
             let environment = FormulaEnvironment {
                 formula: summary,
-                nodes: self.nodes.values().cloned().collect(),
+                nodes: self.graph_nodes(),
                 variables: self.variables.clone(),
                 root,
                 values: HashMap::new(),
@@ -2755,19 +2762,69 @@ pub(crate) fn derive_saved(
     operation: crate::FormulaOperation,
     control: crate::FormulaControl<'_>,
 ) -> Result<Value, String> {
+    let mut work = FormulaWork::default();
+    work.derive(document, operation, control)
+}
+
+#[derive(Default)]
+pub(crate) struct FormulaWork {
+    native: Option<(ArmContext, FormulaEnvironment)>,
+}
+
+impl FormulaWork {
+    pub(crate) fn derive(
+        &mut self,
+        document: &Value,
+        operation: crate::FormulaOperation,
+        control: crate::FormulaControl<'_>,
+    ) -> Result<Value, String> {
+        use crate::FormulaOperation as Op;
+        let (cancelled, deadline) = (control.cancelled, control.deadline);
+        control.check()?;
+        if matches!(operation, Op::Explain) {
+            return Ok(crate::presentation::explain(
+                document["nodes"].as_array().unwrap(),
+                &document["formula"],
+            ));
+        }
+        if self.native.is_none() {
+            self.native = Some(reconstruct(document, cancelled, deadline)?);
+        }
+        // Lifting can create expressions and change aliases. Discard that
+        // context after export so subsequent operations start with clean IDs.
+        if let Op::Export(format) = operation {
+            let (mut ctx, env) = self.native.take().unwrap();
+            return export_formula(&mut ctx, &env, format, control);
+        }
+        let (ctx, env) = self.native.as_mut().unwrap();
+        let original = env
+            .variables
+            .values()
+            .map(|var| Ok((var, ctx.concrete_variable_value(var)?)))
+            .collect::<Result<Vec<_>, String>>()?;
+        let result = derive_native(ctx, env, operation, control)?;
+        for (var, value) in original {
+            control.check()?;
+            if ctx.concrete_variable_value(var)? != value {
+                ctx.set_concrete_variable_value(var, value)?;
+            }
+        }
+        Ok(result)
+    }
+}
+
+fn derive_native(
+    ctx: &mut ArmContext,
+    env: &FormulaEnvironment,
+    operation: crate::FormulaOperation,
+    control: crate::FormulaControl<'_>,
+) -> Result<Value, String> {
     use crate::FormulaOperation as Op;
     let (cancelled, deadline) = (control.cancelled, control.deadline);
-    if matches!(operation, Op::Explain) {
-        return Ok(crate::presentation::explain(
-            document["nodes"].as_array().unwrap(),
-            &document["formula"],
-        ));
-    }
-    let (mut ctx, env) = reconstruct(document, cancelled, deadline)?;
     control.check()?;
     let mut options = match operation {
         Op::Evaluate(assignments) => {
-            let sources = source_nodes(&env);
+            let sources = source_nodes(env);
             for (key, input) in assignments {
                 control.check()?;
                 let source = sources
@@ -2796,7 +2853,7 @@ pub(crate) fn derive_saved(
                 "guardsSatisfied":failed.is_empty(),"failedGuards":failed}),
             );
         }
-        Op::Export(format) => return export_formula(&mut ctx, &env, format, control),
+        Op::Export(_) | Op::Explain => unreachable!(),
         Op::Solve(ref o) => json!(o),
         Op::Simplify(ref o) => json!(o),
         Op::Synthesize(ref o) => json!(o),
@@ -2806,7 +2863,6 @@ pub(crate) fn derive_saved(
             }
             json!(o)
         }
-        Op::Explain => unreachable!(),
     };
     let digest = &env.formula["graphSha256"];
     if options["parentGraphSha256"] != "" && options["parentGraphSha256"] != *digest {
@@ -2816,11 +2872,11 @@ pub(crate) fn derive_saved(
     #[cfg(any(feature = "z3", feature = "bitwuzla"))]
     ctx.set_solver_memory_limit(control.solver_memory_mib)?;
     if matches!(operation, Op::Solve(_)) {
-        solve_output(&mut ctx, &env, &options, cancelled, deadline)
+        solve_output(ctx, env, &options, cancelled, deadline)
     } else {
         simplify(
-            &mut ctx,
-            &env,
+            ctx,
+            env,
             &options,
             matches!(operation, Op::Synthesize(_)),
             cancelled,

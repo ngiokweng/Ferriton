@@ -22,7 +22,7 @@ use std::{
     time::Instant,
 };
 
-const MAX_LINE: usize = 4 * 1024 * 1024;
+pub(crate) const MAX_LINE: usize = 4 * 1024 * 1024;
 
 /// Cancellation and deadline shared by every stage of one replay.
 #[derive(Clone, Copy)]
@@ -37,7 +37,7 @@ struct ReplayInstruction<'a> {
     row: &'a Value,
     transitions: &'a [Transition],
     code: &'a [u8],
-    next: Option<&'a Vec<u8>>,
+    next: &'a Value,
 }
 
 pub(super) fn failure(code: &str, message: impl std::fmt::Display) -> String {
@@ -889,9 +889,10 @@ fn check_stop(cancelled: &AtomicBool, deadline: Instant) -> Result<(), String> {
     Ok(())
 }
 
-fn emit(output: &mut impl Write, row: &Value) -> Result<(), String> {
-    serde_json::to_writer(&mut *output, row).map_err(|error| error.to_string())?;
-    output.write_all(b"\n").map_err(|error| error.to_string())
+// Delay lookahead errors until their own line.
+pub(crate) struct ReplayRow {
+    pub raw: Vec<u8>,
+    pub value: Result<Value, String>,
 }
 
 fn read_line(input: &mut impl BufRead) -> Result<Option<Vec<u8>>, String> {
@@ -1133,6 +1134,39 @@ pub(crate) fn run_stream(
     identity_value: &Value,
     progress: &dyn Fn(Value),
 ) -> Result<(), String> {
+    let mut emit = |row: &Value| {
+        serde_json::to_writer(&mut *output, row).map_err(|error| error.to_string())?;
+        output.write_all(b"\n").map_err(|error| error.to_string())
+    };
+    let summary = run_rows(
+        &mut || {
+            Ok(read_line(input)?.map(|raw| ReplayRow {
+                value: decode(&raw),
+                raw,
+            }))
+        },
+        &mut |row| emit(&row),
+        settings,
+        cancelled,
+        deadline,
+        identity_value,
+        progress,
+    )?;
+    emit(&summary)?;
+    output.flush().map_err(|error| error.to_string())?;
+    report_progress(&summary, "finished", progress);
+    Ok(())
+}
+
+pub(crate) fn run_rows(
+    input: &mut impl FnMut() -> Result<Option<ReplayRow>, String>,
+    output: &mut impl FnMut(Value) -> Result<(), String>,
+    settings: &RunSettings,
+    cancelled: &AtomicBool,
+    deadline: Instant,
+    identity_value: &Value,
+    progress: &dyn Fn(Value),
+) -> Result<Value, String> {
     let runtime = &identity_value["runtime"];
     let mut summary = json!({"type":"summary","status":"completed","phase":"warmup","sourceInjected":false,"endpointReached":false,"inputVerified":false,"replayedInstructions":0,"warmupInstructions":0,"analyzedInstructions":0,"evidenceCount":0,"lastSuccessfulReplay":null,"lastSuccessfulAnalysis":null,"remainingExecution":"unanalyzed","effectSemantics":"precise-or-observed-v2","unknownInstructions":0,"unknownAudit":[],"unknownAuditTruncated":false,"taintPassedThroughUnknown":false,"targetDependsOnUnknown":false,"advisory":false,"gaps":[],"opaqueCalls":[],"skippedCalls":[],"modeledCalls":[],"replayVerification":{"nativeInstructions":0,"recordedInstructions":0,"recordedContinuations":[]}});
     report_progress(&summary, "preparing", progress);
@@ -1145,7 +1179,7 @@ pub(crate) fn run_stream(
             super::test_hook("header", &mut result_header, cancelled, deadline)?;
             result_header
         };
-        emit(output, &result_header)?;
+        output(result_header)?;
         report_progress(&summary, "warmup", progress);
         replay(
             input,
@@ -1190,19 +1224,16 @@ pub(crate) fn run_stream(
     }
     #[cfg(any(test, feature = "native-test-hooks"))]
     super::test_hook("summary", &mut summary, cancelled, deadline)?;
-    emit(output, &summary)?;
-    output.flush().map_err(|error| error.to_string())?;
-    report_progress(&summary, "finished", progress);
-    Ok(())
+    Ok(summary)
 }
 
 fn increment(summary: &mut Value, key: &str) {
     summary[key] = json!(summary[key].as_u64().unwrap_or(0) + 1);
 }
 
-pub(crate) fn replay(
-    input: &mut impl BufRead,
-    output: &mut impl Write,
+fn replay(
+    input: &mut impl FnMut() -> Result<Option<ReplayRow>, String>,
+    output: &mut impl FnMut(Value) -> Result<(), String>,
     settings: &RunSettings,
     control: ReplayControl<'_>,
     runtime: &Value,
@@ -1214,8 +1245,8 @@ pub(crate) fn replay(
         deadline,
     } = control;
     check_stop(cancelled, deadline)?;
-    let raw = read_line(input)?.ok_or_else(|| failure("invalid_header", "missing header"))?;
-    let header = decode(&raw)?;
+    let first = input()?.ok_or_else(|| failure("invalid_header", "missing header"))?;
+    let header = first.value?;
     summary["currentRecord"] = header.clone();
     summary["currentLine"] = json!(1);
     require_fields(
@@ -1300,7 +1331,7 @@ pub(crate) fn replay(
     if let Some(start) = header.get("startingState") {
         input_identity["startingState"] = start.clone();
     }
-    emit(output, &input_identity)?;
+    output(input_identity)?;
     let observer = symbolic.then(|| {
         let mut observer = SymbolicObserver::new(settings);
         observer.set_deadline(deadline);
@@ -1309,7 +1340,7 @@ pub(crate) fn replay(
     let (mut ctx, state) = initialize(&header, observer.clone())?;
     let replay_result = (|| -> Result<(), String> {
         let mut digest = Sha256::new();
-        digest.update(&raw);
+        digest.update(first.raw);
         let mut count = 0u64;
         let mut instructions = 0u64;
         let mut last_id = Value::Null;
@@ -1321,13 +1352,17 @@ pub(crate) fn replay(
         let mut injected = false;
         let mut call_state = None;
         let mut pending_boundaries = Vec::new();
-        let mut next = read_line(input)?;
-        while let Some(raw) = next.take() {
-            next = read_line(input)?;
+        let mut next = input()?;
+        while let Some(ReplayRow { raw, value }) = next.take() {
+            next = input()?;
+            let following = next
+                .as_ref()
+                .and_then(|next| next.value.as_ref().ok())
+                .unwrap_or(&Value::Null);
             let line = count + 2;
             summary["currentLine"] = json!(line);
             summary["currentRecord"] = Value::Null;
-            let row = decode(&raw)?;
+            let row = value?;
             summary["currentRecord"] = row.clone();
             if row["type"] == "summary" {
                 report_progress(summary, "validating", progress);
@@ -1389,15 +1424,11 @@ pub(crate) fn replay(
                     transitions(&ctx, row.get("registerTransitions").unwrap_or(&json!([])))?;
                 pending_boundaries.push(row.clone());
                 if summary["status"] == "completed" {
-                    let following = next
-                        .as_ref()
-                        .and_then(|raw| decode(raw).ok())
-                        .unwrap_or(Value::Null);
                     let crossed = cross_boundary(
                         &mut ctx,
                         &state,
                         &row,
-                        &following,
+                        following,
                         call_state.as_ref(),
                         summary,
                         control,
@@ -1678,11 +1709,7 @@ pub(crate) fn replay(
                 }
                 // ABI snapshots allocate native ASTs and full register values. Only
                 // an immediately following boundary can consume that pre-call state.
-                call_state = if next
-                    .as_ref()
-                    .and_then(|raw| decode(raw).ok())
-                    .is_some_and(|following| following["type"] == "boundary")
-                {
+                call_state = if following["type"] == "boundary" {
                     Some(models::CallState::capture(
                         &mut ctx,
                         &row,
@@ -1698,7 +1725,7 @@ pub(crate) fn replay(
                         row: &row,
                         transitions: &observed,
                         code: &code,
-                        next: next.as_ref(),
+                        next: following,
                     },
                     settings,
                     summary,
@@ -1726,7 +1753,7 @@ pub(crate) fn replay(
                                 }
                                 evidence
                             };
-                            emit(output, &evidence)?;
+                            output(evidence)?;
                             increment(summary, "evidenceCount");
                         }
                         increment(summary, "analyzedInstructions");
@@ -2069,7 +2096,7 @@ fn execute(
         code,
         next,
     } = record;
-    let following = next.and_then(|raw| decode(raw).ok()).unwrap_or(Value::Null);
+    let following = next;
     let opcode = u32::from_le_bytes(code.try_into().map_err(|_| "instruction_bytes")?);
     if following["type"] == "boundary"
         && (opcode & 0xffe0001f == 0xd4000001
@@ -2229,7 +2256,7 @@ fn commit_candidate(
     *ctx = candidate;
     let original_observer = state.borrow().observer.clone();
     if let (Some(original), Some(candidate)) = (&original_observer, &staged.borrow().observer) {
-        *original.borrow_mut() = candidate.borrow().clone();
+        original.swap(candidate);
     }
     let mut committed = staged.borrow().clone();
     committed.observer = original_observer;
@@ -2482,7 +2509,7 @@ fn execute_native(
         code.try_into()
             .map_err(|_| failure("instruction_bytes", "expected four bytes"))?,
     );
-    let following = next.and_then(|raw| decode(raw).ok()).unwrap_or(Value::Null);
+    let following = next;
     let instruction = Rc::new(RefCell::new(Instruction::at(
         address(&row["absoluteAddress"])?,
         code,

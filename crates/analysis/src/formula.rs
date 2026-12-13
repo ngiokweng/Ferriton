@@ -1,4 +1,4 @@
-//! Owned immutable formula data. Native contexts never escape a single derivation.
+//! Immutable formula data with native contexts scoped to one derivation or batch.
 use crate::{AnalysisArtifact, SimplificationOptions, SolvingOptions, SynthesisOptions};
 use serde_json::{Value, json};
 use std::{collections::BTreeMap, io::Write, sync::atomic::AtomicBool, time::Instant};
@@ -151,5 +151,32 @@ impl ImmutableFormula {
         control.check()?;
         control.measure(&result, control.output_bytes)?;
         Ok(result)
+    }
+
+    /// Run ordered operations under one deadline and cumulative result byte allowance.
+    /// Overrides and solver models apply to one operation. Errors discard the batch.
+    pub fn derive_many(
+        &self,
+        operations: impl IntoIterator<Item = FormulaOperation>,
+        control: FormulaControl<'_>,
+    ) -> Result<Vec<Value>, String> {
+        control.check()?;
+        if self.bytes > control.environment_bytes {
+            return Err("formula_budget: environment byte limit".into());
+        }
+        let mut work = crate::symbolic::FormulaWork::default();
+        let mut remaining = control.output_bytes;
+        let mut results = Vec::new();
+        for operation in operations {
+            let step = FormulaControl {
+                output_bytes: remaining,
+                ..control
+            };
+            let result = work.derive(&self.document, operation, step)?;
+            step.check()?;
+            remaining -= step.measure(&result, remaining)?;
+            results.push(result);
+        }
+        Ok(results)
     }
 }

@@ -5,7 +5,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 use std::{
-    io::{Cursor, Read, Write},
+    io::{Read, Write},
     sync::atomic::{AtomicBool, Ordering},
     time::{Duration, Instant},
 };
@@ -123,8 +123,9 @@ impl<S: TraceSource> AnalysisSession<S> {
             options.limits.executions as usize,
             options.limits.executions,
         )?;
-        let mut retained = None;
+        let mut retained: Option<AnalysisArtifact> = None;
         loop {
+            control(cancelled, deadline)?;
             let begin = end + 1 - planner.span();
             let first = self
                 .source
@@ -146,9 +147,8 @@ impl<S: TraceSource> AnalysisSession<S> {
                 Err(error) => {
                     return match retained {
                         Some(mut prior) => {
-                            let prior: &mut AnalysisArtifact = &mut prior;
                             prior.rows.last_mut().unwrap()["searchStop"] = json!(error);
-                            Ok(prior.clone())
+                            Ok(prior)
                         }
                         None => Err(error),
                     };
@@ -263,15 +263,42 @@ impl<S: TraceSource> AnalysisSession<S> {
         if start > end || end - start + 1 > limits.executions as usize {
             return Err("analysis_budget: interval exceeds execution allowance".into());
         }
+        control(cancelled, deadline)?;
         let mut header = self.source.header()?;
-        let mut rows =
-            self.source
-                .read_records(start, end - start + 1, limits.scratch_bytes as usize)?;
-        while rows.first().is_some_and(|row| row["type"] != "instruction") {
-            rows.remove(0);
+        let scratch = limits.scratch_bytes as usize;
+        let mut cursor = start;
+        let mut batch = Vec::new().into_iter();
+        let mut read_record = || -> Result<Option<Value>, String> {
+            control(cancelled, deadline)?;
+            if batch.len() == 0 && cursor <= end {
+                let mut count = (end - cursor + 1).min(128);
+                // Reserve half for the current row and lookahead. Only retry
+                // byte-limit errors, never a failed storage read.
+                let rows = loop {
+                    match self.source.read_records(cursor, count, scratch / 2) {
+                        Err(error) if count > 1 && error.starts_with("trace_read_budget") => {
+                            control(cancelled, deadline)?;
+                            count /= 2;
+                        }
+                        result => break result?,
+                    }
+                };
+                if rows.is_empty() || rows.len() > count {
+                    return Err("invalid_interval: unexpected trace batch size".into());
+                }
+                cursor += rows.len();
+                batch = rows.into_iter();
+                control(cancelled, deadline)?;
+            }
+            Ok(batch.next())
+        };
+        let first = loop {
+            let row = read_record()?.ok_or("empty_interval")?;
+            if row["type"] == "instruction" {
+                break row;
+            }
             start += 1;
-        }
-        let first = rows.first().ok_or("empty_interval")?;
+        };
         settings.source_execution_id = first["executionId"]
             .as_str()
             .ok_or("invalid_execution")?
@@ -313,39 +340,66 @@ impl<S: TraceSource> AnalysisSession<S> {
         header["entryRegisters"]["pc"] = first["absoluteAddress"].clone();
         header["entryExecutionId"] = json!(settings.source_execution_id);
         header["endExecutionId"] = json!(settings.end_execution_id);
-        let mut input = Vec::new();
-        write_row(&mut input, &header)?;
-        let mut instructions = 0;
+        let mut header = Some(header);
+        let mut first = Some(first);
+        let mut digest = Sha256::new();
+        let mut sequence = 0usize;
+        let mut instructions = 0usize;
         let mut last = Value::Null;
-        for (sequence, row) in rows.iter_mut().enumerate() {
-            control(cancelled, deadline)?;
-            row["sequence"] = json!(sequence);
-            if row["type"] == "instruction" {
-                instructions += 1;
-                last = row["executionId"].clone();
+        let mut sealed = false;
+        let mut prepare = || -> Result<Option<crate::replay::ReplayRow>, String> {
+            if sealed {
+                return Ok(None);
             }
-            write_row(&mut input, row)?;
-            if input.len() > limits.scratch_bytes as usize / 2 {
-                return Err("analysis_budget: prepared input exceeds scratch allowance".into());
+            let row = if let Some(header) = header.take() {
+                header
+            } else if let Some(mut row) = match first.take() {
+                Some(row) => Some(row),
+                None => read_record()?,
+            } {
+                row["sequence"] = json!(sequence);
+                sequence += 1;
+                if row["type"] == "instruction" {
+                    instructions += 1;
+                    last = row["executionId"].clone();
+                }
+                row
+            } else {
+                sealed = true;
+                json!({"type":"summary","recordCount":sequence,"instructionCount":instructions,"lastExecutionId":last,"sha256":format!("{:x}",digest.finalize_reset())})
+            };
+            let mut raw = serde_json::to_vec(&row).map_err(|e| e.to_string())?;
+            raw.push(b'\n');
+            if raw.len() > scratch / 2 || raw.len() > crate::replay::MAX_LINE {
+                return Err(
+                    "analysis_budget: prepared record exceeds scratch or line allowance".into(),
+                );
             }
-        }
-        let seal = json!({"type":"summary","recordCount":rows.len(),"instructionCount":instructions,"lastExecutionId":last,"sha256":format!("{:x}",Sha256::digest(&input))});
-        write_row(&mut input, &seal)?;
-        let mut output = Vec::new();
-        crate::replay::run_stream(
-            &mut Cursor::new(input),
-            &mut output,
+            digest.update(&raw);
+            Ok(Some(crate::replay::ReplayRow {
+                raw,
+                value: Ok(row),
+            }))
+        };
+        let mut rows = Vec::new();
+        // Storage failures are session errors, not semantic replay diagnostics.
+        let mut read_error = None;
+        let summary = crate::replay::run_rows(
+            &mut || prepare().inspect_err(|error| read_error = Some(error.clone())),
+            &mut |row| {
+                rows.push(row);
+                Ok(())
+            },
             settings,
             cancelled,
             deadline,
             &identity(),
             &|_| {},
         )?;
-        let rows = output
-            .split(|b| *b == b'\n')
-            .filter(|line| !line.is_empty())
-            .map(wire::decode)
-            .collect::<Result<Vec<_>, _>>()?;
+        if let Some(error) = read_error {
+            return Err(error);
+        }
+        rows.push(summary);
         Ok(AnalysisArtifact {
             schema_version: 2,
             rows,
@@ -361,10 +415,6 @@ fn control(cancelled: &AtomicBool, deadline: Instant) -> Result<(), String> {
     } else {
         Ok(())
     }
-}
-fn write_row(output: &mut impl Write, row: &Value) -> Result<(), String> {
-    serde_json::to_writer(&mut *output, row).map_err(|e| e.to_string())?;
-    output.write_all(b"\n").map_err(|e| e.to_string())
 }
 fn identity() -> Value {
     json!({"runtime":{"execution":"rustCore","engine":"ferriton","ferritonVersion":env!("CARGO_PKG_VERSION"),"sourceRevision":"ferriton-analysis-v2","memoryModel":crate::MEMORY_MODEL,"coreSha256":"ferriton-analysis-v2"},"runnerSha256":"ferriton-analysis-v2"})

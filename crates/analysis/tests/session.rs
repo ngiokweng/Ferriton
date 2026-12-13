@@ -28,7 +28,7 @@ impl TraceSource for Trace {
             .ok_or("invalid_interval")?
             .to_vec();
         if serde_json::to_vec(&rows).unwrap().len() > bytes {
-            return Err("read_budget".into());
+            return Err("trace_read_budget".into());
         }
         Ok(rows)
     }
@@ -58,6 +58,105 @@ fn target(execution: usize, register: &str) -> Target {
         offset: 0,
         width: None,
     }
+}
+
+#[test]
+#[ignore = "release benchmark, run with --ignored --nocapture --test-threads=1"]
+fn large_trace_benchmark() {
+    use ferriton_analysis::{FormulaControl, FormulaOperation, graph};
+    use std::{
+        hint::black_box,
+        sync::atomic::AtomicBool,
+        time::{Duration, Instant},
+    };
+
+    fn measure(name: &str, mut run: impl FnMut()) {
+        run();
+        let mut samples = [Duration::ZERO; 5];
+        for sample in &mut samples {
+            let start = Instant::now();
+            run();
+            *sample = start.elapsed();
+        }
+        samples.sort();
+        println!("{name} median {:?}", samples[2]);
+    }
+
+    let mut nodes =
+        vec![json!({"id":"0","kind":"entryRegister","register":"x0","bitWidth":64,"inputs":[]})];
+    for i in 1..=1024 {
+        nodes.push(json!({"id":i.to_string(),"kind":"producer","executionId":i.to_string(),"register":"x1","bitWidth":64,"inputs":[(i-1).to_string()]}));
+    }
+    let sources = ["x0".to_owned()];
+    measure("influence 1024 outputs", || {
+        let result = graph::influence(
+            &nodes,
+            &sources,
+            &[],
+            Instant::now() + Duration::from_secs(60),
+        )
+        .unwrap();
+        assert_eq!(result["outputs"][1023]["influence"], "definite");
+        black_box(result);
+    });
+
+    let rows = (0..512)
+        .map(|i| instruction(i, 0x91000401, "x1", if i == 0 { 0 } else { 3 }, 3))
+        .collect();
+    let source = trace(Some(2), rows);
+    let reads = source.reads.clone();
+    let session = AnalysisSession::new(source);
+    let replay = || {
+        session
+            .explain(
+                target(512, "x1"),
+                ExplainOptions {
+                    start_execution: Some("1".into()),
+                    ..Default::default()
+                },
+            )
+            .unwrap()
+    };
+    measure("replay 512 instructions", || {
+        let artifact = replay();
+        assert_eq!(
+            artifact.summary()["status"],
+            "completed",
+            "{}",
+            artifact.summary()
+        );
+        black_box(artifact);
+    });
+    reads.set(0);
+    let artifact = replay();
+    println!(
+        "reads {} nodes {} digest {}",
+        reads.get(),
+        artifact.nodes().len(),
+        artifact.summary()["inputSha256"]
+    );
+    let cancel = AtomicBool::new(false);
+    let control = FormulaControl::new(&cancel, Instant::now() + Duration::from_secs(60));
+    let formula = artifact.formula(control).unwrap();
+    measure("16 batched evaluations", || {
+        let results = formula
+            .derive_many(
+                (0..16).map(|_| FormulaOperation::Evaluate(Default::default())),
+                control,
+            )
+            .unwrap();
+        assert!(results.iter().all(|r| r["output"] == "0x3"));
+        black_box(results);
+    });
+    measure("16 evaluations", || {
+        for _ in 0..16 {
+            let result = formula
+                .derive(FormulaOperation::Evaluate(Default::default()), control)
+                .unwrap();
+            assert_eq!(result["output"], "0x3");
+            black_box(result);
+        }
+    });
 }
 
 #[test]
@@ -119,7 +218,36 @@ fn immutable_formula_reuses_a_sealed_graph_with_independent_controls() {
         formula.derive(Op::Evaluate(input), budget).unwrap()["output"],
         "0xa"
     );
+    let overrides = [(source.to_owned(), "0x9".to_owned())].into();
+    let many = formula
+        .derive_many(
+            [
+                Op::Evaluate(overrides),
+                evaluate(),
+                Op::Export(FormulaFormat::Python),
+                evaluate(),
+            ],
+            budget,
+        )
+        .unwrap();
+    assert_eq!(many[0]["output"], "0xa");
+    assert_eq!(many[1]["output"], "0x3");
+    assert_eq!(
+        many[2],
+        formula
+            .derive(Op::Export(FormulaFormat::Python), budget)
+            .unwrap()
+    );
+    assert_eq!(many[3], many[1]);
     let mut tiny = budget;
+    tiny.output_bytes = serde_json::to_vec(&many[1]).unwrap().len();
+    assert!(formula.derive_many([evaluate()], tiny).is_ok());
+    assert!(
+        formula
+            .derive_many([evaluate(), evaluate()], tiny)
+            .unwrap_err()
+            .contains("budget")
+    );
     tiny.output_bytes = 1;
     assert!(
         formula
@@ -166,16 +294,20 @@ fn immutable_formula_reuses_a_sealed_graph_with_independent_controls() {
     }
     #[cfg(feature = "z3")]
     {
-        let proof = formula
-            .derive(
-                Op::VerifyEquivalent(ferriton_analysis::SimplificationOptions {
-                    candidate_value: Some("4".into()),
-                    ..Default::default()
-                }),
+        let results = formula
+            .derive_many(
+                [
+                    Op::VerifyEquivalent(ferriton_analysis::SimplificationOptions {
+                        candidate_value: Some("4".into()),
+                        ..Default::default()
+                    }),
+                    evaluate(),
+                ],
                 budget,
             )
             .unwrap();
-        assert_eq!(proof["proofStatus"], "counterexample");
+        assert_eq!(results[0]["proofStatus"], "counterexample");
+        assert_eq!(results[1]["output"], "0x3");
     }
     assert_eq!(formula.derive(evaluate(), budget).unwrap()["output"], "0x3");
     assert_eq!(result.summary(), &before);
@@ -509,6 +641,145 @@ fn graph_influence_distinguishes_dependencies_unknown_effects_and_constants() {
         .unwrap()["outputs"][0]["influence"],
         "possible"
     );
+}
+
+#[test]
+fn influence_matches_slice_ranges_branches_and_unknown_addresses() {
+    use ferriton_analysis::graph;
+    use std::time::{Duration, Instant};
+    let mut nodes = vec![
+        json!({"id":"r","kind":"entryRegister","register":"x0","bitWidth":64,"inputs":[]}),
+        json!({"id":"u","kind":"unknownSource","bitWidth":64,"inputs":[]}),
+        json!({"id":"c","kind":"constant","bitWidth":64,"value":"1","inputs":[]}),
+        json!({"id":"both","kind":"operation","op":"CONCAT","bitWidth":128,"inputs":["u","r"]}),
+        json!({"id":"lo","kind":"constant","bitWidth":0,"value":"0","inputs":[]}),
+        json!({"id":"hi","kind":"constant","bitWidth":0,"value":"63","inputs":[]}),
+        json!({"id":"low","kind":"operation","op":"EXTRACT","bitWidth":64,"inputs":["hi","lo","both"]}),
+        json!({"id":"sum","kind":"operation","op":"BVADD","bitWidth":64,"inputs":["low","c"]}),
+        json!({"id":"addr","kind":"memoryRead","bitWidth":64,"inputs":["c"],"addressInputs":["r"]}),
+        json!({"id":"gap","kind":"memoryRead","bitWidth":64,"inputs":["c"],"addressInputs":["u"]}),
+    ];
+    for key in ["addr", "gap", "sum", "low", "both", "r", "c"] {
+        let width = if key == "both" { 128 } else { 64 };
+        nodes.push(json!({"id":format!("out-{key}"),"kind":"producer","register":"x1","bitWidth":width,"inputs":[key]}));
+    }
+    for branch in [false, true] {
+        if branch {
+            nodes.push(json!({"id":"flag","kind":"memoryFrontier","bitWidth":1,"inputs":[]}));
+            nodes.push(
+                json!({"id":"branch","kind":"recordedBranch","bitWidth":1,"inputs":["flag"]}),
+            );
+        }
+        let result = graph::influence(
+            &nodes,
+            &["w0".into()],
+            &[],
+            Instant::now() + Duration::from_secs(5),
+        )
+        .unwrap();
+        for output in result["outputs"].as_array().unwrap() {
+            let selection =
+                graph::select(&nodes, output["nodeId"].as_str(), &[], &[], false).unwrap();
+            let definite = selection.get("r").is_some_and(|ranges| {
+                ranges
+                    .iter()
+                    .any(|(low, width, kind)| *kind == "value" && *low < 32 && *width > 0)
+            });
+            let unknown = selection.contains_key("u") || selection.contains_key("flag");
+            assert_eq!(
+                output["influence"],
+                if definite {
+                    "definite"
+                } else if unknown {
+                    "possible"
+                } else {
+                    "none"
+                },
+                "{output}"
+            );
+        }
+    }
+}
+
+#[test]
+fn interval_can_exceed_the_input_buffer_without_exceeding_evidence_budget() {
+    let rows = (0..8)
+        .map(|i| {
+            let mut row = instruction(i, 0x91000401, "x1", if i == 0 { 0 } else { 3 }, 3);
+            row["disassembly"] = json!("x".repeat(6000));
+            row
+        })
+        .collect();
+    let mut options = ExplainOptions {
+        start_execution: Some("1".into()),
+        ..Default::default()
+    };
+    options.limits.scratch_bytes = 32768;
+    let input = trace(Some(2), rows);
+    let reads = input.reads.clone();
+    let artifact = AnalysisSession::new(input)
+        .explain(target(8, "x1"), options)
+        .unwrap();
+    assert_eq!(
+        artifact.summary()["status"],
+        "completed",
+        "{}",
+        artifact.summary()
+    );
+    assert_eq!(artifact.summary()["inputVerified"], true);
+    assert!(reads.get() > 1);
+}
+
+#[test]
+fn replay_reads_bounded_batches_and_propagates_storage_errors() {
+    struct Paged(Trace, bool);
+    impl TraceSource for Paged {
+        fn header(&self) -> Result<Value, String> {
+            self.0.header()
+        }
+        fn record_count(&self) -> usize {
+            self.0.record_count()
+        }
+        fn execution_position(&self, id: &str) -> Result<usize, String> {
+            self.0.execution_position(id)
+        }
+        fn read_records(
+            &self,
+            start: usize,
+            count: usize,
+            bytes: usize,
+        ) -> Result<Vec<Value>, String> {
+            assert!(count <= 128);
+            if self.1 && start > 0 {
+                return Err("storage unavailable".into());
+            }
+            self.0.read_records(start, count.min(17), bytes)
+        }
+    }
+    let input = || {
+        trace(
+            Some(2),
+            (0..130)
+                .map(|i| instruction(i, 0x91000401, "x1", if i == 0 { 0 } else { 3 }, 3))
+                .collect(),
+        )
+    };
+    let options = ExplainOptions {
+        start_execution: Some("1".into()),
+        ..Default::default()
+    };
+    let plain = AnalysisSession::new(input())
+        .explain(target(130, "x1"), options.clone())
+        .unwrap();
+    let paged = AnalysisSession::new(Paged(input(), false))
+        .explain(target(130, "x1"), options.clone())
+        .unwrap();
+    assert_eq!(plain.summary()["inputVerified"], true);
+    assert_eq!(plain.rows, paged.rows);
+    let error = AnalysisSession::new(Paged(input(), true))
+        .explain(target(130, "x1"), options)
+        .unwrap_err();
+    assert_eq!(error, "storage unavailable");
 }
 
 #[test]
