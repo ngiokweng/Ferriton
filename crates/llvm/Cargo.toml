@@ -17,5 +17,8 @@ ferriton-numeric-core = { version = "0.1.0", path = "../numeric", optional = tru
 num-bigint = { version = "0.4", optional = true }
 inkwell = { version = "=0.11.0", optional = true, default-features = false, features = ["llvm20-1-no-llvm-linking"] }
 
+[dev-dependencies]
+ferriton-symbolic-variable-core = { version = "0.1.0", path = "../variables" }
+
 [lints.clippy]
 all = { level = "warn", priority = -1 }

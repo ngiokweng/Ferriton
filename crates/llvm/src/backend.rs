@@ -41,6 +41,17 @@ fn int(value: BasicValueEnum<'_>) -> Result<IntValue<'_>, String> {
     }
 }
 
+// LLVM i1 represents both predicates and single-bit integers. SMT distinguishes them.
+fn bitvector(node: NodeHandle) -> Result<NodeHandle, String> {
+    if !node.is_logical() {
+        return Ok(node);
+    }
+    let context = node.context();
+    let one = AstContext::bitvector(&context, 1u8.into(), 1)?;
+    let zero = AstContext::bitvector(&context, 0u8.into(), 1)?;
+    AstContext::ite(&context, &node, &one, &zero)
+}
+
 /// Run the same target-independent per-module O3 pipeline as the original.
 pub fn optimize(module: &Module<'_>) -> Result<(), String> {
     use inkwell::llvm_sys::{error::*, transforms::pass_builder::*};
@@ -106,9 +117,6 @@ impl<'ctx> TritonToLlvm<'ctx> {
         let mut types: Vec<BasicMetadataTypeEnum<'ctx>> = Vec::new();
         for variable in &variables {
             let width = variable.bitvector_size();
-            if ![8, 16, 32, 64, 128].contains(&width) {
-                return Err("TritonToLLVM::do_convert(): Symbolic variables must be aligned on 8, 16, 32, 64 or 128 bit.".into());
-            }
             types.push(
                 self.context
                     .custom_width_int_type(
@@ -156,6 +164,110 @@ impl<'ctx> TritonToLlvm<'ctx> {
             optimize(&self.module)?;
         }
         Ok(&self.module)
+    }
+
+    fn select(
+        &self,
+        condition: IntValue<'ctx>,
+        yes: IntValue<'ctx>,
+        no: IntValue<'ctx>,
+    ) -> Result<IntValue<'ctx>, String> {
+        int(self
+            .builder
+            .build_select(condition, yes, no, "")
+            .map_err(builder_error)?)
+    }
+
+    fn shift(
+        &self,
+        op: NodeType,
+        value: IntValue<'ctx>,
+        amount: IntValue<'ctx>,
+    ) -> Result<IntValue<'ctx>, String> {
+        let b = &self.builder;
+        let ty = value.get_type();
+        let width = u64::from(ty.get_bit_width());
+        let valid = b
+            .build_int_compare(IntPredicate::ULT, amount, ty.const_int(width, false), "")
+            .map_err(builder_error)?;
+        // Clamp before shifting. AShr at width - 1 already replicates the sign bit.
+        let safe = self.select(valid, amount, ty.const_int(width - 1, false))?;
+        let shifted = match op {
+            NodeType::Shl => b.build_left_shift(value, safe, ""),
+            _ => b.build_right_shift(value, safe, op == NodeType::Ashr, ""),
+        }
+        .map_err(builder_error)?;
+        if op == NodeType::Ashr {
+            Ok(shifted)
+        } else {
+            self.select(valid, shifted, ty.const_zero())
+        }
+    }
+
+    fn division(
+        &self,
+        op: NodeType,
+        x: IntValue<'ctx>,
+        y: IntValue<'ctx>,
+    ) -> Result<IntValue<'ctx>, String> {
+        use NodeType::*;
+        let b = &self.builder;
+        let ty = x.get_type();
+        let zero = ty.const_zero();
+        let one = ty.const_int(1, false);
+        let ones = ty.const_all_ones();
+        let compare = |pred, lhs, rhs| {
+            b.build_int_compare(pred, lhs, rhs, "")
+                .map_err(builder_error)
+        };
+        let by_zero = compare(IntPredicate::EQ, y, zero)?;
+        if ty.get_bit_width() == 1 {
+            // i1 has no positive signed divisor, and -1 / -1 overflows.
+            return if matches!(op, Udiv | Sdiv) {
+                self.select(by_zero, one, x)
+            } else {
+                self.select(by_zero, x, zero)
+            };
+        }
+        let divisor = self.select(by_zero, one, y)?;
+        if op == Udiv {
+            let quotient = b
+                .build_int_unsigned_div(x, divisor, "")
+                .map_err(builder_error)?;
+            return self.select(by_zero, ones, quotient);
+        }
+        if op == Urem {
+            let rem = b
+                .build_int_unsigned_rem(x, divisor, "")
+                .map_err(builder_error)?;
+            return self.select(by_zero, x, rem);
+        }
+        // Both sdiv and srem are undefined for MIN / -1. Use +1 instead,
+        // then negate the quotient with wrapping arithmetic.
+        let by_minus_one = compare(IntPredicate::EQ, y, ones)?;
+        let safe = self.select(by_minus_one, one, divisor)?;
+        if op == Sdiv {
+            let quotient = b.build_int_signed_div(x, safe, "").map_err(builder_error)?;
+            let negated = b.build_int_neg(x, "").map_err(builder_error)?;
+            let normal = self.select(by_minus_one, negated, quotient)?;
+            let fallback = self.select(compare(IntPredicate::SLT, x, zero)?, one, ones)?;
+            return self.select(by_zero, fallback, normal);
+        }
+        let mut rem = b.build_int_signed_rem(x, safe, "").map_err(builder_error)?;
+        if op == Smod {
+            // Only nonzero remainders of the opposite sign need adjustment.
+            let signs = b.build_xor(rem, y, "").map_err(builder_error)?;
+            let adjust = b
+                .build_and(
+                    compare(IntPredicate::NE, rem, zero)?,
+                    compare(IntPredicate::SLT, signs, zero)?,
+                    "",
+                )
+                .map_err(builder_error)?;
+            let sum = b.build_int_add(rem, y, "").map_err(builder_error)?;
+            rem = self.select(adjust, sum, rem)?;
+        }
+        self.select(by_zero, x, rem)
     }
 
     fn convert_node(
@@ -223,18 +335,9 @@ impl<'ctx> TritonToLlvm<'ctx> {
             }
             Not => b.build_not(child(0)?, ""),
             Neg => b.build_int_neg(child(0)?, ""),
-            Shl => b.build_left_shift(child(0)?, child(1)?, ""),
-            Lshr | Ashr => b.build_right_shift(child(0)?, child(1)?, node.node_type() == Ashr, ""),
-            Sdiv => b.build_int_signed_div(child(0)?, child(1)?, ""),
-            Udiv => b.build_int_unsigned_div(child(0)?, child(1)?, ""),
-            Srem => b.build_int_signed_rem(child(0)?, child(1)?, ""),
-            Urem => b.build_int_unsigned_rem(child(0)?, child(1)?, ""),
-            Smod => {
-                let rem = b
-                    .build_int_signed_rem(child(0)?, child(1)?, "")
-                    .map_err(builder_error)?;
-                let sum = b.build_int_add(rem, child(1)?, "").map_err(builder_error)?;
-                b.build_int_signed_rem(sum, child(1)?, "")
+            op @ (Shl | Lshr | Ashr) => return self.shift(op, child(0)?, child(1)?),
+            op @ (Sdiv | Udiv | Srem | Urem | Smod) => {
+                return self.division(op, child(0)?, child(1)?);
             }
             Equal | Distinct | Sge | Sgt | Sle | Slt | Uge | Ugt | Ule | Ult => {
                 let predicate = match node.node_type() {
@@ -303,12 +406,16 @@ impl<'ctx> TritonToLlvm<'ctx> {
             Rol | Ror => {
                 let rotation = child_node(1)?
                     .integer_value()?
-                    .to_u64_digits()
+                    .to_u32_digits()
                     .first()
                     .copied()
                     .unwrap_or(0)
-                    % u64::from(width);
+                    % width;
                 let input = child(0)?;
+                if rotation == 0 {
+                    return Ok(input);
+                }
+                let rotation = u64::from(rotation);
                 let a = ty.const_int(rotation, false);
                 let z = ty.const_int(u64::from(width) - rotation, false);
                 // The pinned MSVC oracle evaluates CreateOr's right argument first;
@@ -331,9 +438,7 @@ impl<'ctx> TritonToLlvm<'ctx> {
                 )
             }
             Ite => {
-                return int(b
-                    .build_select(child(0)?, child(1)?, child(2)?, "")
-                    .map_err(builder_error)?);
+                return self.select(child(0)?, child(1)?, child(2)?);
             }
             Land | Lor | Lxor => {
                 let mut value = child(0)?;
@@ -362,7 +467,10 @@ impl<'ctx> TritonToLlvm<'ctx> {
                 )
             }
             Bswap => {
-                if ![8, 16, 32, 64, 128].contains(&width) {
+                if width == 8 {
+                    return child(0);
+                }
+                if !width.is_multiple_of(16) {
                     return Err("TritonToLLVM::do_convert(): Invalid bswap size.".into());
                 }
                 let intrinsic = inkwell::intrinsics::Intrinsic::find("llvm.bswap")
@@ -496,9 +604,19 @@ impl<'a> LlvmToTriton<'a> {
                         .get_called_fn_value()
                         .map(|v| v.get_name().to_string_lossy().into_owned())
                         .unwrap_or_default();
-                    !["llvm.bswap.i", "llvm.ctpop.i", "llvm.fshl.i"]
-                        .iter()
-                        .any(|prefix| name.contains(prefix))
+                    ![
+                        "llvm.bswap.i",
+                        "llvm.ctpop.i",
+                        "llvm.fshl.i",
+                        "llvm.fshr.i",
+                        "llvm.umin.i",
+                        "llvm.umax.i",
+                        "llvm.smin.i",
+                        "llvm.smax.i",
+                        "llvm.bitreverse.i",
+                    ]
+                    .iter()
+                    .any(|prefix| name.starts_with(prefix))
                 }
                 _ => false,
             },
@@ -579,6 +697,29 @@ impl<'a> LlvmToTriton<'a> {
                     .get_called_fn_value()
                     .map(|v| v.get_name().to_string_lossy().into_owned())
                     .unwrap_or_default();
+                let min_max = match name.split_once(".i").map(|(op, _)| op) {
+                    Some("llvm.umin") => Some(ComparisonOp::Ult),
+                    Some("llvm.umax") => Some(ComparisonOp::Ugt),
+                    Some("llvm.smin") => Some(ComparisonOp::Slt),
+                    Some("llvm.smax") => Some(ComparisonOp::Sgt),
+                    _ => None,
+                };
+                if let Some(op) = min_max {
+                    let lhs = self.required_value(operand(0)?)?;
+                    let rhs = self.required_value(operand(1)?)?;
+                    let cond = AstContext::comparison(&context, op, &lhs, &rhs)?;
+                    return AstContext::ite(&context, &cond, &lhs, &rhs);
+                }
+                if name.starts_with("llvm.bitreverse.i") {
+                    let child = self.required_value(operand(0)?)?;
+                    if width == 1 {
+                        return Ok(child);
+                    }
+                    let bits = (0..width)
+                        .map(|i| AstContext::extract(&context, i, i, &child))
+                        .collect::<Result<Vec<_>, _>>()?;
+                    return AstContext::concat_many(&context, &bits);
+                }
                 if name.contains("llvm.bswap.i") {
                     let child = self.required_value(operand(0)?)?;
                     return AstContext::bswap(&context, &child);
@@ -594,7 +735,7 @@ impl<'a> LlvmToTriton<'a> {
                     }
                     return Ok(result);
                 }
-                if name.contains("llvm.fshl.i") {
+                if name.contains("llvm.fshl.i") || name.contains("llvm.fshr.i") {
                     let x = self.required_value(operand(0)?)?;
                     let y = self.required_value(operand(1)?)?;
                     let z = self.required_value(operand(2)?)?;
@@ -603,9 +744,16 @@ impl<'a> LlvmToTriton<'a> {
                         BigUint::from(x.bitvector_size()),
                         x.bitvector_size(),
                     )?;
-                    let lhs = AstContext::binary(&context, BinaryOp::Shl, &x, &z)?;
+                    let z = AstContext::binary(&context, BinaryOp::Urem, &z, &bw)?;
                     let amount = AstContext::binary(&context, BinaryOp::Sub, &bw, &z)?;
-                    let rhs = AstContext::binary(&context, BinaryOp::Lshr, &y, &amount)?;
+                    // AST shifts by the full width yield zero, including at z == 0.
+                    let (left, right) = if name.contains("llvm.fshr.i") {
+                        (&amount, &z)
+                    } else {
+                        (&z, &amount)
+                    };
+                    let lhs = AstContext::binary(&context, BinaryOp::Shl, &x, left)?;
+                    let rhs = AstContext::binary(&context, BinaryOp::Lshr, &y, right)?;
                     return AstContext::binary(&context, BinaryOp::Or, &lhs, &rhs);
                 }
             }
@@ -619,14 +767,9 @@ impl<'a> LlvmToTriton<'a> {
         use InstructionOpcode as I;
         match opcode {
             I::Trunc | I::SExt | I::ZExt => {
-                let mut node = self.required_value(operand(0)?)?;
+                let node = bitvector(self.required_value(operand(0)?)?)?;
                 if opcode == I::Trunc {
                     return AstContext::extract(&context, width - 1, 0, &node);
-                }
-                if node.is_logical() {
-                    let one = AstContext::bitvector(&context, 1u8.into(), 1)?;
-                    let zero = AstContext::bitvector(&context, 0u8.into(), 1)?;
-                    node = AstContext::ite(&context, &node, &one, &zero)?;
                 }
                 let amount = width - node.bitvector_size();
                 if opcode == I::SExt {
@@ -637,8 +780,8 @@ impl<'a> LlvmToTriton<'a> {
             }
             I::Select => {
                 let mut condition = self.required_value(operand(0)?)?;
-                let yes = self.required_value(operand(1)?)?;
-                let no = self.required_value(operand(2)?)?;
+                let yes = bitvector(self.required_value(operand(1)?)?)?;
+                let no = bitvector(self.required_value(operand(2)?)?)?;
                 if !condition.is_logical() {
                     let one = AstContext::bitvector(&context, 1u8.into(), 1)?;
                     condition = AstContext::equal(&context, &condition, &one)?;
@@ -646,8 +789,8 @@ impl<'a> LlvmToTriton<'a> {
                 AstContext::ite(&context, &condition, &yes, &no)
             }
             I::ICmp => {
-                let lhs = self.required_value(operand(0)?)?;
-                let rhs = self.required_value(operand(1)?)?;
+                let lhs = bitvector(self.required_value(operand(0)?)?)?;
+                let rhs = bitvector(self.required_value(operand(1)?)?)?;
                 let op = match instruction.get_icmp_predicate().ok_or(UNSUPPORTED)? {
                     IntPredicate::EQ => ComparisonOp::Equal,
                     IntPredicate::NE => ComparisonOp::Distinct,
@@ -685,9 +828,7 @@ impl<'a> LlvmToTriton<'a> {
                         _ => LogicalOp::Xor,
                     };
                     let cond = AstContext::logical_many(&context, op, &[lhs, rhs])?;
-                    let one = AstContext::bitvector(&context, 1u8.into(), 1)?;
-                    let zero = AstContext::bitvector(&context, 0u8.into(), 1)?;
-                    return AstContext::ite(&context, &cond, &one, &zero);
+                    return bitvector(cond);
                 }
                 let op = match opcode {
                     I::Add => BinaryOp::Add,
@@ -704,7 +845,7 @@ impl<'a> LlvmToTriton<'a> {
                     I::SRem => BinaryOp::Srem,
                     _ => BinaryOp::Urem,
                 };
-                AstContext::binary(&context, op, &lhs, &rhs)
+                AstContext::binary(&context, op, &bitvector(lhs)?, &bitvector(rhs)?)
             }
             _ => Err(UNSUPPORTED.into()),
         }
@@ -738,7 +879,18 @@ pub fn simplify_ast_via_llvm(node: &NodeHandle) -> Result<Option<NodeHandle>, St
     let context = Context::create();
     let mut converter = TritonToLlvm::new(&context);
     let module = converter.convert(node, "__tmp", true)?;
-    LlvmToTriton::new(node.context()).convert_module(module, "__tmp")
+    let ast = node.context();
+    let Some(result) = LlvmToTriton::new(ast.clone()).convert_module(module, "__tmp")? else {
+        return Ok(None);
+    };
+    if node.is_logical() && !result.is_logical() {
+        let one = AstContext::bitvector(&ast, 1u8.into(), 1)?;
+        AstContext::equal(&ast, &result, &one).map(Some)
+    } else if !node.is_logical() {
+        bitvector(result).map(Some)
+    } else {
+        Ok(Some(result))
+    }
 }
 
 /// Stateless stream lifter; every export owns a fresh LLVM context and module.
