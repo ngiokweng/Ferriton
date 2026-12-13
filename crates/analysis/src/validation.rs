@@ -663,16 +663,18 @@ impl<'a> ValidationContext<'a> {
             .as_str()
             .and_then(|id| ids.get(id))
             .ok_or("dangling candidate root")?;
-        if nodes[*root]["bitWidth"] != width
-            || proof["candidate"]["origin"]
-                != if options["candidateValue"].is_string() {
-                    "constantProposal"
-                } else if key == "synthesis" {
-                    "nativeSynthesis"
-                } else {
-                    "nativeSimplify"
-                }
-        {
+        let origin = match (
+            key,
+            options["backend"].as_str(),
+            options["candidateValue"].is_string(),
+        ) {
+            ("simplification", Some("llvm"), false) => "llvmOptimizer",
+            ("simplification", None | Some("native"), false) => "nativeSimplify",
+            ("synthesis", None, false) => "nativeSynthesis",
+            (_, None | Some("native"), true) => "constantProposal",
+            _ => return Err("invalid candidate backend".into()),
+        };
+        if nodes[*root]["bitWidth"] != width || proof["candidate"]["origin"] != origin {
             return Err("candidate root width/origin mismatch".into());
         }
         let selected = formula["nodeIds"].as_array().unwrap();

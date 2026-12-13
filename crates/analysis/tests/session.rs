@@ -182,6 +182,31 @@ fn immutable_formula_reuses_a_sealed_graph_with_independent_controls() {
 }
 
 #[test]
+fn llvm_simplification_requires_both_optimizer_and_solver() {
+    use ferriton_analysis::{SimplificationBackend, SimplificationOptions};
+    let result = AnalysisSession::new(trace(Some(2), vec![instruction(0, 0x91000401, "x1", 0, 3)]))
+        .explain(target(1, "x1"), ExplainOptions::default())
+        .unwrap();
+    let default = serde_json::to_value(SimplificationOptions::default()).unwrap();
+    assert!(default.get("backend").is_none());
+    let options: SimplificationOptions =
+        serde_json::from_value(serde_json::json!({"backend":"llvm"})).unwrap();
+    assert_eq!(options.backend, SimplificationBackend::Llvm);
+    let proof = result.simplify(options);
+    if cfg!(all(
+        feature = "llvm",
+        any(feature = "z3", feature = "bitwuzla")
+    )) {
+        let proof = proof.unwrap();
+        assert_eq!(proof["candidate"]["origin"], "llvmOptimizer");
+        assert_eq!(proof["observationStatus"], "matched");
+        assert_eq!(proof["proofStatus"], "provenEquivalent");
+    } else {
+        assert!(proof.unwrap_err().starts_with("capability_not_enabled"));
+    }
+}
+
+#[test]
 fn missing_input_preserves_a_local_gap_and_later_arithmetic() {
     let result = AnalysisSession::new(trace(
         None,

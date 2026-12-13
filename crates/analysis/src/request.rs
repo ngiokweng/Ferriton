@@ -208,10 +208,27 @@ impl Default for OutputScope {
     }
 }
 
+/// Candidate generator. Both backends require an SMT solver for verification.
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub enum SimplificationBackend {
+    #[default]
+    Native,
+    Llvm,
+}
+
+impl SimplificationBackend {
+    fn is_native(&self) -> bool {
+        *self == Self::Native
+    }
+}
+
 /// Finite candidate/solver budgets and additional exact source equalities.
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", default, deny_unknown_fields)]
 pub struct SimplificationOptions {
+    #[serde(skip_serializing_if = "SimplificationBackend::is_native")]
+    pub backend: SimplificationBackend,
     pub parent_run_id: String,
     pub parent_graph_sha256: String,
     pub solver_millis: u64,
@@ -224,6 +241,7 @@ pub struct SimplificationOptions {
 impl Default for SimplificationOptions {
     fn default() -> Self {
         Self {
+            backend: SimplificationBackend::Native,
             parent_run_id: String::new(),
             parent_graph_sha256: String::new(),
             solver_millis: 2000,
@@ -266,6 +284,7 @@ impl SynthesisOptions {
     /// Convert synthesis proof limits to the shared equivalence request.
     pub fn verification(&self) -> SimplificationOptions {
         SimplificationOptions {
+            backend: SimplificationBackend::Native,
             parent_run_id: self.parent_run_id.clone(),
             parent_graph_sha256: self.parent_graph_sha256.clone(),
             solver_millis: self.solver_millis,

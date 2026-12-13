@@ -470,46 +470,148 @@ fn frozen_model_checks_each_observation_and_reports_the_original_location() {
 }
 
 #[test]
+#[cfg(feature = "llvm")]
+fn llvm_comparison_stays_a_one_bit_vector_during_verification() {
+    let mut document = saved();
+    document["nodes"][2]["op"] = json!("EQUAL");
+    document["nodes"][2]["bitWidth"] = json!(1);
+    document["nodes"][3]["bitWidth"] = json!(1);
+    document["nodes"][3]["value"] = json!("0x0");
+    document["formula"]["value"] = json!("0x0");
+    refresh(&mut document);
+    let cancelled = AtomicBool::new(false);
+    let (mut ctx, env) = reconstruct(&document, &cancelled, deadline()).unwrap();
+    let options = crate::SimplificationOptions {
+        backend: crate::SimplificationBackend::Llvm,
+        parent_graph_sha256: document["formula"]["graphSha256"].as_str().unwrap().into(),
+        ..Default::default()
+    };
+    let proof = simplify(
+        &mut ctx,
+        &env,
+        &json!(options),
+        false,
+        &cancelled,
+        deadline(),
+    )
+    .unwrap();
+    assert_eq!(proof["observationStatus"], "matched");
+    assert_eq!(proof["proofStatus"], "provenEquivalent");
+}
+
+#[test]
+#[cfg(feature = "llvm")]
+fn llvm_candidate_uses_recorded_guards_and_checked_origin() {
+    let mut document = saved();
+    document["nodes"].as_array_mut().unwrap().extend([
+        json!({"id":"observed","kind":"constant","bitWidth":64,"value":"7","inputs":[]}),
+        json!({"id":"predicate","kind":"operation","op":"EQUAL","bitWidth":1,"inputs":["s0","observed"],"executionId":"2"}),
+    ]);
+    document["conditions"] =
+        json!([{"root":"predicate","executionId":"2","conditional":true,"taken":true}]);
+    document["formula"]["conditions"] = document["conditions"].clone();
+    document["formula"]["conditionCount"] = json!(1);
+    refresh(&mut document);
+    let cancelled = AtomicBool::new(false);
+    let derive = |options| {
+        // Z3 accounts for memory used by other tests in this process too.
+        let mut control = crate::FormulaControl::new(&cancelled, deadline());
+        control.solver_memory_mib = 1024;
+        derive_saved(
+            &document,
+            crate::FormulaOperation::Simplify(options),
+            control,
+        )
+    };
+    let mut options = crate::SimplificationOptions {
+        backend: crate::SimplificationBackend::Llvm,
+        parent_run_id: "parent".into(),
+        parent_graph_sha256: document["formula"]["graphSha256"].as_str().unwrap().into(),
+        ..Default::default()
+    };
+    let proof = derive(options.clone()).unwrap();
+    assert_eq!(proof["candidate"]["origin"], "llvmOptimizer");
+    assert_eq!(proof["observationStatus"], "matched");
+    assert_eq!(proof["assumptionState"], "SAT");
+    assert_eq!(proof["differenceState"], "UNSAT");
+    assert_eq!(proof["proofStatus"], "provenEquivalent");
+    let settings = json!({"simplification":options});
+    let validator = crate::validation::ValidationContext::new(
+        document["nodes"].as_array().unwrap(),
+        document["conditions"].as_array().unwrap(),
+        &[],
+        &settings,
+    )
+    .unwrap();
+    let mut row =
+        json!({"status":"completed","formula":document["formula"],"simplification":proof});
+    let validate = |row: &Value| {
+        validator.validate_expression(row, "simplification", "verifiedSimplification")
+    };
+    validate(&row).unwrap();
+    row["simplification"]["candidate"]["origin"] = json!("nativeSimplify");
+    assert!(validate(&row).is_err());
+    options.assumptions.insert("entry:x0".into(), "8".into());
+    let conflict = derive(options.clone()).unwrap();
+    assert_eq!(conflict["proofStatus"], "unsatisfiableAssumptions");
+    assert_eq!(conflict["differenceState"], "NOT_RUN");
+    options.assumptions.clear();
+    options.candidate_nodes = 1;
+    assert!(
+        derive(options.clone())
+            .unwrap_err()
+            .contains("simplification_budget")
+    );
+    options.candidate_value = Some("10".into());
+    assert!(derive(options).unwrap_err().contains("invalid_argument"));
+}
+
+#[test]
 fn unknown_solver_states_never_promote_equivalence_in_either_phase() {
     use std::sync::{Arc, atomic::AtomicUsize};
-    for state in ["UNKNOWN", "TIMEOUT", "OUTOFMEM"] {
-        for phase in [0, 1] {
-            let counter = Arc::new(AtomicUsize::new(0));
-            let calls = counter.clone();
-            let hook = crate::NativeHook::new(move |stage, row, _, _| {
-                if stage == "solver" && calls.fetch_add(1, Ordering::SeqCst) == phase {
-                    row["state"] = json!(state);
+    for backend in ["native", "llvm"] {
+        if backend == "llvm" && !cfg!(feature = "llvm") {
+            continue;
+        }
+        for state in ["UNKNOWN", "TIMEOUT", "OUTOFMEM"] {
+            for phase in [0, 1] {
+                let counter = Arc::new(AtomicUsize::new(0));
+                let calls = counter.clone();
+                let hook = crate::NativeHook::new(move |stage, row, _, _| {
+                    if stage == "solver" && calls.fetch_add(1, Ordering::SeqCst) == phase {
+                        row["state"] = json!(state);
+                    }
+                    Ok(())
+                });
+                let proof = crate::with_test_hook(Some(hook), || {
+                    let document = saved();
+                    let cancelled = AtomicBool::new(false);
+                    let (mut ctx, environment) =
+                        reconstruct(&document, &cancelled, deadline()).unwrap();
+                    let options = json!({"backend":backend,"parentRunId":"parent","parentGraphSha256":document["formula"]["graphSha256"],"solverMillis":2000,"candidateNodes":128,"assumptions":{}});
+                    simplify(
+                        &mut ctx,
+                        &environment,
+                        &options,
+                        false,
+                        &cancelled,
+                        deadline(),
+                    )
+                    .unwrap()
+                });
+                assert_eq!(proof["proofStatus"], "inconclusive", "{proof}");
+                assert!(proof["counterexample"].is_null());
+                assert_eq!(
+                    proof[if phase == 0 {
+                        "assumptionState"
+                    } else {
+                        "differenceState"
+                    }],
+                    state
+                );
+                if phase == 0 {
+                    assert_eq!(proof["differenceState"], "NOT_RUN");
                 }
-                Ok(())
-            });
-            let proof = crate::with_test_hook(Some(hook), || {
-                let document = saved();
-                let cancelled = AtomicBool::new(false);
-                let (mut ctx, environment) =
-                    reconstruct(&document, &cancelled, deadline()).unwrap();
-                let options = json!({"parentRunId":"parent","parentGraphSha256":document["formula"]["graphSha256"],"solverMillis":2000,"candidateNodes":128,"assumptions":{}});
-                simplify(
-                    &mut ctx,
-                    &environment,
-                    &options,
-                    false,
-                    &cancelled,
-                    deadline(),
-                )
-                .unwrap()
-            });
-            assert_eq!(proof["proofStatus"], "inconclusive", "{proof}");
-            assert!(proof["counterexample"].is_null());
-            assert_eq!(
-                proof[if phase == 0 {
-                    "assumptionState"
-                } else {
-                    "differenceState"
-                }],
-                state
-            );
-            if phase == 0 {
-                assert_eq!(proof["differenceState"], "NOT_RUN");
             }
         }
     }

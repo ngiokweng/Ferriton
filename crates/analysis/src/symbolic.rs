@@ -2015,6 +2015,16 @@ fn simplify(
     let sources = source_nodes(environment);
     let width = environment.root.bitvector_size();
     let solver = options["solverMillis"].as_u64().unwrap_or(2000);
+    let llvm = !synthesis && options["backend"] == "llvm";
+    if llvm && options["candidateValue"].is_string() {
+        return Err("invalid_argument: LLVM simplification cannot take a constant proposal".into());
+    }
+    if llvm && !cfg!(feature = "llvm") {
+        return Err("capability_not_enabled: enable llvm for LLVM simplification".into());
+    }
+    if llvm && !cfg!(any(feature = "z3", feature = "bitwuzla")) {
+        return Err("capability_not_enabled: enable z3 or bitwuzla for verification".into());
+    }
     let mut result = json!({"schemaVersion":1,"kind":if synthesis{"verifiedSynthesis"}else{"verifiedSimplification"},"parentRunId":options["parentRunId"],"parentGraphSha256":options["parentGraphSha256"],
         "originalRoot":environment.formula["root"],"bitWidth":width,"sources":sources,"conditions":environment.formula["conditions"],"conditionCount":environment.formula["conditionCount"],
         "assumptions":options["assumptions"],"candidate":null,"solverMillis":solver,"solvingMillis":0,"observationStatus":"unavailable","assumptionState":"NOT_RUN","differenceState":"NOT_RUN","proofStatus":"inconclusive","counterexample":null,
@@ -2039,7 +2049,7 @@ fn simplify(
     let mut search_state = json!({});
     #[cfg(not(any(test, feature = "native-test-hooks")))]
     let search_state = json!({});
-    let search = (|| -> Result<Option<NodeHandle>, String> {
+    let search = (|| -> Result<(&str, Option<NodeHandle>), String> {
         #[cfg(any(test, feature = "native-test-hooks"))]
         if synthesis {
             super::test_hook("synthesis-search", &mut search_state, cancelled, deadline)?;
@@ -2061,17 +2071,26 @@ fn simplify(
             ) as u32,
         )?;
         if let Some(value) = options["candidateValue"].as_str() {
-            Ok(Some(AstContext::bitvector(
-                &ast,
-                number(value, width)?,
-                width,
-            )?))
+            Ok((
+                "constantProposal",
+                Some(AstContext::bitvector(&ast, number(value, width)?, width)?),
+            ))
         } else if synthesis {
-            Ok(ctx
-                .synthesize(&environment.root, true, true, false)?
-                .output())
+            Ok((
+                "nativeSynthesis",
+                ctx.synthesize(&environment.root, true, true, false)?
+                    .output(),
+            ))
+        } else if llvm {
+            let candidate = ctx
+                .simplify_ast_via_llvm(Some(&environment.root))?
+                .ok_or("llvm_error: no AST for optimized result")?;
+            Ok(("llvmOptimizer", Some(candidate)))
         } else {
-            Ok(Some(ctx.simplify_ast_via_solver(Some(&environment.root))?))
+            Ok((
+                "nativeSimplify",
+                Some(ctx.simplify_ast_via_solver(Some(&environment.root))?),
+            ))
         }
     })();
     let elapsed = search_started.elapsed().as_millis() as u64;
@@ -2079,7 +2098,7 @@ fn simplify(
         result["searchElapsedMillis"] = json!(elapsed);
     }
     check_control(cancelled, deadline)?;
-    let candidate = match search {
+    let (origin, candidate) = match search {
         Ok(candidate) => candidate,
         Err(error) => {
             if !synthesis {
@@ -2122,7 +2141,7 @@ fn simplify(
             return Ok(result);
         }
     };
-    result["candidate"] = json!({"root":root,"nodes":nodes,"origin":if options["candidateValue"].is_string(){"constantProposal"}else if synthesis{"nativeSynthesis"}else{"nativeSimplify"}});
+    result["candidate"] = json!({"root":root,"nodes":nodes,"origin":origin});
     result["observationStatus"] = json!(if environment.root.evaluate() == candidate.evaluate() {
         "matched"
     } else {
