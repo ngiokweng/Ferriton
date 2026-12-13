@@ -2,8 +2,19 @@
 use serde_json::Value;
 use std::collections::{BTreeMap, HashMap};
 
+mod dependency;
+pub use dependency::DependencyOutput;
+
+/// Source definitions that can contribute to a dependency selection.
+pub fn is_source(node: &Value) -> bool {
+    matches!(
+        node["kind"].as_str(),
+        Some("entryMemory" | "entryRegister" | "unknownSource" | "memoryFrontier")
+    )
+}
+
 /// Selected bit ranges and dependency kinds keyed by graph node identity.
-pub(super) type DependencySelection = BTreeMap<String, Vec<(u64, u64, &'static str)>>;
+pub type DependencySelection = BTreeMap<String, Vec<(u64, u64, &'static str)>>;
 
 type Demand = (String, u64, u64, &'static str);
 
@@ -19,14 +30,14 @@ pub fn select(
 }
 
 /// Validate and index producers once for all roots in this replay.
-pub(crate) struct GraphIndex<'a> {
+pub struct GraphIndex<'a> {
     graph: &'a [Value],
     ids: HashMap<String, usize>,
     branches: Vec<String>,
 }
 
 impl<'a> GraphIndex<'a> {
-    pub(crate) fn new(graph: &'a [Value]) -> Result<Self, String> {
+    pub fn new(graph: &'a [Value]) -> Result<Self, String> {
         let ids = validated_ids(graph)?;
         let branches = graph
             .iter()
@@ -40,7 +51,8 @@ impl<'a> GraphIndex<'a> {
         })
     }
 
-    pub(crate) fn select(
+    /// Select dependencies for one root using the validated producer index.
+    pub fn select(
         &self,
         root: Option<&str>,
         conditions: &[Value],
