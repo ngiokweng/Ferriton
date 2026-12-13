@@ -31,6 +31,9 @@ pub struct RunSettings {
     pub target_memory: Option<MemoryRange>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub target_bytes: Option<Vec<Option<String>>>,
+    /// Raw capture availability, independent of the virtual memory value.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub target_observed: Option<Vec<bool>>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub target_id: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]

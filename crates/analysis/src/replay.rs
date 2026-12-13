@@ -975,6 +975,7 @@ fn admit(settings: &RunSettings) -> Result<Value, String> {
             || settings.target_bit_offset.is_some()
             || settings.target_bit_width.is_some()
             || settings.target_bytes.is_some()
+            || settings.target_observed.is_some()
             || settings.target_value.is_some()
             || !settings.registers.is_empty()
             || !settings.memory.is_empty()
@@ -1075,15 +1076,20 @@ fn validate_target(ctx: &ArmContext, settings: &RunSettings) -> Result<(), Strin
         let (_, size) = target
             .bounds()
             .map_err(|error| failure("invalid_target", error))?;
-        if settings.target_bytes.as_ref().is_some_and(|values| {
-            values.len() != size
-                || values.iter().flatten().any(|value| {
-                    value.len() != 2 || !value.bytes().all(|byte| byte.is_ascii_hexdigit())
-                })
-        }) {
+        if settings
+            .target_observed
+            .as_ref()
+            .is_some_and(|values| values.len() != size)
+            || settings.target_bytes.as_ref().is_some_and(|values| {
+                values.len() != size
+                    || values.iter().flatten().any(|value| {
+                        value.len() != 2 || !value.bytes().all(|byte| byte.is_ascii_hexdigit())
+                    })
+            })
+        {
             return Err(failure(
                 "invalid_target",
-                "captured target bytes must be address-ordered hex pairs or null",
+                "captured target bytes and observation mask must match the address-ordered range",
             ));
         }
     }

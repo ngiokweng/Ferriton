@@ -24,6 +24,7 @@ struct Capture {
     root: Option<String>,
     value: Option<String>,
     bytes: Vec<Value>,
+    observation_available: Option<bool>,
     conditions: usize,
     addresses: usize,
 }
@@ -759,6 +760,10 @@ impl SymbolicObserver {
                         root: self.root.take(),
                         value: self.value.take(),
                         bytes: std::mem::take(&mut self.target_bytes),
+                        observation_available: target
+                            .target_observed
+                            .as_ref()
+                            .map(|mask| mask.iter().all(|observed| *observed)),
                         conditions: self.conditions.len(),
                         addresses: self.addresses.len(),
                     }));
@@ -818,7 +823,14 @@ impl SymbolicObserver {
                     .ok_or("invalid_target: wrapping memory")?;
 
                 let available = !self.unavailable_memory.contains(&location);
-                let (key, value) = if let Some(expression) = ctx.symbolic_memory_byte(location)?
+                let observed = target
+                    .target_observed
+                    .as_ref()
+                    .and_then(|mask| mask.get(offset as usize))
+                    .copied()
+                    .unwrap_or(available);
+                let (key, virtual_value) = if let Some(expression) =
+                    ctx.symbolic_memory_byte(location)?
                     && (available || self.schedule.is_empty())
                 {
                     let key = self.key(&format!("e{}", expression.id()));
@@ -850,13 +862,13 @@ impl SymbolicObserver {
                         .as_ref()
                         .and_then(|bytes| bytes.get(offset as usize))
                         .and_then(Option::as_ref),
-                    value.as_ref(),
+                    virtual_value.as_ref(),
                 ) && &value[2..] != expected
                 {
                     return Err("target_value_mismatch: captured memory target differs".into());
                 }
                 roots.push(key.clone());
-                bytes.push(json!({"address":format!("0x{location:x}"),"root":key,"value":value}));
+                bytes.push(json!({"address":format!("0x{location:x}"),"root":key,"observed":observed,"value":if observed { virtual_value.clone() } else { None },"virtualValue":virtual_value}));
             }
             roots.reverse();
             parts.reverse();
@@ -1216,6 +1228,11 @@ impl SymbolicObserver {
             root: self.root.clone(),
             value: self.value.clone(),
             bytes: self.target_bytes.clone(),
+            observation_available: self
+                .settings
+                .target_observed
+                .as_ref()
+                .map(|mask| mask.iter().all(|observed| *observed)),
             conditions: self.conditions.len(),
             addresses: self.addresses.len(),
             ..Default::default()
@@ -1389,7 +1406,10 @@ impl SymbolicObserver {
             result["conditions"] = json!(conditions.iter().take(64).collect::<Vec<_>>());
             result["conditionCount"] = json!(conditions.len());
             result["proofStatus"] = json!("notProven");
-            result["observationStatus"] = json!(if capture.value.is_some() {
+            result["observationStatus"] = json!(if capture
+                .observation_available
+                .unwrap_or(capture.value.is_some())
+            {
                 "matched"
             } else {
                 "unavailable"
@@ -1455,12 +1475,13 @@ impl SymbolicObserver {
                     &self.addresses[..capture.addresses],
                     true,
                 )?;
-                let unavailable = slice.keys().any(|id| {
-                    matches!(
-                        self.nodes[id]["kind"].as_str(),
-                        Some("unknownSource" | "memoryFrontier")
-                    ) && self.nodes[id]["value"].is_null()
-                });
+                let unavailable = capture.observation_available == Some(false)
+                    || slice.keys().any(|id| {
+                        matches!(
+                            self.nodes[id]["kind"].as_str(),
+                            Some("unknownSource" | "memoryFrontier")
+                        ) && self.nodes[id]["value"].is_null()
+                    });
                 let mut output = json!({"executionId":execution, "targetId":format!("output:{index}"),
                     "formula": self.output_summary(capture, &formula, true)?,
                     "slice": self.output_summary(capture, &slice, false)?});
@@ -2683,6 +2704,9 @@ fn checked_model(
             (report, None)
         };
     if document["formulaStatus"] != "complete" || document["closure"] != "closed" {
+        return Ok(fail("unknown_data", None, None, None));
+    }
+    if document["observationStatus"] == "unavailable" {
         return Ok(fail("unknown_data", None, None, None));
     }
     let saved = saved_model(document, nodes, guards);

@@ -25,6 +25,9 @@ pub enum Target {
     Memory {
         execution: String,
         range: MemoryRange,
+        /// Whether the original capture observed each address-ordered byte.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        observed_bytes: Option<Vec<bool>>,
     },
 }
 
@@ -53,7 +56,14 @@ impl Target {
                 settings.target_bit_offset = Some(*offset);
                 settings.target_bit_width = *width;
             }
-            Self::Memory { range, .. } => settings.target_memory = Some(range.clone()),
+            Self::Memory {
+                range,
+                observed_bytes,
+                ..
+            } => {
+                settings.target_memory = Some(range.clone());
+                settings.target_observed = observed_bytes.clone();
+            }
         }
         settings
     }
@@ -462,7 +472,7 @@ impl AnalysisArtifact {
             .into_iter()
             .chain(self.guards("addressGuards"))
             .collect::<Vec<_>>();
-        json!({"schemaVersion":2,"modelId":formula["graphSha256"],"formulaStatus":formula["formulaStatus"],"closure":formula["closure"],"proofStatus":"notProven","root":formula["root"],"value":formula["value"],"nodes":nodes,"guards":guards})
+        json!({"schemaVersion":2,"modelId":formula["graphSha256"],"formulaStatus":formula["formulaStatus"],"observationStatus":formula["observationStatus"],"closure":formula["closure"],"proofStatus":"notProven","root":formula["root"],"value":formula["value"],"nodes":nodes,"guards":guards})
     }
     /// Check observations using Ferriton's typed evaluator without executing exported code.
     pub fn check(&self) -> Result<Value, String> {

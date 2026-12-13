@@ -584,6 +584,7 @@ fn overlapping_partial_writes_preserve_byte_owners_and_missing_bytes() {
                     address: "0x2000".into(),
                     size: "2".into(),
                 },
+                observed_bytes: None,
             },
             Default::default(),
         )
@@ -871,6 +872,7 @@ fn opaque_buffer_solving_freezes_observed_external_values_and_reopens() {
                         address: "0x2000".into(),
                         size: "1".into(),
                     },
+                    observed_bytes: None,
                 },
                 Default::default(),
             )
@@ -965,6 +967,7 @@ fn failed_read_does_not_erase_a_prior_byte_definition() {
                     address: "0x2000".into(),
                     size: "1".into(),
                 },
+                observed_bytes: None,
             },
             Default::default(),
         )
@@ -1221,6 +1224,7 @@ fn restricted_intervals_do_not_invent_zero_for_unobserved_memory() {
                 address: "0x2001".into(),
                 size: "1".into(),
             },
+            observed_bytes: None,
         },
         ExplainOptions {
             start_execution: Some("2".into()),
@@ -1257,6 +1261,7 @@ fn recorded_start_provenance_survives_session_slicing() {
                         address: "0x2001".into(),
                         size: "1".into(),
                     },
+                    observed_bytes: None,
                 },
                 ExplainOptions {
                     start_execution: Some(start.into()),
@@ -1310,6 +1315,7 @@ fn restricted_intervals_keep_stored_bytes_and_adjacent_unknown_memory() {
                 address: "0x2001".into(),
                 size: "2".into(),
             },
+            observed_bytes: None,
         },
         ExplainOptions {
             start_execution: Some("2".into()),
@@ -1430,6 +1436,7 @@ fn unmodeled_partial_write_origins_survive_failed_reads_and_end_at_precise_overw
                         address: "0x2001".into(),
                         size: "1".into(),
                     },
+                    observed_bytes: None,
                 },
                 Default::default(),
             )
@@ -1476,6 +1483,7 @@ fn memory_output_explanations_include_untouched_virtual_zero_bytes() {
                     address: "0x2000".into(),
                     size: "2".into(),
                 },
+                observed_bytes: None,
             },
             Default::default(),
         )
@@ -1509,6 +1517,7 @@ fn batch_preserves_versions_order_shared_roots_and_guard_prefixes() {
             address: "0x2000".into(),
             size: size.into(),
         },
+        observed_bytes: None,
     };
     let targets = vec![
         memory("3", "2"),
@@ -1588,6 +1597,50 @@ fn batch_preserves_versions_order_shared_roots_and_guard_prefixes() {
         .unwrap();
         assert_eq!(checked["observationStatus"], "matched", "{checked}");
     }
+}
+
+#[test]
+fn batch_keeps_virtual_zero_separate_from_raw_memory_observation() {
+    let mut row = instruction(0, 0x39000060, "x0", 0x11, 0x11);
+    row["memoryEvents"] = json!([memory_event("Write", 0x2000, 1, "11")]);
+    let mut input = trace(Some(0x11), vec![row]);
+    input.header["entryRegisters"]["x3"] = json!("0x2000");
+    let session = AnalysisSession::new(input);
+    let batch = session
+        .explain_many(
+            vec![Target::Memory {
+                execution: "1".into(),
+                range: ferriton_analysis::MemoryRange {
+                    address: "0x2000".into(),
+                    size: "2".into(),
+                },
+                observed_bytes: Some(vec![false, false]),
+            }],
+            Default::default(),
+        )
+        .unwrap();
+
+    let formula = &batch.outputs()[0]["formula"];
+    assert_eq!(
+        formula["observationStatus"],
+        "unavailable",
+        "{}",
+        batch.outputs()[0]
+    );
+    assert_eq!(formula["value"], Value::Null);
+    assert_eq!(formula["bytes"][0]["value"], Value::Null);
+    assert_eq!(formula["bytes"][1]["value"], Value::Null);
+    assert_eq!(formula["bytes"][0]["virtualValue"], "0x11");
+    assert_eq!(formula["bytes"][1]["virtualValue"], "0x00");
+    assert_eq!(batch.model(0).unwrap()["observationStatus"], "unavailable");
+    let checked = ferriton_analysis::check_model(
+        &batch.model(0).unwrap(),
+        &std::sync::atomic::AtomicBool::new(false),
+        std::time::Instant::now() + std::time::Duration::from_secs(5),
+    )
+    .unwrap();
+    assert_eq!(checked["observationStatus"], "failed");
+    assert_eq!(checked["error"]["code"], "unknown_data");
 }
 
 #[test]

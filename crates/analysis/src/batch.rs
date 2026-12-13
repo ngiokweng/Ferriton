@@ -117,7 +117,7 @@ impl BatchArtifact {
         let guards = self.guards(index)?;
         Ok(
             json!({"schemaVersion":2,"modelId":crate::wire::settings_digest(&json!([self.summary()["graph"]["graphSha256"],formula["root"],guards])),
-            "formulaStatus":formula["formulaStatus"],"closure":formula["closure"],"proofStatus":"notProven",
+            "formulaStatus":formula["formulaStatus"],"observationStatus":formula["observationStatus"],"closure":formula["closure"],"proofStatus":"notProven",
             "root":formula["root"],"value":formula["value"],"nodes":nodes,"guards":guards}),
         )
     }

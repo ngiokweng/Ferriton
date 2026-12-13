@@ -65,6 +65,7 @@ fn memory(execution: usize, address: u64, size: u64) -> Target {
             address: format!("0x{address:x}"),
             size: size.to_string(),
         },
+        observed_bytes: None,
     }
 }
 

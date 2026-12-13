@@ -138,6 +138,7 @@ pub fn settings(run: &RunSettings) -> Result<Value, String> {
         }
         if let Some(range) = &run.target_memory {
             value["targetBytes"] = json!(run.target_bytes);
+            value["targetObserved"] = json!(run.target_observed);
             value["targetMemory"] = serde_json::to_value(range).map_err(|e| e.to_string())?;
             value["precision"] = json!("native-structural-memory-bytes");
             value["supportedPath"] = json!("memory-output-explicit-interval");
