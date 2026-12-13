@@ -30,7 +30,7 @@ impl<'a> FormulaControl<'a> {
         }
         Ok(())
     }
-    fn measure(self, value: &Value, limit: usize) -> Result<usize, String> {
+    pub(crate) fn measure(self, value: &Value, limit: usize) -> Result<usize, String> {
         struct Meter<'a>(FormulaControl<'a>, usize);
         impl Write for Meter<'_> {
             fn write(&mut self, bytes: &[u8]) -> std::io::Result<usize> {

@@ -2296,11 +2296,25 @@ fn candidate_graph(
     Ok((results.remove(0), nodes))
 }
 
+mod comparison;
+
 fn reconstruct(
     document: &Value,
     cancelled: &AtomicBool,
     deadline: Instant,
 ) -> Result<(ArmContext, FormulaEnvironment), String> {
+    let mut ctx = super::new_context();
+    ctx.set_mode(Mode::PcTrackingSymbolic, false);
+    let environment = reconstruct_in(&mut ctx, document, cancelled, deadline)?;
+    Ok((ctx, environment))
+}
+
+fn reconstruct_in(
+    ctx: &mut ArmContext,
+    document: &Value,
+    cancelled: &AtomicBool,
+    deadline: Instant,
+) -> Result<FormulaEnvironment, String> {
     if document["schemaVersion"] != 1
         || document["formula"]["formulaStatus"] != "complete"
         || document["formula"]["closure"] != "closed"
@@ -2317,8 +2331,6 @@ fn reconstruct(
     if crate::wire::settings_digest(&json!(nodes)) != formula["graphSha256"] {
         return Err("parent_formula_mismatch: saved graph digest".into());
     }
-    let mut ctx = super::new_context();
-    ctx.set_mode(Mode::PcTrackingSymbolic, false);
     let ast = ctx.ast_context();
     let selected = formula["nodeIds"]
         .as_array()
@@ -2417,12 +2429,12 @@ fn reconstruct(
                     "SX" => AstContext::sx(&ast, integer(0)?, arg(1)?)?,
                     "ZX" => AstContext::zx(&ast, integer(0)?, arg(1)?)?,
                     "CONCAT" => AstContext::concat_many(&ast, &children)?,
-                    "ITE" => AstContext::ite(&ast, &logical(&ctx, arg(0)?)?, arg(1)?, arg(2)?)?,
-                    "LNOT" => AstContext::lnot(&ast, &logical(&ctx, arg(0)?)?)?,
+                    "ITE" => AstContext::ite(&ast, &logical(ctx, arg(0)?)?, arg(1)?, arg(2)?)?,
+                    "LNOT" => AstContext::lnot(&ast, &logical(ctx, arg(0)?)?)?,
                     "LAND" | "LOR" | "LXOR" => {
                         let children = children
                             .iter()
-                            .map(|node| logical(&ctx, node))
+                            .map(|node| logical(ctx, node))
                             .collect::<Result<Vec<_>, _>>()?;
                         match operation {
                             "LAND" => AstContext::land_many(&ast, &children)?,
@@ -2431,13 +2443,13 @@ fn reconstruct(
                         }
                     }
                     "IFF" => {
-                        let first = logical(&ctx, arg(0)?)?;
+                        let first = logical(ctx, arg(0)?)?;
                         let equalities = children
                             .iter()
                             .skip(1)
-                            .map(|child| AstContext::iff(&ast, &first, &logical(&ctx, child)?))
+                            .map(|child| AstContext::iff(&ast, &first, &logical(ctx, child)?))
                             .collect::<Result<Vec<_>, String>>()?;
-                        conjunction(&ctx, &equalities)?
+                        conjunction(ctx, &equalities)?
                     }
                     "EQUAL" => AstContext::equal(&ast, arg(0)?, arg(1)?)?,
                     "DISTINCT" => {
@@ -2447,7 +2459,7 @@ fn reconstruct(
                                 pairs.push(AstContext::distinct(&ast, left, right)?);
                             }
                         }
-                        conjunction(&ctx, &pairs)?
+                        conjunction(ctx, &pairs)?
                     }
                     "BVROL" => {
                         if ids.first().is_some_and(|key| integers.contains_key(*key)) {
@@ -2468,7 +2480,7 @@ fn reconstruct(
                     "BSWAP" => AstContext::bswap(&ast, arg(0)?)?,
                     "BVULT" | "BVULE" | "BVUGT" | "BVUGE" | "BVSLT" | "BVSLE" | "BVSGT"
                     | "BVSGE" => {
-                        relation(&ctx, &operation[2..].to_ascii_lowercase(), arg(0)?, arg(1)?)?
+                        relation(ctx, &operation[2..].to_ascii_lowercase(), arg(0)?, arg(1)?)?
                     }
                     _ => {
                         let op = match operation {
@@ -2542,7 +2554,7 @@ fn reconstruct(
         for descriptor in descriptors {
             let key = text(descriptor, "root")?;
             let predicate = logical(
-                &ctx,
+                ctx,
                 values.get(key).ok_or("invalid_formula: missing guard")?,
             )?;
             let position = descriptor["executionId"]
@@ -2561,18 +2573,15 @@ fn reconstruct(
         .get(text(formula, "root")?)
         .cloned()
         .ok_or("invalid_formula: missing output root")?;
-    Ok((
-        ctx,
-        FormulaEnvironment {
-            formula: formula.clone(),
-            nodes: nodes.clone(),
-            variables,
-            root,
-            conditions,
-            addresses,
-            values,
-        },
-    ))
+    Ok(FormulaEnvironment {
+        formula: formula.clone(),
+        nodes: nodes.clone(),
+        variables,
+        root,
+        conditions,
+        addresses,
+        values,
+    })
 }
 
 /// Reconstruct a verified saved formula and solve it using the native Ferriton engine.
@@ -2612,6 +2621,32 @@ pub(super) fn check_model(
     deadline: Instant,
 ) -> Result<Value, String> {
     check_control(cancelled, deadline)?;
+    let mut ctx = super::new_context();
+    ctx.set_mode(Mode::PcTrackingSymbolic, false);
+    Ok(checked_model(&mut ctx, document, cancelled, deadline)?.0)
+}
+
+fn saved_model(document: &Value, nodes: &[Value], guards: &[Value]) -> Value {
+    let conditions = guards
+        .iter()
+        .filter(|guard| guard["kind"] != "recordedAddress")
+        .cloned()
+        .collect::<Vec<_>>();
+    let addresses = guards
+        .iter()
+        .filter(|guard| guard["kind"] == "recordedAddress")
+        .cloned()
+        .collect::<Vec<_>>();
+    json!({"schemaVersion":1,"formula":{"formulaStatus":document["formulaStatus"],"closure":document["closure"],"root":document["root"],"graphSha256":crate::wire::settings_digest(&json!(nodes)),
+        "nodeIds":nodes.iter().map(|node|node["id"].clone()).collect::<Vec<_>>(),"conditionCount":conditions.len(),"addressGuardCount":addresses.len()},"nodes":nodes,"conditions":conditions,"addressGuards":addresses})
+}
+
+fn checked_model(
+    ctx: &mut ArmContext,
+    document: &Value,
+    cancelled: &AtomicBool,
+    deadline: Instant,
+) -> Result<(Value, Option<FormulaEnvironment>), String> {
     let base = json!({"modelId":document["modelId"],"proofStatus":document["proofStatus"]});
     let nodes = document["nodes"]
         .as_array()
@@ -2645,24 +2680,13 @@ pub(super) fn check_model(
                 error["actual"] = value;
             }
             report["error"] = error;
-            report
+            (report, None)
         };
     if document["formulaStatus"] != "complete" || document["closure"] != "closed" {
         return Ok(fail("unknown_data", None, None, None));
     }
-    let conditions = guards
-        .iter()
-        .filter(|guard| guard["kind"] != "recordedAddress")
-        .cloned()
-        .collect::<Vec<_>>();
-    let addresses = guards
-        .iter()
-        .filter(|guard| guard["kind"] == "recordedAddress")
-        .cloned()
-        .collect::<Vec<_>>();
-    let saved = json!({"schemaVersion":1,"formula":{"formulaStatus":"complete","closure":"closed","root":document["root"],"graphSha256":crate::wire::settings_digest(&json!(nodes)),
-        "nodeIds":nodes.iter().map(|node|node["id"].clone()).collect::<Vec<_>>(),"conditionCount":conditions.len(),"addressGuardCount":addresses.len()},"nodes":nodes,"conditions":conditions,"addressGuards":addresses});
-    let (_, environment) = match reconstruct(&saved, cancelled, deadline) {
+    let saved = saved_model(document, nodes, guards);
+    let environment = match reconstruct_in(ctx, &saved, cancelled, deadline) {
         Ok(value) => value,
         Err(error) => {
             check_control(cancelled, deadline)?;
@@ -2749,7 +2773,7 @@ pub(super) fn check_model(
     report["checkedNodes"] = json!(checked);
     report["evaluatedNodes"] = json!(nodes.len());
     report["guardCount"] = json!(guards.len());
-    Ok(report)
+    Ok((report, Some(environment)))
 }
 
 pub(crate) fn provenance_kind_is_external(node: &Value) -> bool {
