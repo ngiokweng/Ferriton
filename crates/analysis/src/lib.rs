@@ -175,7 +175,7 @@ pub fn file_test_hook(path: std::path::PathBuf) -> NativeHook {
     })
 }
 
-/// Replay a frozen interval with native cancellation and progress callbacks.
+/// Replay a frozen interval from an NDJSON file with native cancellation and progress callbacks.
 pub fn run(
     input: &Path,
     output: &Path,
@@ -187,6 +187,44 @@ pub fn run(
 ) -> Result<(), String> {
     replay::run(
         input, output, settings, cancelled, deadline, identity, progress,
+    )
+}
+
+/// Stream pre-built header and ordered instruction/boundary records directly into replay,
+/// writing result NDJSON to `output` without any intermediate input file.
+/// Returns the canonical `inputSha256` computed during replay when the stream completes.
+#[allow(clippy::too_many_arguments)]
+pub fn run_records(
+    header: Value,
+    records: &mut impl FnMut() -> Result<Option<Value>, String>,
+    output: &Path,
+    settings: &RunSettings,
+    cancelled: &AtomicBool,
+    deadline: Instant,
+    identity: &Value,
+    progress: &dyn Fn(Value),
+) -> Result<Option<String>, String> {
+    replay::run_records(
+        header, records, output, settings, cancelled, deadline, identity, progress,
+    )
+}
+
+/// Stream a bounded slice `[start..=end]` directly from a `TraceSource` into `output`,
+/// without writing or re-parsing an intermediate NDJSON input file.
+#[allow(clippy::too_many_arguments)]
+pub fn run_source<S: TraceSource>(
+    source: &S,
+    start: usize,
+    end: usize,
+    output: &Path,
+    settings: &RunSettings,
+    cancelled: &AtomicBool,
+    deadline: Instant,
+    identity: &Value,
+    progress: &dyn Fn(Value),
+) -> Result<Option<String>, String> {
+    replay::run_source(
+        source, start, end, output, settings, cancelled, deadline, identity, progress,
     )
 }
 

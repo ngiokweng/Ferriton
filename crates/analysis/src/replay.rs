@@ -890,9 +890,29 @@ fn check_stop(cancelled: &AtomicBool, deadline: Instant) -> Result<(), String> {
 }
 
 // Delay lookahead errors until their own line.
+// `raw` holds the original NDJSON bytes for file/stream inputs (verifying an
+// explicit trailing summary seal); `None` denotes a trusted in-process row stream
+// whose canonical `inputSha256` is computed directly during replay.
 pub(crate) struct ReplayRow {
-    pub raw: Vec<u8>,
+    pub raw: Option<Vec<u8>>,
     pub value: Result<Value, String>,
+}
+
+struct HashWriter<'a>(&'a mut Sha256);
+impl Write for HashWriter<'_> {
+    fn write(&mut self, buf: &[u8]) -> std::io::Result<usize> {
+        self.0.update(buf);
+        Ok(buf.len())
+    }
+    fn flush(&mut self) -> std::io::Result<()> {
+        Ok(())
+    }
+}
+
+fn hash_row(digest: &mut Sha256, row: &Value) -> Result<(), String> {
+    serde_json::to_writer(HashWriter(digest), row).map_err(|error| error.to_string())?;
+    digest.update(b"\n");
+    Ok(())
 }
 
 fn read_line(input: &mut impl BufRead) -> Result<Option<Vec<u8>>, String> {
@@ -1131,6 +1151,146 @@ pub(super) fn run(
     )
 }
 
+/// Stream pre-built header and ordered instruction/boundary records directly into
+/// Ferriton replay, writing result NDJSON to `output` without any intermediate input file.
+/// Returns the canonical `inputSha256` recorded in the summary when the stream finishes.
+#[allow(clippy::too_many_arguments)]
+pub(super) fn run_records(
+    header: Value,
+    records: &mut impl FnMut() -> Result<Option<Value>, String>,
+    output: &Path,
+    settings: &RunSettings,
+    cancelled: &AtomicBool,
+    deadline: Instant,
+    identity_value: &Value,
+    progress: &dyn Fn(Value),
+) -> Result<Option<String>, String> {
+    let mut output = BufWriter::new(
+        std::fs::OpenOptions::new()
+            .write(true)
+            .create_new(true)
+            .open(output)
+            .map_err(|e| e.to_string())?,
+    );
+    run_records_to_writer(
+        header,
+        records,
+        &mut output,
+        settings,
+        cancelled,
+        deadline,
+        identity_value,
+        progress,
+    )
+}
+
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn run_records_to_writer(
+    header: Value,
+    records: &mut impl FnMut() -> Result<Option<Value>, String>,
+    output: &mut impl Write,
+    settings: &RunSettings,
+    cancelled: &AtomicBool,
+    deadline: Instant,
+    identity_value: &Value,
+    progress: &dyn Fn(Value),
+) -> Result<Option<String>, String> {
+    let mut header = Some(header);
+    let mut emit = |row: &Value| {
+        serde_json::to_writer(&mut *output, row).map_err(|error| error.to_string())?;
+        output.write_all(b"\n").map_err(|error| error.to_string())
+    };
+    let summary = run_rows(
+        &mut || {
+            if let Some(header) = header.take() {
+                return Ok(Some(ReplayRow {
+                    raw: None,
+                    value: Ok(header),
+                }));
+            }
+            Ok(records()?.map(|row| ReplayRow {
+                raw: None,
+                value: Ok(row),
+            }))
+        },
+        &mut |row| emit(&row),
+        settings,
+        cancelled,
+        deadline,
+        identity_value,
+        progress,
+    )?;
+    emit(&summary)?;
+    output.flush().map_err(|error| error.to_string())?;
+    report_progress(&summary, "finished", progress);
+    Ok(summary["inputSha256"].as_str().map(str::to_owned))
+}
+
+/// Stream a bounded slice `[start..=end]` directly from a `TraceSource` into `output`,
+/// without writing or re-parsing an intermediate NDJSON input file.
+#[allow(clippy::too_many_arguments)]
+pub(super) fn run_source<S: crate::TraceSource>(
+    source: &S,
+    start: usize,
+    end: usize,
+    output: &Path,
+    settings: &RunSettings,
+    cancelled: &AtomicBool,
+    deadline: Instant,
+    identity_value: &Value,
+    progress: &dyn Fn(Value),
+) -> Result<Option<String>, String> {
+    if start > end || end >= source.record_count() {
+        return Err(failure("invalid_interval", "source range out of bounds"));
+    }
+    check_stop(cancelled, deadline)?;
+    let scratch = settings
+        .limits
+        .as_ref()
+        .map_or(crate::SliceLimits::default().scratch_bytes, |l| {
+            l.scratch_bytes
+        }) as usize;
+    let header = source.header()?;
+    let mut cursor = start;
+    let mut batch = Vec::new().into_iter();
+    let mut sequence = 0usize;
+    let mut next_record = || -> Result<Option<Value>, String> {
+        check_stop(cancelled, deadline)?;
+        if batch.len() == 0 && cursor <= end {
+            let mut count = (end - cursor + 1).min(128);
+            let rows = loop {
+                match source.read_records(cursor, count, scratch / 2) {
+                    Err(error) if count > 1 && error.starts_with("trace_read_budget") => {
+                        check_stop(cancelled, deadline)?;
+                        count /= 2;
+                    }
+                    result => break result?,
+                }
+            };
+            if rows.is_empty() || rows.len() > count {
+                return Err(failure("invalid_interval", "unexpected trace batch size"));
+            }
+            cursor += rows.len();
+            batch = rows.into_iter();
+        }
+        Ok(batch.next().map(|mut row| {
+            row["sequence"] = json!(sequence);
+            sequence += 1;
+            row
+        }))
+    };
+    run_records(
+        header,
+        &mut next_record,
+        output,
+        settings,
+        cancelled,
+        deadline,
+        identity_value,
+        progress,
+    )
+}
+
 pub(crate) fn run_stream(
     input: &mut impl BufRead,
     output: &mut impl Write,
@@ -1148,7 +1308,7 @@ pub(crate) fn run_stream(
         &mut || {
             Ok(read_line(input)?.map(|raw| ReplayRow {
                 value: decode(&raw),
-                raw,
+                raw: Some(raw),
             }))
         },
         &mut |row| emit(&row),
@@ -1346,7 +1506,12 @@ fn replay(
     let (mut ctx, state) = initialize(&header, observer.clone())?;
     let replay_result = (|| -> Result<(), String> {
         let mut digest = Sha256::new();
-        digest.update(first.raw);
+        let require_summary = first.raw.is_some();
+        if let Some(raw) = first.raw {
+            digest.update(raw);
+        } else {
+            hash_row(&mut digest, &header)?;
+        }
         let mut count = 0u64;
         let mut instructions = 0u64;
         let mut last_id = Value::Null;
@@ -1390,7 +1555,7 @@ fn replay(
                         "input counts/last execution differ",
                     ));
                 }
-                let hash = format!("{:x}", digest.finalize());
+                let hash = format!("{:x}", digest.finalize_reset());
                 summary["inputSha256"] = json!(hash);
                 if row["sha256"] != hash {
                     return Err(failure("digest_mismatch", "input SHA-256 differs"));
@@ -1401,7 +1566,11 @@ fn replay(
                 seen_summary = true;
                 break;
             }
-            digest.update(&raw);
+            if let Some(raw) = raw {
+                digest.update(&raw);
+            } else {
+                hash_row(&mut digest, &row)?;
+            }
             if row["sequence"] != count {
                 return Err(failure(
                     "record_order",
@@ -1808,12 +1977,16 @@ fn replay(
             );
         }
         if !seen_summary {
-            summary["currentLine"] = json!(count + 2);
-            summary["currentRecord"] = Value::Null;
-            return Err(failure(
-                "missing_summary",
-                "input stream lacks completion summary",
-            ));
+            if require_summary {
+                summary["currentLine"] = json!(count + 2);
+                summary["currentRecord"] = Value::Null;
+                return Err(failure(
+                    "missing_summary",
+                    "input stream lacks completion summary",
+                ));
+            }
+            report_progress(summary, "validating", progress);
+            summary["inputSha256"] = json!(format!("{:x}", digest.finalize()));
         }
         if last_id != header["endExecutionId"] {
             return Err(failure("endpoint", "exported endpoint missing"));
@@ -3175,5 +3348,71 @@ mod tests {
         assert_eq!(summary["status"], "completed", "{summary}");
         assert!(summary["formula"]["value"].is_null(), "{summary}");
         assert_eq!(summary["formula"]["closure"], "unresolved");
+    }
+
+    #[test]
+    fn run_records_matches_run_stream_output_and_digest() {
+        let settings = RunSettings {
+            source_execution_id: "64".into(),
+            end_execution_id: "64".into(),
+            analysis_kind: Some("pathFormula".into()),
+            target_id: Some("output:64".into()),
+            target_memory: Some(crate::MemoryRange {
+                address: "0x2001".into(),
+                size: "1".into(),
+            }),
+            target_bytes: Some(vec![Some("aa".into())]),
+            ..Default::default()
+        };
+        let header = json!({"type":"header","format":"nggtui2-analysis-input","schemaVersion":1,
+            "architecture":"aarch64","byteOrder":"little","traceId":"test","scopeId":"test",
+            "entryExecutionId":"64","endExecutionId":"64","entryRegisters":{"pc":"0x1000"},
+            "startingState":{"mode":"recorded-pre-state","memory":"recorded-reads",
+                "exclusiveMonitor":"unknown","flags":"native-from-interval","unknownFlags":[],
+                "globalPosition":64,"originalEntryExecutionId":"0"}});
+        let instruction = json!({"type":"instruction","sequence":0,"executionId":"64","sourceLine":66,
+            "absoluteAddress":"0x1000","traceOffset":"0x1000","instructionBytes":"1f2003d5",
+            "disassembly":"nop","registerTransitions":[],"memoryEvents":[],"diagnostics":[],
+            "nextRecordedPc":"0x1004"});
+        let mut ndjson = Vec::new();
+        for row in [&header, &instruction] {
+            serde_json::to_writer(&mut ndjson, row).unwrap();
+            ndjson.push(b'\n');
+        }
+        let expected_sha = format!("{:x}", Sha256::digest(&ndjson));
+        let seal = json!({"type":"summary","recordCount":1,"instructionCount":1,
+            "lastExecutionId":"64","sha256":expected_sha});
+        serde_json::to_writer(&mut ndjson, &seal).unwrap();
+        ndjson.push(b'\n');
+
+        let deadline = Instant::now() + Duration::from_secs(15);
+        let cancelled = AtomicBool::new(false);
+        let mut stream_out = Vec::new();
+        run_stream(
+            &mut Cursor::new(ndjson),
+            &mut stream_out,
+            &settings,
+            &cancelled,
+            deadline,
+            &json!({}),
+            &|_| {},
+        )
+        .unwrap();
+
+        let mut rows = vec![instruction].into_iter();
+        let mut direct_out = Vec::new();
+        let digest = run_records_to_writer(
+            header,
+            &mut || Ok(rows.next()),
+            &mut direct_out,
+            &settings,
+            &cancelled,
+            deadline,
+            &json!({}),
+            &|_| {},
+        )
+        .unwrap();
+        assert_eq!(digest.as_deref(), Some(expected_sha.as_str()));
+        assert_eq!(direct_out, stream_out);
     }
 }

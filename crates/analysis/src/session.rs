@@ -3,7 +3,6 @@
 use crate::{MemoryRange, RunSettings, SliceLimits, TraceSource, wire};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
-use sha2::{Digest, Sha256};
 use std::{
     io::{Read, Write},
     sync::atomic::{AtomicBool, Ordering},
@@ -352,15 +351,8 @@ impl<S: TraceSource> AnalysisSession<S> {
         header["endExecutionId"] = json!(settings.end_execution_id);
         let mut header = Some(header);
         let mut first = Some(first);
-        let mut digest = Sha256::new();
         let mut sequence = 0usize;
-        let mut instructions = 0usize;
-        let mut last = Value::Null;
-        let mut sealed = false;
         let mut prepare = || -> Result<Option<crate::replay::ReplayRow>, String> {
-            if sealed {
-                return Ok(None);
-            }
             let row = if let Some(header) = header.take() {
                 header
             } else if let Some(mut row) = match first.take() {
@@ -369,25 +361,12 @@ impl<S: TraceSource> AnalysisSession<S> {
             } {
                 row["sequence"] = json!(sequence);
                 sequence += 1;
-                if row["type"] == "instruction" {
-                    instructions += 1;
-                    last = row["executionId"].clone();
-                }
                 row
             } else {
-                sealed = true;
-                json!({"type":"summary","recordCount":sequence,"instructionCount":instructions,"lastExecutionId":last,"sha256":format!("{:x}",digest.finalize_reset())})
+                return Ok(None);
             };
-            let mut raw = serde_json::to_vec(&row).map_err(|e| e.to_string())?;
-            raw.push(b'\n');
-            if raw.len() > scratch / 2 || raw.len() > crate::replay::MAX_LINE {
-                return Err(
-                    "analysis_budget: prepared record exceeds scratch or line allowance".into(),
-                );
-            }
-            digest.update(&raw);
             Ok(Some(crate::replay::ReplayRow {
-                raw,
+                raw: None,
                 value: Ok(row),
             }))
         };
